@@ -1,0 +1,26 @@
+test_that("baseline/follow-up workflow computes known answers at the existing boundary", {
+  .numeric_lexer(); ctx <- .study_micro_site()
+  r <- .study_change_example()
+  result <- recipe_execute(r, out = c(change = "Change"), symbol = "study", datasources = ctx$conns)
+  # Test oracle only: the analyst API does not retrieve these private rows.
+  frame <- ctx$server$getSessionData(ctx$server$getSessionIds()[[1L]], "Change")
+  expect_equal(frame$baseline, c(10, 0, NA, -4, 8, 10))
+  expect_equal(frame$followup, c(15, 2, 4, -2, NA, 5))
+  expect_equal(frame$difference, c(5, 2, NA, 2, NA, -5))
+  expect_equal(frame$ratio, c(1.5, NA, NA, .5, NA, .5))
+  expect_equal(frame$percent_change, c(50, NA, NA, -50, NA, -50))
+  expect_identical(recipe_codebook(result)[[1L]]$row_grain, "episode")
+  expect_identical(.studyPlanDigest(recipe_import_json(recipe_export_json(r))), .studyPlanDigest(r))
+  r$populations$study$filters <- list(omop_person(omop_where(year_of_birth == 1962L)))
+  expect_error(recipe_execute(r, out = c(change = "TooSmall"), symbol = "study", datasources = ctx$conns), "insufficient|refused")
+  expect_false("TooSmall" %in% ctx$server$symbols(ctx$server$getSessionIds()[[1L]]))
+})
+
+test_that("study change rejects ambiguous scales and windows before execution", {
+  index <- omop_event("visit_occurrence", 9201L)
+  measure <- omop_event("measurement", 3000963L, unit = omop_unit(8713L))
+  expect_error(recipe_study_change(index, omop_event("measurement", 3000963L)), "scale/unit")
+  expect_error(recipe_study_change(index, measure, baseline = omop_window(-1, 1)), "disjoint")
+  expect_error(recipe_study_change(index, measure, followup = omop_window()), "finite day offsets")
+  expect_error(recipe_study_change(index, measure, followup = omop_window(1, 30, "observation_start")), "relative to index")
+})
