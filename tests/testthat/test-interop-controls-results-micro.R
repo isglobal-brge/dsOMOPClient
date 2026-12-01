@@ -57,8 +57,14 @@ test_that("DSLite releases negative controls and physical CM identities through 
   x <- ds.omop.negative_controls(controls, 1L, 2L, params = list(model_type = "poisson"),
     symbol = "nc", datasources = conns)
   expect_equal(x$per_site$site$outcome_id, c(20L, 21L))
-  expect_equal(x$per_site$site$log_rr[1], x$per_site$site$log_rr[2])
-  expect_equal(x$per_site$site$se_log_rr[1], x$per_site$site$se_log_rr[2])
+  # Distinct concept/cohort definitions own independent sticky noise, even
+  # when their exact outcome rows coincide. Small protected estimates may be
+  # unavailable, and their uncertainty must remain unavailable with them.
+  estimates <- x$per_site$site
+  expect_identical(is.na(estimates$log_rr), is.na(estimates$se_log_rr))
+  expect_true(all(is.finite(estimates$log_rr) | is.na(estimates$log_rr)))
+  expect_true(all(is.finite(estimates$se_log_rr) & estimates$se_log_rr > 0 |
+    is.na(estimates$se_log_rr)))
   expect_true(length(x$meta$protection) == 2)
   expect_identical(names(x$meta$protection), c("20", "21"))
   expect_output(print(x), "Protection for outcome 20:")
