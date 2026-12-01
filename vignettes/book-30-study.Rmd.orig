@@ -74,7 +74,9 @@ The admitted codebook describes the assigned output. Each column also has an
 
 ```{r study-declaration}
 baseline_declaration <- columns$interoperability[[which(columns$name == "baseline")]]
-baseline_declaration[c("concept_namespace", "inputs", "time_window")]
+baseline_declaration$concept_namespace
+baseline_declaration$inputs[[1]]$selection
+baseline_declaration$time_window$windows[["variable/reducer"]]$declaration
 ```
 
 The baseline numeric value is not a concept ID; its **selection input** uses a
@@ -106,6 +108,7 @@ print(routes, detail = "full")
 ```
 
 Read the condition and reason, including any scope or fallback restriction.
+As in chapter 25, the optional-domain warning concerns other catalogue entries.
 The runtime answer's protection label remains authoritative. A route description
 does not authorize an unavailable field or lower a minimum-person threshold.
 
@@ -135,11 +138,12 @@ Save admitted codebooks and source metadata separately, as in
 
 ```{r study-load}
 restored <- recipe_study_load("weight-study.json")
-identical(recipe_to_plan(restored$recipes$weight_change), recipe_to_plan(change))
+all.equal(recipe_to_plan(restored$recipes$weight_change), recipe_to_plan(change))
 recipe_params(restored$templates$baseline)
 ```
 
-The bound plan is unchanged; the template still needs its index. Loading checks
+The plans compare equal; JSON can normalize R integer storage to numeric
+without changing the definition. The template still needs its index. Loading checks
 payload and artifact integrity and installed-definition compatibility. It
 does not execute recipes or connect to a server. Checksums detect corruption;
 they do not authenticate an author who deliberately recomputes them.
@@ -155,12 +159,17 @@ early <- recipe_study_change(
   index = omop_event("visit_occurrence", 9202L),
   measure = omop_event("measurement", 950002L, unit = omop_unit(9529L)),
   followup = omop_window(1, 30))
-expanded <- recipe_study_bundle(recipes = list(weight_change = change, early_change = early),
+expanded <- recipe_study_bundle(
+  recipes = c(bundle$recipes, list(early_change = early)),
+  templates = bundle$templates,
+  parameters = c(bundle$parameters, list(early_followup_days = c(1L, 30L))),
   name = "Weight follow-up comparisons")
+expanded
 recipe_study_save(expanded, "weight-comparisons.json")
 ```
 
-This records both definitions explicitly. A shorter measurement window can
+This keeps the earlier template and parameters while recording both definitions
+and the additional follow-up window. A shorter measurement window can
 change missingness without changing eligibility. To change the population,
 edit its eligibility rules and inspect attrition separately.
 

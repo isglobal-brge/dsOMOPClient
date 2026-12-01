@@ -55,16 +55,21 @@ BOOK_PRACTICE_DIR=/path/to/practice-data Rscript tools/book/build-chapter.R book
 Set `R_LIBS_USER` for the isolated library and `RSTUDIO_PANDOC` if Pandoc is not
 on PATH. `build-chapter.R` knits the `.Rmd.orig` to its checked-in `.Rmd` and
 renders that article once to the chosen scratch directory. It reports
-`KNIT_AND_RENDER_OK` only after both steps succeed. It creates a temporary
-synthetic-only state directory and uses the existing disclosure settings.
+`KNIT_AND_RENDER_OK` only after both steps succeed. It creates temporary work
+and synthetic-only state directories and uses the existing disclosure settings.
+The Linux build server links the package's tools and vignette inputs into that
+work directory; saved study files cannot leak between chapter builds. All named
+local sessions and temporary work files are closed/removed on exit. Console
+output keeps the book's `#>` prefix and generated trailing whitespace is removed.
 No package code is patched and no pkgdown site build is invoked.
 
 The chapter 26 input downloads live in `vignettes/book-files/`. The public
 PhenotypeLibrary JSON is unchanged, with source/hash provenance and its Apache
 licence beside it. The two other JSON documents are original teaching study
 definitions. The render helper copies these assets alongside the inspection
-HTML. Preserve the same `articles/book-files/` relative paths in the final
-pkgdown build. Hidden setup copies them to local filenames used by the analyst
+HTML. Chapter 26 explicitly lists these files in its `resource_files` metadata
+for the final pkgdown build, preserving `articles/book-files/` paths.
+Hidden setup copies them to local filenames used by the analyst
 calls; no setup/helper code appears in the knitted chapter.
 
 Inspect executed outputs against the adjacent prose, including refused or

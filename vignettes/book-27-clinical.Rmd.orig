@@ -164,7 +164,7 @@ components <- list(
 bled <- omop_has_bled(components)
 ```
 
-All nine names are required. The constructor checks private component values:
+All nine names are required. During execution, the server checks private component values:
 missing or nonbinary inputs produce a missing total, not a smaller score.
 The source's adjudication criteria and assessment date belong in the protocol.
 

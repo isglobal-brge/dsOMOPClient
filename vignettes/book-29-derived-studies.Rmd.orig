@@ -186,9 +186,12 @@ recipe_attrition(eligible, population = "eligible", datasources = conns)
 
 The initial row starts before these eligibility criteria, while retaining any
 index, parent and coverage rules. The education criterion retains 24 people;
-recorded female sex retains ten; the final public teaching group contains four
-and is withheld. The table retains its public step label with a missing count.
-Do not subtract neighboring bands to reconstruct withheld counts or exact losses.
+recorded female sex retains ten; the final public teaching group contains four.
+This resource's tabulation threshold is three, so four passes and is released
+as the **0–4 band**, displayed as `0` with status `released`. That zero does not
+mean an empty group. A step below the threshold instead retains its public label
+with a missing count and `suppressed` status. Do not subtract neighboring bands
+to reconstruct withheld counts or exact losses.
 
 Recipe attrition uses the selected population's top-level AND children as steps;
 an OR or NOT tree is one step. For a cohort specification, the parallel API is

@@ -99,7 +99,8 @@ book_advanced_data <- function(db, resource) {
       quantity = c(rep(20, 48), rep(10, 48), rep(2, 24)), route_concept_id = 0L), append = TRUE)
     hip <- read.csv(system.file("derived/pregnancy_hip_concepts.csv", package = "dsOMOP"))
     lb <- hip$concept_id[hip$category == "LB"][1]
-    gest <- hip$concept_id[hip$category == "PREG" & hip$gest_value == 30][1]
+    gest <- hip$concept_id[which(hip$category == "PREG" & hip$gest_value == 30)][1]
+    stopifnot(length(lb) == 1L, !is.na(lb), length(gest) == 1L, !is.na(gest))
     female <- DBI::dbGetQuery(db, "SELECT person_id FROM person WHERE gender_concept_id = 8532")$person_id
     DBI::dbWriteTable(db, "condition_occurrence", data.frame(condition_occurrence_id = seq_len(2 * length(female)),
       person_id = rep(female, 2), condition_concept_id = rep(c(gest, lb), each = length(female)),

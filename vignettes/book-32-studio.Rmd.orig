@@ -64,9 +64,10 @@ education question and plan a first-visit baseline characteristic.
 5. In **Execute**, validate or preview, then publish to an explicit output name.
    The returned handle identifies a server-side table. In **Explore**, request a
    protected factor table to analyse its education categories.
-6. Save the recipe and public calls from **Settings** so the study can be rerun
-   in R. The call log refers to `conns` symbolically; it does not serialize your
-   login credentials.
+6. Save the recipe through **Builder → Full recipe**, and the generated R script
+   through **Builder → Plan and code**. Save the public call log from **Settings**.
+   The call log refers to `conns` symbolically; it does not serialize your login
+   credentials.
 
 The education template and its R equivalent are taught in
 [chapter 24](book-24-library.html). Validation checks a definition and its

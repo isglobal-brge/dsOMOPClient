@@ -82,7 +82,7 @@ dsBaseClient::ds.dim("D_members", datasources = conns)
 ```
 #> $`dimensions of D_members in site`
 #> [1] 36  6
-#> 
+#>
 #> $`dimensions of D_members in combined studies`
 #> [1] 36  6
 ```
@@ -129,7 +129,7 @@ dsBaseClient::ds.dim("D_eligible", datasources = conns)
 ```
 #> $`dimensions of D_eligible in site`
 #> [1] 24  4
-#> 
+#>
 #> $`dimensions of D_eligible in combined studies`
 #> [1] 24  4
 ```
@@ -141,7 +141,7 @@ dsBaseClient::ds.table("D_eligible$visits",
 
 ```
 #> D_eligible$visits
-#>  2 
+#>  2
 #> 24
 ```
 
@@ -181,7 +181,7 @@ dsBaseClient::ds.dim("D_cohort", datasources = conns)
 ```
 #> $`dimensions of D_cohort in site`
 #> [1] 24  6
-#> 
+#>
 #> $`dimensions of D_cohort in combined studies`
 #> [1] 24  6
 ```
@@ -237,7 +237,7 @@ dsBaseClient::ds.table("D_new_users$prior_fills",
 
 ```
 #> D_new_users$prior_fills
-#>  0 
+#>  0
 #> 36
 ```
 
@@ -332,7 +332,7 @@ dsBaseClient::ds.dim("D_all_visitors", datasources = conns)
 ```
 #> $`dimensions of D_all_visitors in site`
 #> [1] 60  6
-#> 
+#>
 #> $`dimensions of D_all_visitors in combined studies`
 #> [1] 60  6
 ```
@@ -364,7 +364,8 @@ recipe_execute(first_recipe, out = c(members = "D_first_only"), datasources = co
 ```
 
 ```
-#> Error: Plan publication refused: site:members [insufficient_support]. Execution-owned artifacts were revoked and removed.
+#> Error:
+#> ! Plan publication refused: site:members [insufficient_support]. Execution-owned artifacts were revoked and removed.
 ```
 
 Every first visit in the teaching data is outpatient, so nobody meets the

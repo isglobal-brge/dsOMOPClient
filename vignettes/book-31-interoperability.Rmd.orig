@@ -39,7 +39,8 @@ weight <- omop_fe_covariate(settings, analysis_id = 706L,
   concept_id = 950002L, unit_concept_id = 9529L)
 age <- omop_fe_covariate(settings, analysis_id = 2L)
 references <- omop_fe_references(list(weight, age))
-references$covariateRef
+references$covariateRef[c("column", "covariateId", "analysisId", "conceptId",
+  "unitConceptId", "namespace")]
 ```
 
 Analysis 706 selects the declared numeric measurement definition; analysis 2
@@ -66,13 +67,15 @@ the full reference records, not just the encoded number.
 features <- omop_recipe(
   populations = omop_population("visitors", index = omop_index(
     omop_event("visit_occurrence", 9202L))),
-  variables = list(weight = weight, age = age),
+  variables = list(weight, age),
   outputs = omop_output("features", rows = "visitors", format = "wide"))
 recipe_execute(features, out = c(features = "D_fe"), datasources = conns)
-dsBaseClient::ds.mean("D_fe$weight", type = "combine",
+dsBaseClient::ds.mean("D_fe$fe_950002529706", type = "combine",
   datasources = conns)$Global.Mean
 ```
 
+The constructor names its column `fe_950002529706`, preserving its declared
+identity. Keep those names by passing the variables as an unnamed list.
 The mean baseline weight is 80 kg among the 36 first-visit episodes. This result
 comes from the selected FeatureExtraction definition; using a similar native
 variable name does not establish semantic equivalence.
@@ -149,15 +152,16 @@ refuses controls that cannot be represented exactly.
 ## Keep complete result identities
 
 ```{r physical-results}
-effects <- ds.omop.ohdsi.results("cm_result", datasources = conns)
+effects <- ds.omop.ohdsi.results("cm_result", type = "both", datasources = conns)
 effects$per_site[[1]][c("database_id", "analysis_id", "target_comparator_id",
   "target_id", "comparator_id", "outcome_id", "log_rr", "se_log_rr")]
 effects$meta$pooling_reason
 ```
 
 The reader resolves the public target/comparator pair within the authorised
-results schema. One teaching row has sufficient arm/outcome support; the other
-does not and its effect is unavailable. Projecting only `log_rr` would not
+results schema. Only outcome 20 has sufficient arm/outcome support and appears
+in this release. Outcome 21 is omitted; its absence is not a zero effect.
+Projecting only `log_rr` would not
 bypass that check. Negative upstream suppression sentinels become missing,
 never zero.
 
@@ -176,8 +180,9 @@ Here `database_id`, text `setting_id` and target identity travel with the
 protected count. SCCS layouts retain database, analysis, exposure-outcome set
 and coordinate identities. Schemas, unique keys and reference completeness are
 checked before caller filters or limits. A matching layout does not prove which
-upstream software produced the data. See the [consumer matrix](../reference/omop_calibration_inputs.html)
-and the package's `interop/CONSUMERS.md` for the supported boundaries.
+upstream software produced the data. The package source's `interop/CONSUMERS.md`
+records supported boundaries; the [calibration input reference](../reference/omop_calibration_inputs.html)
+describes the released-effect adapter used below.
 
 ## Declare negative controls as study assumptions
 
@@ -203,11 +208,12 @@ Alternatively, compute protected native estimates from the exposure cohorts:
 ```{r native-controls}
 native <- ds.omop.negative_controls(controls, target_id = 1L, comparator_id = 2L,
   params = list(model_type = "poisson"), datasources = conns)
-native
-native$meta$protection
+native$per_site[[1]]
+native$meta$protection[[1]][[1]][c("protection", "note")]
 ```
 
-These are the native effect route's estimand and protection, not automatically
+The first control's protection record is shown; the result retains one record
+per control and server. These are the native effect route's estimand and protection, not automatically
 propensity-adjusted CohortMethod estimates. Equivalent outcome definitions reuse
 their existing deterministic protection. An unavailable estimate stays in the
 result as missing; another alias cannot recover it.
@@ -215,8 +221,9 @@ result as missing; another alias cannot recover it.
 For downstream empirical calibration, choose finite compatible log estimates
 and standard errors for one site, analysis and comparison, then use
 `EmpiricalCalibration::fitNull()` and `EmpiricalCalibration::calibrateP()` on
-the client. Multiple justified controls are needed; these two teaching rows do
-not support a meaningful calibration exercise. Protection changes uncertainty,
+the client. Multiple justified controls are needed. These teaching controls
+provide only one finite estimate here, so they do not support a meaningful
+calibration exercise. Protection changes uncertainty,
 and calibration does not undo that change or guarantee coverage.
 
 ## Exercise: is a shared covariate ID enough?

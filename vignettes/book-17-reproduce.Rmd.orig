@@ -47,15 +47,10 @@ A record for another dataset would not document this study.
 ```{r source-record, table.row.names = FALSE}
 vocabularies <- ds.omop.vocab.vocabularies(datasources = conns)$per_site
 sources <- ds.omop.cdm.source(datasources = conns)$per_site
-vocabulary_rows <- do.call(rbind, lapply(names(vocabularies), function(site) {
-  x <- vocabularies[[site]]
-  x <- x[x$vocabulary_id == "Questionnaire", c("vocabulary_id", "vocabulary_version"), drop = FALSE]
-  data.frame(Site = site, x)
-}))
-vocabulary_rows
-source_rows <- do.call(rbind, lapply(names(sources), function(site)
-  data.frame(Site = site, sources[[site]][c("cdm_source_name", "cdm_version", "source_release_date")])))
-source_rows
+vocabularies$site
+vocabularies$site2
+sources$site[c("cdm_source_name", "cdm_version", "source_release_date")]
+sources$site2[c("cdm_source_name", "cdm_version", "source_release_date")]
 ```
 
 The questionnaire vocabulary dates are 2025-01-01 and 2026-01-01. Retain both:
@@ -160,16 +155,20 @@ circe_check <- recipe_circe_check(circe_json)
 circe_check$issues[c("path", "remedy")]
 ```
 
-The check identifies structural problems in this example, so it is not ready for
-extraction. Attempt the strict import and read its refusal:
+This example deliberately omits the entry definition and includes an
+unrecognised clause. The check identifies those structural problems, so it is
+not ready for extraction. Attempt the strict import and read its refusal:
 
 ```{r strict-circe-import, error = TRUE}
 recipe_import_circe(circe_json)
 ```
 
-`unsupported_circe_construct` identifies the unsupported `AdditionalCriteria`
-rule. Keep the complete cohort definition and implement that rule in a reviewed
-native recipe before extracting. A successful strict import means every construct had an adapter;
+`unsupported_circe_construct` points inside the malformed `AdditionalCriteria`
+clause; it does not mean that all additional criteria are unsupported.
+[Chapter 26](book-26-ohdsi.html) works through a complete supported definition.
+For a real cohort, retain the complete definition and implement any required
+unsupported rule in a reviewed native recipe before extracting.
+A successful strict import means every construct had an adapter;
 you must still compare the translated population with the intended inclusion and
 exclusion rules. Never delete a scientific criterion merely to make an import succeed.
 
@@ -183,8 +182,8 @@ column represent, and are they ordered?
 ```{r codebook-fields}
 columns <- recipe_codebook(result)[[1]]$columns
 period <- match("death_period", columns$name)
-data.frame(Year = columns$levels[[period]]$labels,
-  Type = columns$r_type[[period]])
+columns$levels[[period]]$labels
+columns$r_type[[period]]
 ```
 
 The levels are 2023 and 2024 in chronological order. A column called “year” could

@@ -335,11 +335,11 @@ patient dates, or both?
 <details><summary>Solution 3</summary>
 
 ```{r book4-exercise-3}
-json <- recipe_export_json(months)
-writeLines(grep("2020-03-01|2020-07-31", strsplit(json, "\n")[[1]], value = TRUE))
+recipe_export_json(months, file = "month-definition.json")
 ```
 
-The public `level_range` dates 2020-03-01 and 2020-07-31 appear because we
+Open `month-definition.json` in a text editor. The public `level_range` dates
+2020-03-01 and 2020-07-31 appear because we
 declared them. JSON contains study definitions, including any fixed `origin`
 or `as_of` dates, but no extracted patient dates. This is why “no dates in JSON”
 would be the wrong claim.
@@ -350,3 +350,7 @@ would be the wrong claim.
 Choose a source, precision and representation. Partial information stays partial unless you declare estimation. Exact dates and ages remain private server columns.
 
 **Next:** [10. Concepts as categories](book-10-harmonise.html).
+
+```{r book-cleanup, include = FALSE}
+unlink("month-definition.json")
+```

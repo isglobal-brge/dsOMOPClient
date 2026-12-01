@@ -1,6 +1,13 @@
 ---
 title: "26. OHDSI results, quality checks and cohort exchange"
 output: rmarkdown::html_vignette
+resource_files:
+  - book-files/visit-cohort.json
+  - book-files/study.json
+  - book-files/phenotypes/10.json
+  - book-files/phenotypes/manifest.json
+  - book-files/phenotypes/README.md
+  - book-files/phenotypes/Apache-2.0.txt
 vignette: >
   %\VignetteIndexEntry{26. OHDSI results, quality checks and cohort exchange}
   %\VignetteEngine{knitr::rmarkdown}
@@ -42,7 +49,9 @@ ds.omop.achilles.status(datasources = conns)
 ```
 
 Availability identifies the tables the reader can see. It does not certify
-their age, producer or study definition.
+their age, producer or study definition. `n_analyses` counts reviewed definitions
+that these table types can serve, not analyses populated in this database.
+The number of fired Heel warnings is unavailable.
 
 ```{r achilles-count}
 ds.omop.achilles.results(analysis_ids = 1L, datasources = conns)
@@ -89,7 +98,8 @@ The teaching resource has 12 missing sex values among 48 people. Both the
 violating group and its complement need enough distinct people. Released
 counts are banded, so the percentage is an **interval**. A decision is `fail`
 or `pass` only when the entire interval lies on the corresponding side of the
-threshold; otherwise it is indeterminate. A suppressed row has no decision bit.
+threshold; otherwise it is indeterminate. This check's threshold is 0%, below
+the whole 20.41–28.57% interval. A suppressed row has no decision bit.
 
 The denominator shown is derived from protected components. Do not treat it as
 an exact database size or recompute an exact failure percentage from it.
@@ -147,8 +157,13 @@ definition can change eligibility.
 
 ```{r circe-export}
 recipe_export_circe(visitors, population_id = "visitors", file = "reviewed-cohort.json")
-recipe_circe_check(visitors, direction = "export")$supported
+recipe_circe_check("reviewed-cohort.json", direction = "import")$supported
 ```
+
+The exported file passes the same import check. This checks the selected
+`visitors` population. Checking a whole recipe with `direction = "export"`
+also checks its other populations, including the implicit `base` population,
+which need not have an exact Circe representation.
 
 Supported edits are translated back from the executable recipe. An unsupported
 native edit refuses export instead of returning stale original JSON. Concept
@@ -182,8 +197,8 @@ generation plus inclusion statistics.
 
 ```{r strategus-read}
 study <- recipe_read_strategus("study.json", prefix = "visits")
-study$coverage
-study$unserved
+study$coverage[c("module", "status", "analysis")]
+study$unserved[c("path", "reason")]
 ```
 
 The supported cohort and count work is listed, together with the unserved

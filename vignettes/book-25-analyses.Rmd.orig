@@ -142,7 +142,8 @@ in the study record.
 ```{r feature-definition}
 feature <- ds.omop.analysis.get(
   "dsomop:hades.featureextraction.prespecanalyses.102", datasources = conns)
-feature$pooled[c("definition", "availability", "route_instructions")]
+feature$pooled$definition[c("analysisName", "description")]
+feature$pooled[c("availability", "route_instructions")]
 ```
 
 FeatureExtraction IDs belong to a namespace. A temporal definition with the same

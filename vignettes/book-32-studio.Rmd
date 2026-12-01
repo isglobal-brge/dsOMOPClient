@@ -1,0 +1,124 @@
+---
+title: "32. Working in OMOP Studio"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{32. Working in OMOP Studio}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<div class="learn-box">
+**What you will learn**
+
+Open the graphical interface on an existing session, move from a question to a
+recipe and retain reproducible calls and protected-result explanations.
+</div>
+
+**You need:** the existing localhost Opal login, an attached OMOP resource and
+its connections in `conns`. The examples below use `omop.questionnaire`.
+Studio's optional Shiny and bslib packages must be available on your computer.
+
+
+
+## Open Studio
+
+OMOP Studio is a Shiny interface to the same public functions used throughout
+this book. It explores protected summaries, finds concepts, builds recipes and
+executes them on your existing DataSHIELD connections.
+
+
+``` r
+ds.omop.studio(conns)
+```
+
+Run this in your interactive R session; the app opens in a browser. If your
+resource uses a symbol other than `omop`, supply that name, for example
+`ds.omop.studio(conns, symbol = "study_omop")`. Launching the interface does not
+create a different database session or relax any disclosure rule.
+
+Closing Studio leaves the supplied connections open. You can continue with the
+R calls from earlier chapters. End the DataSHIELD login explicitly when you
+finish the analysis.
+
+## Follow a question through the interface
+
+Use the explicit load or run buttons. A useful first exercise is to find the
+education question and plan a first-visit baseline characteristic.
+
+1. In **Settings**, check which supplied connections are selected. Changing that
+   selection clears displayed remote results, so an earlier table is not mistaken
+   for a result from the new selection.
+2. In **Concepts**, search for education, inspect concept 900001 and add it to the
+   basket. A vocabulary hit describes a concept; it does not establish patient
+   support. Use **Explore** when you need an approved summary of its occurrence.
+3. In **Builder**, load the `socioeconomic.education` recipe from the library.
+   Read the description, bind the outpatient entry event and education concept,
+   and inspect the population, baseline window and missing-value policy.
+4. Read the explanation and generated R code. Use the complete JSON/YAML editor
+   for constructs beyond the dedicated form controls. The diagram shows explicit
+   references; the full explanation and plan carry the remaining semantics.
+5. In **Execute**, validate or preview, then publish to an explicit output name.
+   The returned handle identifies a server-side table. In **Explore**, request a
+   protected factor table to analyse its education categories.
+6. Save the recipe through **Builder → Full recipe**, and the generated R script
+   through **Builder → Plan and code**. Save the public call log from **Settings**.
+   The call log refers to `conns` symbolically; it does not serialize your login
+   credentials.
+
+The education template and its R equivalent are taught in
+[chapter 24](book-24-library.html). Validation checks a definition and its
+capabilities. A preview is protected metadata; neither is a patient-row viewer
+or a promise that final publication will pass.
+
+## Choose the view for the task
+
+| View | Use it for |
+|---|---|
+| Overview | Explicitly requested person, sex and domain summaries; cohort-entry age when a cohort is supplied |
+| Explore | Table/column discovery, prevalence, statistics, missingness, distributions, date summaries and published factor tables |
+| Concepts | Public vocabulary search, lookup, hierarchy, relationships and a concept basket |
+| Builder | Recipe composition, library templates, full document editing, explanations, code and checked ATLAS exchange |
+| Execute | Validation, protected previews, publication and returned output status |
+| Queries | Unified analysis discovery, definitions, parameters and supported runs |
+| OHDSI tools | Reviewed Achilles and OHDSI result readers |
+| Settings | Connection selection, effective disclosure settings and reproducible public calls |
+
+The full recipe editor preserves advanced declarations that have no individual
+form control. ATLAS exchange uses the same checked Circe bridge as
+[chapter 26](book-26-ohdsi.html); unsupported expressions are refused.
+Use the R APIs for workflows without a dedicated panel, such as study bundles,
+DQD checks or Strategus coverage inspection.
+
+## Read unavailable results carefully
+
+Studio preserves the public per-site and pooled views, protection labels,
+warnings and refusal reasons. A missing pooled table can mean that the registered
+contract does not permit pooling. A missing cell can reflect suppression or an
+unavailable estimate. Neither means zero.
+
+Published factor tables can contain zeros after an earlier publication masked
+categories. Studio labels these **Zero / possibly suppressed** because the
+display cannot determine which zeros were masked. It does not reconstruct
+withheld counts or compute a new local pool. The rules from
+[chapter 12](book-12-privacy.html) and [chapter 25](book-25-analyses.html) apply
+equally to a button click and an R call.
+
+## Exercise: prepare an app without opening the browser
+
+This is useful when embedding Studio in an existing Shiny workflow.
+
+<details><summary>Solution</summary>
+
+
+``` r
+app <- ds.omop.studio(conns, run = FALSE)
+```
+
+`app` is a Shiny app object. Constructing it makes no server calls; results are
+loaded when the interface requests them. In ordinary interactive use, the
+one-line launcher at the start of this chapter is sufficient.
+
+</details>
+
+Continue with the [capability tour](book-showcase.html) or return to the
+[study record](book-30-study.html) to assemble the definitions for your analysis.
