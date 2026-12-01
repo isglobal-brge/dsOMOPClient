@@ -1,0 +1,13 @@
+{
+  "repository": "OHDSI/Strategus",
+  "commit": "c218bc7f5c4dbad0a1f2aac99558d727188592f1",
+  "package_version": "1.6.0",
+  "license": "Apache-2.0",
+  "fixtures": [
+    {
+      "file": "cdmModulesAnalysisSpecifications.json",
+      "source": "https://raw.githubusercontent.com/OHDSI/Strategus/c218bc7f5c4dbad0a1f2aac99558d727188592f1/inst/testdata/cdmModulesAnalysisSpecifications.json",
+      "sha256": "2a82ba26a2260c4b1582ae4a008163fdccb1cad1e09c2c3e29cb4f4c16ccde6b"
+    }
+  ]
+}

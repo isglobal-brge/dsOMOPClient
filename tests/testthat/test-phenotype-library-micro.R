@@ -28,3 +28,24 @@ test_that("pinned PhenotypeLibrary hashes and missing JSON fail closed", {
   unlink(file.path(root, "manifest.json"))
   expect_error(recipe_load_phenotype(304, root), "requires manifest")
 })
+
+test_that("the installed-package layout is read without loading upstream R or SQL", {
+  library <- withr::local_tempdir()
+  root <- file.path(library, "PhenotypeLibrary")
+  dir.create(file.path(root, "cohorts"), recursive = TRUE)
+  writeLines(c("Package: PhenotypeLibrary", "Version: 3.37.0",
+    "Title: Micro fixture", "Description: Installed layout fixture.",
+    "License: Apache License 2.0"), file.path(root, "DESCRIPTION"))
+  utils::write.csv(data.frame(cohortId = c(304L, 999L),
+    cohortName = c("Neurofibromatosis type 1 (FP)", "SQL-only fixture")),
+    file.path(root, "Cohorts.csv"), row.names = FALSE)
+  file.copy(test_path("..", "fixtures", "phenotype-library", "304.json"),
+            file.path(root, "cohorts", "304.json"))
+  withr::local_libpaths(library, action = "prefix")
+  recipe <- recipe_load_phenotype(304)
+  expect_identical(recipe$meta$phenotype_library$source, "installed")
+  expect_identical(recipe$meta$phenotype_library$package_version, "3.37.0")
+  expect_error(recipe_load_phenotype(999), "SQL-only definitions")
+  expect_error(recipe_load_phenotype(998), "not found")
+  expect_false("PhenotypeLibrary" %in% loadedNamespaces())
+})
