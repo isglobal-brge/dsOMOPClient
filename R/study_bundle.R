@@ -21,7 +21,11 @@
 .studyParameterEncode <- function(x) {
   .studyLiteral(x)
   if (.v2_is_tagged(x)) return(list(type = "declaration", value = .v2_plain_value(x)))
-  if (inherits(x, "Date")) return(list(type = "Date", value = as.list(as.character(x))))
+  if (inherits(x, "Date")) {
+    if (anyNA(x) || any(!is.finite(as.numeric(x))))
+      stop("Study date parameters must be finite dates.", call. = FALSE)
+    return(list(type = "Date", value = unname(as.list(as.character(x))), names = names(x)))
+  }
   if (is.object(x)) stop("Unsupported study parameter class.", call. = FALSE)
   if (is.null(x)) return(list(type = "NULL"))
   if (is.list(x)) return(list(type = "list", value = unname(lapply(x, .studyParameterEncode)), names = names(x)))

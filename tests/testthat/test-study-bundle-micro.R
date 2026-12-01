@@ -3,7 +3,7 @@ test_that("study bundles round trip custom templates, parameters and semantic di
   template <- recipe_add_variable(template, omop_variable("visits", event = omop_event("visit_occurrence"), reducer = omop_reduce("count")))
   recipe <- recipe_bind(template, index = omop_event("visit_occurrence", 9201L))
   settings <- list(days = c(30L, 90L), scale = 0.12345678901234567,
-    label = "study", origin = as.Date("2020-01-01"), index = omop_event("visit_occurrence", 9201L))
+    label = "study", origin = c(index = as.Date("2020-01-01")), index = omop_event("visit_occurrence", 9201L))
   bundle <- recipe_study_bundle(list(main = recipe), list(custom = template), settings, "Example")
   file <- tempfile(fileext = ".json"); on.exit(unlink(file))
   local_mocked_bindings(datashield.aggregate = function(...) stop("network"),
@@ -19,6 +19,7 @@ test_that("study bundles round trip custom templates, parameters and semantic di
   expect_error(recipe_study_bundle(list(result = structure(list(), class = "dsomop_result"))), "omop_recipe")
   expect_error(recipe_study_bundle(parameters = list(data = data.frame(x = 1))), "not results")
   expect_error(recipe_study_bundle(parameters = list(code = function() 1)), "executable R")
+  expect_error(recipe_study_bundle(parameters = list(day = as.Date(NA))), "finite dates")
 })
 
 test_that("study bundle tampering and incompatible versions are explicit", {
