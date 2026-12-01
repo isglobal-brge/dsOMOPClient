@@ -86,7 +86,7 @@ test_that("recipe_explain renders the normalised plan with its defaults, never c
   expect_true(all(c("tar_default", "coverage", "missing_skip") %in% ex$defaults$code))
   expect_identical(ex$digest, dsOMOPClient:::.plan_v2_digest(recipe_to_plan(r))$sha256)
   expect_output(print(ex), "Population 'c1'")
-  summary_ex <- recipe_explain(r)
+  summary_ex <- recipe_explain(r, detail = "summary")
   expect_identical(summary_ex$text[[1L]], "Recipe plan")
   expect_identical(summary_ex$language_version, ex$language_version)
   expect_identical(summary_ex$semantic_version, ex$semantic_version)
@@ -96,7 +96,7 @@ test_that("recipe_explain renders the normalised plan with its defaults, never c
 test_that("a 2.10.1 recipe without a v2 lowering is explained from its v1 shape", {
   r <- omop_recipe(variables = omop_variable(table = "measurement", concept_id = 1),
                    outputs = omop_output("l", type = "long"))
-  ex <- recipe_explain(r)
+  ex <- recipe_explain(r, detail = "summary")
   expect_match(ex$text[[1]], "unchanged v1 plan")
 })
 
@@ -117,7 +117,7 @@ test_that("explain selects the plan exactly as execution does (A-14)", {
   # explained as the v1 plan it executes as, never as that rendering
   legacy <- omop_recipe(variables = omop_variable_sex(), outputs = omop_output("w", type = "wide"))
   expect_s3_class(recipe_to_plan(legacy), "omop_plan_v2")
-  ex <- recipe_explain(legacy)
+  ex <- recipe_explain(legacy, detail = "summary")
   expect_identical(ex$selected, "v1")
   expect_s3_class(ex$payload, "omop_plan")
   expect_null(ex$digest)
@@ -131,7 +131,7 @@ test_that("explain selects the plan exactly as execution does (A-14)", {
   negated <- omop_recipe(variables = omop_variable_age(),
                          filters = omop_filter_group(omop_filter_sex("F"), operator = "NOT"),
                          outputs = omop_output(name = "age", type = "wide"))
-  ex2 <- recipe_explain(negated)
+  ex2 <- recipe_explain(negated, detail = "summary")
   expect_identical(ex2$selected, "v2")
   expect_identical(ex2$digest, dsOMOPClient:::.plan_v2_digest(recipe_to_plan(negated))$sha256)
 })
@@ -161,7 +161,7 @@ test_that("server explain receives the selected wire plan; missing explain is re
       }), names(conns))
     }, .package = "dsOMOPClient")
   legacy <- omop_recipe(variables = omop_variable_sex(), outputs = omop_output("w", type = "wide"))
-  ex <- recipe_explain(legacy, conns = list(a = "A", b = "B"))
+  ex <- recipe_explain(legacy, detail = "summary", conns = list(a = "A", b = "B"))
   expect_identical(ex$selected, "v1")
   expect_s3_class(ex$payload, "omop_plan")             # the v1 payload is kept
   expect_identical(as.character(sent[[1L]]), "omopPlanExplainDS")
@@ -186,14 +186,14 @@ test_that("explain reports partial transport failures and missing methods by sit
                 ds_errors = list(b = "Error while evaluating -> Error : transport lost"))
     }, .package = "dsOMOPClient")
   legacy <- omop_recipe(variables = omop_variable_sex(), outputs = omop_output("w", type = "wide"))
-  ex <- recipe_explain(legacy, conns = list(a = "A", b = "B"))
+  ex <- recipe_explain(legacy, detail = "summary", conns = list(a = "A", b = "B"))
   txt <- paste(ex$text, collapse = "\n")
   expect_match(txt, "Server explain failed on b: transport lost")
   expect_identical(ex$digest, "d1")                    # the site that answered
   # no site explains: the v1 payload stays, IR and digest are unavailable
   testthat::local_mocked_bindings(.dsomop_published_methods = .explain_inventory(character(0)),
                                   .package = "dsOMOPClient")
-  ex2 <- recipe_explain(legacy, conns = list(a = "A", b = "B"))
+  ex2 <- recipe_explain(legacy, detail = "summary", conns = list(a = "A", b = "B"))
   expect_identical(ex2$selected, "v1")
   expect_s3_class(ex2$payload, "omop_plan")
   expect_null(ex2$digest)
@@ -213,7 +213,7 @@ test_that("all failed server explanations preserve v1 payloads and the local v2 
       structure(list(), ds_errors = list(a = "Error : disconnected", b = "Error : timed out"))
     }, .package = "dsOMOPClient")
   v1 <- omop_recipe(variables = omop_variable_sex(), outputs = omop_output("w", type = "wide"))
-  ex1 <- recipe_explain(v1, conns = list(a = "A", b = "B"))
+  ex1 <- recipe_explain(v1, detail = "summary", conns = list(a = "A", b = "B"))
   expect_identical(ex1$payload, recipe_to_plan(v1, version = 1L))
   expect_identical(sent[[1L]][[3L]], dsOMOPClient:::.ds_encode(ex1$payload))
   expect_null(ex1$plan)
@@ -223,7 +223,7 @@ test_that("all failed server explanations preserve v1 payloads and the local v2 
   expect_match(paste(ex1$text, collapse = "\n"), "unavailable: no site explained it")
 
   v2 <- omop_recipe(variables = list(sex = omop_sex()), outputs = omop_output("w", format = "wide"))
-  ex2 <- recipe_explain(v2, conns = list(a = "A", b = "B"))
+  ex2 <- recipe_explain(v2, detail = "summary", conns = list(a = "A", b = "B"))
   expect_identical(ex2$selected, "v2")
   expect_identical(ex2$digest, dsOMOPClient:::.plan_v2_digest(recipe_to_plan(v2))$sha256)
   expect_identical(sent[[2L]][[3L]], dsOMOPClient:::.ds_encode_lossless(ex2$payload))
@@ -239,7 +239,7 @@ test_that("v1 explanation reports disagreement and method-listing failures (B7)"
       b = list(semantic_digest = "d2", plan = list())),
     .package = "dsOMOPClient")
   r <- omop_recipe(variables = omop_variable_sex(), outputs = omop_output("w"))
-  ex <- recipe_explain(r, conns = list(a = "A", b = "B"))
+  ex <- recipe_explain(r, detail = "summary", conns = list(a = "A", b = "B"))
   expect_null(ex$plan)
   expect_null(ex$digest)
   expect_match(paste(ex$text, collapse = "\n"), "the sites that explained it disagree")
@@ -250,7 +250,7 @@ test_that("v1 explanation reports disagreement and method-listing failures (B7)"
       inv$b$error <- "Error : profile inventory timed out"
       inv
     }, .package = "dsOMOPClient")
-  ex2 <- recipe_explain(r, conns = list(a = "A", b = "B"))
+  ex2 <- recipe_explain(r, detail = "summary", conns = list(a = "A", b = "B"))
   expect_match(paste(ex2$text, collapse = "\n"),
                "Server explain is unavailable on b \\(the profile's methods could not be listed: profile inventory timed out\\)")
   expect_identical(ex2$payload, recipe_to_plan(r, version = 1L))
@@ -265,7 +265,7 @@ test_that("explain checks the factor methods required by ordinary memory executi
       omop_recipe(variables = omop_variable_sex(), outputs = omop_output("w")),
       omop_recipe(variables = list(sex = omop_sex()), outputs = omop_output("w", format = "wide")))
     for (r in recipes) {
-      ex <- recipe_explain(r, conns = list(a = "a"))
+      ex <- recipe_explain(r, detail = "summary", conns = list(a = "a"))
       expect_match(ex$refusal, paste0("a lacks ", method))
       expect_match(paste(ex$text, collapse = "\n"), "Execution on these servers would be refused")
       expect_error(recipe_execute(r), paste0("a lacks ", method))
@@ -275,6 +275,39 @@ test_that("explain checks the factor methods required by ordinary memory executi
       expect_match(ids$refusal, paste0("a lacks ", method))
     }
     empty <- dsOMOPClient:::recipe_set_publish(recipes[[2L]], character(0))
-    expect_null(recipe_explain(empty, conns = list(a = "a"))$refusal)
+    expect_null(recipe_explain(empty, detail = "summary", conns = list(a = "a"))$refusal)
   }
+})
+
+test_that("the default explanation is short and print can reveal retained details", {
+  event <- omop_event("observation", 1L, name = "visits")
+  recipe <- omop_recipe(events = list(event),
+    populations = omop_population("eligible", index = omop_index(event)),
+    variables = list(age = omop_age()),
+    outputs = omop_output("baseline", format = "wide", rows = "eligible"))
+  before <- recipe_to_plan(recipe)
+  short <- recipe_explain(recipe)
+  full <- recipe_explain(recipe, detail = "semantics")
+  expect_lte(length(short$text), 6L)
+  expect_match(paste(short$text, collapse = " "), "Produces:.*baseline.*Data:.*observation.*Population:.*eligible.*Privacy:.*minimum-person")
+  expect_identical(capture.output(print(short, detail = "semantics")), capture.output(print(full)))
+  expect_identical(short$payload, full$payload)
+  expect_identical(short$digest, full$digest)
+  expect_identical(recipe_to_plan(recipe), before)
+})
+
+test_that("baseline age advice follows selected age producers", {
+  for (v in list(omop_age(), omop_age(bands = TRUE), omop_variable_age(), omop_sex())) {
+    recipe <- omop_recipe(variables = list(value = v),
+      outputs = omop_output("baseline", type = "baseline", grain = "person"))
+    defaults <- recipe_explain(recipe)$defaults
+    banded <- isTRUE(v$derived$bands) || identical(v$format, "age")
+    expect_identical("age_group_default" %in% defaults$code, banded)
+    expect_identical("age_group_default" %in% recipe_lint(recipe)$code, banded)
+    if (identical(v$derived$kind, "age") && !banded)
+      expect_match(defaults$statement[defaults$code == "age_exact"], "exact annual age")
+  }
+  recipe <- omop_recipe(variables = list(age = omop_variable_age(), sex = omop_sex()),
+    outputs = omop_output("baseline", type = "baseline", variables = "sex", grain = "person"))
+  expect_false("age_group_default" %in% recipe_explain(recipe)$defaults$code)
 })

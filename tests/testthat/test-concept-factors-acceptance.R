@@ -103,7 +103,7 @@ test_that("concept factors admit rare levels with identical translated and ID-la
       columns <- book[[1L]]$columns
       expect_identical(columns$r_type[columns$name == "cause"], "factor")
     }
-    expect_match(paste(recipe_explain(recipe)$text, collapse = "\n"), "factor")
+    expect_match(paste(recipe_explain(recipe, detail = "summary")$text, collapse = "\n"), "factor")
     expect_output(print(recipe), "factor")
   }
 })

@@ -172,7 +172,7 @@ test_that("A-24 permitted shapes select the same payload at every recipe entry p
     recipe_validate(r, conns = list(site = "site"))
     recipe_preview(r, conns = list(site = "site"))
     recipe_execute(r, conns = list(site = "site"))
-    ex <- recipe_explain(r, conns = list(site = "site"))
+    ex <- recipe_explain(r, detail = "summary", conns = list(site = "site"))
     expect_identical(ex$selected, if (is.null(grain)) "v2" else "v1")
     expect_identical(ex$payload, expected)
     expect_identical(sent$validate, expected)
@@ -198,7 +198,7 @@ test_that("A-24 does not admit unsupported output-level temporal spellings", {
     expect_error(dsOMOPClient:::.recipe_plan_auto(r), diagnostic, info = name)
     expect_error(recipe_validate(r), diagnostic, info = name)
     expect_error(recipe_preview(r), diagnostic, info = name)
-    expect_error(recipe_explain(r), diagnostic, info = name)
+    expect_error(recipe_explain(r, detail = "summary"), diagnostic, info = name)
     expect_error(recipe_execute(r), diagnostic, info = name)
   }
 })
