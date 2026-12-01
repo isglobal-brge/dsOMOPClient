@@ -5,6 +5,14 @@
 #' @return An ordered named list of codebook-1 records, with a columns data frame.
 #' @details This is a pure client operation. Prospective records explicitly mark
 #' unresolved schemas; published records use only admitted release metadata.
+#' Each column's \code{interoperability} record describes its concept namespace,
+#' role, declared index-relative windows, CDM versions and producing methods.
+#' Input concept selection is separate from the output value's namespace.
+#' Vocabulary IDs stay unresolved without a declaration; a standard CDM role
+#' does not certify the contents of a site's vocabulary. Unversioned primitives
+#' report the recipe semantic version and cached server package versions.
+#' Published CDM versions are copied from connection metadata already held by
+#' the client; prospective or older receipts explicitly remain unresolved.
 #' @export
 recipe_codebook <- function(x,output=NULL,component=NULL) {
   receipt<-attr(x,"omop_codebook")
@@ -34,6 +42,9 @@ recipe_codebook <- function(x,output=NULL,component=NULL) {
       }
       category[[field]] %||% r[[field]]
     }))
+    columns$interoperability <- I(lapply(rows, .codebookInterop, plan = plan,
+      output = pair[1L], component = pair[2L], formulas = formulas,
+      versions = receipt$versions %||% list()))
     result[[key]]<-list(schema_version="codebook-1",plan_digest=digest,output=pair[1L],component=pair[2L],status=status,
       formulas=formulas,
       row_grain=entry$row_grain %||% entry$schema$row_grain %||% plan$outputs[[pair[1L]]]$grain %||% "unresolved",row_keys=entry$schema$row_keys,

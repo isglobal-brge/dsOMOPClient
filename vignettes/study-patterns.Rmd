@@ -1,0 +1,159 @@
+---
+title: "Build and save a study workflow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Build and save a study workflow}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(dsOMOPClient)
+```
+
+These workflows create ordinary recipes on your computer. Replace the illustrative
+concept definitions and units with your study protocol. Building, explaining,
+saving and loading a recipe does not run it or retrieve patient rows.
+
+## Baseline and follow-up on the same roster
+
+Select the last measurement before entry and the first measurement in a declared
+follow-up window. The output contains both values, their difference, ratio and
+percentage change. Here the visit is the index and the numeric event has an
+explicit unit policy.
+
+```{r change}
+index <- omop_event("visit_occurrence", 9201L)
+measure <- omop_event("measurement", 3025315L, unit = omop_unit(9529L))
+change <- recipe_study_change(index, measure,
+  baseline = omop_window(-90L, -1L), followup = omop_window(30L, 90L))
+recipe_explain(change)
+```
+
+For baseline 10 and follow-up 15, the outputs are difference 5, ratio 1.5 and
+percentage change 50. Baseline zero keeps a defined difference but makes the
+ratio and percentage change missing. A missing selected measurement remains
+missing; the workflow does not silently choose another observation. Negative
+denominators are allowed. The windows are inclusive, and do not require complete
+observation of every day. Add a population observation rule if your protocol
+requires it. `select = "all"` retains separate index episodes.
+
+```{r declarations}
+book <- recipe_codebook(change)
+columns <- book[[1L]]$columns
+columns[, c("stable_key", "r_type", "unit")]
+columns$interoperability[[match("difference", columns$stable_key)]]$time_window
+```
+
+Every column has one interoperability declaration. It describes selection and
+production, not observed dates, occurrence or site support. An unconnected recipe
+cannot claim a site's CDM version. After execution, the codebook uses the already
+admitted schema and cached connection versions, without another server call.
+
+## Cohort comparison and survival
+
+The library's names describe the output and study pattern. Inspect
+`recipe_library_describe(id)` before choosing one. This active-comparator workflow
+uses the library's new-user and baseline/survival definitions on a common roster.
+The example drug and outcome IDs below are placeholders, not clinical definitions.
+
+```{r comparator}
+outcome <- omop_event("condition_occurrence", 990005L)
+comparison <- recipe_library_instantiate("cohort.active_comparator",
+  drug_a = 990006L, drug_b = 990007L, outcome = outcome)
+survival <- recipe_library_instantiate("survival.first_event",
+  index = index, outcome = outcome, horizon = 365L)
+invisible(recipe_to_plan(comparison, version = 2L))
+```
+
+Use `survival.competing_risk` for declared competing outcomes and
+`survival.recurrent_events` for repeated events. These create analysis tables;
+the eventual model has its own disclosure rules. A chosen cohort definition does
+not establish exchangeability or a causal treatment effect.
+
+## Adherence and longitudinal measurements
+
+```{r longitudinal}
+adherence <- recipe_library_instantiate("drug.adherence_components",
+  index = index, drug = 990006L, horizon = 365L)
+panel_measure <- omop_event("measurement", 3025315L,
+  unit = omop_unit(9529L), name = "measure")
+panel <- recipe_library_instantiate("panel.measurements",
+  index = index, measure = panel_measure, bin_days = 30L,
+  horizon = 365L, lookback = 90L, expire = 30L)
+events <- recipe_library_instantiate("longitudinal.event_log",
+  index = index, source_a = measure, source_b = outcome)
+```
+
+The adherence template supplies covered-day and denominator components; consult
+its documented observation and overlap policies before defining a ratio. Panel
+carry-forward has explicit lookback and expiry limits. `panel.incidence` and
+`panel.sccs` provide other existing period-table patterns. Repeated records do not
+increase distinct-person support at release.
+
+## Add a derived variable
+
+Use a pinned formula when its definition fits the protocol, and explicit units
+and selection windows for its inputs. This example expresses a selected weight
+and height in the coordinates the BMI formula requires.
+
+```{r derived}
+selected <- function(event) omop_variable(event = event,
+  reducer = omop_reduce("last_value", window = omop_window(-90L, -1L),
+    missing = "keep"))
+weight <- omop_number(selected(measure),
+  omop_number_spec(unit = omop_number_unit("unit:9529", "coordinate:kg", 1)))
+height <- omop_number(selected(omop_event("measurement", 3036277L,
+  unit = omop_unit(8582L))),
+  omop_number_spec(unit = omop_number_unit("unit:8582", "coordinate:metres", 0.01)))
+clinical <- omop_recipe(variables = list(bmi = omop_formula_bmi(weight, height)),
+  populations = list(omop_population("study", index = omop_index(index))),
+  outputs = list(omop_output("clinical", rows = "study", columns = "bmi")))
+```
+
+Separate last measurements need not be contemporaneous. Add an appropriate
+alignment rule if the study requires it. Formula definitions and expanded inputs
+remain in the recipe and codebook. Score workflows are discoverable with
+`recipe_library_list(category = "comorbidity")`.
+
+## Save the study and choose a release route
+
+```{r bundle}
+template <- recipe_library_instantiate("demographics.baseline")
+template <- recipe_remove_variable(template, "ethnicity")
+study <- recipe_study_bundle(
+  recipes = list(change = change, comparison = comparison, survival = survival,
+    adherence = adherence, panel = panel, events = events, clinical = clinical),
+  templates = list(custom_baseline = template),
+  parameters = list(followup_days = c(30L, 90L)), name = "Example study")
+path <- tempfile(fileext = ".json")
+recipe_study_save(study, path)
+restored <- recipe_study_load(path)
+restored
+unlink(path)
+ds.omop.routes("longitudinal")
+```
+
+The bundle preserves customised definitions and unbound parameters, checks
+artifact and bound-plan digests, and checks installed client and library
+versions. An integrity mismatch stops loading. `version_check = "warn"` allows
+inspection across version mismatches but still checks digests. Checksums do not
+authenticate the file's author. Only explicitly supplied public study material
+belongs in the bundle.
+
+With a connected study, the following commands publish the private table and
+inspect its codebook. They do not retrieve the patient rows to your computer.
+
+```{r execute, eval=FALSE}
+result <- recipe_execute(restored$recipes$change, out = c(change = "StudyChange"),
+  datasources = conns)
+recipe_codebook(result)
+# Metadata-only conditional guidance for a particular registered analysis:
+ds.omop.routes(analysis = "achilles.401", datasources = conns)
+```
+
+`ds.omop.routes()` answers from the package registries. A successful table release
+does not guarantee that its counts, distributions or models can be released.
+The analysis endpoint's gates and the actual result's protection label remain
+authoritative.

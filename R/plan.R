@@ -2270,7 +2270,8 @@ ds.omop.plan.execute <- function(plan, out = NULL,
     answer<-if (standard) out else inventories
     codebooks<-lapply(presentation,function(x)attr(x,"codebook"))
     codebooks<-Filter(Negate(is.null),codebooks)
-    if(length(codebooks))attr(answer,"omop_codebook")<-list(plan=plan,components=codebooks,formulas=formula_provenance)
+    if(length(codebooks))attr(answer,"omop_codebook")<-list(plan=plan,components=codebooks,formulas=formula_provenance,
+      versions=.codebookVersions(session,names(conns)))
     answer
   }, error = function(e) {
     cleanup <- tryCatch({
