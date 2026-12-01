@@ -1,4 +1,4 @@
-# Four immutable client expansions. There is no formula opcode or R evaluator.
+# Immutable client expansions. There is no formula opcode or R evaluator.
 .formulaReject <- function(reason,path,remedy) {
   stop(structure(list(message=paste0(reason,": ",path,"; ",remedy),call=NULL,
     code="validation_error",reason=reason,path=path),class=c("omop_formula_error","error","condition")))
@@ -26,7 +26,7 @@
     .formulaReject("formula_unit_mismatch",path,"declare the documented canonical unit or an explicit numeric conversion before this formula.")
   unit
 }
-.formulaDefinitions <- function()list(
+.formulaDefinitions <- function()c(list(
   bmi=list(id="dsomop.formula.bmi",version="1.0.0",equation="weight/(height*height)",
     input_units=list(weight="coordinate:kg",height="coordinate:metres"),unit="coordinate:kg_per_m2",
     eligibility="positive finite weight and height",meaning="body mass index"),
@@ -43,7 +43,7 @@
     eligibility="age >=18 completed calendar years at creatinine measurement; positive finite standardized creatinine; exactly one explicitly mapped sex branch",
     assay="IDMS standardized creatinine; public protocol assumption, not inferred from values",
     source="https://www.kidney.org/professionals/ckd-epi-creatinine-equation-2021",
-    equation_version="CKD-EPI 2021 creatinine; race-free"))
+    equation_version="CKD-EPI 2021 creatinine; race-free")), .clinicalFormulaDefinitions())
 .formulaStamp <- function(variable,id,details=list()) {
   definition<-.formulaDefinitions()[[id]]
   definition$sha256<-paste(openssl::sha256(charToRaw(.numberJson(definition))))
@@ -174,7 +174,17 @@ omop_formula_egfr_ckdepi2021 <- function(creatinine,age,sex,sex_map,version="1.0
 
 .formulaExpansionHash <- function(variable) {
   attr(variable,"omop_formula")<-NULL;variable$name<-NULL
-  paste(openssl::sha256(charToRaw(.numberJson(.v2_plain_value(variable)))))
+  # Public numeric bin tails use the same explicit tokens as the numeric wire.
+  # Keep finite values unchanged so existing immutable expansion hashes survive.
+  finite<-function(x) {
+    if(is.list(x))return(lapply(x,finite))
+    if(is.numeric(x)&&any(is.infinite(x))) {
+      if(length(x)>1L)return(lapply(as.list(x),finite))
+      return(if(x<0)"-Inf" else "Inf")
+    }
+    x
+  }
+  paste(openssl::sha256(charToRaw(.numberJson(finite(.v2_plain_value(variable))))))
 }
 .formulaProvenance <- function(variable) {
   p<-attr(variable,"omop_formula")

@@ -239,10 +239,10 @@ omop_number_derive <- function(inputs,exprs,unit,result=NULL,reducer=NULL,number
 .numberWireDerived <- function(ctx,d,context) {
   d<-.numberBindParams(d,context)
   out<-d[!vapply(d,is.null,logical(1))]
-  if(identical(d$kind,"number_daily"))out$input<-.v2w_variable(ctx,d$input,paste0(context,"_daily"))
+  if(d$kind %in% c("number_daily","number_aki"))out$input<-.v2w_variable(ctx,d$input,paste0(context,"_daily"))
   if(!is.null(d$source))out$source<-.v2c_source(ctx,d$source,context)
   if(!is.null(d$window))out$window<-.v2w_window(ctx,d$window,context)
-  if(!is.null(d$reference))out$reference<-if(identical(d$reference,"first"))list(kind="first_observation") else .dateWireSource(ctx,d$reference,context)
+  if(!is.null(d$reference)&&!identical(d$kind,"number_growth"))out$reference<-if(identical(d$reference,"first"))list(kind="first_observation") else .dateWireSource(ctx,d$reference,context)
   if(!is.null(d$inputs))out$inputs<-unname(lapply(names(d$inputs),function(n)list(alias=n,variable=.v2w_variable(ctx,d$inputs[[n]]$variable,paste0(context,"_",n)),stage=d$inputs[[n]]$stage)))
   if(!is.null(d$reducer))out$reducer<-.v2w_reducer(ctx,d$reducer,context)
   out

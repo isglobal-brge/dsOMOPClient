@@ -1593,7 +1593,7 @@ print.omop_reducer <- function(x, ...) {
 #' bounds starting at 0). Exact age and exact birth components are ordinary
 #' quasi-identifier columns on assign paths (released only through the final
 #' minimum-persons rule). \code{omop_score()} computes a comorbidity score
-#' (charlson, chads2, chadsvasc, dcsi, hfrs) over conditions on or before the
+#' (charlson, chads2, chadsvasc, dcsi, hfrs, elixhauser) over conditions on or before the
 #' reference date (the index when \code{NULL}).
 #'
 #' @param reference \code{"index"} or \code{"today"} (today's date is
@@ -1730,11 +1730,19 @@ omop_observed_days <- function(window) {
 }
 
 #' @rdname omop_age
+#' @param components For type=has_bled, a named list of nine binary numeric
+#'   declarations; see \code{\link{omop_has_bled}}.
+#' @seealso \code{\link{omop_has_bled}} for HAS-BLED and Elixhauser definitions.
 #' @export
-omop_score <- function(type, reference_date = NULL) {
+omop_score <- function(type, reference_date = NULL, components = NULL) {
   if (missing(type)) stop("omop_score(): type is required.", call. = FALSE)
-  type <- .v2_choice(type, c("charlson", "chads2", "chadsvasc", "dcsi", "hfrs"),
+  type <- .v2_choice(type, c("charlson", "chads2", "chadsvasc", "dcsi", "hfrs", "elixhauser", "has_bled"),
                      "omop_score(): type")
+  if (type == "has_bled") {
+    if (!is.null(reference_date)) stop("HAS-BLED uses the component anchors; omit reference_date.", call. = FALSE)
+    return(omop_has_bled(components))
+  }
+  if (!is.null(components)) stop("components is only used for HAS-BLED.", call. = FALSE)
   .v2_variable("derived", derived = list(kind = type,
                reference_date = .v2_date(reference_date, "omop_score(): reference_date")))
 }

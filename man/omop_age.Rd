@@ -47,7 +47,7 @@ omop_followup(reference_date)
 
 omop_observed_days(window)
 
-omop_score(type, reference_date = NULL)
+omop_score(type, reference_date = NULL, components = NULL)
 
 omop_population_column(
   name = c("index_source", "set_id", "is_case", "sampling_weight")
@@ -75,6 +75,9 @@ recorded at construction so executions stay reproducible).}
 
 \item{type}{Score type.}
 
+\item{components}{For type=has_bled, a named list of nine binary numeric
+declarations; see \code{\link{omop_has_bled}}.}
+
 \item{name}{Population column: \code{"index_source"}, \code{"set_id"},
 \code{"is_case"} or \code{"sampling_weight"}.}
 }
@@ -94,10 +97,13 @@ default grid or on \code{age_breaks} (any strictly increasing integer lower
 bounds starting at 0). Exact age and exact birth components are ordinary
 quasi-identifier columns on assign paths (released only through the final
 minimum-persons rule). \code{omop_score()} computes a comorbidity score
-(charlson, chads2, chadsvasc, dcsi, hfrs) over conditions on or before the
+(charlson, chads2, chadsvasc, dcsi, hfrs, elixhauser) over conditions on or before the
 reference date (the index when \code{NULL}).
 }
 \examples{
 omop_age(); omop_age(bands = TRUE, age_breaks = c(0, 18, 65))
 omop_score("charlson"); omop_observed_days(omop_window(-365, 0))
+}
+\seealso{
+\code{\link{omop_has_bled}} for HAS-BLED and Elixhauser definitions.
 }
