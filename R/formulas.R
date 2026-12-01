@@ -174,7 +174,17 @@ omop_formula_egfr_ckdepi2021 <- function(creatinine,age,sex,sex_map,version="1.0
 
 .formulaExpansionHash <- function(variable) {
   attr(variable,"omop_formula")<-NULL;variable$name<-NULL
-  paste(openssl::sha256(charToRaw(.numberJson(.v2_plain_value(variable)))))
+  # Public numeric bin tails use the same explicit tokens as the numeric wire.
+  # Keep finite values unchanged so existing immutable expansion hashes survive.
+  finite<-function(x) {
+    if(is.list(x))return(lapply(x,finite))
+    if(is.numeric(x)&&any(is.infinite(x))) {
+      if(length(x)>1L)return(lapply(as.list(x),finite))
+      return(if(x<0)"-Inf" else "Inf")
+    }
+    x
+  }
+  paste(openssl::sha256(charToRaw(.numberJson(finite(.v2_plain_value(variable))))))
 }
 .formulaProvenance <- function(variable) {
   p<-attr(variable,"omop_formula")

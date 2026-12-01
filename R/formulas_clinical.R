@@ -130,17 +130,30 @@
 #' qtc <- omop_formula_qtc(lab(4L, "coordinate:milliseconds"),
 #'   lab(5L, "coordinate:seconds"), method = "bazett")
 #' # QT=400 ms, RR=0.64 s -> Bazett QTc=500 ms.
+#' qtc_f <- omop_formula_qtc(lab(4L, "coordinate:milliseconds"),
+#'   lab(5L, "coordinate:seconds"), method = "fridericia")
+#' # The same intervals give Fridericia QTc=464.158883 ms.
 #' bsa <- omop_formula_bsa(lab(6L, "coordinate:kg"),
 #'   lab(7L, "coordinate:cm"), method = "mosteller")
 #' # Weight=80 kg, height=180 cm -> Mosteller BSA=2 m2.
+#' bsa_d <- omop_formula_bsa(lab(6L, "coordinate:kg"),
+#'   lab(7L, "coordinate:cm"), method = "dubois")
+#' # The same height/weight give DuBois BSA=1.996421 m2.
 #' corrected <- omop_formula_corrected_calcium(lab(8L, "coordinate:mg_dl"),
 #'   lab(9L, "coordinate:g_dl"))
 #' # Calcium=7.7 mg/dL, albumin=1.9 g/dL -> 9.38 mg/dL.
 #' gap <- omop_formula_anion_gap(lab(10L, "coordinate:mmol_l"),
 #'   lab(11L, "coordinate:mmol_l"), lab(12L, "coordinate:mmol_l"))
 #' # Sodium=140, chloride=104, bicarbonate=24 -> gap=12 mmol/L.
+#' gap_k <- omop_formula_anion_gap(lab(10L, "coordinate:mmol_l"),
+#'   lab(11L, "coordinate:mmol_l"), lab(12L, "coordinate:mmol_l"),
+#'   potassium = lab(15L, "coordinate:mmol_l"))
+#' # With potassium=4 mmol/L the gap is 16 mmol/L.
 #' glycaemia <- omop_formula_hba1c_category(lab(13L, "coordinate:hba1c_percent"))
 #' # HbA1c=5.7 -> prediabetes_range; 6.5 -> diabetes_range.
+#' glycaemia_ifcc <- omop_formula_hba1c_category(
+#'   lab(13L, "coordinate:hba1c_mmol_mol"))
+#' # IFCC HbA1c=39 -> prediabetes_range; 48 -> diabetes_range.
 #' hb <- lab(14L, "coordinate:g_l")
 #' age <- omop_age_at(omop_anchor(hb$event, which = "first", scope = "episode"),
 #'   unit = "months")
