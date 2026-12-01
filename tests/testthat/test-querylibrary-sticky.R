@@ -28,8 +28,8 @@ test_that("local QueryLibrary sticky catalog is complete and fail-closed", {
   expect_identical(cs01$disclosure_class, "structural_metadata")
   expect_true(cs01$potentially_disclosive)
   expect_false(all$potentially_disclosive[all$upstream_id == "G15"])
-  expect_equal(sum(!is.na(executable$automatic_equivalent)), 120L)
-  expect_equal(sum(!is.na(all$automatic_equivalent)), 174L)
+  expect_equal(sum(!is.na(executable$automatic_equivalent)), 143L)
+  expect_equal(sum(!is.na(all$automatic_equivalent)), 197L)
   for (id in c("CO25", "DEX28", "DEX06", "PE07", "OP10", "DRC07", "DEX22", "DEX40", "DER07", "CE06")) {
     expect_identical(all$automatic_equivalent[all$upstream_id == id],
                      paste0("dsomop:querylibrary.", id))
