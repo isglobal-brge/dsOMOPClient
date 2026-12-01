@@ -2,11 +2,11 @@ test_that("local QueryLibrary sticky catalog is complete and fail-closed", {
   executable <- omop_querylibrary_sticky_catalog()
   all <- omop_querylibrary_sticky_catalog(include_unavailable = TRUE)
 
-  expect_equal(nrow(executable), 129L)
+  expect_equal(nrow(executable), 143L)
   expect_equal(nrow(all), 201L)
   expect_equal(sum(all$status == "metadata_reference"), 54L)
   expect_equal(sum(all$status == "held_back"), 0L)
-  expect_equal(sum(all$status == "blocked"), 18L)
+  expect_equal(sum(all$status == "blocked"), 4L)
   expect_identical(anyDuplicated(all$upstream_id), 0L)
   expect_setequal(
     unique(executable$statistic),
@@ -91,7 +91,7 @@ test_that("each mapped primitive builds a canonical privacy specification", {
   expect_identical(rate$privacy$denominator, "all_persons")
 })
 
-test_that("all 129 catalog mappings compile through bounded primitives", {
+test_that("all 143 catalog mappings compile through bounded primitives", {
   catalog <- omop_querylibrary_sticky_catalog()
   for (i in seq_len(nrow(catalog))) {
     entry <- catalog[i, , drop = FALSE]
@@ -100,12 +100,12 @@ test_that("all 129 catalog mappings compile through bounded primitives", {
       count = list(),
       bounded_record_count = list(max_contributions = 2L),
       categorical_histogram = list(
-        variable = "category", levels = c("a", "b"),
+        variable = "category", levels = if (entry$upstream_id == "PE08") c("000", "001", "Unknown") else c("a", "b"),
         max_contributions = 1L,
         order_by = if (entry$order_by_required) "event_date" else NULL
       ),
       numeric_histogram = list(
-        variable = "value", breaks = c(0, 1, 2),
+        variable = "value", breaks = if (entry$upstream_id == "PE08") seq(0, 1000, 100) else c(0, 1, 2),
         max_contributions = if (entry$record_cap_required) 2L else NULL,
         order_by = if (entry$order_by_required) "event_date" else NULL
       ),
@@ -144,8 +144,8 @@ test_that("bounded mappings require explicit caps and blocked shapes fail", {
     omop_querylibrary_sticky("CO10"),
     "max_contributions is required"
   )
-  expect_error(omop_querylibrary_sticky("PE08"), "blocked")
-  expect_error(omop_querylibrary_sticky("CO20"), "blocked")
+  expect_error(omop_querylibrary_sticky("PE08"), "variable")
+  expect_error(omop_querylibrary_sticky("CO20"), "order_by is required")
   expect_error(omop_querylibrary_sticky("DER02"), "blocked")
   expect_error(omop_querylibrary_sticky("C01"), "metadata/reference")
   expect_error(omop_querylibrary_sticky("CS01"), "metadata/reference")

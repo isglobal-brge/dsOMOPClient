@@ -137,6 +137,31 @@
       reducer = "distinct",
       contribution_mode = "at_most_k_distinct_categories_per_person",
       record_cap_required = TRUE, ids = "DEX06"
+    ),
+    list(
+      family = "fixed_public_source_histogram",
+      statistic = "categorical_histogram", reducer = "records",
+      contribution_mode = "at_most_k_ordered_records_per_person",
+      record_cap_required = TRUE, order_by_required = TRUE,
+      redesign_scope = "public_domain_aggregate",
+      ids = c("CO20", "DEX17", "DEX38", "PP02")
+    ),
+    list(
+      family = "coarse_public_geography_histogram",
+      statistic = "numeric_histogram", reducer = "mean",
+      contribution_mode = "one_binned_reduced_value_per_person",
+      redesign_scope = "coarse_public_geography", ids = "PE08"
+    ),
+    list(
+      family = "private_rows_person_count", statistic = "count", reducer = "any",
+      contribution_mode = "one_boolean_per_person",
+      redesign_scope = "aggregate_of_private_rows", ids = c("COC07", "COC08")
+    ),
+    list(
+      family = "private_rows_numeric_histogram", statistic = "numeric_histogram",
+      reducer = "mean", contribution_mode = "one_binned_reduced_value_per_person",
+      redesign_scope = "aggregate_of_private_rows",
+      ids = c("CO16", "DER14", "DER16", "DEX30", "DEX32", "DEX43", "OP09")
     )
   )
 }
@@ -146,24 +171,10 @@
     metadata_reference = .querylibrary_sticky_metadata(),
     held_back = stats::setNames(character(0), character(0)),
     blocked = c(
-      CO20 = "uncontrolled source or free-text labels",
-      DEX17 = "uncontrolled source or free-text labels",
-      DEX38 = "uncontrolled source or free-text labels",
-      PP02 = "uncontrolled source or free-text labels",
-      PE08 = "exact ZIP geography",
-      CO06 = "single-patient result",
-      CO16 = "patient or event rows",
-      COC07 = "patient or event rows",
-      COC08 = "patient or event rows",
-      DER01 = "patient or event rows",
-      DER02 = "single-event result",
-      DER04 = "single-patient result",
-      DER14 = "patient or event rows",
-      DER16 = "patient or event rows",
-      DEX30 = "patient or event rows",
-      DEX32 = "patient or event rows",
-      DEX43 = "patient or event rows",
-      OP09 = "patient or event rows"
+      CO06 = "single-patient result; retain privately through a typed recipe",
+      DER01 = "single-era event rows; retain privately through a typed recipe",
+      DER02 = "single-event result; retain privately through a typed recipe",
+      DER04 = "single-patient result; retain privately through a typed recipe"
     )
   )
 }
@@ -201,6 +212,7 @@
       contribution_mode = group$contribution_mode,
       record_cap_required = identical(group$record_cap_required, TRUE),
       order_by_required = identical(group$order_by_required, TRUE),
+      redesign_scope = group$redesign_scope %||% "bounded_aggregate",
       reason = NA_character_,
       literal_upstream_sql_authorized = FALSE,
       source_commit = .QUERYLIBRARY_STICKY_COMMIT,
@@ -220,6 +232,7 @@
         family = NA_character_, statistic = NA_character_,
         reducer = NA_character_, contribution_mode = NA_character_,
         record_cap_required = FALSE, order_by_required = FALSE,
+        redesign_scope = if (identical(status, "blocked")) "private_assignment" else "public_reference",
         reason = unname(values), literal_upstream_sql_authorized = FALSE,
         source_commit = .QUERYLIBRARY_STICKY_COMMIT,
         stringsAsFactors = FALSE
@@ -233,6 +246,22 @@
   )
   automatic <- .querylibrary_sticky_automatic()
   result$automatic_equivalent <- unname(automatic[result$upstream_id])
+  result$disclosure_class <- ifelse(
+    result$status == "metadata_reference", "reference_metadata",
+    ifelse(result$status == "blocked", "private_person_or_event_rows",
+           "patient_aggregate"))
+  result$protection_route <- ifelse(
+    result$status == "metadata_reference", "reviewed_reference_catalogue",
+    ifelse(result$status == "blocked", "private_typed_recipe_assignment",
+           "bounded_sticky_primitive"))
+  result$output_semantics <- ifelse(
+    result$redesign_scope == "aggregate_of_private_rows",
+    "Bounded aggregate of privately prepared rows; original rows are not released.",
+    ifelse(result$redesign_scope == "public_domain_aggregate",
+      "Only declared public labels and protected bounded record counts are returned.",
+      ifelse(result$redesign_scope == "coarse_public_geography",
+        "Protected numeric ZIP-prefix bands of width 100; original ZIPs are not released.",
+        "A declared primitive redesign; the upstream SQL and output schema are not executed.")))
   result <- result[order(result$upstream_id, method = "radix"), , drop = FALSE]
   rownames(result) <- NULL
   result
@@ -247,7 +276,7 @@
 #' \code{\link{ds.omop.plan}} with \code{\link{ds.omop.dp.prepare}} (or
 #' automatically by \code{\link{ds.omop.querylibrary.sticky.release}}).
 #' With \code{include_unavailable = TRUE}, the returned 201-ID partition also
-#' records vocabulary/reference questions and blocked result shapes. Those rows
+#' records vocabulary/reference questions and private single-person result shapes. Those rows
 #' are not sticky-DP mappings and never authorize literal upstream SQL.
 #'
 #' The catalog is not an arbitrary SQL or join gateway. It exposes no analyst
@@ -260,7 +289,7 @@
 #' @return A data frame with mapping status, primitive family, statistic,
 #'   reducer, contribution contract, pinned source commit and
 #'   \code{automatic_equivalent}: the dsOMOP analysis-catalog entry (server
-#'   2.9.0 or later) that answers the question with no preparation, or
+#'   2.9.0 or later) that supplies a protected variant with no preparation, or
 #'   \code{NA}.
 #' @export
 omop_querylibrary_sticky_catalog <- function(include_unavailable = FALSE) {
@@ -296,7 +325,7 @@ omop_querylibrary_sticky_catalog <- function(include_unavailable = FALSE) {
 #' community-tool loader (an assign-mode analysis-catalog entry) also works.
 #' Questions with an \code{automatic_equivalent} in
 #' \code{\link{omop_querylibrary_sticky_catalog}} are answered by the analysis
-#' catalog with no preparation at all. All levels, breaks, bounds, positive
+#' catalog as documented protected variants with no preparation. All levels, breaks, bounds, positive
 #' values, reference dates and record caps are public analysis choices fixed
 #' before data access; the data custodian owns every privacy setting.
 #'
@@ -311,7 +340,8 @@ omop_querylibrary_sticky_catalog <- function(include_unavailable = FALSE) {
 #' @param upstream_id Published QueryLibrary ID in the pinned catalog.
 #' @param variable Value column in the protected prepared table. Not used for a
 #'   distinct-person count.
-#' @param levels Complete fixed public domain for a categorical histogram.
+#' @param levels Public categories selected from a complete domain sealed by
+#'   the producer. Supplying labels does not itself authorize a domain.
 #' @param breaks Fixed public numeric, ISO-date, or UTC-datetime histogram
 #'   breaks.
 #' @param lower,upper Fixed finite bounds for a bounded person mean.
@@ -328,6 +358,17 @@ omop_querylibrary_sticky_catalog <- function(include_unavailable = FALSE) {
 #'   defines the release population and its variables. It must compile to
 #'   exactly one output. \code{\link{ds.omop.querylibrary.sticky.release}}
 #'   prepares the input from it automatically when no \code{x} is given.
+#'
+#' @details Public source-label alternatives require a complete public domain
+#' sealed by the producer; \code{levels} selects a view of that registered
+#' domain. The released labels come only from that domain, never from observed
+#' source values. PE08 bins numeric three-digit ZIP prefixes using fixed
+#' breaks \code{seq(0, 1000, 100)}; prepare the prefix privately. Alternatives
+#' for private person/event rows return a bounded count or histogram, never
+#' those rows. The complete catalogue, including automatic protected variants
+#' and their exact semantics, is available through
+#' \code{ds.omop.analysis.get("dsomop:querylibrary.ID")}.
+#'
 #' @return An \code{omop_querylibrary_sticky} specification. Pass it to
 #'   \code{\link{ds.omop.querylibrary.sticky.release}} after preparing its input.
 #' @export
@@ -378,6 +419,15 @@ omop_querylibrary_sticky <- function(
     }
   }
 
+  # This is a coarse geography alternative, never a release of exact ZIPs.
+  # The private recipe must derive the prefix before preparing the table.
+  if (identical(upstream_id, "PE08")) {
+    if (is.null(breaks)) breaks <- seq(0, 1000, 100)
+    if (!is.numeric(breaks) || !identical(as.numeric(breaks), seq(0, 1000, 100))) {
+      stop("PE08 uses fixed numeric ZIP-prefix breaks seq(0, 1000, 100); ",
+           "prepare a numeric three-digit prefix privately.", call. = FALSE)
+    }
+  }
   statistic <- entry$statistic[[1L]]
   reducer <- entry$reducer[[1L]]
   privacy <- switch(
@@ -550,7 +600,7 @@ print.omop_querylibrary_sticky <- function(x, ...) {
   } else "prepared automatically from the stored recipe", "\n")
   automatic <- .querylibrary_sticky_automatic()[x$upstream_id]
   if (!is.na(automatic)) {
-    cat("  Automatic equivalent: ds.omop.analysis.run(\"", automatic,
+    cat("  Automatic protected variant: ds.omop.analysis.run(\"", automatic,
         "\") (no preparation)\n", sep = "")
   }
   cat("  Upstream SQL authorized: no\n")
@@ -597,6 +647,8 @@ print.omop_querylibrary_sticky <- function(x, ...) {
       !identical(canonical_privacy, redesign$privacy) ||
       !identical(redesign$privacy$statistic, entry$statistic[[1L]]) ||
       !identical(redesign$privacy$reducer, entry$reducer[[1L]]) ||
+      (identical(redesign$upstream_id, "PE08") &&
+       !identical(as.numeric(redesign$privacy$breaks), seq(0, 1000, 100))) ||
       (isTRUE(entry$record_cap_required[[1L]]) &&
        (is.null(redesign$privacy$max_contributions) ||
         redesign$privacy$max_contributions < 1L)) ||
