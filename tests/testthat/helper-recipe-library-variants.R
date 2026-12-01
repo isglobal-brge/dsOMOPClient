@@ -606,3 +606,33 @@
   }
   cat("\nLIBRARY_VARIANT",backend,spec$id,spec$case,"fixture",fixture,"vocabulary",vocabulary,"\n")
 }
+
+
+# Balance the exhaustive matrix without changing a fixture or assertion.
+.library_variant_partition <- function(part, specs = .library_variant_specs()) {
+  stopifnot(length(part) == 1L, part %in% 1:4)
+  specs[(seq_along(specs) - 1L) %% 4L + 1L == part]
+}
+
+.library_variant_test_partition <- function(part) {
+  selected <- Sys.getenv("DSOMOP_LIBRARY_CASES", "")
+  # Existing economical reruns target the original filename with a selector.
+  # Keep those semantics and run each selected case once across test_dir too.
+  specs <- if (nzchar(selected)) {
+    if (part != 1L) return(invisible(NULL))
+    .library_variant_specs()
+  } else .library_variant_partition(part)
+  for (.library_spec in specs) local({
+    spec <- .library_spec
+    if (nzchar(selected) && !grepl(selected, paste(spec$id, spec$case, sep = "/")))
+      return(invisible(NULL))
+    for (.backend in strsplit(Sys.getenv("DSOMOP_LIBRARY_VARIANT_BACKENDS", "sqlite"), ",", fixed = TRUE)[[1]]) local({
+      backend <- .backend
+      test_that(paste(spec$id, spec$case, "boundary artifacts and public execution on", backend), {
+        tryCatch(.library_variant_execute(spec, backend, record = Sys.getenv("DSOMOP_LIBRARY_RECORD_VARIANTS") == "true"),
+          error = function(e) {cat("\nVARIANT_ERROR", spec$id, spec$case, conditionMessage(e), "\n"); stop(e)})
+      })
+    })
+  })
+  invisible(NULL)
+}
