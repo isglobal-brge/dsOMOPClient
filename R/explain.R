@@ -439,8 +439,8 @@ print.omop_recipe_explain <- function(x, ..., detail = NULL) {
   "?"
 }
 
-.explain_column_class <- function(col) {
-  if (.is_blocked_column(col)) return("class 1 (never released)")
+.explain_column_class <- function(col, table = NULL) {
+  if (.is_blocked_column(col, table)) return("class 1 (never released)")
   if (.is_quasi_identifier_column(col)) return("class 2 quasi-identifier (released only through the final minimum-persons rule)")
   "class 3"
 }
@@ -469,7 +469,7 @@ print.omop_recipe_explain <- function(x, ..., detail = NULL) {
   }
   if (!is.null(v$raw)) {
     return(paste0(name, ": ", v$raw$table, ".", v$raw$column, " - ",
-                  .explain_column_class(v$raw$column)))
+                  .explain_column_class(v$raw$column, v$raw$table)))
   }
   if (!is.null(v$population_column)) return(paste0(name, ": population column ", v$population_column$name))
   name

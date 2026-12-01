@@ -1473,33 +1473,34 @@
 # referenced by predicates (no free-text predicates, decision 5).
 .v2_assert_no_class1 <- function(plan) {
   bad <- character(0)
-  check <- function(col, where) {
-    if (is.character(col) && length(col) == 1L && .is_blocked_column(col)) {
+  check <- function(col, where, table = NULL) {
+    if (is.character(col) && length(col) == 1L && .is_blocked_column(col, table)) {
       bad <<- c(bad, paste0(col, " (", where, ")"))
     }
   }
-  pred_vars <- function(node, where) {
+  pred_vars <- function(node, where, table = NULL) {
     if (!is.list(node)) return(invisible())
-    if (!is.null(node$var)) check(node$var, where)
-    for (k in intersect(names(node), c("and", "or"))) for (ch in node[[k]]) pred_vars(ch, where)
-    if (!is.null(node$not)) pred_vars(node$not, where)
+    if (!is.null(node$var)) check(node$var, where, table)
+    for (k in intersect(names(node), c("and", "or"))) for (ch in node[[k]]) pred_vars(ch, where, table)
+    if (!is.null(node$not)) pred_vars(node$not, where, table)
   }
   for (nm in names(plan$events)) {
     ev <- plan$events[[nm]]
-    check(ev$value$column, paste0("event '", nm, "' value"))
-    check(ev$concept_col, paste0("event '", nm, "' concept_col"))
+    check(ev$value$column, paste0("event '", nm, "' value"), ev$table)
+    check(ev$concept_col, paste0("event '", nm, "' concept_col"), ev$table)
     pred_vars(ev$where %||% ev$episode_members$where %||% ev$cost$where,
-              paste0("event '", nm, "' where"))
+              paste0("event '", nm, "' where"), ev$table)
   }
   for (nm in names(plan$variables)) {
     v <- plan$variables[[nm]]
-    check(v$raw$column, paste0("variable '", nm, "'"))
-    check(v$reducer$value, paste0("variable '", nm, "' reducer value"))
-    pred_vars(v$reducer$predicate, paste0("variable '", nm, "' predicate"))
+    table <- v$raw$table %||% plan$events[[v$source$event %||% ""]]$table
+    check(v$raw$column, paste0("variable '", nm, "'"), table)
+    check(v$reducer$value, paste0("variable '", nm, "' reducer value"), table)
+    pred_vars(v$reducer$predicate, paste0("variable '", nm, "' predicate"), table)
   }
   for (id in names(plan$populations)) {
     .v2_walk(plan$populations[[id]]$where, function(node) {
-      if (is.list(node) && !is.null(node$person)) pred_vars(node$person, paste0("population '", id, "'"))
+      if (is.list(node) && !is.null(node$person)) pred_vars(node$person, paste0("population '", id, "'"), "person")
     })
   }
   if (length(bad)) {

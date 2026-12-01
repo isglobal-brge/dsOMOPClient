@@ -21,9 +21,20 @@ test_that("client and server agree on reviewed Visit and source concept names", 
   skip_if_not_installed("dsOMOP")
   columns <- c(.standardVisitConceptColumns(), "visit_source_concept_id",
     "unit_source_concept_id", "local_source_concept_id", "admitting_source_value")
-  expect_identical(vapply(columns, .is_blocked_column, TRUE),
-                   vapply(columns, dsOMOP:::.assignmentBlockedColumn, TRUE))
-  expect_false(any(vapply(.standardVisitConceptColumns(), .is_blocked_column, TRUE)))
+  for (table in c("visit_occurrence", "visit_detail", "observation")) {
+    metadata <- data.frame(column_name = columns, is_blocked = FALSE)
+    attr(metadata, "cdm_table") <- table
+    expect_identical(vapply(columns, .is_blocked_column, TRUE, table = table),
+      vapply(columns, dsOMOP:::.assignmentBlockedColumn, TRUE, col_df = metadata))
+  }
+  expect_false(any(vapply(.standardVisitConceptColumns(), .is_blocked_column, TRUE, table = "visit_occurrence")))
+  expect_true(.is_blocked_column("admitting_source_concept_id", "local_events"))
+  for (table in c("visit_occurrence", "visit_detail")) {
+    event <- omop_event(table)
+    recipe <- omop_recipe(variables = list(admission = omop_variable(event = event,
+      reducer = omop_reduce("first_value", value = "admitting_source_concept_id"))))
+    expect_s3_class(recipe_to_plan(recipe), "omop_plan_v2")
+  }
 })
 
 test_that("cleanup is silent for absent symbols and preserves genuine failures", {

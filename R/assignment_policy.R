@@ -36,9 +36,10 @@
 #' names such as \code{birth_date_source_value} or \code{mrn_birth_date}.
 #' Aggregate admission is a separate server policy.
 #' @param col Character; a column name (case-insensitive).
+#' @param table Optional source CDM table, for reviewed standard concept fields.
 #' @return Logical scalar.
 #' @keywords internal
-.is_blocked_column <- function(col) {
+.is_blocked_column <- function(col, table = NULL) {
   if (!is.character(col) || length(col) != 1L || is.na(col) ||
       !nzchar(trimws(col))) return(TRUE)
   col <- tolower(trimws(col))
@@ -61,7 +62,7 @@
     "^latitude$", "^longitude$", "^provider_name$", "^npi$", "^dea$",
     "^care_site_name$"
   )
-  .sourceConceptColumn(col) ||
+  .sourceConceptColumn(col, table) ||
     any(vapply(patterns, function(p) grepl(p, col), logical(1)))
 }
 

@@ -5135,7 +5135,7 @@ recipe_set_options <- function(recipe,
   for (nm in names(variables %||% list())) {
     v <- variables[[nm]]
     for (col in c(v$value_source, v$column)) {
-      if (.is_blocked_column(col)) {
+      if (.is_blocked_column(col, v$table)) {
         stop("Disclosive: variable '", nm %||% v$name %||% "?",
              "' requests blocked class-1 column '", col,
              "', which the server cannot release.", call. = FALSE)
