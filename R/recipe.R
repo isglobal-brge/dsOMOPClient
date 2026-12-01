@@ -6994,50 +6994,33 @@ recipe_import_yaml <- function(yaml) {
 
 #' Export a recipe population to an OHDSI Circe cohort expression
 #'
-#' Maps the recipe POPULATION / cohort layer to an OHDSI Circe cohort-expression
-#' JSON (the format ATLAS imports/exports). The entry event comes only from an
-#' explicit \code{\link{omop_index_event}}. This is an executable, fail-closed
-#' subset: unsupported semantics raise an error rather than being omitted and
-#' accidentally broadening the cohort.
+#' Exports a population using the Circe cohort-expression JSON format used by
+#' ATLAS. Imported definitions execute through typed language-2 operators and
+#' retain their source JSON and provenance. An unchanged import exports its
+#' complete original expression; edits to supported operators are translated
+#' back to Circe. Unsupported edits raise an error.
 #'
-#' \strong{Supported constructs (recipe <-> Circe):}
-#' \itemize{
-#'   \item \code{omop_index_event} on a condition/drug/measurement/observation/
-#'     procedure/device/visit table -> PrimaryCriteria First/Last. Direct dsOMOP
-#'     plans also support All; Circe All is rejected because Circe subsequently
-#'     applies ERA collapse while dsOMOP preserves individual episodes.
-#'   \item \code{omop_filter_has_concept} -> InclusionRule occurrence criteria;
-#'     it is never implicitly promoted to an entry event.
-#'   \item \code{omop_filter_not_has_concept} -> InclusionRule occurrence
-#'     "exactly 0" criteria.
-#'   \item \code{omop_filter_concept_count} -> InclusionRule occurrence "at
-#'     least N" criteria.
-#'   \item \code{omop_filter_has_measurement} -> Measurement criteria,
-#'     including one-sided numeric bounds (inclusive minimum or exclusive
-#'     maximum). Two-sided half-open ranges and authenticated safe-bin
-#'     contracts cannot be represented equivalently and are rejected.
-#'   \item \code{omop_filter_sex} / \code{omop_filter_age} -> DemographicCriteria
-#'     Gender / Age.
-#'   \item Filter \code{window = list(start, end)} day offsets -> criteria
-#'     \code{StartWindow} (index-relative days).
-#'   \item \code{omop_filter_prior_observation} / \code{omop_filter_followup} ->
-#'     the entry event \code{ObservationWindow} (PriorDays / PostDays).
-#'   \item An explicit OHDSI \code{DateOffset} end strategy (\code{StartDate}
-#'     or \code{EndDate} plus an integer offset) -> \code{EndStrategy}. With no
-#'     strategy, cohort exit defaults to the covering observation-period end.
-#'   \item An \code{omop_filter_group(operator = "OR")} -> a nested Circe
-#'     CriteriaGroup of Type ANY; the population's top-level AND criteria map to
-#'     the cohort's implicit ALL.
-#' }
+#' The bridge covers 16 CDM event types, mixed concept expansion and exclusion
+#' flags, multiple entry events, First/Last/All selection at each stage, nested
+#' ALL/ANY/AT_LEAST/AT_MOST groups, inclusion rules, demographics, observation
+#' requirements, independent start/end windows, occurrence counts, DateOffset
+#' ends, censoring, date adjustments and ERA collapse. Protected typed event
+#' attributes include numeric/date ranges and standard concept selectors.
 #'
-#' \strong{Intentionally unsupported} (rejected, never silently lost):
-#' set-operation populations, \code{cohort_definition_id} references,
-#' fixed-reference ages/windows, \code{age_group},
-#' \code{visit_count}, \code{missing_measurement}, \code{value_bin} /
-#' \code{value_concept} / \code{date_range} (row-level) filters, and the recipe
-#' variable/output layer. Circe end strategies other than DateOffset, censoring
-#' strategies, non-start windows, unsupported occurrence operators, multiple
-#' primary criteria, and nested groups are rejected on import.
+#' Source values and source concept selectors, provider/location linkage,
+#' event-level correlated criteria, CustomEra and LocationRegion are refused
+#' with a construct-specific explanation. Custom drug ends require a blocked
+#' source-concept selector. Arbitrary native recipe estimands (including
+#' person-set operations and coverage-policy overrides) have no exact export.
+#' Use \code{\link{recipe_circe_check}} for field-level diagnostics and
+#' \code{\link{recipe_circe_support}} for the coverage matrix.
+#'
+#' The original legacy export subset remains available for populations built
+#' with \code{\link{omop_index_event}}. Its recurrent episodes lack Circe's
+#' collapse rule, so legacy All export remains refused. Imported expressions
+#' require a server advertising \code{population.circe}; they cannot be
+#' downgraded to language 1 without losing semantics. The variable and output
+#' layers are outside the Circe cohort expression.
 #'
 #' @param recipe An \code{omop_recipe} object.
 #' @param population_id Character; which population to export (default
@@ -7069,6 +7052,18 @@ recipe_export_circe <- function(recipe, population_id = "base", file = NULL) {
   if (is.null(pop))
     stop("Population '", population_id, "' not found in recipe.", call. = FALSE)
 
+  original <- .circeOriginalExport(pop)
+  if (is.null(original)) {
+    native <- .circeNativeCandidate(pop)
+    if (!is.null(native)) original <- .circeNativeExport(native)
+  }
+  if (!is.null(original)) {
+    original$.dsomop <- list(population_id = pop$id, label = pop$label)
+    json <- jsonlite::toJSON(original, auto_unbox = TRUE, null = "null", pretty = TRUE, digits = NA)
+    if (is.null(file)) return(as.character(json))
+    writeLines(as.character(json), file, useBytes = TRUE)
+    return(invisible(file))
+  }
   selected <- recipe
   selected$populations <- list(pop)
   .circe_require_supported(recipe_circe_check(selected, "export"))
@@ -7450,8 +7445,7 @@ recipe_export_circe <- function(recipe, population_id = "base", file = NULL) {
 #' Reverse of \code{\link{recipe_export_circe}}: parses an OHDSI Circe
 #' cohort-expression JSON (as produced by ATLAS or by
 #' \code{recipe_export_circe}) into an \code{omop_population}, reconstructing the
-#' supported constructs (explicit entry event, inclusion-rule occurrence /
-#' presence criteria, demographics, observation windows, OR groups). Unsupported
+#' supported constructs through typed language-2 operators. Unsupported
 #' semantics are rejected rather than warned about and dropped. See
 #' \code{\link{recipe_export_circe}} for the full supported-constructs list.
 #'
@@ -7486,7 +7480,7 @@ recipe_import_circe <- function(file_or_json, id = NULL, label = NULL, origin = 
   pop
 }
 
-.circe_import_unchecked <- function(file_or_json, id = NULL, label = NULL) {
+.circe_import_legacy <- function(file_or_json, id = NULL, label = NULL) {
   expr <- .ohdsi_read_definition(file_or_json)
   concept_sets <- expr$ConceptSets %||% list()
   # Validate ALL definitions, including unreferenced and excluded items, before

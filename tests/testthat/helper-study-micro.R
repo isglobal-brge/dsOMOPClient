@@ -30,7 +30,7 @@
   withr::defer(DSI::datashield.logout(conns), envir = env)
   ds.omop.connect("study", symbol = "study", datasources = conns)
   withr::defer(ds.omop.disconnect("study", conns = conns), envir = env)
-  list(server = server, conns = conns)
+  list(server = server, conns = conns, db = db)
 }
 
 .study_change_example <- function() recipe_study_change(

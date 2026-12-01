@@ -4,7 +4,10 @@
 .studio_import_recipe <- function(text, format = "json") {
   .studio_document(text, format, function(file) {
     switch(format, json = recipe_import_json(file), yaml = recipe_import_yaml(file),
-      circe = recipe_import_circe(file), stop("Unsupported recipe format."))
+      circe = {
+        pop <- recipe_import_circe(file)
+        omop_recipe(populations = pop, outputs = omop_output("cohort", rows = pop$id, format = "membership"))
+      }, stop("Unsupported recipe format."))
   })
 }
 

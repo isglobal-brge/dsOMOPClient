@@ -111,6 +111,8 @@
   if (!is.null(x$options$date_spec) || any(vapply(date_vars, function(v) !is.null(v$date_spec) || (v$derived$kind %||% "") %in% c("calendar_date", "date_part"), logical(1)))) ops <- c(ops, "date.presentation")
   if (any(vapply(date_vars, function(v) (v$derived$kind %||% "") %in% c("time_between", "age_at"), logical(1)))) ops <- c(ops, "date.elapsed")
   add <- function(...) ops <<- c(ops, ...)
+  circe <- function(x) is.list(x) && (!is.null(x$circe) || !is.null(x$circe_group) || !is.null(x$circe_demographic) || !is.null(x$union) || any(vapply(x, circe, logical(1))))
+  if (circe(x)) add("population.circe")
   events <- x$events %||% list()
   if (length(x$concept_sets %||% list()) ||
       any(vapply(events, function(e) !is.null(e$concept_set), logical(1)))) {
@@ -249,6 +251,7 @@
   }
   for (id in names(recipe$populations %||% list())) {
     p <- recipe$populations[[id]]
+    if (!is.null(p$circe_v2)) add(paste0("population '", id, "': Circe compatibility operators"))
     if (!is.null(p[["index"]])) add(paste0("population '", id, "': omop_index()"))
     if (!is.null(p$match)) add(paste0("population '", id, "': omop_match()"))
     if (!is.null(p$coverage)) add(paste0("population '", id, "': omop_coverage()"))

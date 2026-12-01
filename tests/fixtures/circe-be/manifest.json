@@ -1,0 +1,31 @@
+{
+  "repository": "OHDSI/circe-be",
+  "commit": "43c407c9ec514d345c35cb848a0cc16e8dac79e8",
+  "license": "Apache-2.0",
+  "fixtures": [
+    {
+      "file": "simpleInclusionRule.json",
+      "source": "https://github.com/OHDSI/circe-be/blob/43c407c9ec514d345c35cb848a0cc16e8dac79e8/src/test/resources/cohortgeneration/inclusionRules/simpleInclusionRule.json",
+      "sha256": "25ad47d44eb4b6573e57370ca6b133132b3812cbad8d320f23fc445e6d1c8273",
+      "supported": true
+    },
+    {
+      "file": "limitExpression.json",
+      "source": "https://github.com/OHDSI/circe-be/blob/43c407c9ec514d345c35cb848a0cc16e8dac79e8/src/test/resources/cohortgeneration/limits/limitExpression.json",
+      "sha256": "83143231ae03bace3e32076afcd861e1b9f6152a3f40347e7b8374844859bc2e",
+      "supported": true
+    },
+    {
+      "file": "groupExpression.json",
+      "source": "https://github.com/OHDSI/circe-be/blob/43c407c9ec514d345c35cb848a0cc16e8dac79e8/src/test/resources/cohortgeneration/correlatedCriteria/groupExpression.json",
+      "sha256": "3213c99f0feeee51a3e5201c02070923815d8c09e3cc4410ff2e778dd348c67a",
+      "supported": true
+    },
+    {
+      "file": "mixedConceptsetsExpression.json",
+      "source": "https://github.com/OHDSI/circe-be/blob/43c407c9ec514d345c35cb848a0cc16e8dac79e8/src/test/resources/cohortgeneration/mixedConceptsets/mixedConceptsetsExpression.json",
+      "sha256": "afa01a3c1484ab099d202ce6e33d317c1a897c91e724f5fc551edcb128b0cfba",
+      "supported": false
+    }
+  ]
+}
