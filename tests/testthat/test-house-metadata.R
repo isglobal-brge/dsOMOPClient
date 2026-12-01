@@ -59,3 +59,41 @@ test_that("empty disclosure results are never described as malformed locators", 
   expect_match(.pool_top_k(list(a = data.frame()), "n", 5)$warnings, "suppressed")
   expect_match(.pool_result(list(a = "malformed"), "concept_locate")$warnings, "invalid")
 })
+
+test_that("generated release schemas match actual classes in memory and staging", {
+  ctx <- .clf_setup()
+  event <- omop_event("observation", 45000120L, name = "observations")
+  count <- omop_variable(event = event, reducer = omop_reduce("count"))
+  recipe <- omop_recipe(events = list(event),
+    populations = omop_population("p", index = omop_index(event)),
+    variables = list(day = omop_date("index"),
+      bins = omop_number_bins(count, breaks = c(-Inf, 1, 5, Inf))),
+    date_spec = omop_date_spec(precision = "day"),
+    outputs = list(omop_output("wide", format = "wide", rows = "p"),
+      omop_output("long", format = "long", rows = "p", sources = list(event)),
+      omop_output("sparse", format = "sparse", rows = "p", columns = character(),
+        options = list(sources = list(event), analyses = "count"))))
+  for (mode in c("memory", "staged")) {
+    out <- setNames(paste0("Typed_", mode, "_", names(recipe$outputs)), names(recipe$outputs))
+    result <- recipe_execute(recipe, out = out, output_mode = mode,
+      symbol = "labels", datasources = ctx$conns)
+    books <- recipe_codebook(result)
+    inventory <- .get_session("labels")$last_publication[[1L]]
+    for (key in names(books)) {
+      parts <- strsplit(key, "/", fixed = TRUE)[[1L]]
+      symbols <- inventory[[parts[1L]]]
+      symbol <- if (length(symbols) == 1L) unname(symbols) else unname(symbols[parts[2L]])
+      columns <- books[[key]]$columns
+      for (frame in .clf_frames(ctx, symbol)) {
+        types <- vapply(frame, function(value) {
+          if (is.ordered(value)) "ordered_factor" else if (is.factor(value)) "factor" else
+            if (inherits(value, "Date")) "Date" else if (inherits(value, "integer64")) "integer64" else typeof(value)
+        }, "")
+        expect_identical(setNames(columns$r_type, columns$name), types, info = key)
+        expect_false(any(columns$r_type %in% c("Date", "character") & columns$semantic_type == "numeric"))
+        expect_true(all(columns$semantic_type[columns$r_type == "Date"] == "date"))
+        expect_false(any(vapply(frame[intersect("bins", names(frame))], inherits, TRUE, "dsomop_date_factor")))
+      }
+    }
+  }
+})
