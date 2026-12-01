@@ -155,22 +155,23 @@ ds.omop.treatment_pathways <- function(start_date = NULL, end_date = NULL,
 #' The date window restricts evidence events before inference; an inferred start
 #' can precede \code{start_date}. Inconsistent outcome anchors may become PREG.
 #'
-#' \code{as_cohort = TRUE} creates a temporary cohort whose start/end are the
-#' inferred pregnancy dates, suitable as an index for subsequent recipes.
+#' \code{as_cohort = TRUE} creates a temporary cohort for population scoping.
+#' Use \code{omop_pregnancy_source()} within \code{omop_index()} to index a
+#' recipe directly on inferred pregnancy start/end dates.
 #' Otherwise an assigned table includes episode start/end, outcome and episode
 #' number for covariate use. Date presentation follows the existing assignment
 #' policy (default removal; use \code{date_handling = "relative"} for offsets).
-#' Dates in the temporary cohort remain private and available for indexing.
+#' Absolute dates used for inference and indexing remain private.
 #'
-#' @param as_cohort Create a temporary index cohort instead of assigning covariates.
+#' @param as_cohort Create a temporary population cohort instead of assigning covariates.
 #' @param min_age,max_age Inclusive ages at evidence events.
 #' @param outcome Optional outcome category (LB, SB, SA, AB, ECT, DELIV or PREG);
 #'   \code{"all"} keeps every outcome. Applied after episode inference.
 #' @param ... For covariates, arguments to \code{\link{ds.omop.analysis.run}};
 #'   for a cohort, arguments to \code{\link{ds.omop.cohort.create}}.
 #' @inheritParams ds.omop.dose
-#' @return Assignment result or a temporary cohort handle. No person episodes
-#'   are returned to the analyst.
+#' @return Assignment result or a temporary cohort handle. \code{omop_pregnancy_source()}
+#'   returns a declarative index source. No person episodes are returned to the analyst.
 #' @references \url{https://darwin-eu.github.io/PregnancyIdentifier/articles/hip.html}
 #'   \url{https://github.com/jonessarae/n3c_pregnancy_cohort}
 #' @examples
@@ -179,6 +180,14 @@ ds.omop.treatment_pathways <- function(start_date = NULL, end_date = NULL,
 #' # Use pregnancies as the cohort in subsequent analyses.
 #' ds.omop.polypharmacy(cohort = pregnancies, newobj = "pregnancy_medicines")
 #' ds.omop.pregnancy_episodes(date_handling = "relative", newobj = "pregnancy_covariates")
+#' # A 30-week record on day 210 and live birth on day 280 anchor days 0-280.
+#' recipe <- omop_recipe(
+#'   populations = omop_population("pregnancies", index = omop_index(
+#'     omop_pregnancy_source(outcome = "LB"), select = "all",
+#'     end = omop_end("interval_end"))),
+#'   variables = list(age = omop_age()),
+#'   outputs = omop_output("baseline", rows = "pregnancies", variables = "age"))
+#' recipe_execute(recipe)
 #' }
 #' @export
 ds.omop.pregnancy_episodes <- function(start_date = NULL, end_date = NULL,
@@ -189,6 +198,30 @@ ds.omop.pregnancy_episodes <- function(start_date = NULL, end_date = NULL,
   if (isTRUE(as_cohort)) return(ds.omop.cohort.create(
     list(type = "pregnancy_hip", pregnancy = params), ...))
   ds.omop.analysis.run("dsomop:derived.pregnancy", params = params, ...)
+}
+
+#' @rdname ds.omop.pregnancy_episodes
+#' @export
+omop_pregnancy_source <- function(start_date = NULL, end_date = NULL,
+                                  min_age = 15L, max_age = 55L, outcome = "all") {
+  date <- function(x) {
+    if (is.null(x)) return(NULL)
+    if (!is.character(x) || length(x) != 1L || is.na(x) ||
+        !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", x) ||
+        is.na(as.Date(x, format = "%Y-%m-%d")) ||
+        as.character(as.Date(x, format = "%Y-%m-%d")) != x)
+      stop("Pregnancy source dates must be ISO dates.", call. = FALSE)
+    x
+  }
+  start_date <- date(start_date); end_date <- date(end_date)
+  min_age <- .v2_int(min_age, "min_age", min = 0L, max = 120L)
+  max_age <- .v2_int(max_age, "max_age", min = 0L, max = 120L)
+  if (!is.numeric(min_age) || !is.numeric(max_age) || min_age > max_age ||
+      (!is.null(start_date) && !is.null(end_date) && start_date > end_date))
+    stop("Pregnancy source requires ordered age and date bounds.", call. = FALSE)
+  outcome <- .v2_choice(outcome, c("all", "LB", "SB", "SA", "AB", "ECT", "DELIV", "PREG"), "outcome")
+  list(pregnancy_hip = list(start_date = start_date, end_date = end_date,
+    min_age = min_age, max_age = max_age, outcome = outcome))
 }
 
 #' Release an attrition table for a cohort or recipe
@@ -204,8 +237,9 @@ ds.omop.pregnancy_episodes <- function(start_date = NULL, end_date = NULL,
 #' Every count passes the existing minimum-person and banding rule. Publicly
 #' specified steps that fail the gate remain present with an NA count and
 #' \code{status = "suppressed"}; zero and small steps are indistinguishable.
-#' The returned status applies per site. Pooling preserves missing counts and
-#' does not infer a suppressed value from other rows.
+#' Per-site and pooled displays retain suppressed steps. A pooled count requires
+#' a released count from every site, including with permissive pooling settings;
+#' missing counts are never inferred from other steps.
 #'
 #' @param spec Cohort specification accepted by \code{\link{ds.omop.cohort.create}}.
 #' @param recipe An \code{omop_recipe}.
@@ -223,7 +257,8 @@ ds.omop.pregnancy_episodes <- function(start_date = NULL, end_date = NULL,
 #' ds.omop.cohort.attrition(spec)
 #' # A 20-person initial cohort narrowed to 12 then 2 persons returns banded
 #' # supported counts and a final suppressed row, never the number 2.
-#' recipe_attrition(recipe_library_instantiate("cohort.new_users"), population = "study")
+#' recipe <- recipe_library_instantiate("cohort.new_users", drug = 1124300L)
+#' recipe_attrition(recipe, population = "new_users")
 #' }
 #' @export
 ds.omop.cohort.attrition <- function(spec, ...) {
@@ -237,4 +272,21 @@ recipe_attrition <- function(recipe, population = "study", ...) {
   plan <- recipe_to_plan(recipe)
   ds.omop.analysis.run("dsomop:derived.attrition",
     params = list(attrition_spec = list(kind = "recipe", plan = plan, population = population)), ...)
+}
+
+# Only public step identities and already released counts enter this display.
+# Never sum here: the common pooling contract authorises any combined value.
+.derivedAttritionPooledDisplay <- function(per_site, pooled) {
+  if (!length(per_site)) return(pooled)
+  skeleton <- data.frame(step = per_site[[1L]]$step, inclusion = per_site[[1L]]$inclusion)
+  same_steps <- vapply(per_site, function(x)
+    identical(x$step, skeleton$step) && identical(x$inclusion, skeleton$inclusion), logical(1L))
+  if (!all(same_steps)) stop("Attrition step definitions differ between sites.", call. = FALSE)
+  count <- if (is.null(pooled)) rep(NA_real_, nrow(skeleton)) else
+    pooled$person_count[match(skeleton$step, pooled$step)]
+  complete <- Reduce(`&`, lapply(per_site, function(x) is.finite(x$person_count)))
+  count[!complete] <- NA_real_
+  skeleton$person_count <- count
+  skeleton$status <- ifelse(is.na(count), "suppressed", "released")
+  skeleton
 }

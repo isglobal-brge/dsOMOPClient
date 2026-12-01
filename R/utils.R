@@ -253,7 +253,7 @@
   if (is.integer(x) && length(x) == 1) return(paste0(x, "L"))
   if (is.numeric(x)) return(paste0("c(", paste(x, collapse = ", "), ")"))
   if (is.character(x)) return(paste0('c("', paste(x, collapse = '", "'), '")'))
-  deparse(x, width.cutoff = 500L)
+  paste(deparse(x, width.cutoff = 500L), collapse = "\n")
 }
 
 #' Build an R code string for a function call

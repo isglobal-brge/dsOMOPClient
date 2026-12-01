@@ -953,6 +953,8 @@ ds.omop.analysis.run <- function(name, params = list(), cohort = NULL,
         raw, entry_meta$pooling_contract, policy = pooling_policy,
         harmonization = contract
       )
+      if (identical(entry_meta$name, "dsomop:derived.attrition"))
+        out$result <- .derivedAttritionPooledDisplay(raw, out$result)
       if (!is.null(out$result)) {
         out$warnings <- unique(c(out$warnings,
                                  .analysis_mixed_pool_warnings(raw)))

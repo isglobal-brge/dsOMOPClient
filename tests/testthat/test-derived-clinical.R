@@ -2,6 +2,19 @@ test_that("DDD reference format rejects ambiguous or invalid references", {
   expect_equal(omop_ddd_reference(11, 1, .75, "g")$ddd, .75)
   expect_error(omop_ddd_reference(c(11, 11), 1, c(1, 2), "mg"), "unique")
   expect_error(omop_ddd_reference(11, 1, 0, "mg"), "positive")
+  expect_error(omop_pregnancy_source(start_date = "2020-02-31"), "ISO")
+  expect_error(omop_pregnancy_source(min_age = 56, max_age = 55), "ordered")
+})
+
+test_that("pooled attrition restores public steps without reconstructing suppressed counts", {
+  a <- data.frame(step = 0:2, inclusion = c("initial", "inclusion_1", "inclusion_2"),
+    person_count = c(20, 10, NA), status = c("released", "released", "suppressed"))
+  b <- a; b$person_count <- c(15, NA, 5)
+  partial <- a; partial$person_count <- c(35, 10, 5)
+  safe <- dsOMOPClient:::.derivedAttritionPooledDisplay(list(a, b), partial)
+  expect_equal(safe$person_count, c(35, NA, NA))
+  expect_equal(safe$status, c("released", "suppressed", "suppressed"))
+  expect_true(all(is.na(dsOMOPClient:::.derivedAttritionPooledDisplay(list(a), NULL)$person_count)))
 })
 
 test_that("derived paths execute through one tiny DSLite site with closed releases", {
@@ -19,6 +32,8 @@ test_that("derived paths execute through one tiny DSLite site with closed releas
   for (col in setdiff(c("days_supply", "route_concept_id"), DBI::dbListFields(con, "drug_exposure")))
     DBI::dbExecute(con, paste("ALTER TABLE drug_exposure ADD COLUMN", col, "INTEGER"))
   DBI::dbExecute(con, "UPDATE person SET gender_concept_id = 8532, year_of_birth = 1990, month_of_birth = 1, day_of_birth = 1")
+  DBI::dbWriteTable(con, "cohort", data.frame(cohort_definition_id = 9802L,
+    subject_id = 1:6, cohort_start_date = "2020-01-01", cohort_end_date = "2020-12-31"), append = TRUE)
   # Include Date metadata for the native recipe compiler.
   for (table in c("observation_period", "condition_occurrence", "observation", "drug_exposure")) {
     ddl <- DBI::dbGetQuery(con, paste0("SELECT sql FROM sqlite_master WHERE name='", table, "'"))$sql[1]
@@ -63,7 +78,7 @@ test_that("derived paths execute through one tiny DSLite site with closed releas
   DBI::dbDisconnect(con)
   resource <- resourcer::newResource("derived", paste0("omop+dbi:sqlite://", db), format = "omop.dbi.db")
   config <- DSLite::defaultDSConfiguration(include = "dsOMOP")
-  config$Options[["nfilter.subset"]] <- "5"; config$Options[["nfilter.tab"]] <- "5"
+  config$Options[["nfilter.subset"]] <- "10"; config$Options[["nfilter.tab"]] <- "5"
   config$Options[["dsomop.nfilter.band"]] <- "5"
   server <- DSLite::newDSLiteServer(resources = list(derived = resource), config = config)
   assign("derived_micro_server", server, globalenv())
@@ -83,6 +98,12 @@ test_that("derived paths execute through one tiny DSLite site with closed releas
   expect_equal(z$cumulative_dose, rep(15000, 20)); expect_equal(z$exposed_days, rep(15, 20))
   expect_equal(z$cumulative_ddd, rep(20, 20))
   expect_false(any(as.character(z$person_id) %in% as.character(1:20)))
+  adherence <- recipe_library_instantiate("drug.adherence_components",
+    index = omop_event("drug_exposure", concepts = 990101L, name = "entry"),
+    drug = 990101L, horizon = 20L)
+  run(recipe_execute, adherence, out = c(adherence = "adherence_existing_micro"))
+  expect_equal(frame("adherence_existing_micro")$recorded_covered_days, rep(15, 20))
+  expect_equal(frame("adherence_existing_micro")$effective_covered_days, rep(20, 20))
   run(ds.omop.polypharmacy, start_date = "2020-01-05", end_date = "2020-01-21", newobj = "poly_micro")
   expect_equal(frame("poly_micro")$n_treatments, rep(2L, 20))
   run(ds.omop.polypharmacy, grouping = "atc", newobj = "atc_micro")
@@ -91,6 +112,10 @@ test_that("derived paths execute through one tiny DSLite site with closed releas
   expect_setequal(paths$pathway, c("990011 > gap > 990012", "other"))
   expect_equal(sort(paths$person_count), c(5, 10))
   expect_false(any(grepl("990013|990014", unlist(paths))))
+  # Six scoped persons pass the final table gate even though the private
+  # scope is below the standalone assignment threshold of ten.
+  scoped_path <- run(ds.omop.treatment_pathways, cohort = 9802L, type = "split")$per_site[[1]]
+  expect_equal(scoped_path$person_count, 5)
   run(ds.omop.pregnancy_episodes, date_handling = "relative", newobj = "preg_micro")
   preg <- frame("preg_micro")
   expect_equal(nrow(preg), 12L); expect_true(all(preg$outcome == "LB"))
@@ -99,12 +124,27 @@ test_that("derived paths execute through one tiny DSLite site with closed releas
   expect_s3_class(cohort, "dsomop_cohort_handle")
   run(ds.omop.polypharmacy, cohort = cohort, newobj = "preg_poly_micro")
   expect_equal(nrow(frame("preg_poly_micro")), 12L)
+  pregnancy_recipe <- omop_recipe(
+    populations = omop_population("pregnancies", index = omop_index(
+      omop_pregnancy_source(outcome = "LB"), select = "all", end = omop_end("interval_end"))),
+    variables = list(duration = omop_time_between("index", "index_end")),
+    outputs = omop_output("pregnancies", rows = "pregnancies", variables = "duration"))
+  expect_equal(recipe_to_plan(recipe_import_json(recipe_export_json(pregnancy_recipe))),
+               recipe_to_plan(pregnancy_recipe))
+  run(recipe_execute, pregnancy_recipe, out = c(pregnancies = "preg_index_micro"))
+  expect_equal(frame("preg_index_micro")$duration, rep(280, 12))
+  initial <- run(recipe_attrition, pregnancy_recipe, population = "pregnancies", type = "split")$per_site[[1]]
+  expect_equal(initial$person_count, 10)
+  expect_equal(initial$inclusion, "initial")
   spec <- list(type = "drug", concept_set = 990101L, inclusion_criteria = list(
     list(table = "condition_occurrence", concept_set = 990201L),
     list(table = "observation", concept_set = 990301L)))
-  attrition <- run(ds.omop.cohort.attrition, spec, type = "split")$per_site[[1]]
+  combined <- run(ds.omop.cohort.attrition, spec, type = "both")
+  attrition <- combined$per_site[[1]]
   expect_equal(attrition$person_count, c(20, 10, NA))
   expect_equal(attrition$status, c("released", "released", "suppressed"))
+  expect_equal(combined$pooled$person_count, attrition$person_count)
+  expect_equal(combined$pooled$status, attrition$status)
   recipe <- omop_recipe(populations = omop_population("study", filters = list(
     omop_has(omop_event("condition_occurrence", concepts = 990201L)),
     omop_has(omop_event("observation", concepts = 990301L)))),
@@ -114,4 +154,11 @@ test_that("derived paths execute through one tiny DSLite site with closed releas
   expect_equal(attrition$person_count, c(20, 10, NA))
   expect_equal(attrition$status, c("released", "released", "suppressed"))
   expect_equal(names(attrition), c("step", "inclusion", "person_count", "status"))
+  scoped <- run(recipe_attrition, recipe_set_scope(recipe, cohort = cohort),
+                population = "study", type = "split")$per_site[[1]]
+  expect_equal(scoped$person_count, c(10, 10, NA))
+  # Private attrition work must neither publish intermediate person tables nor
+  # remove the caller-owned pregnancy cohort.
+  run(ds.omop.polypharmacy, cohort = cohort, newobj = "preg_poly_after_attrition")
+  expect_equal(nrow(frame("preg_poly_after_attrition")), 12L)
 })

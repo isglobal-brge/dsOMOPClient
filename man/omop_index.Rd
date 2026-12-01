@@ -33,7 +33,7 @@ omop_coverage(
 }
 \arguments{
 \item{source}{An event, era, \code{list(cohort_definition_id = n)} or
-\code{omop_any_of()}.}
+\code{omop_any_of()} or \code{omop_pregnancy_source()}.}
 
 \item{select}{Candidate selection (see Details).}
 

@@ -14,7 +14,9 @@ recipe_attrition(recipe, population = "study", ...)
 
 \item{...}{Arguments to \code{\link{ds.omop.analysis.run}} such as
 \code{symbol}, \code{datasources} and \code{type}. Scope belongs in the
-recipe/cohort definition, not an additional analysis scope.}
+recipe/cohort definition, not an additional analysis scope.
+Convert a workspace-table recipe scope to a cohort with
+\code{ds.omop.cohort.from_table()} before requesting attrition.}
 
 \item{recipe}{An \code{omop_recipe}.}
 
@@ -26,7 +28,7 @@ Protected aggregate analysis result, including suppressed rows.
 \description{
 Recomputes inclusion steps privately in one request. Cohort steps follow
 \code{inclusion_criteria} in order. Recipe steps are the ordered children of
-the selected population's top-level \code{all} criterion; an OR or NOT tree
+the selected population's top-level AND criterion; an OR or NOT tree
 is a single step. The initial row retains index selection, parent and
 coverage policies, but removes that population's eligibility criteria.
 Each later row applies one more criterion. Counts are distinct persons,
@@ -36,8 +38,9 @@ never episode counts. No output table is published while counting.
 Every count passes the existing minimum-person and banding rule. Publicly
 specified steps that fail the gate remain present with an NA count and
 \code{status = "suppressed"}; zero and small steps are indistinguishable.
-The returned status applies per site. Pooling preserves missing counts and
-does not infer a suppressed value from other rows.
+Per-site and pooled displays retain suppressed steps. A pooled count requires
+a released count from every site, including with permissive pooling settings;
+missing counts are never inferred from other steps.
 }
 \examples{
 \dontrun{
@@ -46,6 +49,7 @@ spec <- list(type = "drug", concept_set = 1124300,
 ds.omop.cohort.attrition(spec)
 # A 20-person initial cohort narrowed to 12 then 2 persons returns banded
 # supported counts and a final suppressed row, never the number 2.
-recipe_attrition(recipe_library_instantiate("cohort.new_users"), population = "study")
+recipe <- recipe_library_instantiate("cohort.new_users", drug = 1124300L)
+recipe_attrition(recipe, population = "new_users")
 }
 }
