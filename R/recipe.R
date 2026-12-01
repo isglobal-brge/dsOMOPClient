@@ -5595,15 +5595,16 @@ recipe_set_options <- function(recipe,
 
 #' Quote a list element name for code generation when needed
 #'
-#' Returns the name unchanged if it is a syntactic R name, otherwise wraps it
-#' in backticks so \code{list(<name> = ...)} stays valid (filter IDs such as
+#' Returns the name unchanged if it is a syntactic R name, otherwise deparses
+#' it as a symbol, escaping backticks and backslashes (filter IDs such as
 #' \code{"f1_sex"} are syntactic; defensive for arbitrary IDs).
 #'
 #' @param nm Character; the element name.
 #' @return Character; a safe name token.
 #' @keywords internal
 .codegen_name <- function(nm) {
-  if (identical(nm, make.names(nm))) nm else paste0("`", nm, "`")
+  if (identical(nm, make.names(nm))) nm else
+    paste(deparse(as.name(nm), backtick = TRUE), collapse = "")
 }
 
 #' Build an R call string with deparse-based argument formatting

@@ -107,7 +107,9 @@ policy, selects connections for subsequent calls and saves the R call log.
 Results retain side-by-side per-site and pooled views where the readers provide
 them, including protection metadata and refusal reasons. Suppressed, missing or
 omitted releases are never replaced with zero; Studio performs no extra pooling
-or raw-data retrieval. Published factor tables use `ds.omop.table(small =
+or raw-data retrieval. Published factor tables label zero counts and proportions
+as possibly suppressed, because earlier publication can mask categories without
+a per-cell marker. These tables use `ds.omop.table(small =
 "refuse")` and need its optional `dsBaseClient` dependency. Unsupported OHDSI
 strata, unsafe numeric summaries and unsupported Circe expressions retain the
 public API's refusal. Closing Studio keeps the DataSHIELD connections open.

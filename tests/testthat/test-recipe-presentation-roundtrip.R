@@ -33,3 +33,29 @@ test_that("imported presentation maps retain constructor validation", {
   malformed <- sub('"1": "Label"', '"invalid": "Label"', text, fixed = TRUE)
   expect_error(recipe_import_json(malformed), "canonical concept IDs")
 })
+
+test_that("generated R treats imported recipe names as data", {
+  recipe <- omop_recipe(variables = list(sex = omop_sex()),
+    outputs = omop_output("baseline", format = "wide"))
+  doc <- jsonlite::fromJSON(recipe_export_json(recipe), simplifyVector = FALSE)
+  keys <- c('x` = omop_sex(), probe = {assign("ran", TRUE, envir = probe); omop_sex()}, `tail',
+            "a`b\\c\nline", "ordinary_name")
+  for (key in keys) {
+    names(doc$variables) <- key
+    imported <- recipe_import_json(as.character(jsonlite::toJSON(doc,
+      auto_unbox = TRUE, null = "null")))
+    env <- new.env(parent = asNamespace("dsOMOPClient"))
+    env$probe <- new.env(parent = emptyenv())
+    code <- recipe_to_code(imported)
+    if (identical(key, "ordinary_name")) {
+      eval(parse(text = code), env)
+      expect_identical(names(env$recipe$variables), names(imported$variables))
+      expect_identical(recipe_to_plan(env$recipe), recipe_to_plan(imported))
+    } else {
+      # Invalid identifiers must reach the constructor as one inert name,
+      # where its existing validation rejects them without any side effect.
+      expect_error(eval(parse(text = code), env), "variable name must be")
+    }
+    expect_false(exists("ran", envir = env$probe, inherits = FALSE))
+  }
+})

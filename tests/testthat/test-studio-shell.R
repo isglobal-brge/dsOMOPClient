@@ -53,3 +53,27 @@ test_that("a public call records reproducible connections and preserves refusal"
   expect_match(.st_html(.studio_result_ui(answer)), "Unavailable / refused")
   expect_match(answer$error, "disclosure threshold")
 })
+
+test_that("published factor tables label ambiguous zeros without changing results", {
+  skip_if_not_installed("shiny")
+  counts <- as.table(matrix(c(10, 0), ncol = 1,
+    dimnames = list(category = c("released", "unused or masked"), site = "a")))
+  x <- structure(list(output.list = list(TABLE_rvar.by.study_counts = counts,
+    TABLES.COMBINED_all.sources_counts = as.table(c(released = 10, unknown = 0)),
+    TABLE_rvar.by.study_row.props = counts / 10,
+    TABLE_STUDY_counts = array(c(10, 0), dim = c(2, 1, 1),
+      dimnames = list(category = c("released", "unknown"), stratum = "all", site = "a"))),
+    validity.message = "b: unavailable"), class = c("dsomop_table", "list"))
+  before <- x
+  html <- .st_html(.studio_value_ui(x))
+  expect_match(html, "Zero / possibly suppressed", fixed = TRUE)
+  expect_match(html, "previously suppressed category", fixed = TRUE)
+  expect_match(html, "b: unavailable", fixed = TRUE)
+  expect_match(html, ">10<")
+  expect_false(grepl(">0<", html, fixed = TRUE))
+  expect_identical(x, before)
+  attr(x, "small") <- "missing"
+  expect_match(.st_html(.studio_value_ui(x)), "secondary suppression", fixed = TRUE)
+  # Ambiguity is specific to factor-table counts/proportions, not all readers.
+  expect_match(.st_html(.studio_value_ui(data.frame(n = 0))), ">0<", fixed = TRUE)
+})

@@ -60,15 +60,19 @@
   shiny::p(class = "studio-note", text)
 }
 
-.studio_cell <- function(x) {
+.studio_cell <- function(x, uncertain_zero = FALSE) {
   if (is.null(x) || !length(x)) return("Not released / unavailable")
-  if (is.list(x)) return(paste(vapply(x, .studio_cell, ""), collapse = "; "))
+  if (is.list(x)) return(paste(vapply(x, .studio_cell, "",
+    uncertain_zero = uncertain_zero), collapse = "; "))
   value <- as.character(x) # factors carry concept labels, not integer codes
   value[is.na(x)] <- "Not released / unavailable"
+  if (uncertain_zero && is.numeric(x)) {
+    value[!is.na(x) & x == 0] <- "Zero / possibly suppressed"
+  }
   paste(value, collapse = ", ")
 }
 
-.studio_table_ui <- function(x) {
+.studio_table_ui <- function(x, uncertain_zero = FALSE) {
   if (!nrow(x)) return(.studio_blank("No released rows. Omitted or suppressed categories are not zero."))
   shiny::div(class = "studio-scroll", shiny::tags$table(
     class = "table table-sm table-hover studio-table",
@@ -76,21 +80,44 @@
     shiny::tags$tbody(lapply(seq_len(nrow(x)), function(i) {
       suppressed <- "suppressed" %in% names(x) && isTRUE(x$suppressed[[i]])
       shiny::tags$tr(lapply(x, function(col) {
-        value <- if (suppressed) "Suppressed" else .studio_cell(col[[i]])
-        shiny::tags$td(class = if (grepl("Not released|Suppressed", value))
+        value <- if (suppressed) "Suppressed" else .studio_cell(col[[i]], uncertain_zero)
+        shiny::tags$td(class = if (grepl("Not released|Suppressed|possibly suppressed", value))
           "studio-missing", value)
       }))
     }))
   ))
 }
 
-.studio_value_ui <- function(x) {
+.studio_factor_table_ui <- function(x) {
+  # Earlier publication may already have masked categories, even when this
+  # reader used small = "refuse". Its public result has no per-cell marker.
+  body <- unclass(x)
+  tables <- body$output.list
+  body$output.list <- NULL
+  shiny::tagList(
+    .studio_blank(paste("Published factor counts and proportions come directly from ds.omop.table().",
+      "A zero may represent an unused level or a previously suppressed category.",
+      "Studio labels these cells 'Zero / possibly suppressed' because the reader cannot distinguish them.")),
+    if (identical(attr(x, "small"), "missing")) .studio_blank(
+      "This reader also made small categories or cells missing before tabulation, with secondary suppression."),
+    if (length(body)) .studio_value_ui(body),
+    lapply(seq_along(tables), function(i) {
+      name <- names(tables)[[i]]
+      shiny::tags$details(open = TRUE, shiny::tags$summary(name),
+        .studio_value_ui(tables[[i]], uncertain_zero = grepl("counts|props", name)))
+    }))
+}
+
+.studio_value_ui <- function(x, uncertain_zero = FALSE) {
   if (is.null(x)) return(shiny::p(class = "studio-missing", "Not released / unavailable"))
-  if (is.data.frame(x)) return(.studio_table_ui(x))
-  if (is.matrix(x) || inherits(x, "table")) {
-    frame <- as.data.frame.matrix(x)
-    frame <- cbind(level = rownames(frame), frame, stringsAsFactors = FALSE)
-    return(.studio_table_ui(frame))
+  if (inherits(x, "dsomop_table")) return(.studio_factor_table_ui(x))
+  if (is.data.frame(x)) return(.studio_table_ui(x, uncertain_zero))
+  if (is.array(x)) {
+    if (length(dim(x)) == 2L) {
+      frame <- as.data.frame.matrix(x)
+      frame <- cbind(level = rownames(frame), frame, stringsAsFactors = FALSE)
+    } else frame <- as.data.frame.table(x, responseName = "value", stringsAsFactors = FALSE)
+    return(.studio_table_ui(frame, uncertain_zero))
   }
   if (inherits(x, c("omop_recipe_explain", "omop_plan", "omop_plan_v2"))) {
     return(shiny::tags$pre(paste(utils::capture.output(print(x)), collapse = "\n")))
@@ -101,13 +128,13 @@
     if (is.null(labels)) labels <- as.character(seq_along(x))
     return(shiny::tagList(lapply(seq_along(x), function(i) {
       shiny::tags$details(open = TRUE, shiny::tags$summary(labels[[i]]),
-                         .studio_value_ui(x[[i]]))
+                         .studio_value_ui(x[[i]], uncertain_zero))
     })))
   }
   if (!is.null(names(x))) return(.studio_table_ui(data.frame(
-    name = names(x), value = vapply(seq_along(x), function(i) .studio_cell(x[[i]]), ""),
+    name = names(x), value = vapply(seq_along(x), function(i) .studio_cell(x[[i]], uncertain_zero), ""),
     stringsAsFactors = FALSE)))
-  shiny::tags$pre(.studio_cell(x))
+  shiny::tags$pre(.studio_cell(x, uncertain_zero))
 }
 
 .studio_result_ui <- function(result) {
