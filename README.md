@@ -69,6 +69,16 @@ reviewed disclosure gate. This preflight is defence in depth: these aliases are
 unsafe in the complete global DataSHIELD profile, and a caller using DSI directly can bypass the client
 package. dsOMOP does not publish them.
 
+## Clinical reference data
+
+`omop_growth_zscore()` uses WHO's `anthro` and `anthroplus` packages on the
+server, installed automatically with dsOMOP. Its age domains, flags and
+two-decimal results are unchanged. `omop_score("elixhauser")` uses a mapping
+independently transcribed from Quan (2005) and van Walraven (2009).
+See the client [reference-data licences](inst/REFERENCE_DATA_LICENSES.md)
+and [file inventory](inst/REFERENCE_DATA_LICENSES.csv), including the MIT
+recipe library and Apache-2.0 CDM column metadata.
+
 ## OMOP Studio
 
 Studio is an optional Shiny app for exploring an existing OMOP session and

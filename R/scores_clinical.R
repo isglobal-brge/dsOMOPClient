@@ -31,7 +31,9 @@
 #' weighting, not the later AHRQ refined mortality/readmission indices.
 #' Requires an installed local ICD10/ICD10CM-to-SNOMED vocabulary; no mappings
 #' refuses rather than producing an all-zero score. Incomplete vocabulary can
-#' miss categories. The packaged clinical/elixhauser.csv documents all weights.
+#' miss categories. The server's clinical/elixhauser.csv is independently
+#' transcribed from Quan (2005), Table 2, and van Walraven (2009)'s point table;
+#' clinical/README.md records the provenance and the reproducible build script.
 #'
 #' Both scores use existing numeric presentation and the existing final release
 #' gate; no person-level component or score is returned to the client.

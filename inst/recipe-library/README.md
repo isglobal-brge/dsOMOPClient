@@ -3,6 +3,10 @@
 The 24 versioned templates are local client definitions for the native
 recipe language. They assign analysis tables through the ordinary
 `recipe_execute()` path. They are distinct from the aggregate QueryLibrary.
+All 98 library files (definitions, metadata, documentation, synthetic output
+schemas and index) are project-authored and covered by the package's MIT
+licence. Clinical-score templates call the server's definitions; they contain
+no third-party clinical mapping tables. See `../REFERENCE_DATA_LICENSES.csv`.
 
 ```r
 recipe_library_list(category = c("demographics", "survival"))
