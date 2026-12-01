@@ -5595,15 +5595,16 @@ recipe_set_options <- function(recipe,
 
 #' Quote a list element name for code generation when needed
 #'
-#' Returns the name unchanged if it is a syntactic R name, otherwise wraps it
-#' in backticks so \code{list(<name> = ...)} stays valid (filter IDs such as
+#' Returns the name unchanged if it is a syntactic R name, otherwise deparses
+#' it as a symbol, escaping backticks and backslashes (filter IDs such as
 #' \code{"f1_sex"} are syntactic; defensive for arbitrary IDs).
 #'
 #' @param nm Character; the element name.
 #' @return Character; a safe name token.
 #' @keywords internal
 .codegen_name <- function(nm) {
-  if (identical(nm, make.names(nm))) nm else paste0("`", nm, "`")
+  if (identical(nm, make.names(nm))) nm else
+    paste(deparse(as.name(nm), backtick = TRUE), collapse = "")
 }
 
 #' Build an R call string with deparse-based argument formatting
@@ -5643,10 +5644,10 @@ recipe_set_options <- function(recipe,
   .codegen_raw(paste0("list(", paste(code, collapse = ", "), ")"))
 }
 
-# Block provenance has no constructor arguments. Restore it after constructing
-# an edited variable, keeping the stored field order as well as its values.
+# Block provenance and recodes on legacy convenience variables have no
+# constructor arguments. Restore them after construction, retaining field order.
 .codegen_variable_provenance <- function(code, variable) {
-  fields <- intersect(c("block_id", "block_version", "name_prefix"), names(variable))
+  fields <- intersect(c("block_id", "block_version", "name_prefix", "labels", "column_names"), names(variable))
   if (!length(fields)) return(code)
   fix <- vapply(fields, function(field) paste0(
     "v$", field, " <- ", .codegen_value(variable[[field]])), "")
@@ -5972,6 +5973,9 @@ recipe_to_code <- function(recipe) {
       factor_concepts    = o$factor_concepts    %||% TRUE)
   }
 
+  for (key in c("labels", "column_names")) {
+    if (!is.null(o[[key]])) slot_args[[key]] <- o[[key]]
+  }
   if (!is.null(o$category_spec)) slot_args$category_spec <- .codegen_raw(.v2_codegen(o$category_spec))
   if (!is.null(o$number_spec)) slot_args$number_spec <- .codegen_raw(.v2_codegen(o$number_spec))
   if (!is.null(o$date_spec)) slot_args$date_spec <- .codegen_raw(.v2_codegen(o$date_spec))
@@ -6161,6 +6165,16 @@ recipe_to_code <- function(recipe) {
     options     = .recipe_strip_classes(recipe$options %||% list()),
     meta        = .recipe_strip_classes(recipe$meta)
   )
+  # JSON's auto-unboxing drops names from atomic character maps. These fields
+  # are objects (concept ID/name -> label), including single-entry maps.
+  for (key in c("labels", "column_names")) {
+    if (!is.null(out$options[[key]])) out$options[[key]] <- as.list(out$options[[key]])
+    for (nm in names(out$variables)) {
+      if (!is.null(out$variables[[nm]][[key]])) {
+        out$variables[[nm]][[key]] <- as.list(out$variables[[nm]][[key]])
+      }
+    }
+  }
   # Only serialize the scope when set, so an unscoped recipe round-trips
   # byte-for-byte (no spurious `scope: null` key). Population set-op fields are
   # plain lists and survive .recipe_strip_classes above unchanged.
@@ -6440,7 +6454,10 @@ recipe_to_code <- function(recipe) {
         reference_date = if (identical(v$format, "time_since"))
           (v$derived %||% list())$reference_date else NULL,
         unit = if (identical(v$format, "time_since"))
-          (v$derived %||% list())$unit else NULL
+          (v$derived %||% list())$unit else NULL,
+        labels = .conceptMap(v$labels, "variable labels", wire = is.list(v$labels)),
+        column_names = .conceptMap(v$column_names, "variable column_names", TRUE,
+                                  wire = is.list(v$column_names))
       )
       if (!is.null(v$derived)) var$derived <- v$derived
       if (!is.null(v$block_id)) var$block_id <- v$block_id
@@ -6495,6 +6512,10 @@ recipe_to_code <- function(recipe) {
     # removed option such as min_persons imports without error, simply ignored).
     recipe$options <- utils::modifyList(recipe$options %||% list(),
                                         .v2_restore(data$options), keep.null = TRUE)
+    for (key in c("labels", "column_names")) {
+      if (is.list(recipe$options[[key]])) recipe$options[[key]] <- .conceptMap(
+        recipe$options[[key]], paste0("options.", key), key == "column_names", wire = TRUE)
+    }
   }
 
   for (cs in .v2_restore(data$concept_sets %||% list())) {

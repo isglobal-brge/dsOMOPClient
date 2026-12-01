@@ -50,9 +50,10 @@
   if (.v2_is_v2_variable(x)) {
     if (identical(x$kind, "reducer")) {
       return(list(ctor = "omop_variable",
-                  args = list(name = x$name, event = x$event, reducer = x$reducer,
+                  args = c(list(name = x$name, event = x$event, reducer = x$reducer,
                               where = x$where, visit = x$visit,
-                              broadcast = if (isTRUE(x$broadcast)) TRUE, date_spec=x$date_spec, number_spec=x$number_spec)))
+                              broadcast = if (isTRUE(x$broadcast)) TRUE, date_spec=x$date_spec, number_spec=x$number_spec),
+                           x[intersect(c("labels", "column_names"), names(x))])))
     }
     if (identical(x$kind, "population_column")) {
       return(list(ctor = "omop_population_column", args = list(name = x$population_column),
@@ -312,6 +313,10 @@
   }
   # A NULL stored argument always equals its constructor default.
   if (!is.null(names(args))) args <- args[!vapply(args, is.null, logical(1))]
+  if (ctor == "omop_variable") for (key in c("labels", "column_names")) {
+    if (is.list(args[[key]])) args[[key]] <- .conceptMap(args[[key]],
+      paste0("omop_variable(): ", key), key == "column_names", wire = TRUE)
+  }
   if (ctor == "omop_date_parts" && is.list(args$parts)) args$parts <- unlist(args$parts, use.names = TRUE)
   obj <- do.call(ctor, args)
   if (!is.null(numeric_storage)) {

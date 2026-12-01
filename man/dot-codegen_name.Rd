@@ -13,8 +13,8 @@
 Character; a safe name token.
 }
 \description{
-Returns the name unchanged if it is a syntactic R name, otherwise wraps it
-in backticks so \code{list(<name> = ...)} stays valid (filter IDs such as
+Returns the name unchanged if it is a syntactic R name, otherwise deparses
+it as a symbol, escaping backticks and backslashes (filter IDs such as
 \code{"f1_sex"} are syntactic; defensive for arbitrary IDs).
 }
 \keyword{internal}

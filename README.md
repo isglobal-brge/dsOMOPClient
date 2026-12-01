@@ -69,6 +69,52 @@ reviewed disclosure gate. This preflight is defence in depth: these aliases are
 unsafe in the complete global DataSHIELD profile, and a caller using DSI directly can bypass the client
 package. dsOMOP does not publish them.
 
+## OMOP Studio
+
+Studio is an optional Shiny app for exploring an existing OMOP session and
+building reproducible studies. Install its two UI dependencies separately:
+
+```r
+install.packages(c("shiny", "bslib"))
+library(dsOMOPClient)
+# conns is an existing named list of DSI connections.
+ds.omop.connect("omop_resource", datasources = conns)
+ds.omop.studio(conns)
+# For embedding without starting a browser/server:
+app <- ds.omop.studio(conns, run = FALSE)
+```
+
+Overview shows people, sex, domain coverage and record counts. Its age view uses
+an existing cohort, with age measured at cohort entry. Explore offers tables,
+columns, prevalent concepts, value counts, drilldowns, cross-tabulations,
+missingness, numeric summaries and date counts. Concepts includes search,
+vocabulary relationships and a basket for the recipe builder.
+
+The builder creates current language-2 recipes with forms and a full JSON/YAML
+editor, preserving nested definitions through the public import/export API.
+It shows the public explanation, explicit plan-reference diagram, full plan,
+lint results and generated R code. Save recipes, plans or scripts; exchange
+supported Circe cohorts and OHDSI concept sets through the checked ATLAS bridge.
+When the installed package provides the public recipe-library functions, the
+builder also offers template discovery, description and instantiation.
+
+Execute validates and previews recipes or uploaded plans, publishes through the
+ordinary client functions, and lists the returned output handles and status.
+Queries uses the public unified analysis catalog; OHDSI tools uses the protected
+Achilles and OHDSI result readers. Settings shows the effective server disclosure
+policy, selects connections for subsequent calls and saves the R call log.
+
+Results retain side-by-side per-site and pooled views where the readers provide
+them, including protection metadata and refusal reasons. Suppressed, missing or
+omitted releases are never replaced with zero; Studio performs no extra pooling
+or raw-data retrieval. Published factor tables label zero counts and proportions
+as possibly suppressed, because earlier publication can mask categories without
+a per-cell marker. These tables use `ds.omop.table(small =
+"refuse")` and need its optional `dsBaseClient` dependency. Unsupported OHDSI
+strata, unsafe numeric summaries and unsupported Circe expressions retain the
+public API's refusal. Closing Studio keeps the DataSHIELD connections open.
+The package installs and loads without Shiny or bslib.
+
 ## Structure
 
 The ecosystem has two components:
