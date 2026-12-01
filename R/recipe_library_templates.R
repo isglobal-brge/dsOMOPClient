@@ -14,7 +14,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       lookback <- omop_param("lookback", "integer", default = 365L)
       variables <- list(
         age = omop_age(reference = "index", bands = FALSE),
@@ -39,7 +39,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       education <- omop_param("education", "concept_set")
       lookback <- omop_param("lookback", "integer", default = 365L)
       edu <- omop_event("observation", education,
@@ -70,7 +70,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       employment <- omop_param("employment", "concept_set")
       lookback <- omop_param("lookback", "integer", default = 365L)
       job <- omop_event("observation", employment,
@@ -101,7 +101,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       measure <- omop_param("measure", "event")
       lookback <- omop_param("lookback", "integer", default = 365L)
       variables <- list(
@@ -129,7 +129,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       horizon <- omop_param("horizon", "integer", default = 365L)
       death <- omop_event("death", name = "death")
       events <- list(death)
@@ -160,7 +160,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       variables <- list(charlson = omop_score("charlson", reference_date = NULL))
       outputs <- list(omop_output("score", rows = "study", format = "wide", grain = "episode",
         columns = names(variables), options = list(date_handling = "relative")))
@@ -181,7 +181,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       variables <- list(chads2 = omop_score("chads2", reference_date = NULL))
       outputs <- list(omop_output("score", rows = "study", format = "wide", grain = "episode",
         columns = names(variables), options = list(date_handling = "relative")))
@@ -202,7 +202,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       variables <- list(chadsvasc = omop_score("chadsvasc", reference_date = NULL))
       outputs <- list(omop_output("score", rows = "study", format = "wide", grain = "episode",
         columns = names(variables), options = list(date_handling = "relative")))
@@ -223,7 +223,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       variables <- list(dcsi = omop_score("dcsi", reference_date = NULL))
       outputs <- list(omop_output("score", rows = "study", format = "wide", grain = "episode",
         columns = names(variables), options = list(date_handling = "relative")))
@@ -244,7 +244,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       variables <- list(hfrs = omop_score("hfrs", reference_date = NULL))
       outputs <- list(omop_output("score", rows = "study", format = "wide", grain = "episode",
         columns = names(variables), options = list(date_handling = "relative")))
@@ -265,7 +265,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       conditions <- omop_param("conditions", "concept_set")
       lookback <- omop_param("lookback", "integer", default = 365L)
       dx <- omop_event("condition_occurrence", conditions, name = "history")
@@ -295,7 +295,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       drug <- omop_param("drug", "concept_set")
       gap <- omop_param("gap", "integer", default = 30L)
       persistence <- omop_param("persistence", "integer", default = 0L)
@@ -335,7 +335,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       drug <- omop_param("drug", "concept_set")
       horizon <- omop_param("horizon", "integer", default = 365L)
       window <- omop_window(0L, horizon - 1L)
@@ -475,7 +475,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       outcome <- omop_param("outcome", "event")
       start <- omop_param("start", "integer", default = 1L)
       horizon <- omop_param("horizon", "integer", default = 365L)
@@ -503,7 +503,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       outcome_a <- omop_param("outcome_a", "event")
       outcome_b <- omop_param("outcome_b", "event")
       horizon <- omop_param("horizon", "integer", default = 365L)
@@ -530,7 +530,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       outcome <- omop_param("outcome", "event")
       horizon <- omop_param("horizon", "integer", default = 365L)
       washout <- omop_param("washout_days", "integer", default = 0L)
@@ -556,7 +556,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       measure <- omop_param("measure", "event")
       horizon <- omop_param("horizon", "integer", default = 365L)
       bin_days <- omop_param("bin_days", "integer", default = 30L)
@@ -584,7 +584,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       outcome <- omop_param("outcome", "event")
       horizon <- omop_param("horizon", "integer", default = 365L)
       outputs <- list(omop_output("incidence", rows = "study", format = "person_period",
@@ -608,7 +608,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       drug <- omop_param("drug", "concept_set")
       outcome <- omop_param("outcome", "event")
       horizon <- omop_param("horizon", "integer", default = 365L)
@@ -640,7 +640,7 @@
                            end = omop_end("observation_end")),
         coverage = omop_coverage(policy = "unique", on_ambiguous = "drop",
                                  on_missing = "drop", gap = 0L)))
-      
+
       source_a <- omop_param("source_a", "event")
       source_b <- omop_param("source_b", "event")
       outputs <- list(omop_output("event_log", rows = "study", format = "long",
