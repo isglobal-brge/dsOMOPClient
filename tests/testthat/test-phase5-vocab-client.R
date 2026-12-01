@@ -219,8 +219,7 @@ test_that("concept catalog does not publish partial pooled totals", {
       total_count = 2, offset = 0L, limit = 2L
     ))
   )
-  expect_null(out$ret$pooled$rows)
-  expect_true(is.na(out$ret$pooled$total_count))
+  expect_null(out$ret$pooled)
   expect_named(attr(out$ret$per_site, "ds_errors"), "s2")
 })
 

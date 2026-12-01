@@ -107,12 +107,18 @@ test_that("sticky questions point to their automatic catalog answers", {
   expect_identical(automatic[["PE12"]],
                    "dsomop:person.year_of_birth_distribution")
   expect_identical(automatic[["CO01"]], "dsomop:condition.duration_stats")
-  expect_true(is.na(automatic[["CO11"]]))
-  expect_true(all(names(.querylibrary_sticky_automatic()) %in%
-                    catalog$upstream_id))
+  expect_identical(automatic[["CO11"]], "dsomop:querylibrary.CO11")
+  co11 <- catalog[catalog$upstream_id == "CO11", ]
+  expect_true(co11$potentially_disclosive)
+  expect_identical(co11$protection_route, "bounded_sticky_primitive")
+  expect_false(co11$literal_upstream_sql_authorized)
+  all <- omop_querylibrary_sticky_catalog(include_unavailable = TRUE)
+  expect_setequal(names(.querylibrary_sticky_automatic()),
+    all$upstream_id[all$status != "blocked"])
+  expect_true(all(is.na(all$automatic_equivalent[all$status == "blocked"])))
   printed <- capture.output(print(omop_querylibrary_sticky(
     "PE12", variable = "age_at_2025", breaks = seq(0, 120, by = 10))))
-  expect_true(any(grepl("Automatic equivalent: ds.omop.analysis.run",
+  expect_true(any(grepl("Automatic protected variant: ds.omop.analysis.run",
                         printed, fixed = TRUE)))
 })
 
