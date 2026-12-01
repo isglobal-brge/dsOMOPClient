@@ -311,14 +311,13 @@ a visit nor a death date. Elapsed days need both dates. This calculation does no
 ## Exercise 2: distinguish a period from a duration
 
 Which variable represents a calendar category and which measures elapsed time?
-Confirm using the short descriptions from `recipe_explain()`.
+Confirm using the variable definitions in `recipe_explain(detail = "summary")`.
 
 <details><summary>Solution 2</summary>
 
 ```{r book4-exercise-2}
-month_explanation <- recipe_explain(months)$text
-duration_explanation <- recipe_explain(elapsed)$text
-writeLines(grep("^  (month|days):", c(month_explanation, duration_explanation), value = TRUE))
+recipe_explain(months, detail = "summary", offline = TRUE)
+recipe_explain(elapsed, detail = "summary", offline = TRUE)
 ```
 
 `calendar_date` identifies the calendar variable; its definition above chooses

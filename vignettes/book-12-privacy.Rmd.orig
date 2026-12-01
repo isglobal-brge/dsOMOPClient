@@ -175,9 +175,14 @@ rewrite or filter them. Use the declared population and join operations instead.
 *Class 3* covers ordinary analytic values, such as coded categories and numeric
 measurements, rather than identifiers. It does not mean “safe to download”:
 these values still remain private and their aggregates face release checks.
-The analyses in this book use DataSHIELD disclosure controls and add no noise.
-Some OHDSI analysis routes add noise fixed for each request, so repeating the
-same request returns the same answer.
+The recipe and dsBase examples in this chapter use release gates and
+small-cell controls. Other analysis routes can band counts, return intervals
+or add deterministic noise. Repeating an equivalent protected request does not
+provide fresh independent draws. The returned protection metadata identifies
+the route actually used; a catalogue disclosure flag is not a promise of one
+universal privacy mechanism. [Chapter 25](book-25-analyses.html) shows how to
+inspect a definition and its released answer, and
+[chapter 30](book-30-study.html) introduces route guidance.
 
 ## Exercise 1: a nonempty subset can also be too small
 

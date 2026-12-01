@@ -96,7 +96,7 @@ metadata, not patient rows.
 record_dir <- "questionnaire-study"
 dir.create(record_dir, showWarnings = FALSE)
 recipe_save(check, file.path(record_dir, "recipe.json"))
-explanation <- recipe_explain(check)
+explanation <- recipe_explain(check, detail = "semantics", offline = TRUE)
 writeLines(explanation$text, file.path(record_dir, "explanation.txt"))
 writeLines(explanation$digest, file.path(record_dir, "plan-digest.txt"))
 saveRDS(published, file.path(record_dir, "codebook-site.rds"))
