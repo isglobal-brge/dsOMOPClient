@@ -1,3 +1,42 @@
+# dsOMOPClient 2.10.11
+
+Use with dsOMOP 2.10.11.
+
+## New
+- OMOP Studio is back: `ds.omop.studio(conns)` opens an optional Shiny interface (install `shiny` and `bslib`) for
+  protected exploration, concept discovery, recipe authoring with JSON/YAML/R interchange and ATLAS exchange,
+  execution, the analysis catalogues and the OHDSI tools. It shows only what the public functions return, and marks
+  unavailable or possibly suppressed values instead of showing them as zeros.
+- A recipe library of 24 versioned study templates (`recipe_library_list()`, `recipe_library_describe()`,
+  `recipe_library_instantiate()`), with explicit inputs, output contracts and ordinary editable recipes.
+- Constructors for the new derived variables: comorbidity and bleeding-risk scores, clinical formulas, KDIGO acute
+  kidney injury, WHO growth z-scores, doses with a supplied DDD reference, polypharmacy, treatment pathways, HIP
+  pregnancy episodes and attrition tables.
+- Study tools: save and reload a study's recipes, customised templates and parameters in one bundle with integrity
+  and version checks; `ds.omop.routes()` explains which protection route each kind of question takes; a
+  baseline/follow-up helper with difference, ratio and percentage change.
+- OHDSI interoperability: import FeatureExtraction covariate settings; exchange time-at-risk definitions with
+  CohortMethod/IncidencePrevalence conventions; declare negative controls and prepare protected per-site estimates for
+  client-side calibration; exchange a much wider range of ATLAS cohort definitions, with a clear message for each
+  construct that has no protected equivalent; load PhenotypeLibrary definitions by ID; read Strategus specifications
+  and run their supported parts.
+- The analysis catalogue views show upstream provenance, disclosure classes and protection routes.
+
+## Changes
+- `recipe_explain()` starts with a short overview of outputs, data, population and privacy; `detail = "summary"` gives
+  the previous technical view and `detail = "semantics"` the full detail. Baseline age explanations distinguish exact
+  age from age bands.
+- Empty aggregate results say that rows are absent or suppressed below the disclosure threshold instead of reporting an
+  invalid locator or frame.
+- Prospective codebooks use the final presentation type for text and Date metadata; date-like names no longer override
+  a declared type.
+- Cleanup after a refused publication is silent when the objects are already gone; real cleanup failures stay visible.
+- Recipe interchange preserves concept presentation maps, and generated R scripts quote recipe names safely.
+- Negative-control results print their protection per outcome and per server, including missing estimates.
+- Recipe attrition requires recipe language 2.
+- The tutorial book has new chapters on the recipe library, the analysis catalogues, the OHDSI tools, derived clinical
+  variables, study tools, interoperability and Studio, and every chapter was re-run on the current API.
+
 # dsOMOPClient 2.10.10 (2026-11-23)
 
 - Pooled column statistics retain the fields for the column type. Non-numeric

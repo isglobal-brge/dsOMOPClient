@@ -1,3 +1,20 @@
+# dsOMOPClient 2.10.11
+
+Use matching dsOMOP and dsOMOPClient 2.10.11 packages. No new server methods need publishing.
+
+OMOP Studio is back as an optional point-and-click interface (`ds.omop.studio()`), and the book has new chapters for
+everything added in this release: a library of 24 ready-made study templates; complete OHDSI analysis catalogues
+(QueryLibrary, Achilles, HADES, FeatureExtraction) with the protection each answer carries; data-quality checks;
+derived clinical variables (scores, clinical formulas, kidney injury stages, growth z-scores, doses, polypharmacy,
+treatment pathways, pregnancy episodes, attrition tables); study bundles and `ds.omop.routes()`; and OHDSI
+interoperability (covariate settings, time-at-risk conventions, negative controls, ATLAS definitions, PhenotypeLibrary
+and Strategus specifications). `recipe_explain()` now opens with a short overview.
+
+# dsOMOPClient 2.10.10
+
+Pooled summaries keep a stable shape across sites: non-numeric column statistics report distinct-count bounds instead
+of a missing mean, and value counts keep their person counts.
+
 # dsOMOPClient 2.10.9
 
 Use matching dsOMOP and dsOMOPClient packages for the study examples in this book.
