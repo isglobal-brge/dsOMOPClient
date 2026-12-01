@@ -112,16 +112,18 @@ test_that("derived paths execute through one tiny DSLite site with closed releas
   expect_setequal(paths$pathway, c("990011 > gap > 990012", "other"))
   expect_equal(sort(paths$person_count), c(5, 10))
   expect_false(any(grepl("990013|990014", unlist(paths))))
-  # Six scoped persons pass the final table gate even though the private
-  # scope is below the standalone assignment threshold of ten.
-  scoped_path <- run(ds.omop.treatment_pathways, cohort = 9802L, type = "split")$per_site[[1]]
-  expect_equal(scoped_path$person_count, 5)
+  # Every analysis scope must pass the central minimum of ten before the
+  # pathway reducer runs, even if a final cell could pass the table floor.
+  expect_error(run(ds.omop.treatment_pathways, cohort = 9802L, type = "split"),
+               "Disclosive")
   run(ds.omop.pregnancy_episodes, date_handling = "relative", newobj = "preg_micro")
   preg <- frame("preg_micro")
   expect_equal(nrow(preg), 12L); expect_true(all(preg$outcome == "LB"))
   expect_false(any(vapply(preg, inherits, logical(1), "Date")))
   cohort <- run(ds.omop.pregnancy_episodes, as_cohort = TRUE, cohort_id = 9801L)
   expect_s3_class(cohort, "dsomop_cohort_handle")
+  scoped_path <- run(ds.omop.treatment_pathways, cohort = cohort, type = "split")$per_site[[1]]
+  expect_equal(scoped_path$person_count, 10)
   run(ds.omop.polypharmacy, cohort = cohort, newobj = "preg_poly_micro")
   expect_equal(nrow(frame("preg_poly_micro")), 12L)
   pregnancy_recipe <- omop_recipe(
