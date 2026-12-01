@@ -29,6 +29,8 @@ Imports:
     yaml,
     openssl
 Suggests:
+    shiny (>= 1.8.0),
+    bslib (>= 0.7.0),
     bit64,
     DSLite,
     DSOpal,
