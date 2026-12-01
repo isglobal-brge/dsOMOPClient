@@ -26,6 +26,7 @@
 #'   embedding or testing without contacting any servers.
 #' @return A Shiny app object when `run = FALSE`; otherwise the result of
 #'   [shiny::runApp()].
+#' @md
 #' @examples
 #' \dontrun{
 #' # conns is an existing named list of DSI connections.
@@ -63,8 +64,7 @@ ds.omop.studio <- function(conns = NULL, symbol = "omop",
 .studio_dependencies <- function() {
   required <- c(shiny = "1.8.0", bslib = "0.7.0")
   missing <- names(required)[!vapply(names(required), function(pkg) {
-    requireNamespace(pkg, quietly = TRUE) &&
-      utils::packageVersion(pkg) >= required[[pkg]]
+    .studio_has_package(pkg, required[[pkg]])
   }, logical(1))]
   if (length(missing)) {
     stop("OMOP Studio needs optional packages: ", paste(missing, collapse = ", "),
@@ -72,6 +72,10 @@ ds.omop.studio <- function(conns = NULL, symbol = "omop",
          paste(sprintf('"%s"', missing), collapse = ", "), ")).",
          call. = FALSE)
   }
+}
+
+.studio_has_package <- function(pkg, version) {
+  requireNamespace(pkg, quietly = TRUE) && utils::packageVersion(pkg) >= version
 }
 
 .studio_ui <- function() {

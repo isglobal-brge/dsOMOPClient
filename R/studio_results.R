@@ -20,6 +20,16 @@
        code = code, sites = sites)
 }
 
+.studio_try <- function(expr) {
+  tryCatch(force(expr), error = function(e) .studio_capture(stop(e)))
+}
+
+.studio_reset_on_sites <- function(state, values) {
+  shiny::observeEvent(state$sites, {
+    for (value in values) value(NULL)
+  }, ignoreInit = TRUE, priority = 100)
+}
+
 .studio_read <- function(state, name, args = list()) {
   fn <- .studio_public(name)
   supported <- names(formals(fn))
@@ -28,12 +38,14 @@
   if ("type" %in% supported && is.null(args$type)) args$type <- "both"
   if ("pooling_policy" %in% supported) args$pooling_policy <- "strict"
   code_args <- args
+  if ("recipe" %in% names(args)) code_args$recipe <- as.name("recipe")
   if ("datasources" %in% names(args)) {
     code_args$datasources <- if (is.null(state$conns)) NULL else
       substitute(conns[SITES], list(SITES = state$sites))
   }
   code <- paste(deparse(as.call(c(list(call("::", as.name("dsOMOPClient"),
     as.name(name))), code_args)), width.cutoff = 90L), collapse = "\n")
+  if ("recipe" %in% names(args)) code <- paste(recipe_to_code(args$recipe), code, sep = "\n\n")
   result <- .studio_capture(do.call(fn, args), code, state$sites)
   state$history <- c(state$history, list(list(time = as.character(Sys.time()),
     code = code, error = result$error, warnings = result$warnings)))
@@ -92,6 +104,9 @@
                          .studio_value_ui(x[[i]]))
     })))
   }
+  if (!is.null(names(x))) return(.studio_table_ui(data.frame(
+    name = names(x), value = vapply(seq_along(x), function(i) .studio_cell(x[[i]]), ""),
+    stringsAsFactors = FALSE)))
   shiny::tags$pre(.studio_cell(x))
 }
 
@@ -105,12 +120,12 @@
   wrapped <- inherits(x, c("dsomop_result", "dsomop_listing"))
   body <- if (wrapped) {
     ps <- x$per_site
-    sites <- unique(c(result$sites, names(ps)))
+    sites <- unique(c(result$sites, x$meta$servers, names(ps)))
     shiny::tagList(
       shiny::div(class = "studio-sites",
-        lapply(sites, function(site) shiny::section(class = "studio-site",
+        lapply(sites, function(site) shiny::tags$section(class = "studio-site",
           shiny::h5(site), .studio_value_ui(ps[[site]]))),
-        shiny::section(class = "studio-site pooled", shiny::h5("Pooled"),
+        shiny::tags$section(class = "studio-site pooled", shiny::h5("Pooled"),
           if (is.null(x$pooled)) shiny::p(class = "studio-missing",
             x$meta$pooling_reason %||% "No pooled result was released.") else
             .studio_value_ui(x$pooled))),
@@ -135,9 +150,10 @@
   if (is.null(result) || !is.null(result$error)) return(character())
   x <- result$value
   frames <- if (inherits(x, c("dsomop_result", "dsomop_listing"))) x$per_site else list(x)
-  unique(unlist(lapply(frames, function(frame) {
+  values <- unique(unlist(lapply(frames, function(frame) {
     if (is.data.frame(frame) && column %in% names(frame)) as.character(frame[[column]])
   }), use.names = FALSE))
+  values[!is.na(values) & nzchar(values)]
 }
 
 .studio_text <- function(x) {
@@ -162,6 +178,7 @@
 }
 
 .studio_json <- function(text) {
+  if (!isTRUE(jsonlite::validate(text))) stop("Enter a JSON object, not a local path or URL.", call. = FALSE)
   x <- jsonlite::fromJSON(text, simplifyVector = FALSE)
   if (!is.list(x) || (length(x) && (is.null(names(x)) || any(!nzchar(names(x)))))) {
     stop("Enter a JSON object with named fields.", call. = FALSE)
