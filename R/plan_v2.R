@@ -769,6 +769,7 @@
 }
 
 .v2w_derived <- function(d) {
+  if (identical(d$kind, "feature_extraction")) return(d)
   out <- list(kind = d$kind)
   switch(d$kind,
     age = {
@@ -955,7 +956,8 @@
   survival = c("outcomes", "tar", "tars", "entry", "censor", "prior_outcome", "format",
                "outcome_mode", "event_order", "washout_days", "tie_policy",
                "same_day_priority", "gap_policy", "transitions", "initial_state",
-               "state_hierarchy", "state_step", "complete"),
+               "state_hierarchy", "state_step", "complete", "min_days_at_risk",
+               "max_days_at_risk", "next_risk_window", "observation_anchor", "day_count"),
   intervals = c("sources", "window", "interval_match", "event_select", "select_n",
                 "select_by", "anchor"),
   temporal_covariates = c("sources", "bin_width", "window", "analyses", "source_analyses"),
@@ -1065,8 +1067,13 @@
                        context = paste0(context, " censor"))
   if (!is.null(o$prior_outcome)) {
     po <- o$prior_outcome
-    out$prior_outcome <- list(lookback = if (is.null(po$lookback)) NULL else
-      .v2_int(po$lookback, paste0(context, " prior_outcome lookback")))
+    if (!is.null(po$window)) {
+      if ("lookback" %in% names(po)) .v2_stop(context, ": prior_outcome takes window or lookback, not both.")
+      out$prior_outcome <- list(window = .v2w_window(ctx, po$window, paste0(context, " prior_outcome window")))
+    } else {
+      out$prior_outcome <- list(lookback = if (is.null(po$lookback)) NULL else
+        .v2_int(po$lookback, paste0(context, " prior_outcome lookback")))
+    }
     if (!is.null(po$action)) out$prior_outcome$action <- po$action
   }
   format <- tolower(o$format %||% "survival")
@@ -1074,7 +1081,8 @@
   out$event_order <- o$event_order %||% .v2_default_event_order(format)
   out$outcome_mode <- o$outcome_mode %||% (if (format == "survival") "composite" else "named")
   for (nm in c("washout_days", "tie_policy", "same_day_priority", "gap_policy",
-               "initial_state", "state_step", "complete")) {
+               "initial_state", "state_step", "complete", "min_days_at_risk",
+               "max_days_at_risk", "next_risk_window", "observation_anchor", "day_count")) {
     if (!is.null(o[[nm]])) out[[nm]] <- o[[nm]]
   }
   if (!is.null(o$transitions)) {
@@ -1090,6 +1098,8 @@
 .v2_check_survival_matrix <- function(o, context) {
   f <- o$format; ord <- o$event_order
   bad <- function(msg) .v2_stop(context, ": ", msg)
+  if (any(c("min_days_at_risk", "max_days_at_risk", "next_risk_window", "observation_anchor", "day_count") %in%
+          names(o)) && f != "survival") bad("risk-duration and day-count controls require format survival.")
   if (f == "survival" && ord == "all") bad("survival requires event_order first or last.")
   if (f == "competing_risk" && ord != "first") bad("competing_risk requires event_order = \"first\".")
   if (f %in% c("recurrent_events", "counting_process") && ord == "last") {

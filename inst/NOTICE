@@ -8,4 +8,12 @@ as declared in each pinned DESCRIPTION. ohdsi/cdm_columns.csv is a changed
 union of column identities from those releases. Licence: APACHE-2.0.txt.
 The upstream table/field CSVs and their source hashes are in dsOMOP.
 
+OHDSI FeatureExtraction, by Martijn Schuemie, Marc Suchard and OHDSI contributors:
+https://github.com/OHDSI/FeatureExtraction
+Version 3.14.0, commit 53266f0233c2ee7cae127e8669ad35b0d60406ae,
+Apache License 2.0. interop/feature-extraction.json reproduces the pinned
+dsOMOP definition catalogue (transformed upstream prespecified analysis CSVs).
+Each entry records its upstream path and hash. The settings/ID adapter is a
+dsOMOP implementation of those public definitions. Licence: APACHE-2.0.txt.
+
 Original dsOMOPClient contributions are covered by the package's MIT licence.
