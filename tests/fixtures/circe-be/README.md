@@ -1,0 +1,1 @@
+Unmodified public Circe-BE test expressions, pinned in manifest.json. Copyright OHDSI and contributors; Apache-2.0. Used solely as small interoperability fixtures. The mixed standard/source selector remains deliberately refused by the dsOMOP privacy contract.

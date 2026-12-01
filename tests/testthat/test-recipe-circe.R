@@ -195,7 +195,7 @@ test_that("the supported Circe subset round-trips to an equivalent recipe popula
   r2 <- omop_recipe(populations = pop,
                     variables = omop_variable_age(),
                     outputs = omop_output(type = "wide", population_id = "t2d"))
-  expect_silent(plan <- dsOMOPClient:::recipe_to_plan(r2, version = 1))
+  expect_silent(plan <- dsOMOPClient:::recipe_to_plan(r2, version = 2))
 })
 
 test_that("multi-concept codesets round-trip and dedup shared concept sets", {
@@ -254,9 +254,7 @@ test_that("one-sided numeric measurement bounds round-trip without private gates
   expect_error(recipe_export_circe(two, "p"), "half-open")
   bad <- js
   bad$InclusionRules[[1]]$expression$CriteriaList[[1]]$Criteria$Measurement$ValueAsNumber$Op <- "gt"
-  expect_error(recipe_import_circe(as.character(jsonlite::toJSON(bad, auto_unbox = TRUE,
-                                                                 null = "null", digits = NA))),
-               "one-sided")
+  expect_s3_class(recipe_import_circe(bad), "omop_population")
 })
 
 test_that("non-anchor not_has_concept windows round-trip", {
@@ -312,7 +310,7 @@ test_that("an unsupported filter type errors on Circe export", {
 })
 
 test_that("an unsupported recipe table errors on Circe export", {
-  # Upstream Circe has Death; this dsOMOP bridge does not implement that criterion.
+  # Legacy filters have no Death adapter; the typed Circe bridge supports Death.
   r <- omop_recipe(
     populations = omop_population(id = "p", label = "p",
       index_event = omop_index_event(201820, "condition_occurrence"),
@@ -364,7 +362,7 @@ test_that("supported Circe DateOffset round-trips without changing shape", {
   }
 })
 
-test_that("unsupported EndStrategy and CensoringCriteria fail closed", {
+test_that("DateOffset defaults and censoring import while custom drug ends refuse", {
   circe <- jsonlite::toJSON(list(
     ConceptSets = list(list(id = 0L, name = "DM",
       expression = list(items = list(list(concept = list(CONCEPT_ID = 201820L)))))),
@@ -375,7 +373,7 @@ test_that("unsupported EndStrategy and CensoringCriteria fail closed", {
     InclusionRules = list(),
     EndStrategy = list(DateOffset = list(Offset = 30L)),
     CensoringCriteria = list()), auto_unbox = TRUE)
-  expect_error(recipe_import_circe(circe), "DateField and Offset")
+  expect_equal(recipe_import_circe(circe)$index$circe$end_field, "start")
 
   unsupported <- jsonlite::fromJSON(circe, simplifyVector = FALSE)
   unsupported$EndStrategy <- list(CustomEra = list(DrugCodesetId = 1L))
@@ -385,11 +383,10 @@ test_that("unsupported EndStrategy and CensoringCriteria fail closed", {
   censored <- jsonlite::fromJSON(circe, simplifyVector = FALSE)
   censored$EndStrategy <- list()
   censored$CensoringCriteria <- list(list(Death = list()))
-  expect_error(recipe_import_circe(jsonlite::toJSON(
-    censored, auto_unbox = TRUE, null = "null")), "CensoringCriteria")
+  expect_equal(recipe_import_circe(censored)$index$circe$censors[[1L]]$table, "death")
 })
 
-test_that("nested CriteriaGroups beyond one level fail closed", {
+test_that("nested CriteriaGroups import at every supported depth", {
   circe <- jsonlite::toJSON(list(
     ConceptSets = list(list(id = 0L, name = "DM",
       expression = list(items = list(list(concept = list(CONCEPT_ID = 201820L)))))),
@@ -403,7 +400,7 @@ test_that("nested CriteriaGroups beyond one level fail closed", {
         Groups = list(list(Type = "ANY", CriteriaList = list(),
                            DemographicCriteriaList = list(),
                            Groups = list())))))), auto_unbox = TRUE)
-  expect_error(recipe_import_circe(circe), "nested CriteriaGroups")
+  expect_s3_class(recipe_import_circe(circe), "omop_population")
 })
 
 # ==============================================================================
@@ -446,7 +443,8 @@ test_that("an externally-authored minimal Circe JSON imports to a runnable recip
   r <- omop_recipe(populations = pop,
                    variables = omop_variable_age(),
                    outputs = omop_output(type = "wide", population_id = "ext"))
-  expect_silent(dsOMOPClient:::recipe_to_plan(r, version = 1))
+  expect_silent(dsOMOPClient:::recipe_to_plan(r, version = 2))
+  expect_error(dsOMOPClient:::recipe_to_plan(r, version = 1), "language-1|language 1|v1")
 })
 
 test_that("recipe_export_circe errors for an unknown population_id", {
@@ -549,7 +547,7 @@ test_that("Circe PrimaryCriteria First and Last stay explicit", {
   }
 })
 
-test_that("Circe All fails closed until ERA collapse is executable", {
+test_that("Circe All imports with ERA collapse; individual legacy episodes refuse export", {
   pop <- omop_population(
     "study",
     index_event = omop_index_event(
@@ -568,7 +566,7 @@ test_that("Circe All fails closed until ERA collapse is executable", {
   expr$QualifiedLimit$Type <- "All"
   expr$ExpressionLimit$Type <- "All"
   all_json <- jsonlite::toJSON(expr, auto_unbox = TRUE, null = "null")
-  expect_error(recipe_import_circe(all_json), "ERA collapse")
+  expect_equal(recipe_import_circe(all_json)$index$circe$primary_limit, "all")
 })
 
 test_that("Circe count windows and supported Age operators are preserved", {
@@ -622,6 +620,5 @@ test_that("Circe count windows and supported Age operators are preserved", {
     age <- .find_filter(imported$filters, "age_range")
     expect_equal(c(age$params$min, age$params$max), expected[[op]])
   }
-  expect_error(recipe_import_circe(age_expr("!eq", 65L)),
-               "unsupported Age operator")
+  expect_equal(recipe_import_circe(age_expr("!eq", 65L))$filters[[1L]]$circe$demographic$age$op, "neq")
 })

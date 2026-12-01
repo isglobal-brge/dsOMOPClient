@@ -111,6 +111,12 @@ test_that("the runner recompiles closed jobs and calls only existing protected r
 
 test_that("a tiny DSLite site executes cohorts, characterization counts and native incidence", {
   ctx <- .study_micro_site()
+  # The shared fixture's diabetes entries precede observation. Move this
+  # test's entries inside the period so protected cohort publication has
+  # three real observed people; keep the server thresholds unchanged.
+  conn <- DBI::dbConnect(RSQLite::SQLite(), ctx$db)
+  DBI::dbExecute(conn, "UPDATE condition_occurrence SET condition_start_date = '2020-02-01' WHERE condition_concept_id = 201820")
+  DBI::dbDisconnect(conn)
   source <- .strategus_micro_spec(incidence = TRUE, baseline = FALSE)
   spec <- recipe_read_strategus(source, "strategus_micro")
   result <- suppressWarnings(recipe_run_strategus(spec,

@@ -1,51 +1,32 @@
 # Client-only inspection of the closed Circe bridge. No remote discovery.
-.CIRCE_ADAPTER_VERSION <- "circe-bridge-2"
-.CIRCE_MATRIX_VERSION <- "circe-support-1"
+.CIRCE_ADAPTER_VERSION <- "circe-bridge-3"
+.CIRCE_MATRIX_VERSION <- "circe-support-2"
 
-#' Inspect the supported Circe exchange subset
+#' Inspect Circe exchange coverage
 #'
 #' The matrix distinguishes import, legacy export and native export. Conditional
-#' support requires the stated subset; native expressibility does not imply an
-#' export adapter. Inspection never executes a recipe or queries a server.
+#' support requires protected typed equivalents for every clause. Native export
+#' handles Circe-compatible operators; other native estimands are refused.
+#' Inspection never executes a recipe or queries a server.
 #' @return A static data frame of construct, import, legacy_export,
 #'   native_export, conditions, reason_code, remedy and adapter_version.
 #' @export
 recipe_circe_support <- function() {
-  constructs <- c(unname(unlist(.circe_domain_map)), "Death", "DrugEra",
-    "ConditionEra", "ObservationPeriod", "VisitDetail", "ConceptSets",
-    "ExcludedItems", "MixedExpansionFlags", "EntryCardinality", "FirstLast",
-    "All", "Demographics", "Occurrence", "MeasurementBounds",
-    "ObservationWindow", "DateOffset", "AdditionalCriteria", "Groups",
-    "CensoringCriteria", "CensorWindow", "CollapseSettings", "NativeIndex")
-  conditional <- c(unname(unlist(.circe_domain_map)), "ConceptSets",
-    "EntryCardinality", "FirstLast", "Demographics", "Occurrence",
-    "MeasurementBounds", "ObservationWindow", "DateOffset", "CollapseSettings")
-  conditions <- c(rep("One mapped domain; only the declared codeset predicate.", 7L),
-    rep("No adapter implemented.", 5L),
-    "Strict concept IDs and Boolean flags; uniform flags; no excluded items.",
-    "Excluded items have no cohort-bridge translation.",
-    "Every item must have identical expansion flags.",
-    "Exactly one entry criterion.", "First or Last; downstream limits First.",
-    "All requires upstream ERA collapse semantics.",
-    "Age integer bounds and one standard Female/Male concept.",
-    "At least N or exactly zero; supported start window only.",
-    "One finite gte or lt bound; occurrence at least one.",
-    "Nonnegative integral PriorDays and PostDays.",
-    "DateField and Offset; StartDate or EndDate with an integer offset.",
-    "Additional criteria have no adapter.", "Nested CriteriaGroups have no import adapter.",
-    "Censoring criteria have no adapter.", "Censor windows have no adapter.",
-    "ERA with EraPad zero, and First/Last selection only.",
-    "Native populations have no implemented export adapter.")
-  status <- ifelse(constructs %in% conditional, "conditional", "unsupported")
-  legacy <- status
-  legacy[constructs == "Groups"] <- "conditional"
-  conditions[constructs == "Groups"] <- "No nested import; legacy export permits one top-level OR group of supported occurrence criteria."
-  conditions[constructs == "ConditionOccurrence"] <- paste0(conditions[constructs == "ConditionOccurrence"],
-    " An absent ConditionType with ConditionTypeExclude=false is an explicit no-op; pinned PhenotypeLibrary 304 (manifest.json).")
-  data.frame(construct = constructs, import = status, legacy_export = legacy,
-    native_export = "unsupported", conditions = conditions,
-    reason_code = ifelse(status == "conditional", "conditional_circe_subset", "unsupported_circe_construct"),
-    remedy = "Use the declared bridge subset or retain the complete definition for an implemented adapter.",
+  supported <- c(names(.CIRCE_TABLES), "ConceptSets", "ExcludedItems", "MixedExpansionFlags", "EntryCardinality", "FirstLast", "All",
+    "Demographics", "Occurrence", "MeasurementBounds", "ObservationWindow", "DateOffset", "AdditionalCriteria", "Groups",
+    "CensoringCriteria", "CensorWindow", "CollapseSettings", "DateAdjustment")
+  refused <- c("CustomEra", "LocationRegion", "SourceSelectors", "ProviderLocation", "CorrelatedCriteria", "NativeIndex")
+  reason <- c(rep("Typed Circe operators preserve the documented date, selection and protected predicate semantics; inspect the definition for field-level coverage.", length(supported)),
+    "Custom drug end strategies also match blocked source concept IDs; nested custom event eras have no native union-event equivalent.",
+    "Location history linkage has no protected event role.", "Source values, source concept selectors and row identifiers are blocked.",
+    "Provider and location linkage has no protected recipe predicate.", "Event-level nested correlation has no native event predicate; population groups are supported.",
+    "Export accepts Circe-compatible native operators and the legacy subset; other native estimands have no exact export.")
+  data.frame(construct = c(supported, refused), import = c(rep("conditional", length(supported)), rep("unsupported", length(refused))),
+    legacy_export = ifelse(c(supported, refused) %in% c(unlist(.circe_domain_map), "ConceptSets", "FirstLast",
+      "Demographics", "Occurrence", "MeasurementBounds", "ObservationWindow", "DateOffset", "Groups"), "conditional", "unsupported"),
+    native_export = c(rep("conditional", length(supported)), rep("unsupported", length(refused))), conditions = reason,
+    reason_code = c(rep("conditional_circe_subset", length(supported)), rep("unsupported_circe_construct", length(refused))),
+    remedy = "Inspect recipe_circe_check() before exchange; retain unsupported declarations intact.",
     adapter_version = .CIRCE_ADAPTER_VERSION, stringsAsFactors = FALSE)
 }
 
@@ -84,7 +65,7 @@ recipe_circe_check <- function(x, direction = "import") {
   })
 }
 
-.circe_check_impl <- function(x, direction) {
+.circe_check_legacy_impl <- function(x, direction) {
   issues <- list()
   add <- function(path, construct, remedy, code = "unsupported_circe_construct") {
     issues[[length(issues) + 1L]] <<- data.frame(path = path, construct = construct,
@@ -409,6 +390,7 @@ recipe_circe_check <- function(x, direction = "import") {
   # This is local translation only: no server, patient query or remote fetch.
   legacy_pop <- pop
   legacy_pop$coverage <- NULL
+  legacy_pop$circe_v2 <- NULL
   recipe <- omop_recipe(populations = legacy_pop)
   translated <- .circe_import_unchecked(recipe_export_circe(recipe, pop$id),
                                         id = pop$id, label = pop$label)

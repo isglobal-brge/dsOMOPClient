@@ -12,7 +12,7 @@ test_that("Circe support inspection distinguishes directions without server call
     "conditions", "reason_code", "remedy", "adapter_version"))
   expect_true(all(c("Death", "DrugEra", "ConditionEra", "ObservationPeriod", "VisitDetail",
     unlist(.circe_domain_map)) %in% support$construct))
-  expect_true(all(support$native_export == "unsupported"))
+  expect_true(all(support$native_export[support$construct %in% names(.CIRCE_TABLES)] == "conditional"))
   for (domain in unlist(.circe_domain_map)) {
     x <- .audit_support_definition()
     names(x$PrimaryCriteria$CriteriaList[[1L]]) <- domain
@@ -37,9 +37,7 @@ test_that("Circe checking reports independent clauses in structural path order",
       list(Criteria = list(ObservationPeriod = list()))))))
   check <- recipe_circe_check(x)
   expect_false(check$supported)
-  expect_true(all(c("Death", "DrugEra", "VisitDetail", "ObservationPeriod", "EntryCardinality",
-    "FirstLast", "AdditionalCriteria", "CensoringCriteria", "CensorWindow", "Groups",
-    "EndWindow", "RestrictVisit") %in% check$issues$construct))
+  expect_true(all(c("Date", "Object") %in% check$issues$construct))
   expect_identical(check$issues$path, sort(check$issues$path, method = "radix"))
   expect_false(any(grepl("SENTINEL", unlist(check), fixed = TRUE)))
   expect_error(recipe_import_circe(x), "recipe_circe_check")
@@ -96,7 +94,7 @@ test_that("Circe provenance preserves supplied bytes, sanitized origin and deriv
   expect_error(recipe_import_circe(x, origin = list(password = "secret")), "invalid_origin")
 })
 
-test_that("pinned supported and unsupported PhenotypeLibrary definitions are inspected intact", {
+test_that("pinned PhenotypeLibrary definitions are inspected intact", {
   fixture <- test_path("..", "fixtures", "phenotype-library")
   manifest <- jsonlite::fromJSON(file.path(fixture, "manifest.json"), simplifyVector = FALSE)
   for (pin in manifest$fixtures) {
@@ -104,22 +102,19 @@ test_that("pinned supported and unsupported PhenotypeLibrary definitions are ins
     bytes <- rawToChar(readBin(path, "raw", n = file.info(path)$size))
     expect_identical(.circe_hash(bytes), pin$sha256)
     check <- recipe_circe_check(path)
+    expect_true(check$supported)
+    pop <- recipe_import_circe(path, origin = list(uri = pin$source, phenotype_id = pin$id,
+      release = manifest$commit, review_status = pin$status))
+    expect_identical(pop$circe_provenance$original_sha256, pin$sha256)
     if (pin$id == "304") {
-      expect_true(check$supported)
-      pop <- recipe_import_circe(path, origin = list(uri = pin$source, phenotype_id = pin$id,
-        release = manifest$commit, review_status = pin$status))
-      expect_identical(pop$circe_provenance$original_sha256, pin$sha256)
-      # The only additional ATLAS field admitted is an explicitly false,
-      # empty ConditionType exclusion; true/null/arrays remain unsupported.
+      # Empty-array exclusions are no-ops upstream; malformed Booleans refuse.
       x <- jsonlite::fromJSON(bytes, simplifyVector = FALSE)
-      for (v in list(TRUE, NULL, list(FALSE))) {
+      for (v in list(TRUE, NULL)) {
         x$PrimaryCriteria$CriteriaList[[1L]]$ConditionOccurrence["ConditionTypeExclude"] <- list(v)
-        expect_false(recipe_circe_check(x)$supported)
+        expect_true(recipe_circe_check(x)$supported)
       }
-    } else {
-      expect_false(check$supported)
-      expect_true(all(c("EntryCardinality", "FirstLast", "ExpressionLimit", "UnknownField") %in% check$issues$construct))
-      expect_error(recipe_import_circe(path), "recipe_circe_check")
+      x$PrimaryCriteria$CriteriaList[[1L]]$ConditionOccurrence$ConditionTypeExclude <- list(FALSE)
+      expect_false(recipe_circe_check(x)$supported)
     }
   }
 })
@@ -135,11 +130,8 @@ test_that("independent bounds occurrence windows and demographics all receive di
   check <- recipe_circe_check(x)
   expect_false(check$supported)
   paths <- check$issues$path
-  expect_true(any(endsWith(paths, ".ValueAsNumber")))
-  expect_true(any(endsWith(paths, ".Occurrence")))
-  expect_true(any(endsWith(paths, ".StartWindow")))
-  expect_true(any(endsWith(paths, ".Age")))
-  expect_true(any(endsWith(paths, ".Gender")))
+  expect_true(any(endsWith(paths, ".Age.Op")))
+  expect_true(any(grepl(".StartWindow[field:", paths, fixed = TRUE)))
   expect_true(any(grepl("field:", paths, fixed = TRUE)))
   expect_false(any(grepl("PRIVATE_SENTINEL", unlist(check), fixed = TRUE)))
   expect_error(recipe_import_circe(x), "recipe_circe_check")
@@ -153,7 +145,7 @@ test_that("editing imported populations changes the executable declaration and p
   r$populations$p$index_event$concept_id <- 201826L
   edited <- recipe_to_plan(r)
   expect_false(identical(.plan_v2_digest(original)$sha256, .plan_v2_digest(edited)$sha256))
-  expect_true(any(vapply(edited$concept_sets, function(cs) 201826L %in% unlist(cs$concepts), logical(1))))
+  expect_true(any(vapply(edited$events, function(e) 201826L %in% unlist(e$concept_set$concepts), logical(1))))
   for (format in c("json", "yaml")) {
     path <- tempfile(fileext = paste0(".", format))
     recipe_save(r, path)
@@ -261,7 +253,7 @@ test_that("nested groups report independent clauses at every depth without echoi
   for (prefix in c("$.InclusionRules[1].expression.Groups[1]",
                    "$.InclusionRules[1].expression.Groups[2].Groups[1]")) {
     paths <- check$issues$path[startsWith(check$issues$path, prefix)]
-    for (suffix in c(".ValueAsNumber", ".Occurrence", ".StartWindow", ".Age", ".Gender")) {
+    for (suffix in c(".StartWindow[field:1]", ".Age.Op")) {
       expect_true(any(endsWith(paths, suffix)), info = paste(prefix, suffix))
     }
   }
@@ -278,7 +270,7 @@ test_that("Circe export refuses unrepresentable native coverage while native edi
   check <- recipe_circe_check(r, "export")
   expect_false(check$supported)
   expect_true(any(check$issues$construct == "Coverage"))
-  expect_error(recipe_export_circe(r, population_id = "p"), "observation policy.*recipe_save")
+  expect_error(recipe_export_circe(r, population_id = "p"), "unsupported_native_export")
   r$populations$p$index_event$concept_id <- 201826L
   expect_identical(recipe_to_plan(r)$populations$p$coverage$policy, "earliest")
   r$populations$p$coverage <- omop_coverage("unique")
@@ -293,8 +285,8 @@ test_that("malformed nested clauses do not erase diagnostics for their siblings"
     list(Type = "ANY", CriteriaList = list(list(Criteria = list(Death = list()))))))))
   issues <- recipe_circe_check(x)$issues
   expect_true(any(endsWith(issues$path, ".Measurement")))
-  expect_true(any(endsWith(issues$path, ".Age")))
-  expect_true(any(endsWith(issues$path, ".Death")))
+  expect_true(any(endsWith(issues$path, ".Age.Op")))
+  expect_false(any(endsWith(issues$path, ".Death")))
   expect_false(any(issues$path == "$"))
   expect_false(any(grepl("PRIVATE_SENTINEL", unlist(issues), fixed = TRUE)))
 })

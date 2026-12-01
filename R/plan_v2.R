@@ -111,6 +111,7 @@
   out <- list(concepts = .v2_array(cs$concepts),
               include_descendants = isTRUE(cs$descendants))
   if (isTRUE(cs$mapped)) out$include_mapped <- TRUE
+  if (length(cs$circe$union)) out$union <- lapply(cs$circe$union, .v2w_concept_set_inline)
   if (!is.null(cs$validity_policy)) out$validity_policy <- .ohdsiValidityPolicy(cs$validity_policy)
   if (!is.null(cs$exclude)) {
     out$exclude <- if (inherits(cs$exclude, "omop_concept_set")) {
@@ -191,6 +192,14 @@
     return(.v2w_adapter_event(ctx, ev, context))
   }
   out <- list(table = ev$table)
+  if (!is.null(ev$circe)) {
+    out$circe <- ev$circe
+    if (!is.null(out$circe$visit_set)) out$circe$visit_set <- .v2w_concept_set_inline(out$circe$visit_set)
+    if (!is.null(out$circe$gender_set)) out$circe$gender_set <- .v2w_concept_set_inline(out$circe$gender_set)
+    if (length(out$circe$concept_filters)) out$circe$concept_filters <- lapply(out$circe$concept_filters, function(f) {
+      f$concept_set <- .v2w_concept_set_inline(f$concept_set); f
+    })
+  }
   cs <- .v2c_concept_set(ctx, ev$concepts, context)
   if (!is.null(cs)) out$concept_set <- cs
   if (!is.null(ev$concept_col)) out$concept_col <- ev$concept_col
@@ -416,12 +425,22 @@
   }
   if (inherits(x, "omop_filter")) return(.v2_lower_legacy_filter(ctx, x, context))
   if (!inherits(x, "omop_criterion")) .v2_stop(context, ": invalid criterion.")
+  if (!is.null(x$circe$demographic)) {
+    spec <- x$circe$demographic
+    if (length(spec$concept_filters)) spec$concept_filters <- lapply(spec$concept_filters, function(f) {
+      f$concept_set <- .v2w_concept_set_inline(f$concept_set); f
+    })
+    return(list(circe_demographic = spec))
+  }
+  if (!is.null(x$circe$group_type)) return(list(circe_group = list(type = x$circe$group_type,
+    count = x$circe$group_count, criteria = lapply(x$criteria, .v2w_criterion, ctx = ctx, context = context))))
   switch(x$kind,
     has = , count_is = {
       inner <- list(source = .v2c_source(ctx, x$event, context), op = x$op,
                     n = if (length(x$n) == 2L) .v2_array(x$n) else x$n)
       if (!is.null(x$window)) inner$window <- .v2w_window(ctx, x$window, context)
       if (!identical(x$distinct, "row")) inner$distinct <- x$distinct
+      if (!is.null(x$circe)) inner$circe <- x$circe
       list(has = inner)
     },
     has_not = {
@@ -591,6 +610,11 @@
 .v2w_index <- function(ctx, idx, context) {
   idx <- .v2_resolve_params(idx, context)
   out <- list(source = .v2w_index_source(ctx, idx$source, context), select = idx$select)
+  if (!is.null(idx$circe)) {
+    out$circe <- idx$circe
+    if (!is.null(idx$circe$additional)) out$circe$additional <- .v2w_criterion(ctx, idx$circe$additional, context)
+    out$circe$censors <- lapply(idx$circe$censors, .v2c_source, ctx = ctx, context = context)
+  }
   if (identical(idx$select, "nth")) out$n <- idx$n
   if (!identical(idx$offset, 0L)) out$offset <- idx$offset
   end <- idx$end

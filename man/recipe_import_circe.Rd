@@ -31,8 +31,7 @@ An \code{omop_population} object.
 Reverse of \code{\link{recipe_export_circe}}: parses an OHDSI Circe
 cohort-expression JSON (as produced by ATLAS or by
 \code{recipe_export_circe}) into an \code{omop_population}, reconstructing the
-supported constructs (explicit entry event, inclusion-rule occurrence /
-presence criteria, demographics, observation windows, OR groups). Unsupported
+supported constructs through typed language-2 operators. Unsupported
 semantics are rejected rather than warned about and dropped. See
 \code{\link{recipe_export_circe}} for the full supported-constructs list.
 }

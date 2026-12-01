@@ -2,7 +2,7 @@
 % Please edit documentation in R/circe_support.R
 \name{recipe_circe_support}
 \alias{recipe_circe_support}
-\title{Inspect the supported Circe exchange subset}
+\title{Inspect Circe exchange coverage}
 \usage{
 recipe_circe_support()
 }
@@ -12,6 +12,7 @@ A static data frame of construct, import, legacy_export,
 }
 \description{
 The matrix distinguishes import, legacy export and native export. Conditional
-support requires the stated subset; native expressibility does not imply an
-export adapter. Inspection never executes a recipe or queries a server.
+support requires protected typed equivalents for every clause. Native export
+handles Circe-compatible operators; other native estimands are refused.
+Inspection never executes a recipe or queries a server.
 }

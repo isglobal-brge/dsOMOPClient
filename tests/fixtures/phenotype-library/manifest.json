@@ -24,7 +24,7 @@
       "status": "Pending peer review",
       "peer_reviewers": "unknown",
       "deprecation_status": "unknown",
-      "expected_bridge": "unsupported"
+      "expected_bridge": "conditional"
     }
   ],
   "package_version": "3.37.0",
