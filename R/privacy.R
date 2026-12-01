@@ -3,6 +3,11 @@
 # server-owned sticky-noise API.  The client deliberately has no seed, nonce,
 # epsilon, epoch, reset, or force controls.
 
+.DP_STATISTICS <- c(
+  "count", "bounded_record_count", "categorical_histogram",
+  "numeric_histogram", "bounded_distinct", "bounded_mean", "binary_rate"
+)
+
 .DP_PROTOCOL <- "dsomop-dp-release-v3"
 .DP_LEGACY_PROTOCOL <- "dsomop-dp-release-v2"
 .DP_PRIVACY_GUARANTEE <-
@@ -224,11 +229,7 @@ omop_privacy <- function(statistic, variable = NULL, levels = NULL,
                          denominator = c("all_persons", "nonmissing"),
                          population_id = NULL) {
   denominator_supplied <- !missing(denominator)
-  statistics <- c(
-    "count", "bounded_record_count", "categorical_histogram",
-    "numeric_histogram", "bounded_distinct", "bounded_mean", "binary_rate"
-  )
-  statistic <- .dp_choice(statistic, statistics, "statistic")
+  statistic <- .dp_choice(statistic, .DP_STATISTICS, "statistic")
   reducer <- .dp_scalar_character(reducer, "reducer")
   if (!is.numeric(max_contributions) || length(max_contributions) != 1L ||
       is.na(max_contributions) || !is.finite(max_contributions) ||
