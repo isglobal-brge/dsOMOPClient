@@ -49,11 +49,12 @@
   if(inherits(x,"omop_variable_bundle")) return(list(ctor="omop_date_parts",args=unclass(x)))
   if (.v2_is_v2_variable(x)) {
     if (identical(x$kind, "reducer")) {
+      # Absent maps must not change existing recipe artifact fingerprints.
       return(list(ctor = "omop_variable",
                   args = c(list(name = x$name, event = x$event, reducer = x$reducer,
                               where = x$where, visit = x$visit,
                               broadcast = if (isTRUE(x$broadcast)) TRUE, date_spec=x$date_spec, number_spec=x$number_spec),
-                           x[intersect(c("labels", "column_names"), names(x))])))
+                           Filter(Negate(is.null), x[intersect(c("labels", "column_names"), names(x))]))))
     }
     if (identical(x$kind, "population_column")) {
       return(list(ctor = "omop_population_column", args = list(name = x$population_column),

@@ -1,3 +1,12 @@
+test_that("Studio presentation support preserves unlabelled library fingerprints", {
+  for (id in recipe_library_list()$id) {
+    manifest <- .library_test_json(file.path(.library_test_dir(id), "manifest.json"))
+    recipe <- recipe_library_instantiate(id)
+    expect_identical(recipe$meta$recipe_library[[1L]]$definition_checksum,
+      manifest$definition_checksum, info = id)
+  }
+})
+
 test_that("Studio discovers, describes and loads the installed recipe library", {
   skip_if_not_installed("shiny")
   local_mocked_bindings(.ds_safe_aggregate = function(...) stop("unexpected remote call"))
