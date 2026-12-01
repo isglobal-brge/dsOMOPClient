@@ -144,6 +144,7 @@
     do.call(if (type == "ANY") omop_any else omop_all, items)
   }
   sets <- list()
+  set_names <- character()
   for (i in seq_along(expr$ConceptSets %||% list())) {
     at <- paste0("$.ConceptSets[", i, "]")
     s <- fields(expr$ConceptSets[[i]], c("id", "name", "expression"), at)
@@ -173,6 +174,12 @@
     exclude <- vapply(items, function(x) isTRUE(x$is_excluded), logical(1))
     cs <- node(items[!exclude])
     if (any(exclude)) cs$exclude <- node(items[exclude])
+    # Preserve the public A-9 names when the complete importer replaces the
+    # legacy lowering. Distinct Circe IDs must not alias after sanitization.
+    name <- if (is.character(s$name) && length(s$name) == 1L &&
+      !is.na(s$name) && nzchar(s$name)) .sanitize_name(s$name) else paste0("concept_set_", sid)
+    cs$name <- .v2_free_name(name, set_names)
+    set_names <- c(set_names, cs$name)
     sets[[sid]] <- cs
   }
   codeset <- function(sid, path) {

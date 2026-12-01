@@ -1,7 +1,8 @@
 # WS-8 acceptance (design-2.10.3 sections 10.1 and 10.7): every acceptance
 # recipe of the frozen corpus, written against the public 2.10.3 API, emits a
 # plan semantically identical (same normalised semantic digest) to the frozen
-# plan.json; every emitted plan validates against the vendored plan-v2.json.
+# plan.json, with the explicit corrected Circe staging below; every emitted
+# plan validates against the vendored plan-v2.json.
 
 .acceptance_dir <- function() {
   d <- system.file("plans", "acceptance", package = "dsOMOP")
@@ -28,7 +29,7 @@
 
 .digest <- function(plan) dsOMOPClient:::.plan_v2_digest(plan)$sha256
 
-test_that("acceptance recipes 01-12, 14, 15 reproduce their frozen plans", {
+test_that("acceptance recipes retain frozen plans with explicit corrected Circe staging", {
   acc <- .acceptance_dir()
   skip_if(!nzchar(acc) || !dir.exists(acc), "dsOMOP acceptance corpus not installed")
   dirs <- sort(list.dirs(acc, recursive = FALSE))
@@ -43,6 +44,7 @@ test_that("acceptance recipes 01-12, 14, 15 reproduce their frozen plans", {
     expect_true(dsOMOPClient:::.jsonSchemaValidate(
       schema, dsOMOPClient:::.v2_plain(plan))$valid, info = nm)
     frozen <- .frozen_plan(d)
+    if (identical(nm, "12-circe-baseline")) frozen <- .circe_staged_reference(frozen)
     expect_identical(.digest(plan), .digest(frozen), info = nm)
   }
 })
@@ -55,10 +57,13 @@ test_that("the Circe importer names recipe 12's concept set and event by the A-9
                                                 label = "Type 2 diabetes (Circe)"))
   # The legacy (v1) fields are unchanged; the language-2 form is attached.
   expect_identical(pop$index_event$primary_limit, "first")
-  expect_identical(pop$circe_v2$index$select, "first_eligible")
+  expect_identical(pop$circe_v2$index$select, "all")
   expect_identical(pop$circe_v2$coverage$policy, "unique")
-  expect_identical(pop$circe_v2$filters[[1]]$before, 365L)
-  expect_identical(pop$circe_v2$filters[[1]]$after, 0L)
+  expect_length(pop$circe_v2$filters, 0L)
+  expect_identical(pop$circe_v2$index$circe$prior_days, 365L)
+  expect_identical(pop$circe_v2$index$circe$post_days, 0L)
+  expect_identical(unname(unlist(pop$circe_v2$index$circe[c(
+    "primary_limit", "qualified_limit", "expression_limit")])), rep("first", 3L))
   plan <- recipe_to_plan(omop_recipe(populations = pop, variables = list(sex = omop_sex()),
                                      outputs = omop_output("o", rows = "t2dm_first", format = "wide")))
   expect_named(plan$concept_sets, "type_2_diabetes")
@@ -84,6 +89,7 @@ test_that("recipe 13 and its 12 variants bind to the frozen plans (with the para
     env <- .run_acceptance_recipe(vdir, paste0("recipe-", i, ".R"),
                                   wd = file.path(acc, entry[[1]]$equals_plan_of))
     frozen <- .frozen_plan(vdir, paste0("plan-", i, ".json"))
+    if (identical(i, "12")) frozen <- .circe_staged_reference(frozen)
     expect_identical(.digest(env$plan), .digest(frozen), info = paste("variant", i))
   }
   expect_true(length(manifest) > 0L)
@@ -166,4 +172,26 @@ test_that("A-9: Circe concept-set names and interned event names follow one rule
   expect_identical(nchar(ev), c(64L, 64L))
   expect_identical(ev[[1]], substr(paste0(stem, "_rx"), 1, 64))
   expect_identical(ev[[2]], paste0(substr(paste0(stem, "_rx"), 1, 62), "_2"))
+})
+
+test_that("Circe concept names cannot alias distinct IDs after sanitization", {
+  acc <- .acceptance_dir()
+  skip_if(!nzchar(acc) || !dir.exists(acc), "dsOMOP acceptance corpus not installed")
+  x <- jsonlite::fromJSON(file.path(acc, "12-circe-baseline", "circe.json"),
+    simplifyVector = FALSE)
+  second <- x$ConceptSets[[1]]
+  second$id <- 1L
+  second$name <- "Type-2-diabetes"
+  second$expression$items[[1]]$concept$CONCEPT_ID <- 4329847L
+  x$ConceptSets[[2]] <- second
+  x$PrimaryCriteria$CriteriaList[[2]] <- list(ConditionOccurrence = list(CodesetId = 1L))
+  pop <- recipe_import_circe(as.character(jsonlite::toJSON(x, auto_unbox = TRUE,
+    null = "null", digits = NA)), id = "p")
+  plan <- recipe_to_plan(omop_recipe(populations = pop,
+    variables = list(sex = omop_sex()),
+    outputs = omop_output("o", rows = "p", format = "wide")))
+  expect_named(plan$concept_sets, c("type_2_diabetes", "type_2_diabetes_2"))
+  expect_equal(plan$concept_sets$type_2_diabetes$concepts, list(201820L))
+  expect_equal(plan$concept_sets$type_2_diabetes_2$concepts, list(4329847L))
+  expect_named(plan$events, c("type_2_diabetes_dx", "type_2_diabetes_2_dx"))
 })

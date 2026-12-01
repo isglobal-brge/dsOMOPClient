@@ -6,6 +6,14 @@
       ObservationWindow = list(PriorDays = 0L, PostDays = 0L)))
 }
 
+.audit_support_event_concepts <- function(plan) {
+  unlist(lapply(plan$events, function(event) {
+    cs <- event$concept_set
+    if (is.character(cs)) cs <- plan$concept_sets[[cs]]
+    cs$concepts
+  }), use.names = FALSE)
+}
+
 test_that("Circe support inspection distinguishes directions without server calls", {
   support <- recipe_circe_support()
   expect_named(support, c("construct", "import", "legacy_export", "native_export",
@@ -145,7 +153,7 @@ test_that("editing imported populations changes the executable declaration and p
   r$populations$p$index_event$concept_id <- 201826L
   edited <- recipe_to_plan(r)
   expect_false(identical(.plan_v2_digest(original)$sha256, .plan_v2_digest(edited)$sha256))
-  expect_true(any(vapply(edited$events, function(e) 201826L %in% unlist(e$concept_set$concepts), logical(1))))
+  expect_true(201826L %in% .audit_support_event_concepts(edited))
   for (format in c("json", "yaml")) {
     path <- tempfile(fileext = paste0(".", format))
     recipe_save(r, path)
@@ -172,7 +180,7 @@ test_that("editing imported populations changes the executable declaration and p
   # A native override is an explicit choice and must not execute stale Circe.
   r$populations$p$index <- omop_index(omop_event("condition_occurrence", 201821L))
   native <- recipe_to_plan(r)
-  expect_true(any(vapply(native$events, function(e) 201821L %in% unlist(e$concept_set$concepts), logical(1))))
+  expect_true(201821L %in% .audit_support_event_concepts(native))
 })
 
 test_that("conflicting import edits refuse while successive reconciled edits remain usable", {
