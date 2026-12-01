@@ -79,8 +79,9 @@ otherwise it tests standing height below 9 months in WHO 2006.
 Align age and measurements in the recipe;
 scalar operands in event expressions need explicit broadcast.
 
-Reference tables, pinned sources, checksums and GPL-3 data licence ship in
-the server package's growth directory. See the WHO application documentation:
+The server automatically installs WHO's CRAN packages anthro and anthroplus
+and calls their exported anthro_zscores() and anthroplus_zscores() functions.
+Reference tables remain in those dependencies. See the WHO documentation:
 \url{https://www.who.int/tools/child-growth-standards/software} and
 \url{https://www.who.int/tools/growth-reference-data-for-5to19-years/application-tools}.
 }
