@@ -114,7 +114,9 @@ ds.omop.dqd(check_id = "table_cdmtable_person", conns = conns)$per_site[[1]][
 A structural pass says the table exists. It says nothing about its patients.
 Other fixed statuses identify missing schema, unsupported predicates or the
 absence of a person-support basis. These checks do not return failing records
-and are not pooled across sites. `ds.omop.dqd()` uses the argument `conns`;
+and are not pooled across sites. Checks involving source values or true source
+concepts return `not_served_source_field` without statistics from those fields.
+`ds.omop.dqd()` uses the argument `conns`;
 the other readers in this chapter accept `datasources`.
 
 ## Check an ATLAS cohort before importing

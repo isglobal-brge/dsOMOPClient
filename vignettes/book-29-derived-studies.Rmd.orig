@@ -121,6 +121,12 @@ the other has `984001 > gap > 984002`. Both groups contain 24 people, so their
 five-person count bands begin at 20. Unlike dose and polypharmacy, this API
 returns only pathway counts; it has no individual-path assignment route.
 
+Aggregate pathway windows must span at least 30 days. Start and end dates are
+expanded to calendar-month boundaries, and the gap uses the public day grid.
+A cohort scope must meet the minimum person count before analysis. An empty
+protected result is valid and does not distinguish zero contributors from a
+group below the release threshold.
+
 Same-treatment intervals can merge across at most `gap_days` uncovered days.
 Overlapping treatments form sorted combinations; internal uncovered intervals
 are `gap`, and adjacent identical states collapse. People without mapped

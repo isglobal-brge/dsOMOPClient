@@ -174,7 +174,9 @@ ds.omop.dqd(check_id = "table_cdmtable_person", conns = conns)$per_site[[1]][
 A structural pass says the table exists. It says nothing about its patients.
 Other fixed statuses identify missing schema, unsupported predicates or the
 absence of a person-support basis. These checks do not return failing records
-and are not pooled across sites. `ds.omop.dqd()` uses the argument `conns`;
+and are not pooled across sites. Checks involving source values or true source
+concepts return `not_served_source_field` without statistics from those fields.
+`ds.omop.dqd()` uses the argument `conns`;
 the other readers in this chapter accept `datasources`.
 
 ## Check an ATLAS cohort before importing
@@ -217,7 +219,7 @@ recipe_explain(visitors, offline = TRUE)
 #> Recipe overview
 #> Produces: 'members': cohort membership.
 #> Data: visit_occurrence.
-#> Population: 'visitors': people indexed by event 'visit_occurrence_9202' (all).
+#> Population: 'visitors': people indexed by event 'outpatient_visits_visit_occurrence' (all).
 #> Privacy: patient rows stay on each server. Final outputs must pass its minimum-person rule; small results may be refused or suppressed. Further summaries keep their own disclosure checks.
 #> Use detail = "semantics" for variables, time windows and all rules.
 ```
@@ -282,7 +284,7 @@ recipe_explain(phenotype, offline = TRUE)
 #> Recipe overview
 #> Produces: 'pl_10': cohort membership.
 #> Data: condition_occurrence; observation.
-#> Population: 'pl_10': people indexed by any of (event 'dx_31967', event 'obs_31967') (all).
+#> Population: 'pl_10': people indexed by any of (event 'nausea_or_vomiting_dx', event 'nausea_or_vomiting_obs') (all).
 #> Privacy: patient rows stay on each server. Final outputs must pass its minimum-person rule; small results may be refused or suppressed. Further summaries keep their own disclosure checks.
 #> Use detail = "semantics" for variables, time windows and all rules.
 ```

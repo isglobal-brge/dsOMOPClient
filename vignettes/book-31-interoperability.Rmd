@@ -315,39 +315,44 @@ Alternatively, compute protected native estimates from the exposure cohorts:
 ``` r
 native <- ds.omop.negative_controls(controls, target_id = 1L, comparator_id = 2L,
   params = list(model_type = "poisson"), datasources = conns)
-native$per_site[[1]]
-```
-
-
-
-| analysis_id| target_id| comparator_id| outcome_id| log_rr| se_log_rr| true_log_rr|
-|-----------:|---------:|-------------:|----------:|------:|---------:|-----------:|
-|           1|         1|             2|         20|     NA|        NA|           0|
-|           1|         1|             2|         21|     NA|        NA|           0|
-
-``` r
-native$meta$protection[[1]][[1]][c("protection", "note")]
+native
 ```
 
 ```
-#> $protection
-#> [1] "realised_sticky"
+#> <dsomop_result>
+#> Servers: site
+#> Type: split (per-server results)
 #>
-#> $note
-#> [1] "Heuristic realised-contribution protection: discrete-Laplace noise (reference epsilon 0.1 split across the components) keyed on the people each component contains, so equivalent questions return the same answer. It is not a joint differential-privacy guarantee."
+#> $site
+#>   analysis_id target_id comparator_id outcome_id log_rr se_log_rr true_log_rr
+#> 1           1         1             2         20     NA        NA           0
+#> 2           1         1             2         21     NA        NA           0
+#>
+#> Protection for outcome 20:
+#>   all servers: heuristic realised-contribution protection (reference calibration 0.1; no joint DP guarantee)
+#>   Estimand: per arm: persons, persons with a first outcome and time to first outcome or censoring in the observed window, capped at 3650 days for both events and time
+#>   Heuristic realised-contribution protection: discrete-Laplace noise (reference epsilon 0.1 split across the components) keyed on the people each component contains, so equivalent questions return the same answer. It is not a joint differential-privacy guarantee.
+#>
+#> Protection for outcome 21:
+#>   all servers: heuristic realised-contribution protection (reference calibration 0.1; no joint DP guarantee)
+#>   Estimand: per arm: persons, persons with a first outcome and time to first outcome or censoring in the observed window, capped at 3650 days for both events and time
+#>   Heuristic realised-contribution protection: discrete-Laplace noise (reference epsilon 0.1 split across the components) keyed on the people each component contains, so equivalent questions return the same answer. It is not a joint differential-privacy guarantee.
 ```
 
-The first control's protection record is shown; the result retains one record
-per control and server. These are the native effect route's estimand and protection, not automatically
+Protection is shown separately for each outcome and server. These are the native effect route's estimand and protection, not automatically
 propensity-adjusted CohortMethod estimates. Equivalent outcome definitions reuse
-their existing deterministic protection. An unavailable estimate stays in the
+their existing deterministic protection: the resolved concept set and event
+domain identify an outcome, so duplicates and order do not create new draws.
+Different outcome definitions have different noise identities even when their
+realised outcomes happen to be equal. An unavailable estimate stays in the
 result as missing; another alias cannot recover it.
 
 For downstream empirical calibration, choose finite compatible log estimates
 and standard errors for one site, analysis and comparison, then use
 `EmpiricalCalibration::fitNull()` and `EmpiricalCalibration::calibrateP()` on
-the client. Multiple justified controls are needed. These teaching controls
-provide only one finite estimate here, so they do not support a meaningful
+the client. Multiple justified controls are needed. The precomputed results supply
+only one finite control estimate here, while both native estimates are unavailable.
+These controls do not support a meaningful
 calibration exercise. Protection changes uncertainty,
 and calibration does not undo that change or guarantee coverage.
 
