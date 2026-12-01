@@ -23,12 +23,13 @@ test_that("offline guidance covers every registered pooling and bounded-statisti
 })
 
 .route_test_meta <- function(mode = "auto", fixed = TRUE, mixed = FALSE,
-                             mechanism = TRUE, always = FALSE) {
+                             mechanism = TRUE, always = FALSE, compat = FALSE) {
   list(name = "dsomop:example", route_guidance = list(version = 1L,
     mode = mode, entry_mode = "aggregate", accepts_cohort = TRUE,
     accepts_tables = TRUE, requires_cohort = FALSE, contract = list(
       name = "dsomop:example", class = "C7", has_mechanism = mechanism,
       fixed_basis = fixed, mixed = mixed, protected_always = always,
+      standard_compat = compat,
       masked_always = "secret_moment", masked_scoped = "exact_quantile")))
 }
 
@@ -42,6 +43,9 @@ test_that("current catalogue mode and contract determine conditional protection"
   expect_match(scoped$why[[1L]], "no formal mechanism epsilon or delta")
   expect_match(scoped$why[[2L]], "exact_quantile")
   expect_identical(guide(.route_test_meta(mode = "standard"))$route, "small_cell_suppression")
+  compat <- guide(.route_test_meta(mode = "standard", fixed = FALSE, compat = TRUE))
+  expect_identical(compat$route, c("mixed_protection", "small_cell_suppression"))
+  expect_match(compat$why[[1L]], "not formal DP")
   expect_identical(guide(.route_test_meta(mode = "dp"), TRUE)$route, "refusal")
   expect_identical(guide(.route_test_meta(mode = "dp", mixed = TRUE))$route, "refusal")
   expect_identical(guide(.route_test_meta(mode = "dp", mechanism = FALSE))$route, "refusal")

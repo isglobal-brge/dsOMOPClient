@@ -121,7 +121,7 @@
   }
   c <- d$contract
   if (!is.null(c)) {
-    flags <- c("has_mechanism", "fixed_basis", "mixed", "protected_always")
+    flags <- c("has_mechanism", "fixed_basis", "mixed", "protected_always", "standard_compat")
     if (!is.list(c) || !all(vapply(c[flags], scalar_flag, logical(1))) ||
         !is.character(c$masked_always) || !is.character(c$masked_scoped)) return(unknown())
   }
@@ -134,6 +134,13 @@
         add("small_cell_suppression", paste0("Current mode is ", d$mode), standard))
   }
   if (d$mode == "standard" && !c$protected_always) {
+    if (c$standard_compat) {
+      return(rbind(add("mixed_protection", "Standard mode; service ready and protected block releasable",
+        paste0("The registered compatibility route fills masked fields from heuristic realised-sticky ",
+          "components; other fields retain standard controls. This is not formal DP. ",
+          "The actual release identifies which fields were filled.")),
+        add("small_cell_suppression", "Standard mode; service or protected block unavailable", standard)))
+    }
     return(add("small_cell_suppression", "Current mode is standard", standard))
   }
   fixed <- !scoped && c$fixed_basis
