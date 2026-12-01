@@ -24,3 +24,8 @@ Growth reference data stay in WHO's separately installed server dependencies,
 calculations. The independently transcribed Elixhauser mapping and the
 Apache-2.0 HIP resources live in the server package, whose inventory records
 their provenance. The package's original work remains MIT.
+
+The expanded OHDSI/QueryLibrary dictionaries and SQL ports are installed by
+the server package and recorded in its inventory, with their Apache-2.0
+notices. The client catalogue views and study tools add no installed resources;
+the recipe-library files retain the MIT provenance recorded above.
