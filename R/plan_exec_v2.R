@@ -169,11 +169,17 @@
       }
     }
     if (!is.null(v$derived)) add("variable.derived")
+    if (identical(v$derived$kind, "feature_extraction")) add("variable.feature_extraction")
     if (!is.null(v$raw)) add("variable.raw")
     if (!is.null(v$population_column)) add("variable.population_column")
   }
   for (o in x$outputs %||% list()) {
     add(paste0("output.", o$format))
+    if (identical(o$format, "survival") &&
+        (any(c("min_days_at_risk", "max_days_at_risk", "next_risk_window", "observation_anchor", "day_count") %in%
+             names(o$options)) || !is.null(o$options$prior_outcome$window))) {
+      add("output.survival.risk_controls")
+    }
     if (identical(o$format, "long") && isTRUE(o$options$event_log)) add("output.long.event_log")
     if (identical(o$format, "survival") &&
         any(vapply(o$options$censor %||% list(), function(cz) {

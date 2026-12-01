@@ -90,6 +90,20 @@
     if (!is.null(x$derived)) {
       d <- x$derived
       add(if (d$kind %in% scores) "score" else "derivation", d$kind, d)
+      if (identical(d$kind, "feature_extraction")) {
+        refs <- omop_fe_references(list(list(name = row$stable_key, derived = d)))
+        add("upstream_covariate", "FeatureExtraction", refs, "3.14.0",
+          "pinned_upstream_definition")
+        settings <- omop_feature_settings(d$settings)
+        analysis <- Filter(function(a) a$analysisId == d$analysis_id, settings$analyses)[[1L]]
+        windows[[paste0(path, "/feature_extraction")]] <<- list(anchor = "index",
+          declaration = list(start = analysis$startDay, end = analysis$endDay,
+            timeId = d$time_id, timeRef = settings$timeRef, sequence = if (settings$temporalSequence) settings$sequence,
+            eventYear = d$event_year))
+        if (nzchar(analysis$domainTable %||% "")) sources[[length(sources) + 1L]] <<- list(
+          selection = .codebookConceptField(analysis$domainTable, analysis$domainConceptId),
+          concept_set = list(concepts = list(d$concept_id)))
+      }
       if (d$kind %in% scores) windows[[paste0(path, "/score")]] <<- list(
         anchor = if (is.null(d$reference_date)) "index" else "reference_date",
         declaration = list(start = NULL, end = 0L, reference_date = d$reference_date))
