@@ -150,7 +150,13 @@
     sid <- as.character(int(s$id, paste0(at, ".id"), 0L))
     if (!is.null(sets[[sid]])) add(at, "ConceptSets", "Use unique concept-set IDs.", "invalid_definition")
     items <- tryCatch(.ohdsi_concept_items(s$expression), error = function(e) {
-      add(paste0(at, ".expression"), "ConceptSets", "Use integer concept IDs and Boolean item flags.", "invalid_definition"); list()
+      # Preserve the shared importer's public reason codes without copying
+      # arbitrary error messages or values into the structural report.
+      code <- sub(":.*$", "", conditionMessage(e))
+      if (!code %in% c("invalid_concept_expression", "invalid_concept_item",
+          "invalid_concept_id", "invalid_concept_flag")) code <- "invalid_definition"
+      add(paste0(at, ".expression"), "ConceptSets",
+        "Use integer concept IDs and Boolean item flags.", code); list()
     })
     node <- function(items) {
       keys <- vapply(items, function(it) paste(it$include_descendants, it$include_mapped), "")

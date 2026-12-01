@@ -38,7 +38,7 @@ test_that("both imported groups retain policy in wire, save/load, code, bind and
   expect_error(recipe_merge(r, native), "recipes disagree on concept set")
 })
 
-test_that("Circe policy survives legacy lowering and generated code", {
+test_that("Circe policy survives typed lowering and generated code without a lossy v1 downgrade", {
   expr <- list(ConceptSets = list(list(id = 0, expression = list(items = list(
     list(concept = list(CONCEPT_ID = 201820), includeDescendants = TRUE))))),
     PrimaryCriteria = list(CriteriaList = list(list(ConditionOccurrence = list(CodesetId = 0))),
@@ -49,9 +49,13 @@ test_that("Circe policy survives legacy lowering and generated code", {
   expect_identical(pop$index_event$validity_policy, "ohdsi-import-1")
   expect_true(dsOMOPClient:::.ohdsiHasImportedValidity(recipe_to_plan(r)))
   expect_identical(.policy_digest(eval(parse(text = recipe_to_code(r)))), .policy_digest(r))
-  v1 <- recipe_to_plan(r, version = 1)
-  expect_identical(v1$populations$p$index_event$concept_set$validity_policy, "ohdsi-import-1")
-  expect_identical(dsOMOP:::.irPrepare(v1)$events[[1L]]$concept_set$validity_policy, "ohdsi-import-1")
+  # Imported Circe now retains staged entry limits, observation coverage and
+  # collapse operators that the legacy wire cannot represent faithfully.
+  expect_error(recipe_to_plan(r, version = 1), "Circe compatibility operators")
+  v2 <- recipe_to_plan(r, version = 2)
+  expect_true(dsOMOPClient:::.ohdsiHasImportedValidity(v2))
+  expect_true("vocabulary.ohdsi_import_validity" %in%
+    dsOMOP:::.irOperations(dsOMOP:::.irPrepare(v2)))
   selected <- dsOMOPClient:::.recipe_select_plan(r)
   expect_identical(selected$version, 2L)
 })

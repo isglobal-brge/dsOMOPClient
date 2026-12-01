@@ -64,7 +64,11 @@ test_that("present flags are Boolean and all items are validated before subset r
   reg <- recipe_import_concept_sets(omop_recipe(), expr)
   expect_equal(reg$concept_sets[[1L]]$exclude$concepts, 123L)
   expect_identical(reg$concept_sets[[1L]]$exclude$validity_policy, "ohdsi-import-1")
-  expect_error(recipe_import_circe(.audit_circe(expr)), "excluded concept-set")
+  # The complete Circe bridge now represents exclusions, retaining the same
+  # imported vocabulary-validity policy on both inclusion and exclusion sets.
+  excluded <- recipe_import_circe(.audit_circe(expr))$index$source$concepts$exclude
+  expect_identical(excluded$concepts, 123L)
+  expect_identical(excluded$validity_policy, "ohdsi-import-1")
   expr$items[[2L]]$concept$CONCEPT_ID <- "secret-patient-string"
   .audit_import_both(expr, "invalid_concept_id")
   expect_false(grepl("secret-patient-string", tryCatch(recipe_import_circe(.audit_circe(expr)),
