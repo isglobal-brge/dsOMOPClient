@@ -10,6 +10,7 @@ test_that("all 24 installed definitions are discoverable ordinary recipes", {
     expect_match(d$definition_checksum, "^[a-f0-9]{64}$")
     expect_true(nzchar(d$documentation), info = id)
     expect_true(length(d$output_schema) > 0L, info = id)
+    expect_output(print(d), "Required inputs:")
     expect_error(recipe_to_plan(r, version = 2L), "Unbound parameter")
   }
   expect_equal(nrow(recipe_library_list(category = "demographics")), 2L)

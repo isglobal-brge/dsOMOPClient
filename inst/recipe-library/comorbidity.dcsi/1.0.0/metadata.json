@@ -15,9 +15,9 @@
   "fixture_id": "T09",
   "score_mapping_artifact": {
     "package": "dsOMOP",
-    "version": "2.10.4",
+    "version": "2.10.10",
     "source": "R/extraction.R",
-    "sha256": "1a873030bc7d1c7bdacf0fd688bebb4e0a4b42eb7f8ef75a374ec7427dec7196",
+    "sha256": "b448f5ce17ba6f5edc9ee59ce2e6a6525f55a5acb144fa2c40f4b98ac2cafa31",
     "note": "Vocabulary resolution uses the execution CDM. This checksum pins the integrated definition/weight source, not a database snapshot."
   },
   "required_tables": {

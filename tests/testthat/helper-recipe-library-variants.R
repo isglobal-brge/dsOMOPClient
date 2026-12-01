@@ -535,7 +535,11 @@
     result<-recipe_execute(r,out=out,symbol=ctx$symbol,conns=ctx$conns,output_mode=mode)
     # The public return is a symbol map or a verified per-site inventory for
     # native multi-component roots such as recurrent survival.
-    if(is.character(result)) expect_identical(result,out) else {
+    expect_true(length(recipe_codebook(result)) > 0L)
+    if(is.character(result)) {
+      expect_identical(names(result), names(out))
+      expect_identical(as.character(result), as.character(out))
+    } else {
       expect_named(result,"site1")
       expect_setequal(names(result$site1),r$publish)
     }

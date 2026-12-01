@@ -272,8 +272,11 @@ print.omop_recipe_library_description <- function(x, ...) {
   defaults <- x$defaults[setdiff(names(x$defaults), x$unresolved_parameters)]
   if (length(defaults)) {
     cat("Defaults:\n")
-    for (name in names(defaults))
-      cat("  ", name, " = ", .v2_codegen(defaults[[name]]), "\n", sep = "")
+    for (name in names(defaults)) {
+      value <- defaults[[name]]
+      code <- if (is.object(value)) .v2_codegen(value) else .codegen_value(value)
+      cat("  ", name, " = ", code, "\n", sep = "")
+    }
   }
   cat("Publishes: ", paste(x$publish, collapse = ", "), "\n", sep = "")
   cat("Inspect $documentation and $shared_semantics for policies,\n",
