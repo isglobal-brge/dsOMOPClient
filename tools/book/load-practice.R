@@ -27,7 +27,9 @@ load_book_practice <- function(directory) {
       # Its printed record is replaced by the short summary returned below.
       utils::capture.output(withr::with_envvar(c(NUMERIC_POSTGRES="0", NUMERIC_DUCKDB="1"),
         load_numeric_cdm(stage)))
-      input <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), file.path(stage,"numeric_cdm.duckdb"), read_only=TRUE)
+      driver <- if ("shared_home" %in% names(formals(duckdb::duckdb)))
+        duckdb::duckdb(shared_home = FALSE) else duckdb::duckdb()
+      input <- DBI::dbConnect(driver, file.path(stage,"numeric_cdm.duckdb"), read_only=TRUE)
       output <- DBI::dbConnect(RSQLite::SQLite(), database)
       counts <- list()
       tryCatch({

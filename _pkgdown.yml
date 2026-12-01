@@ -14,7 +14,7 @@ template:
     border-radius: 0.3rem
 home:
   title: Learn dsOMOPClient
-  description: A practical DataSHIELD and OMOP book with executed examples for 2.10.5.
+  description: A practical DataSHIELD and OMOP book with executed examples.
 navbar:
   structure:
     left: [intro, book, reference, news]
@@ -79,6 +79,8 @@ navbar:
           href: articles/book-22-case-drug.html
         - text: "23. Case study: describing the same population across two sites"
           href: articles/book-23-case-table1.html
+        - text: "24. Starting from the recipe library"
+          href: articles/book-24-library.html
 articles:
   - title: Learn step by step
     navbar: ~
@@ -111,6 +113,10 @@ articles:
       - book-21-case-glucose
       - book-22-case-drug
       - book-23-case-table1
+  - title: Study templates
+    navbar: ~
+    contents:
+      - book-24-library
   - title: Reference guides
     navbar: ~
     contents:
