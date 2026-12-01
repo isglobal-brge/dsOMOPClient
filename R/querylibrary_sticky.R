@@ -211,6 +211,7 @@
     "OP16", "OP17", "OP18", "OP19", "OP20", "PE02", "PE03", "PE06", "PE07", "PE08",
     "PE09", "PE10", "PE11", "PE12", "PP01", "PP02"
   )
+  reviewed <- c(reviewed, "DEX22", "DEX40", "DER07", "CE06")
   ids <- c(reviewed, names(.querylibrary_sticky_unavailable()$metadata_reference))
   automatic <- stats::setNames(paste0("dsomop:querylibrary.", ids), ids)
   automatic[names(legacy)] <- legacy
