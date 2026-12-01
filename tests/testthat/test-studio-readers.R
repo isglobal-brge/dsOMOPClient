@@ -89,6 +89,21 @@ test_that("queries use the unified catalog and preserve returned refusals", {
   })
 })
 
+test_that("query discovery distinguishes preparation and preserves quoted reference text", {
+  skip_if_not_installed("shiny")
+  calls <- .st_public(c("ds.omop.analysis.list", "ds.omop.analysis.run"),
+    dsomop_result(list(a = data.frame(name = "dsomop:querylibrary.COC07",
+      availability = "preparation_required"))))
+  shiny::testServer(.studio_queries_server, args = list(state = .st_state()), {
+    session$setInputs(catalog = 1, name = "dsomop:querylibrary.COC07")
+    expect_match(output$run_control$html, "preparation required")
+    expect_match(output$run_control$html, "disabled")
+    session$setInputs(name = "dsomop:querylibrary.G01", params = '{"keyword":"O\u0027Brien"}',
+      combine = "union", run = 1)
+    expect_identical(tail(calls$log, 1)[[1]]$args$params$keyword, "O'Brien")
+  })
+})
+
 test_that("OHDSI readers preserve protected distributions and disabled-tool errors", {
   skip_if_not_installed("shiny")
   views <- c("achilles.status", "achilles.catalog", "achilles.analyses", "achilles.results",
