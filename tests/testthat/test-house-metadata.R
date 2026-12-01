@@ -17,6 +17,17 @@ test_that("prospective reference text and date columns have typed semantics", {
   expect_true(all(reference$semantic_type[reference$r_type == "character"] == "character"))
 })
 
+test_that("declared generated types take precedence over date-like names", {
+  text <- .codebookPlanColumn("label_date", type = "character", semantic = "structural")
+  count <- .codebookPlanColumn("n_event_date", type = "integer", semantic = "numeric")
+  date <- .codebookPlanColumn("anchor", type = "Date", semantic = "structural",
+    plan = list(options = list(date_spec = list(precision = "day"))))
+  expect_identical(c(text$r_type, text$semantic_type), c("character", "character"))
+  expect_identical(c(count$r_type, count$semantic_type), c("integer", "numeric"))
+  expect_identical(c(date$r_type, date$semantic_type, date$unit),
+    c("Date", "date", "not_applicable"))
+})
+
 test_that("client and server agree on reviewed Visit and source concept names", {
   skip_if_not_installed("dsOMOP")
   columns <- c(.standardVisitConceptColumns(), "visit_source_concept_id",

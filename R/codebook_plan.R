@@ -80,7 +80,7 @@
   }
   date<-variable$date_spec
   date_kind<-if((d$kind %||% "") %in% .DATE_KINDS)d$kind else "calendar_date"
-  if(!is.null(date)||(d$kind %||% "") %in% .DATE_KINDS || is.null(variable)&&grepl("_date$",key)) {
+  if(!is.null(date)||(d$kind %||% "") %in% .DATE_KINDS || is.null(variable)&&type=="Date") {
     date<-.dateEffective(date,plan$options$date_spec,date_kind,d$part)
     semantic <- if(date_kind %in% c("time_between","age_at"))"numeric" else "date"
     type <- switch(.dateResultType(date,list(kind=date_kind,part=d$part,unit=d$unit,bands=d$bands)),
@@ -330,7 +330,7 @@
     } else {
       extra<-switch(fmt,wide=character(),membership=.codebookMembershipColumns(plan,node),
         dictionary=c(concept_id="factor",concept_name="character",domain_id="character",vocabulary_id="character",concept_class_id="character",source="character"),
-        long=c(concept_id="factor",start_date="unresolved",end_date="unresolved"),
+        long=c(concept_id="factor",start_date="Date",end_date="Date"),
         intervals=c(interval_type="character",concept_id="factor",start_days_from_index="integer",end_days_from_index="integer"),
         person_period=.codebookPanelColumns(plan,node),character())
       add(output,c(if(fmt!="dictionary")id,extra),if(fmt=="dictionary")"none" else node$grain %||% "episode")
