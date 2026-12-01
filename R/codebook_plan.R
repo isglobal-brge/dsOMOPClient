@@ -216,6 +216,8 @@
   description <- if(is.null(value))list(r_type="unresolved") else
     .presentationDescribe(value,attr(frame,"omop_concepts")$value)
   type <- description$r_type
+  semantic <- .presentationSemantic(type, semantic)
+  if (semantic %in% c("date", "character", "logical")) unit <- "not_applicable"
   out <- list(stable_key=key,name=key,meaning=if(is.null(variable))paste("Output",semantic,"role",key) else paste("Declared variable",key),
     semantic_type=semantic,r_type=type,storage_type="unresolved",unit=unit,
     levels=description$levels,ordered=description$ordered,reference=description$reference,
