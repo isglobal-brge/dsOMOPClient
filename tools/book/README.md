@@ -18,6 +18,13 @@ hidden setup chunk.
   2024. `two_sites = TRUE` adds a second site with different answers and wording;
   `categories`, `drug_histories` and `formulas` add the teaching vocabulary,
   medicine supply histories, and serum creatinine with repeated same-day weights.
+- `advanced-fixture.R` supplies independent `advanced = "clinical"`, `"growth"`,
+  `"medicines"` and `"ohdsi"` questionnaire extensions. These correspond to the
+  four named chapter resources. They contain only invented teaching records,
+  including a deliberately incomplete lab input, an implausible length, an
+  invented DDD example and protected aggregate result-table fixtures. Clinical
+  components carry an explicit dimensionless unit. The pregnancy evidence uses
+  public concept IDs from the installed HIP definition.
 - `display.R` prints a data frame or matrix left at the end of a step as a table
   when the book is knitted. Its `book_*` display functions are no longer used by
   the chapters.
@@ -28,3 +35,42 @@ The questionnaire medicine (950001) supports new-user and supply examples.
 Questionnaire body weight (950002) and kilogram (9529) support numeric examples;
 with the formula option, twelve people have two weights on the same day.
 These local teaching concepts are separate from the public clinical datasets.
+
+## Knit and inspect one chapter
+
+Install the matching server and client in an isolated R library, with DSLite,
+dsBase, dsBaseClient, knitr, rmarkdown, DBI, RSQLite and the package dependencies.
+Pandoc is needed only for the HTML inspection. DuckDB is used by the public
+practice-data loader. Shiny and bslib are needed for the Studio app-object step.
+Use the real installed APIs; do not mock aggregate answers or weaken gates.
+
+From the client package root:
+
+```sh
+Rscript tools/book/load-practice.R /path/to/practice-data
+mkdir -p /path/to/render
+BOOK_PRACTICE_DIR=/path/to/practice-data Rscript tools/book/build-chapter.R book-25-analyses /path/to/render
+```
+
+Set `R_LIBS_USER` for the isolated library and `RSTUDIO_PANDOC` if Pandoc is not
+on PATH. `build-chapter.R` knits the `.Rmd.orig` to its checked-in `.Rmd` and
+renders that article once to the chosen scratch directory. It reports
+`KNIT_AND_RENDER_OK` only after both steps succeed. It creates a temporary
+synthetic-only state directory and uses the existing disclosure settings.
+No package code is patched and no pkgdown site build is invoked.
+
+The chapter 26 input downloads live in `vignettes/book-files/`. The public
+PhenotypeLibrary JSON is unchanged, with source/hash provenance and its Apache
+licence beside it. The two other JSON documents are original teaching study
+definitions. The render helper copies these assets alongside the inspection
+HTML. Preserve the same `articles/book-files/` relative paths in the final
+pkgdown build. Hidden setup copies them to local filenames used by the analyst
+calls; no setup/helper code appears in the knitted chapter.
+
+Inspect executed outputs against the adjacent prose, including refused or
+suppressed answers, not only the R process exit status. DSI readers can return
+an error-bearing result object without throwing an R error. Intentional refusal
+exercises explicitly use `error = TRUE`; all other chunks fail the build on an
+R error. Generated local study files from interrupted builds can be removed
+after inspecting the evidence. Keep only the source and knitted articles in git;
+delete disposable datasets, downloaded build tools and scratch HTML at handoff.

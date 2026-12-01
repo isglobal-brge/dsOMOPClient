@@ -1,0 +1,180 @@
+---
+title: "25. Finding and running catalogue analyses"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{25. Finding and running catalogue analyses}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<div class="learn-box">
+**What you will learn**
+
+Find an analysis, read its definition and availability, run a protected answer
+and distinguish its disclosure controls from its scientific meaning.
+</div>
+
+**You need:** an existing Opal login at `https://localhost:8443`, with
+`omop.questionnaire_ohdsi` attached and connections in `conns`. This is the
+48-person questionnaire resource with teaching OHDSI result tables. Twelve
+people have missing recorded sex in this resource.
+
+```{r book-local-server, include = FALSE}
+library(dsOMOPClient)
+source("tools/book/display.R")
+source("tools/book/connection.R")
+conns <- book_connect("questionnaire", advanced = "ohdsi")$conns
+```
+
+## Start with the question
+
+The recipe library supplies editable study templates. The **analysis catalogue**
+supplies registered questions, result readers and private preparation routes.
+Its entries have full IDs, such as `dsomop:querylibrary.G15`. Use full IDs in a
+saved study: a short suffix can be ambiguous.
+
+| Family | What a definition describes |
+|---|---|
+| QueryLibrary | A vocabulary question or a reviewed patient summary |
+| Achilles | A descriptive analysis and its protected execution route |
+| HADES result models | A named result table, its identities and a supported reader or native alternative |
+| FeatureExtraction | Covariate definitions in distinct standard, temporal, annual and sequence namespaces |
+
+Being listed does not mean that an upstream algorithm can be executed in full,
+or that the connected database contains its required tables.
+
+```{r catalogue}
+catalogue <- ds.omop.analysis.list(datasources = conns)
+chosen <- c("dsomop:querylibrary.G15", "dsomop:querylibrary.CO06",
+  "dsomop:achilles.1", "dsomop:hades.characterization.target_counts",
+  "dsomop:hades.featureextraction.prespecanalyses.102")
+catalogue$pooled[catalogue$pooled$name %in% chosen,
+  c("name", "mode", "availability", "disclosive")]
+```
+
+The teaching resource omits some optional domains, so discovery warns that
+other entries need absent tables. Check the dependencies of the chosen entry.
+The pooled catalogue contains definitions that agree across the connections.
+If it is unavailable, inspect `catalogue$per_site` and
+`catalogue$meta$pooling_reason`. A metadata mismatch is not a zero result.
+
+`supported_native_variant` means that the definition describes a native
+adaptation. `supported_physical_identity_variant` identifies a reviewed result-table layout.
+`private_recipe_adapter` uses a private recipe, and `interoperability_required`
+directs you to additional preparation or an adapter workflow. `private_only` does not permit the original individual output to
+leave the server. Read the instructions before choosing another route.
+
+## Read one definition before running it
+
+```{r reference-definition}
+definition <- ds.omop.analysis.get("dsomop:querylibrary.G15", datasources = conns)
+definition$pooled[c("definition", "params", "scope")]
+definition$pooled$disclosure[c("class", "protection", "rationale")]
+```
+
+G15 counts **vocabulary entries**, grouped by vocabulary and concept class.
+It does not count people using those concepts. Its `public_vocabulary` class
+reads only reviewed terminology tables; it needs no patient-support threshold.
+The parameter and scope declarations tell us that this particular question
+needs no study inputs.
+
+```{r reference-answer}
+vocabulary <- ds.omop.analysis.run("dsomop:querylibrary.G15", datasources = conns)
+vocabulary$per_site[[1]]
+```
+
+These are exact terminology counts. Do not interpret them as prevalence or as
+evidence that a clinical concept occurs in the data.
+
+## Run a patient summary and keep its protection record
+
+```{r person-definition}
+persons <- ds.omop.analysis.get("dsomop:achilles.1", datasources = conns)
+persons$pooled[c("definition", "availability")]
+persons$pooled$disclosure[c("class", "protection")]
+```
+
+```{r person-answer}
+answer <- ds.omop.analysis.run("dsomop:achilles.1", datasources = conns)
+answer
+answer$meta$protection[[1]][c("protection", "note")]
+```
+
+This answer describes people, so it has a different release contract from G15.
+The practice resource has 48 people; a five-person band beginning at 45 means
+45–49, not exactly 45. Keep the result object: its per-site frames, pooling
+reason and protection metadata explain what was actually released.
+
+## Match the class to the protection
+
+Catalogue disclosure classes describe why an answer needs protection. They are
+different from the column classes in [chapter 12](book-12-privacy.html).
+The `disclosive` flag marks potential sensitivity; it does not mean that an
+unsafe answer has been returned.
+
+| Catalogue class or family | What you can receive |
+|---|---|
+| `public_vocabulary` | Exact public terminology under a closed table and field contract |
+| `structural_metadata` | Reviewed structural information; sensitive structural counts can still be suppressed and banded |
+| Person or person-supported counts | Counts with actual distinct-person support, suppression and banding; repeated records cannot supply extra people |
+| Record distributions | Protected histograms or quantile intervals; raw moments or extrema can be withheld |
+| Protected native models or summaries | The registered bounded or deterministic-noise result, with its estimand and protection label |
+| Result-table counts | Reviewed identities and verified support, with count and attrition-loss controls |
+| Private rows or model internals | Server-side preparation where supported; no individual-row download |
+| Controller-only or unsupported definitions | A refusal or explicit route instructions |
+
+For noise-bearing results, `fixed_synopsis` describes a bounded vector's noise
+mechanism before exact support checks. `realised_sticky` describes heuristic
+reuse of deterministic noise for the realised contributions. `mixed` identifies
+separate standard and protected blocks. `standard` and `standard_fallback`
+retain their stated gates and masks, without a differential-privacy claim.
+None of these labels promises differential privacy for the entire sequence of
+API calls. Do not assume that every analysis adds noise.
+
+Pooling follows the returned contract. Some analyses cannot be pooled, even
+when they run at one server. `type = "both"` retains per-site results and the
+reason; `type = "combine"` refuses an unsupported combination. Changing
+`pooling_policy` can change which populations contribute and must be justified
+in the study record.
+
+## Find the route for a definition-only entry
+
+```{r feature-definition}
+feature <- ds.omop.analysis.get(
+  "dsomop:hades.featureextraction.prespecanalyses.102", datasources = conns)
+feature$pooled[c("definition", "availability", "route_instructions")]
+```
+
+FeatureExtraction IDs belong to a namespace. A temporal definition with the same
+numeric analysis ID is not interchangeable with a standard definition. Build
+selected private covariates with `omop_feature_settings()` and
+`omop_fe_covariate()`, then retain their reference tables, as in
+[chapter 31](book-31-interoperability.html).
+
+HADES is a family of tools, not one universal catalogue of algorithms.
+A result-model definition may identify a readable aggregate table, an explicitly
+different native estimand, or an unsupported private model artifact.
+
+## Exercise: could this answer leave the server?
+
+Inspect CO06 before requesting its original individual output.
+
+<details><summary>Solution</summary>
+
+```{r private-definition}
+private <- ds.omop.analysis.get("dsomop:querylibrary.CO06", datasources = conns)
+private$pooled[c("mode", "availability", "route_instructions")]
+```
+
+The catalogue identifies the private-output boundary. Use an ordinary recipe
+to prepare the required variables on the server and request an approved
+aggregate. Renaming a private column or choosing another alias does not change
+that boundary.
+
+</details>
+
+**Next:** [26. OHDSI results, quality checks and cohort exchange](book-26-ohdsi.html).
+
+```{r book-cleanup, include = FALSE}
+book_disconnect()
+```

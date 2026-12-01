@@ -1,0 +1,225 @@
+---
+title: "26. OHDSI results, quality checks and cohort exchange"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{26. OHDSI results, quality checks and cohort exchange}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<div class="learn-box">
+**What you will learn**
+
+Read reviewed OHDSI results, interpret protected data-quality checks, exchange
+ATLAS cohorts and inspect which parts of a Strategus study can run.
+</div>
+
+**You need:** the localhost Opal session with `omop.questionnaire_ohdsi` and
+`conns` from [chapter 25](book-25-analyses.html). For the local file examples,
+save the [visit cohort](book-files/visit-cohort.json) as `visit-cohort.json` and
+the [study specification](book-files/study.json) as `study.json` in your working
+directory. Both are small teaching definitions, with no patient records.
+
+```{r book-local-server, include = FALSE}
+library(dsOMOPClient)
+source("tools/book/display.R")
+source("tools/book/connection.R")
+conns <- book_connect("questionnaire", advanced = "ohdsi")$conns
+file.copy("vignettes/book-files/visit-cohort.json", "visit-cohort.json", overwrite = TRUE)
+file.copy("vignettes/book-files/study.json", "study.json", overwrite = TRUE)
+dir.create("phenotypes", showWarnings = FALSE)
+file.copy(list.files("vignettes/book-files/phenotypes", full.names = TRUE), "phenotypes", overwrite = TRUE)
+```
+
+## Discover precomputed results
+
+The unified catalogue can compute protected native analyses. The Achilles and
+OHDSI readers below instead read reviewed **existing result tables** attached to
+the resource. They do not launch the upstream tools.
+
+```{r achilles-status}
+ds.omop.achilles.status(datasources = conns)
+```
+
+Availability identifies the tables the reader can see. It does not certify
+their age, producer or study definition.
+
+```{r achilles-count}
+ds.omop.achilles.results(analysis_ids = 1L, datasources = conns)
+```
+
+Analysis 1 is the precomputed person count, released with its count protection.
+`ds.omop.achilles.catalog()` describes available result analyses;
+`ds.omop.achilles.analyses()` lists registered definitions. Precomputed readers
+have their own reviewed allowlist. A definition available through
+`ds.omop.analysis.run()` need not be readable from an arbitrary precomputed
+table. Distribution readers also mask unsupported statistics; Heel's local
+diagnostic text is controller-only.
+
+```{r ohdsi-inventory}
+inventory <- ds.omop.ohdsi.tables(datasources = conns)
+inventory$per_site[[1]][c("table_name", "tool_name", "schema_status")]
+```
+
+```{r ohdsi-count}
+counts <- ds.omop.ohdsi.results("cohort_count", datasources = conns)
+counts
+```
+
+Read `cohort_subjects` as people and `cohort_entries` as entries. One person can
+have several entries. The reader validates the complete table's identities and
+support before selecting released columns; requesting fewer columns cannot
+remove a required support check. Keep database and study identifiers when
+combining exports; [chapter 31](book-31-interoperability.html) works through this.
+
+## Ask one data-quality question
+
+DQD-style checks cover completeness, conformance and plausibility using fixed
+check IDs and thresholds. Start with one question, rather than requesting every
+check on a large database.
+
+```{r dqd-required, warning = FALSE, table.digits = 2}
+quality <- ds.omop.dqd(check_id = "field_isrequired_person_gender_concept_id",
+  conns = conns)
+quality$per_site[[1]][c("check_id", "status", "violated", "denominator",
+  "percent_low", "percent_high", "decision")]
+```
+
+The teaching resource has 12 missing sex values among 48 people. Both the
+violating group and its complement need enough distinct people. Released
+counts are banded, so the percentage is an **interval**. A decision is `fail`
+or `pass` only when the entire interval lies on the corresponding side of the
+threshold; otherwise it is indeterminate. A suppressed row has no decision bit.
+
+The denominator shown is derived from protected components. Do not treat it as
+an exact database size or recompute an exact failure percentage from it.
+Zero failures are also suppressed under this contract; suppression is not a
+clean bill of health. Orphan records or ambiguous ownership can prevent release.
+
+```{r dqd-schema}
+ds.omop.dqd(check_id = "table_cdmtable_person", conns = conns)$per_site[[1]][
+  c("check_id", "status", "violated", "decision")]
+```
+
+A structural pass says the table exists. It says nothing about its patients.
+Other fixed statuses identify missing schema, unsupported predicates or the
+absence of a person-support basis. These checks do not return failing records
+and are not pooled across sites. `ds.omop.dqd()` uses the argument `conns`;
+the other readers in this chapter accept `datasources`.
+
+## Check an ATLAS cohort before importing
+
+ATLAS exports cohort expressions in Circe JSON. The teaching file selects the
+first outpatient visit per person, ending on that visit's end date, with no
+prior-observation requirement. Check the actual file, because support depends
+on its clauses, not just its event domain.
+
+```{r circe-check}
+check <- recipe_circe_check("visit-cohort.json", direction = "import")
+check[c("supported", "issues")]
+```
+
+The checker is local. Supported clauses include staged first/last/all selection,
+many nested inclusion groups, explicit observation requirements, censoring and
+era collapse. Unknown or unrepresentable clauses are refused with structural
+paths; source strings, unsupported correlated criteria and unsupported custom
+eras are not silently dropped.
+
+```{r circe-import}
+entry <- recipe_import_circe("visit-cohort.json", id = "visitors")
+visitors <- omop_recipe(populations = list(entry),
+  outputs = omop_output("members", rows = "visitors", format = "membership"))
+recipe_explain(visitors, offline = TRUE)
+```
+
+The importer returns a population. We put it in a recipe and choose a membership
+output. Importing does not read patients; execution creates a private table.
+
+```{r circe-execute}
+recipe_execute(visitors, out = c(members = "D_atlas_visitors"), datasources = conns)
+dsBaseClient::ds.dim("D_atlas_visitors", datasources = conns)
+```
+
+There are 36 first-visit episodes in this resource. The remaining 12 people have
+no visit. Circe's selection stages and collapse rules travel with the imported
+population; replacing them with a superficially similar native first-event
+definition can change eligibility.
+
+```{r circe-export}
+recipe_export_circe(visitors, population_id = "visitors", file = "reviewed-cohort.json")
+recipe_circe_check(visitors, direction = "export")$supported
+```
+
+Supported edits are translated back from the executable recipe. An unsupported
+native edit refuses export instead of returning stale original JSON. Concept
+sets can be exchanged separately with `recipe_import_concept_sets()` and
+`recipe_export_concept_sets()`; keep descendant, mapped and exclusion flags.
+
+## Reuse a PhenotypeLibrary definition
+
+For this example, put the public definition [10.json](book-files/phenotypes/10.json)
+and its [manifest](book-files/phenotypes/manifest.json) in a local `phenotypes`
+directory. The [licence and source note](book-files/phenotypes/README.md) identify
+the snapshot. This definition concerns nausea or vomiting; it is unrelated to
+the questionnaire's first-visit example.
+
+```{r phenotype}
+phenotype <- recipe_load_phenotype(10L, source = "phenotypes")
+recipe_explain(phenotype, offline = TRUE)
+```
+
+The manifest pins the source and hashes. The loader checks every requested ID
+and translates its Circe clauses. SQL-only definitions and unsupported clauses
+fail explicitly; a multi-ID load does not silently omit a failed definition.
+If PhenotypeLibrary is installed locally, `recipe_load_phenotype(10L)` reads
+its packaged definitions. A successful load establishes a valid definition,
+not the presence of eligible patients or clinical validity for your study.
+
+## Inspect a Strategus specification before execution
+
+The teaching specification reuses the outpatient cohort and requests cohort
+generation plus inclusion statistics.
+
+```{r strategus-read}
+study <- recipe_read_strategus("study.json", prefix = "visits")
+study$coverage
+study$unserved
+```
+
+The supported cohort and count work is listed, together with the unserved
+inclusion statistics. Other specifications can map selected Characterization
+and incidence jobs to protected native analyses. Such a mapping uses the
+declared native estimand; it does not promise all upstream module behavior.
+Custom models, unsupported risk settings and other unserved work stay visible.
+
+```{r strategus-run}
+run <- recipe_run_strategus(study, unsupported = "report", datasources = conns)
+run$results
+```
+
+We deliberately chose partial execution after inspecting the unserved list.
+The result contains protected counts and server table handles, never cohort
+rows. Retain `run$coverage` and `run$unserved` with the study record.
+
+## Exercise: require complete coverage
+
+How can you stop this specification before any server work if it contains an
+unserved request?
+
+<details><summary>Solution</summary>
+
+```{r strategus-strict, error = TRUE}
+recipe_run_strategus(study, unsupported = "error", datasources = conns)
+```
+
+Strict mode refuses the specification's unserved inclusion statistics before
+execution. Report mode is an explicit choice to run a documented subset.
+
+</details>
+
+**Next:** [27. Scores and clinical formulas](book-27-clinical.html).
+
+```{r book-cleanup, include = FALSE}
+book_disconnect()
+unlink(c("visit-cohort.json", "study.json", "reviewed-cohort.json", "phenotypes"), recursive = TRUE)
+```
