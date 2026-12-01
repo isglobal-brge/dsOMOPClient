@@ -75,6 +75,7 @@ test_that("new derivations execute privately through one tiny DSLite site and ex
   vars<-list(hfa=growth("height_for_age"),wfa=growth("weight_for_age"),wfh=growth("weight_for_height"),
     bfa=growth("bmi_for_age"),flag=growth("height_for_age","flag"),
     aki=omop_kdigo_aki(scr),aki_si=omop_kdigo_aki(scr_si),
+    aki_window=omop_kdigo_aki(scr,omop_reduce("max",window=omop_window(-7,-7))),
     elix=omop_score("elixhauser"),bled=omop_score("has_bled",components=components))
   vars$aki_bin<-omop_number_bins(vars$aki,breaks=c(-Inf,1,2,3,Inf),labels=c("none","one","two","three"))
   # Integer expressions retain integer64 on the server. Clinical fractional
@@ -94,6 +95,8 @@ test_that("new derivations execute privately through one tiny DSLite site and ex
   f<-ctx$server$getSessionData(ctx$server$getSessionIds()[[1L]],"DerivedMicro")
   expect_equal(f$aki,c(1,0,2,3,NA,NA))
   expect_equal(f$aki_si,f$aki)
+  # Only January 3 is assessed, using January 1 baselines outside this window.
+  expect_equal(f$aki_window,c(1,0,NA,NA,NA,NA))
   expect_equal(as.character(f$aki_bin),c("one","none","two","three",NA,NA))
   expect_equal(f$elix,c(0,-4,11,12,0,0))
   expect_equal(f$bled,c(4,4,4,NA,NA,3))
