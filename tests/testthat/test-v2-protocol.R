@@ -174,9 +174,9 @@ test_that("a site that does not publish the execution method is refused before a
 
 test_that("explain reports the same execution decision", {
   state <- .legacy_federation(old = "old", new = "new")
-  ex <- recipe_explain(.v2_recipe_b1(), conns = list(old = "old", new = "new"))
+  ex <- recipe_explain(.v2_recipe_b1(), detail = "summary", conns = list(old = "old", new = "new"))
   expect_match(ex$refusal, "old lacks omopPlanStatusDS")
-  ex1 <- recipe_explain(.legacy_recipe_b1(), conns = list(old = "old", new = "new"))
+  ex1 <- recipe_explain(.legacy_recipe_b1(), detail = "summary", conns = list(old = "old", new = "new"))
   expect_match(ex1$refusal, "output.concept_labels on: old")
   expect_match(paste(ex1$text, collapse = "\n"), "Concept factors require server support")
   expect_identical(sum(state$assigns), 0L)
@@ -247,6 +247,6 @@ test_that("both recipe languages refuse 2.10.5 before any publication", {
     expect_error(ds.omop.plan.execute(plan), "2.10.6 or later on: site")
     expect_identical(state$assigns, c(site = 0L))
   }
-  ex <- recipe_explain(.legacy_recipe_b1(), conns = list(site = "site"))
+  ex <- recipe_explain(.legacy_recipe_b1(), detail = "summary", conns = list(site = "site"))
   expect_match(ex$refusal, "2.10.6 or later on: site")
 })

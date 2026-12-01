@@ -42,7 +42,7 @@ test_that("D39 D42 API binding, closed wire, conflict and capability contracts",
   expect_error(mk(list(v=omop_date_parts("birth",c("year","year")))),"unique")
   expect_identical(tail(names(formals(omop_variable)),5),c("labels","column_names","date_spec","number_spec","category_spec"))
   expect_identical(tail(names(formals(omop_recipe)),5),c("labels","column_names","date_spec","number_spec","category_spec"))
-  expect_match(paste(recipe_explain(r)$text,collapse=" "),"partial|Partial")
+  expect_match(paste(recipe_explain(r, detail = "summary")$text,collapse=" "),"partial|Partial")
   expect_true(any(recipe_lint(r)$code=="quasi_identifier"))
 })
 

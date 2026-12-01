@@ -81,7 +81,7 @@ test_that("validate, preview and explain preserve every tagged representative pa
     r <- .fixture_recipe(f)
     recipe_validate(r)
     recipe_preview(r)
-    ex <- recipe_explain(r, conns = list(old = "old", new = "new"))
+    ex <- recipe_explain(r, detail = "summary", conns = list(old = "old", new = "new"))
     methods <- vapply(sent, function(e) as.character(e[[1L]]), "")
     expect_identical(methods, c("omopPlanPreviewDS", "omopPlanPreviewDS", "omopPlanExplainDS"), info = f$name)
     for (e in sent) expect_identical(e[[3L]], f$payload, info = f$name)

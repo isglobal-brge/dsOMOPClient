@@ -16,12 +16,12 @@ test_that('A27 appended maps survive native rendering and binding', {
   expect_identical(.planNormalizedDigest(p)$sha256, .planNormalizedDigest(recipe_to_plan(r2))$sha256)
   r2$options$labels[['2']] <- 'different'
   expect_false(identical(.planNormalizedDigest(p)$sha256, .planNormalizedDigest(recipe_to_plan(r2))$sha256))
-  expect_match(paste(recipe_explain(r)$text, collapse = '\n'), 'merge')
+  expect_match(paste(recipe_explain(r, detail = "summary")$text, collapse = '\n'), 'merge')
   expect_error(recipe_to_plan(.cl_recipe(options = list(factor_concepts = FALSE))), 'always categories since 2.10.6')
   expect_error(recipe_to_plan(.cl_recipe(options = list(translate_concepts = FALSE, factor_concepts = FALSE))),
     'always categories since 2.10.6')
   ids <- .cl_recipe(options = list(translate_concepts = FALSE))
-  expect_match(paste(recipe_explain(ids)$text, collapse = '\n'), 'factors labelled by decimal concept ID')
+  expect_match(paste(recipe_explain(ids, detail = "summary")$text, collapse = '\n'), 'factors labelled by decimal concept ID')
 })
 
 test_that('A27 capability negotiation refuses maps on older servers', {

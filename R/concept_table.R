@@ -121,7 +121,7 @@ ds.omop.table <- function(data, column, conns = NULL, by = NULL, useNA = c("no",
   temporary <- fresh()
   on.exit({
     for (site in names(conns)) {
-      tryCatch(DSI::datashield.rm(conns[site], temporary),
+      tryCatch(.ds_remove_present(conns[site], temporary),
         error = function(e) warning("Could not remove table analysis copy on ", site,
                                     ": ", conditionMessage(e), call. = FALSE))
     }

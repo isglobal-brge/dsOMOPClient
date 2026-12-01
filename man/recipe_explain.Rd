@@ -2,11 +2,11 @@
 % Please edit documentation in R/explain.R
 \name{recipe_explain}
 \alias{recipe_explain}
-\title{Explain a recipe: its semantics and every default it relies on}
+\title{Explain what a recipe produces}
 \usage{
 recipe_explain(
   recipe,
-  detail = c("summary", "semantics"),
+  detail = c("short", "summary", "semantics"),
   conns = NULL,
   symbol = "omop",
   offline = NULL,
@@ -16,8 +16,9 @@ recipe_explain(
 \arguments{
 \item{recipe}{An \code{omop_recipe}.}
 
-\item{detail}{\code{"summary"} (one line per node) or \code{"semantics"}
-(every default and rule spelled out).}
+\item{detail}{\code{"short"} (default, a beginner-friendly overview),
+\code{"summary"} (the original technical overview), or
+\code{"semantics"} (every default and rule spelled out).}
 
 \item{conns}{Deprecated alias of \code{datasources}, kept for backward
 compatibility (a one-time message names the new argument).}
@@ -46,18 +47,15 @@ An \code{omop_recipe_explain} object: \code{$text} (character
   or \code{NULL} when unavailable), \code{$server} (per-server explain
   payloads, when \code{conns} is given) and \code{$refusal} (why
   execution on these servers would be refused, if it would). Printing it
-  shows the text.
+  shows the selected text. \code{print(x, detail = "semantics")} shows
+  the full explanation without contacting the servers again.
 }
 \description{
-Renders what a recipe means as prose: each population (index, selection,
-end, observation coverage, criteria), each variable (reducer, window,
-missing-value rule, the column class of what it projects), each output
-(grain, collapse, follow-up, censoring, representation) and the
-publication roots. Every default the recipe relies on is stated (for
-example the 730-day follow-up of a survival output without \code{tar}, the
-banded \code{age_group} of a baseline output, the unique/drop/drop
-observation coverage of an indexed population). No counts and no SQL are
-shown.
+By default, gives a short explanation of the outputs, their source data,
+the selected population and the main privacy consequence. Use
+\code{detail = "summary"} for the original technical overview or
+\code{detail = "semantics"} for every node, default and rule. No counts
+or SQL are shown. Explanation does not compile or execute an output.
 }
 \details{
 The plan explained is the plan execution would send (amendment A-14):
@@ -88,7 +86,10 @@ With connections, a matching last-successful-publication receipt
 }
 \examples{
 \dontrun{
-recipe_explain(recipe, detail = "semantics")
+recipe_explain(recipe)
+recipe_explain(recipe, detail = "summary")
+explanation <- recipe_explain(recipe)
+print(explanation, detail = "semantics")
 }
 }
 \seealso{

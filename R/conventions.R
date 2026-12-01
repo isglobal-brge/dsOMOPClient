@@ -292,6 +292,10 @@ NULL
                            reason, options = list(), warnings = character(0),
                            meta = list()) {
   pooled <- NULL
+  empty <- names(raw)[vapply(raw, function(x) is.data.frame(x) && nrow(x) == 0L, logical(1))]
+  if (length(empty)) warnings <- c(warnings, paste0(
+    "No rows released by ", paste(empty, collapse = ", "),
+    ": rows are absent or suppressed below the disclosure threshold."))
   if (.result_type_wants_combine(result_type) && length(raw) > 0L) {
     pool_out <- if (length(options) > 0L) {
       .pool_result(raw, kind, pooling_policy, options = options)

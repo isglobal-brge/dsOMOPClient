@@ -1,17 +1,13 @@
 # Module: Recipe language 2.0 -- explain and the default-visibility lint rules
 # (design-2.10.3 sections 6.15, 7.6 and the defect ledger F-4, F-5, B-7, B-8).
 
-#' Explain a recipe: its semantics and every default it relies on
+#' Explain what a recipe produces
 #'
-#' Renders what a recipe means as prose: each population (index, selection,
-#' end, observation coverage, criteria), each variable (reducer, window,
-#' missing-value rule, the column class of what it projects), each output
-#' (grain, collapse, follow-up, censoring, representation) and the
-#' publication roots. Every default the recipe relies on is stated (for
-#' example the 730-day follow-up of a survival output without \code{tar}, the
-#' banded \code{age_group} of a baseline output, the unique/drop/drop
-#' observation coverage of an indexed population). No counts and no SQL are
-#' shown.
+#' By default, gives a short explanation of the outputs, their source data,
+#' the selected population and the main privacy consequence. Use
+#' \code{detail = "summary"} for the original technical overview or
+#' \code{detail = "semantics"} for every node, default and rule. No counts
+#' or SQL are shown. Explanation does not compile or execute an output.
 #'
 #' The plan explained is the plan execution would send (amendment A-14):
 #' \code{recipe_explain()}, \code{\link{recipe_validate}},
@@ -35,8 +31,9 @@
 #' still explained, with the refusal reported.
 #'
 #' @param recipe An \code{omop_recipe}.
-#' @param detail \code{"summary"} (one line per node) or \code{"semantics"}
-#'   (every default and rule spelled out).
+#' @param detail \code{"short"} (default, a beginner-friendly overview),
+#'   \code{"summary"} (the original technical overview), or
+#'   \code{"semantics"} (every default and rule spelled out).
 #' @param conns Deprecated alias of \code{datasources}, kept for backward
 #'   compatibility (a one-time message names the new argument).
 #' @param offline Logical or \code{NULL}. \code{TRUE} explains the recipe
@@ -59,10 +56,14 @@
 #'   or \code{NULL} when unavailable), \code{$server} (per-server explain
 #'   payloads, when \code{conns} is given) and \code{$refusal} (why
 #'   execution on these servers would be refused, if it would). Printing it
-#'   shows the text.
+#'   shows the selected text. \code{print(x, detail = "semantics")} shows
+#'   the full explanation without contacting the servers again.
 #' @examples
 #' \dontrun{
-#' recipe_explain(recipe, detail = "semantics")
+#' recipe_explain(recipe)
+#' recipe_explain(recipe, detail = "summary")
+#' explanation <- recipe_explain(recipe)
+#' print(explanation, detail = "semantics")
 #' }
 #' @seealso \code{\link{recipe_lint}}, \code{\link{recipe_to_plan}}
 #' @details With connections, a matching last-successful-publication receipt
@@ -70,7 +71,7 @@
 #'   factor metadata already admitted for each retained component; explain does
 #'   not query category occurrence. Before publication those names are unresolved.
 #' @export
-recipe_explain <- function(recipe, detail = c("summary", "semantics"), conns = NULL,
+recipe_explain <- function(recipe, detail = c("short", "summary", "semantics"), conns = NULL,
                            symbol = "omop", offline = NULL,
                            datasources = NULL) {
   conns <- .datasources_arg(datasources, conns, "recipe_explain")
@@ -101,16 +102,17 @@ recipe_explain <- function(recipe, detail = c("summary", "semantics"), conns = N
   if (v2) {
     norm <- .planNormalizeV2(plan)
     defaults <- .explain_defaults(recipe, norm)
-    text <- .explain_text(norm, defaults, detail)
+    views <- list(summary = .explain_text(norm, defaults, "summary"),
+                  semantics = .explain_text(norm, defaults, "semantics"))
     digest <- .planNormalizedDigest(plan)$sha256
   } else {
     norm <- NULL
     digest <- NULL
     v1 <- .explain_v1(recipe, plan)
-    text <- v1$text
+    views <- list(summary = v1$text, semantics = v1$text)
     defaults <- v1$defaults
   }
-  text <- c(text, .conceptExplain(if (v2) norm else recipe), if(v2) .dateExplain(norm), if(v2) .numberExplain(norm,plan), if(v2) .categoryExplain(norm))
+  text <- c(.conceptExplain(if (v2) norm else recipe), if(v2) .dateExplain(norm), if(v2) .numberExplain(norm,plan), if(v2) .categoryExplain(norm))
   server <- NULL
   if (!is.null(conns)) {
     session <- .get_session(symbol)
@@ -189,19 +191,79 @@ recipe_explain <- function(recipe, detail = c("summary", "semantics"), conns = N
   if (!is.null(refusal)) {
     text <- c(text, paste0("Execution on these servers would be refused: ", refusal))
   }
-  structure(list(text = text, selected = if (v2) "v2" else "v1", payload = plan, plan = norm,
+  views <- lapply(views, function(lines) c(lines, text))
+  # Keep connection failures and execution refusals visible in the short view.
+  notices <- text[grepl("^(Server explain|Execution|The lowered IR)", text)]
+  views$short <- c(.explain_short(recipe, if (v2) norm else plan), notices)
+  structure(list(text = views[[detail]], selected = if (v2) "v2" else "v1", payload = plan, plan = norm,
                  language_version = norm$meta$language_version,
                  semantic_version = norm$meta$semantic_version,
                  defaults = defaults, server = server, digest = digest, refusal = refusal),
-            class = c("omop_recipe_explain", "list"))
+            class = c("omop_recipe_explain", "list"), explanations = views)
 }
 
 #' @export
-print.omop_recipe_explain <- function(x, ...) {
-  cat(x$text, sep = "\n")
+print.omop_recipe_explain <- function(x, ..., detail = NULL) {
+  text <- x$text
+  if (!is.null(detail)) {
+    detail <- match.arg(detail, c("short", "summary", "semantics"))
+    text <- attr(x, "explanations")[[detail]] %||% text
+  }
+  cat(text, sep = "\n")
   if (!is.null(x$server)) cat("\n[server explain attached for:",
                               paste(names(x$server), collapse = ", "), "]\n")
   invisible(x)
+}
+
+# Read only declarations from the selected wire plan; no row or vocabulary query.
+.explain_short <- function(recipe, plan) {
+  compact <- function(x) {
+    x <- unique(x)
+    paste(c(utils::head(x, 4L), if (length(x) > 4L)
+      paste0("and ", length(x) - 4L, " more")), collapse = "; ")
+  }
+  roots <- as.character(unlist(plan$publish %||% names(plan$outputs)))
+  outputs <- vapply(roots, function(name) {
+    o <- plan$outputs[[name]]
+    format <- o$format %||% o$type
+    meaning <- switch(format, wide = "a table of variables",
+      baseline = "a baseline table", features = "a feature table",
+      long = "a table of events", survival = "follow-up and outcomes",
+      sparse = "a sparse feature matrix", temporal_covariates = "features over time",
+      person_period = "a table of time periods", membership = "cohort membership",
+      dictionary = "a concept dictionary", intervals = "a table of intervals",
+      joined = "a combined table", "a table")
+    paste0("'", name, "': ", meaning,
+      if (format %in% c("wide", "baseline", "features"))
+        if (identical(o$grain, "person")) " per person" else " per indexed episode")
+  }, "")
+  tables <- character()
+  .v2_walk(plan, function(node) {
+    if (is.list(node) && is.character(node$table)) tables <<- c(tables, node$table)
+  })
+  # Person-derived variables may not have an explicit table on the wire.
+  if (any(vapply(recipe$variables, function(v)
+    (v$derived$kind %||% "") %in% c("age", "age_at", "sex_mf"), logical(1))))
+    tables <- c(tables, "person")
+  populations <- plan$populations %||% recipe$populations
+  population <- vapply(names(populations), function(name) {
+    p <- populations[[name]]
+    desc <- if (!is.null(p$index)) paste0("people indexed by ", .explain_source(p$index$source),
+      " (", gsub("_", " ", p$index$select %||% "first"), ")") else
+        switch(p$kind %||% "persons", persons = "people in the selected data",
+          criteria = "people meeting the declared criteria",
+          setop = "the declared combination of populations",
+          match = "matched cases and controls", "the declared population")
+    paste0("'", name, "': ", desc,
+      if (!is.null(p$where) || length(p$filters)) "; with the declared eligibility filters",
+      if (!is.null(p$parent)) paste0(" within '", p$parent, "'"))
+  }, "")
+  c("Recipe overview",
+    paste0("Produces: ", if (length(outputs)) compact(outputs) else "private intermediate results only", "."),
+    paste0("Data: ", if (length(tables)) compact(tables) else "the declared sources", "."),
+    paste0("Population: ", if (length(population)) compact(population) else "people meeting the recipe's selection rules", "."),
+    "Privacy: patient rows stay on each server. Final outputs must pass its minimum-person rule; small results may be refused or suppressed. Further summaries keep their own disclosure checks.",
+    'Use detail = "semantics" for variables, time windows and all rules.')
 }
 
 # Every name in a nested list.
@@ -257,8 +319,19 @@ print.omop_recipe_explain <- function(x, ...) {
                  "death censors only when censoring$death = TRUE"))
     }
     if (identical(o$type, "baseline")) {
-      add(paste0("output '", nm, "'"), "age_group_default",
-          "baseline reports age as age_group bands on the server's default grid (omop_age(bands = FALSE) in a wide output gives exact age)")
+      selected <- o$columns %||% o$variables %||% names(recipe$variables)
+      for (name in intersect(selected, names(recipe$variables))) {
+        v <- recipe$variables[[name]]
+        if (!identical(v$derived$kind, "age")) next
+        bands <- isTRUE(v$derived$bands) ||
+          (!.v2_is_v2_variable(v) && identical(v$format, "age"))
+        custom <- bands && !is.null(v$derived$age_breaks)
+        add(paste0("output '", nm, "'"),
+            if (!bands) "age_exact" else if (custom) "age_bands" else "age_group_default",
+            paste0("variable '", name, "' reports ", if (!bands) "exact annual age" else
+              if (custom) "age bands on the declared age_breaks grid" else
+                "age_group bands on the server's default grid"))
+      }
     }
   }
   if (!is.null(norm)) {
@@ -366,8 +439,8 @@ print.omop_recipe_explain <- function(x, ...) {
   "?"
 }
 
-.explain_column_class <- function(col) {
-  if (.is_blocked_column(col)) return("class 1 (never released)")
+.explain_column_class <- function(col, table = NULL) {
+  if (.is_blocked_column(col, table)) return("class 1 (never released)")
   if (.is_quasi_identifier_column(col)) return("class 2 quasi-identifier (released only through the final minimum-persons rule)")
   "class 3"
 }
@@ -396,7 +469,7 @@ print.omop_recipe_explain <- function(x, ...) {
   }
   if (!is.null(v$raw)) {
     return(paste0(name, ": ", v$raw$table, ".", v$raw$column, " - ",
-                  .explain_column_class(v$raw$column)))
+                  .explain_column_class(v$raw$column, v$raw$table)))
   }
   if (!is.null(v$population_column)) return(paste0(name, ": population column ", v$population_column$name))
   name

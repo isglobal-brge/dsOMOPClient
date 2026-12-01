@@ -183,7 +183,7 @@ ds.omop.drop_small_categories <- function(x, columns = NULL, newobj = paste0(x, 
     if (!candidate %in% c(inventory, x, newobj)) { staging <- candidate; break }
   }
   if (is.null(staging)) stop("Could not reserve a symbol for the small-category copy.", call. = FALSE)
-  on.exit(for (site in names(conns)) tryCatch(DSI::datashield.rm(conns[site], staging),
+  on.exit(for (site in names(conns)) tryCatch(.ds_remove_present(conns[site], staging),
     error = function(e) NULL), add = TRUE)
   .assign_expr_atomic(conns, staging,
     expr = call("omopAsFactorColumnsDS", as.name(x),

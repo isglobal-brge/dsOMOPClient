@@ -4,10 +4,12 @@
 \alias{.is_blocked_column}
 \title{Is a column blocked on assignment paths?}
 \usage{
-.is_blocked_column(col)
+.is_blocked_column(col, table = NULL)
 }
 \arguments{
 \item{col}{Character; a column name (case-insensitive).}
+
+\item{table}{Optional source CDM table, for reviewed standard concept fields.}
 }
 \value{
 Logical scalar.
