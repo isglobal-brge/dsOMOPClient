@@ -16,6 +16,7 @@ test_that("new Achilles histograms and HADES counts use their protected DSLite r
     setting_id = 1L, n_events = c(1000L, 50L), n_people = c(2L, 40L)), overwrite = TRUE)
   DBI::dbExecute(db, "CREATE TABLE location (location_id INTEGER, zip TEXT)")
   DBI::dbExecute(db, "INSERT INTO location VALUES (1, '12345')")
+  DBI::dbExecute(db, "ALTER TABLE person ADD COLUMN location_id INTEGER")
   DBI::dbExecute(db, "UPDATE person SET location_id = 1")
   DBI::dbDisconnect(db)
   resource <- resourcer::newResource(name = "catmicro",

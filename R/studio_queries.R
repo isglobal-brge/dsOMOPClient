@@ -33,7 +33,7 @@
           paste(gsub("_", " ", status), collapse = "; "),
           if (blocked) "— choose Show definition for the protected route.")),
         shiny::actionButton(session$ns("run"), "Run analysis", class = "btn-primary",
-          disabled = if (blocked) "disabled" else NULL))
+          disabled = isTRUE(blocked)))
     })
     shiny::observeEvent(input$catalog, {
       catalog(.studio_try(.studio_read(state, "ds.omop.analysis.list", list(domain = .studio_text(input$domain)))))
