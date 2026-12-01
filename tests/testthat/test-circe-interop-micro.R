@@ -113,3 +113,53 @@ test_that("Studio ATLAS exchange imports a complete recipe and exports the same 
     expect_identical(.jcsCanonical(x), .jcsCanonical(.ohdsi_read_definition(document)))
   })
 })
+
+test_that("Circe numeric coercion and simultaneous visit selectors preserve semantics", {
+  x <- list(PrimaryCriteria = list(CriteriaList = list(list(Measurement = list(
+    ValueAsNumber = list(Op = "bt", Value = 1.23445, Extent = 9.99995),
+    RangeLowRatio = list(Op = "eq", Value = -0.00005), Age = list(Op = "gte", Value = 50.9))))),
+    AdditionalCriteria = list(Type = "ALL", DemographicCriteriaList = list(list(Age = list(Op = "lt", Value = 70.9)))))
+  p <- recipe_import_circe(x, id = "p")
+  expect_equal(p$index$source$where$tree$value, list(lower = 1.2345, upper = 10, upper_inclusive = TRUE))
+  expect_equal(p$index$source$circe$age$value, 50)
+  expect_equal(p$index$source$circe$calculated[[1L]]$range$value, -0.0001)
+  expect_equal(p$index$circe$additional$circe$demographic$age$value, 70)
+  p$index$circe$collapse_pad <- 1L
+  r <- omop_recipe(populations = p, outputs = omop_output("o", rows = "p", format = "membership"))
+  again <- recipe_import_circe(recipe_export_circe(r, "p"))
+  expect_equal(again$index$source$where, p$index$source$where)
+  r$populations$p$index$source$where <- omop_where_tree(list(var = "value", op = "==", value = 1.23445))
+  expect_error(recipe_export_circe(r, "p"), "unsupported_native_export")
+  x$PrimaryCriteria$CriteriaList <- list(list(DrugExposure = list(DaysSupply = list(Op = "gte", Value = -1.9))))
+  expect_equal(recipe_import_circe(x)$index$source$where$tree$value, -1)
+
+  x <- list(PrimaryCriteria = list(CriteriaList = list(list(ConditionOccurrence = list(
+    VisitType = list(list(CONCEPT_ID = 9201L), list(CONCEPT_ID = 9202L)),
+    VisitTypeCS = list(CodesetId = 0L, IsExclusion = TRUE))))),
+    ConceptSets = list(list(id = 0L, expression = list(items = list(list(concept = list(CONCEPT_ID = 9202L)))))))
+  x$AdditionalCriteria <- list(Type = "ALL", CriteriaList = list(list(Criteria = x$PrimaryCriteria$CriteriaList[[1L]], RestrictVisit = TRUE)))
+  p <- recipe_import_circe(x, id = "p")
+  expect_equal(unlist(p$index$source$circe$visit_concepts), c(9201L, 9202L))
+  expect_true(p$index$source$circe$visit_exclude)
+  expect_identical(p$index$circe$additional$event$visit, "index")
+  p$index$circe$collapse_pad <- 1L
+  r <- omop_recipe(populations = p, outputs = omop_output("o", rows = "p", format = "membership"))
+  again <- recipe_import_circe(recipe_export_circe(r, "p"))
+  expect_equal(again$index$source$circe$visit_concepts, p$index$source$circe$visit_concepts)
+  expect_true(again$index$source$circe$visit_exclude)
+  expect_identical(.plan_v2_digest(recipe_to_plan(r))$sha256,
+    .plan_v2_digest(recipe_to_plan(eval(parse(text = recipe_to_code(r)))))$sha256)
+
+  x$PrimaryCriteria$CriteriaList <- list(list(ConditionEra = list(AgeAtEnd = list(Op = "eq", Value = 61.9),
+    GenderCS = list(CodesetId = 0L))))
+  x$AdditionalCriteria <- NULL
+  p <- recipe_import_circe(x, id = "p")
+  expect_null(p$index$source$circe[["age"]])
+  expect_null(p$index$source$circe[["gender"]])
+  p$index$circe$collapse_pad <- 2L
+  r <- omop_recipe(populations = p, outputs = omop_output("o", rows = "p", format = "membership"))
+  exported <- .ohdsi_read_definition(recipe_export_circe(r, "p"))$PrimaryCriteria$CriteriaList[[1L]]$ConditionEra
+  expect_null(exported[["AgeAtStart"]])
+  expect_null(exported[["Gender"]])
+  expect_equal(exported$AgeAtEnd$Value, 61)
+})

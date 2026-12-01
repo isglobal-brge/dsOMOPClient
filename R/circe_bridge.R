@@ -7,6 +7,32 @@
   object
 }
 
+# BuilderUtils uses Number.intValue() and Locale.US %.4f, respectively.
+# Decimal ties round away from zero; R's round()/sprintf() use a different
+# tie rule. Work on the shortest decimal digits rather than scaling a double.
+.circeNumericBound <- function(value, integer = FALSE) {
+  if (integer) return(trunc(value))
+  if (value == 0) return(0)
+  dec <- .jcsShortestDigits(abs(value))
+  keep <- dec$n + 4L
+  if (keep >= nchar(dec$digits)) return(value)
+  if (keep < 0L) return(0)
+  digits <- if (keep) substring(dec$digits, 1L, keep) else "0"
+  if (as.integer(substring(dec$digits, keep + 1L, keep + 1L)) >= 5L) {
+    d <- as.integer(strsplit(digits, "", fixed = TRUE)[[1L]])
+    i <- length(d)
+    while (i > 0L && d[[i]] == 9L) { d[[i]] <- 0L; i <- i - 1L }
+    if (i) d[[i]] <- d[[i]] + 1L else d <- c(1L, d)
+    digits <- paste(d, collapse = "")
+  }
+  jsonlite::fromJSON(paste0(if (value < 0) "-", digits, "e-4"))
+}
+
+.circeDecimalField <- function(field, type) {
+  field %in% c("ValueAsNumber", "RangeLow", "RangeHigh", "DoseValue", "RangeLowRatio", "RangeHighRatio") ||
+    (field == "Quantity" && type %in% c("DrugExposure", "Specimen"))
+}
+
 .CIRCE_TABLES <- c(ConditionOccurrence = "condition_occurrence", ConditionEra = "condition_era",
   DrugExposure = "drug_exposure", DrugEra = "drug_era", DoseEra = "dose_era",
   DeviceExposure = "device_exposure", Measurement = "measurement", Observation = "observation",
@@ -79,8 +105,10 @@
       if (!is.numeric(v) || length(v) != 1L || is.na(v) || !is.finite(v)) {
         add(at, "NumericRange", "Supply a finite numeric value.", "invalid_definition"); return(0)
       }
-      if (kind == "integer" && v != trunc(v)) add(at, "NumericRange", "Circe truncates this field to an integer; use an explicit integral bound.", "invalid_definition")
-      if (kind == "number" && abs(v - round(v, 4L)) > 1e-10) add(at, "NumericRange", "Circe rounds this field to four decimals; provide that explicit precision.", "invalid_definition")
+      v <- .circeNumericBound(v, kind == "integer")
+      if (kind == "integer" && abs(v) > .Machine$integer.max) {
+        add(at, "NumericRange", "Supply a bound within the protected signed integer range.", "invalid_definition"); return(0)
+      }
       v
     }
     lo <- val(x$Value, paste0(path, ".Value"))
@@ -91,6 +119,14 @@
       if (op == "!bt") p <- list(not = p)
     } else p <- list(var = column, op = unname(c(lt = "<", lte = "<=", eq = "==", `!eq` = "!=", gt = ">", gte = ">=")[op]), value = lo)
     p
+  }
+  nr <- function(x, path, integer = TRUE) {
+    p <- range(x, "calculated", path, if (integer) "integer" else "number")
+    negated <- !is.null(p$not)
+    if (negated) p <- p$not
+    if (p$op == "between") return(list(op = if (negated) "!bt" else "bt",
+      value = p$value$lower, extent = p$value$upper))
+    list(op = unname(c(`<` = "lt", `<=` = "lte", `==` = "eq", `!=` = "neq", `>` = "gt", `>=` = "gte")[p$op]), value = p$value)
   }
   concepts <- function(x, path) {
     # The existing strict reader validates integer IDs and Boolean flags, also
@@ -185,8 +221,7 @@
       if (is.null(s[[k]]) || !length(s[[k]])) next
       ids <- concepts(s[[k]], paste0(at, ".", k)); excluded <- flag(s[[paste0(k, "Exclude")]], paste0(at, ".", k, "Exclude"))
       if (k == "VisitType" && !typ %in% c("VisitOccurrence", "VisitDetail")) {
-        opts$visit_set <- omop_concept_set(ids)
-        opts$visit_exclude <- excluded
+        opts$visit_concepts <- as.list(ids)
       } else predicates[[length(predicates) + 1L]] <- list(var = types[[k]], op = if (excluded) "not_in" else "in", value = as.list(ids))
     }
     for (k in intersect(paste0(names(types), "CS"), names(s))) {
@@ -196,7 +231,6 @@
       if (key == "VisitType" && !typ %in% c("VisitOccurrence", "VisitDetail")) {
         opts$visit_set <- codeset(selection$CodesetId, paste0(at, ".", k, ".CodesetId"))
         opts$visit_exclude <- flag(selection$IsExclusion, paste0(at, ".", k, ".IsExclusion"))
-        if (length(s$VisitType)) add(paste0(at, ".", k), "VisitTypeCS", "Use one linked visit selector: simultaneous array and concept-set selectors require two predicates.")
         next
       }
       cf[[length(cf) + 1L]] <- list(column = types[[key]], concept_set = codeset(selection$CodesetId, paste0(at, ".", k, ".CodesetId")),
@@ -204,13 +238,7 @@
     }
     if (length(cf)) opts$concept_filters <- cf
     for (k in intersect(names(numbers), names(s))) if (!is.null(s[[k]])) predicates[[length(predicates) + 1L]] <- range(s[[k]], numbers[[k]], paste0(at, ".", k),
-      if (k %in% c("ValueAsNumber", "RangeLow", "RangeHigh", "DoseValue") || (k == "Quantity" && typ %in% c("DrugExposure", "Specimen"))) "number" else "integer")
-    nr <- function(x, path, integer = TRUE) {
-      range(x, "calculated", path, if (integer) "integer" else "number")
-      ans <- list(op = if (identical(x$Op, "!eq")) "neq" else x$Op, value = x$Value)
-      if (!is.null(x$Extent)) ans$extent <- x$Extent
-      ans
-    }
+      if (.circeDecimalField(k, typ)) "number" else "integer")
     calculated <- c(EraLength = "duration", PeriodLength = "duration", VisitLength = "duration", VisitDetailLength = "duration", RangeLowRatio = "range_low_ratio", RangeHighRatio = "range_high_ratio")
     for (k in intersect(names(calculated), names(s))) if (!is.null(s[[k]])) opts$calculated <- c(opts$calculated,
       list(list(field = calculated[[k]], range = nr(s[[k]], paste0(at, ".", k), calculated[[k]] == "duration"))))
@@ -222,14 +250,9 @@
       if (!is.null(per$EndDate)) opts$period_end <- date(per$EndDate, paste0(at, ".UserDefinedPeriod.EndDate"))
     }
     for (k in intersect(names(dates), names(s))) if (!is.null(s[[k]])) predicates[[length(predicates) + 1L]] <- range(s[[k]], dates[[k]], paste0(at, ".", k), "date")
-    age <- s$Age %||% s$AgeAtStart
-    if (!is.null(age)) {
-      range(age, "age", paste0(at, ".Age"))
-      opts$age <- list(op = if (identical(age$Op, "!eq")) "neq" else age$Op,
-        value = int(age$Value, paste0(at, ".Age.Value")))
-      if (!is.null(age$Extent)) opts$age$extent <- int(age$Extent, paste0(at, ".Age.Extent"))
-    }
-    if (length(s$Gender)) opts$gender <- as.list(concepts(s$Gender, paste0(at, ".Gender")))
+    age <- s[["Age"]] %||% s[["AgeAtStart"]]
+    if (!is.null(age)) opts$age <- nr(age, paste0(at, ".Age"))
+    if (length(s[["Gender"]])) opts$gender <- as.list(concepts(s[["Gender"]], paste0(at, ".Gender")))
     if (!is.null(s$GenderCS)) {
       sel <- fields(s$GenderCS, c("CodesetId", "IsExclusion"), paste0(at, ".GenderCS"))
       opts$gender_set <- codeset(sel$CodesetId, paste0(at, ".GenderCS.CodesetId"))
@@ -288,12 +311,7 @@
   demographic <- function(x, path) {
     x <- fields(x, c("Age", "Gender", "GenderCS", "Race", "RaceCS", "Ethnicity", "EthnicityCS", "OccurrenceStartDate", "OccurrenceEndDate"), path)
     opts <- list()
-    if (!is.null(x$Age)) {
-      range(x$Age, "age", paste0(path, ".Age"), "integer")
-      a <- x$Age
-      opts$age <- list(op = if (identical(a$Op, "!eq")) "neq" else a$Op, value = int(a$Value, paste0(path, ".Age.Value")))
-      if (!is.null(a$Extent)) opts$age$extent <- int(a$Extent, paste0(path, ".Age.Extent"))
-    }
+    if (!is.null(x$Age)) opts$age <- nr(x$Age, paste0(path, ".Age"))
     for (k in c("Gender", "Race", "Ethnicity")) {
       col <- paste0(tolower(k), "_concept_id")
       if (length(x[[k]])) opts$concept_filters <- c(opts$concept_filters,

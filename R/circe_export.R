@@ -38,7 +38,13 @@
     id
   }
   concepts <- function(ids) lapply(as.list(ids), function(id) list(CONCEPT_ID = id))
-  numeric <- function(x) {
+  exact_bound <- function(value, integer) {
+    if (is.numeric(value) && any(vapply(as.list(value), function(v)
+      !identical(as.numeric(v), as.numeric(.circeNumericBound(v, integer))), logical(1)))) fail()
+  }
+  numeric <- function(x, integer = TRUE) {
+    exact_bound(x$value, integer)
+    exact_bound(x$extent, integer)
     y <- list(Op = if (x$op == "neq") "!eq" else x$op, Value = x$value)
     if (!is.null(x$extent)) y$Extent <- x$extent
     y
@@ -63,9 +69,9 @@
     closed(opts, names(.v2_schema_def("circe_event")$properties))
     if (!is.null(ev$concepts)) out$CodesetId <- codeset(ev$concepts)
     if (isTRUE(opts$first)) out$First <- TRUE
-    if (!is.null(opts$age)) out[[if ("Age" %in% .CIRCE_FIELDS[[typ]]) "Age" else "AgeAtStart"]] <- numeric(opts$age)
+    if (!is.null(opts[["age"]])) out[[if ("Age" %in% .CIRCE_FIELDS[[typ]]) "Age" else "AgeAtStart"]] <- numeric(opts[["age"]])
     if (!is.null(opts$age_end)) out$AgeAtEnd <- numeric(opts$age_end)
-    if (length(opts$gender)) out$Gender <- concepts(unlist(opts$gender))
+    if (length(opts[["gender"]])) out$Gender <- concepts(unlist(opts[["gender"]]))
     if (!is.null(opts$gender_set)) out$GenderCS <- list(CodesetId = codeset(opts$gender_set), IsExclusion = isTRUE(opts$gender_exclude))
     if (!is.null(opts$start_field)) out$DateAdjustment <- list(StartWith = if (opts$start_field == "start") "START_DATE" else "END_DATE",
       StartOffset = opts$start_offset, EndWith = if (opts$end_field == "end") "END_DATE" else "START_DATE", EndOffset = opts$end_offset)
@@ -77,6 +83,10 @@
         out$VisitType <- concepts(cs$concepts)
         if (isTRUE(opts$visit_exclude)) fail()
       } else out$VisitTypeCS <- list(CodesetId = codeset(cs), IsExclusion = isTRUE(opts$visit_exclude))
+    }
+    if (!is.null(opts$visit_concepts)) {
+      if (!is.null(out[["VisitType"]])) fail()
+      out$VisitType <- concepts(unlist(opts$visit_concepts))
     }
     # These are the inverse of the closed table/attribute mapping in import.
     map <- c(condition_type_concept_id = "ConditionType", condition_status_concept_id = "ConditionStatus", drug_type_concept_id = "DrugType",
@@ -100,7 +110,12 @@
       if ((p$op %||% "") %in% c("in", "not_in")) {
         put(key, concepts(unlist(p$value)))
         if (p$op == "not_in") put(paste0(key, "Exclude"), TRUE)
-      } else put(key, leaf(p))
+      } else {
+        value <- leaf(p)
+        exact_bound(value$Value, !.circeDecimalField(key, typ))
+        exact_bound(value$Extent, !.circeDecimalField(key, typ))
+        put(key, value)
+      }
     }
     if (!is.null(ev$where)) predicates(ev$where$tree)
     for (f in opts$concept_filters) put(paste0(unname(map[f$column]), "CS"), list(CodesetId = codeset(f$concept_set), IsExclusion = isTRUE(f$exclude)))
@@ -108,7 +123,7 @@
       key <- if (r$field == "duration") intersect(c("EraLength", "PeriodLength", "VisitLength", "VisitDetailLength"), .CIRCE_FIELDS[[typ]]) else
         if (r$field == "range_low_ratio") "RangeLowRatio" else "RangeHighRatio"
       if (length(key) != 1L) fail()
-      put(key, numeric(r$range))
+      put(key, numeric(r$range, r$field == "duration"))
     }
     if (!is.null(ev$visit) && !identical(ev$visit, "index")) put("VisitType", concepts(ev$visit$type))
     setNames(list(if (length(out)) out else structure(list(), names = character())), typ)
