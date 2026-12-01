@@ -2000,7 +2000,7 @@ ds.omop.plan.execute <- function(plan, out = NULL,
     DSI::datashield.assign.expr(conns, x, as.symbol(copy),
       success = function(server) done <<- c(done, server),
       error = function(server, message) failed[[server]] <<- message)
-    tryCatch(DSI::datashield.rm(conns, copy), error = function(e) NULL)
+    tryCatch(.ds_remove_present(conns, copy), error = function(e) NULL)
     if (length(failed) || !setequal(done, names(conns))) {
       stop("small_categories = \"missing\": '", x, "' has small categories missing on ",
            paste(done, collapse = ", "), " only (", paste(failed, collapse = "; "),
@@ -2403,8 +2403,19 @@ ds.omop.plan.execute <- function(plan, out = NULL,
   invisible(NULL)
 }
 
+# Only an authenticated inventory can establish that cleanup already finished.
+# Do not silence transport errors or genuine removal warnings.
+.ds_remove_present <- function(conns, symbols) {
+  inventory <- .plan_symbol_inventory(conns, "symbol cleanup")
+  for (server in names(conns)) {
+    for (symbol in intersect(symbols, inventory[[server]]))
+      DSI::datashield.rm(conns[server], symbol)
+  }
+  invisible(NULL)
+}
+
 .plan_remove_status <- function(conns, exec_symbol) {
-  for (server in names(conns)) DSI::datashield.rm(conns[server], exec_symbol)
+  for (server in names(conns)) .ds_remove_present(conns[server], exec_symbol)
   remaining <- .plan_symbol_inventory(conns, "execution status cleanup")
   if (any(vapply(remaining, function(x) exec_symbol %in% x, logical(1)))) {
     stop("Execution status cleanup could not be proven.", call. = FALSE)
@@ -2613,7 +2624,7 @@ ds.omop.plan.execute <- function(plan, out = NULL,
   for (server in names(conns)) {
     for (target in targets) {
       tryCatch(
-        DSI::datashield.rm(conns[server], target),
+        .ds_remove_present(conns[server], target),
         error = function(e) NULL
       )
     }

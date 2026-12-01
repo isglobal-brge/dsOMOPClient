@@ -1,6 +1,16 @@
 # Module: Result Pooling
 # Functions for pooling per-site results into combined summaries.
 
+# Empty release frames can represent absence or threshold suppression. Never
+# infer which occurred, or ask the server to distinguish them.
+.pool_frame_problem <- function(frame, label, server) {
+  if (is.data.frame(frame) && nrow(frame) == 0L) {
+    return(paste0("No released ", label, " from server ", server,
+      ": rows are absent or suppressed below the disclosure threshold."))
+  }
+  paste0("invalid ", label, " from server ", server)
+}
+
 .pool_numeric_values <- function(x) {
   vapply(as.list(x), function(value) {
     if (length(value) == 1L) as.numeric(value) else NA_real_
@@ -23,7 +33,7 @@
     if (policy == "strict") {
       return(list(
         result = NULL,
-        warnings = paste0("Strict pooling failed: NA counts from server(s) ",
+        warnings = paste0("Strict pooling failed: suppressed or unavailable (NA) counts from server(s) ",
                           paste(bad, collapse = ", "))
       ))
     }
@@ -62,7 +72,7 @@
     if (policy == "strict") {
       return(list(
         result = NULL,
-        warnings = paste0("Strict pooling failed: invalid mean/count from server(s) ",
+        warnings = paste0("Strict pooling failed: suppressed, unavailable or invalid mean/count from server(s) ",
                           paste(bad, collapse = ", "))
       ))
     }
@@ -104,7 +114,7 @@
     if (policy == "strict") {
       return(list(
         result = NULL,
-        warnings = paste0("Strict pooling failed: invalid data from server(s) ",
+        warnings = paste0("Strict pooling failed: suppressed, unavailable or invalid data from server(s) ",
                           paste(bad, collapse = ", "))
       ))
     }
@@ -253,7 +263,7 @@
     if (policy == "strict") {
       return(list(
         result = NULL,
-        warnings = paste0("Strict pooling failed: invalid data from server(s) ",
+        warnings = paste0("Strict pooling failed: suppressed, unavailable or invalid data from server(s) ",
                           paste(bad, collapse = ", "))
       ))
     }
@@ -296,10 +306,10 @@
       if (policy == "strict") {
         return(list(
           result = NULL,
-          warnings = paste0("Strict pooling failed: invalid histogram from server ", srv)
+          warnings = paste0("Strict pooling failed: ", .pool_frame_problem(df, "histogram", srv))
         ))
       }
-      warnings <- c(warnings, paste0("Dropped server with invalid histogram: ", srv))
+      warnings <- c(warnings, paste0("Dropped server: ", .pool_frame_problem(df, "histogram", srv)))
     }
   }
 
@@ -425,10 +435,10 @@
       if (policy == "strict") {
         return(list(
           result = NULL,
-          warnings = paste0("Strict pooling failed: invalid data from server ", srv)
+          warnings = paste0("Strict pooling failed: ", .pool_frame_problem(df, "data", srv))
         ))
       }
-      warnings <- c(warnings, paste0("Dropped server with invalid data: ", srv))
+      warnings <- c(warnings, paste0("Dropped server: ", .pool_frame_problem(df, "data", srv)))
     }
   }
 
@@ -1486,10 +1496,7 @@
         } else if (identical(policy, "strict")) {
           return(list(
             result = NULL,
-            warnings = paste0(
-              "Strict pooling failed: invalid domain coverage from server ",
-              srv
-            )
+            warnings = paste0("Strict pooling failed: ", .pool_frame_problem(df, "domain coverage", srv))
           ))
         }
       }
@@ -1564,10 +1571,7 @@
         } else if (identical(policy, "strict")) {
           return(list(
             result = NULL,
-            warnings = paste0(
-              "Strict pooling failed: invalid missingness result from server ",
-              srv
-            )
+            warnings = paste0("Strict pooling failed: ", .pool_frame_problem(df, "missingness result", srv))
           ))
         }
       }
@@ -1665,11 +1669,10 @@
         } else if (policy == "strict") {
           return(list(
             result = NULL,
-            warnings = paste0("Strict pooling failed: invalid date counts from ",
-                              "server ", srv)))
+            warnings = paste0("Strict pooling failed: ", .pool_frame_problem(df, "date counts", srv))))
         } else {
           warnings <- c(warnings,
-                        paste0("Dropped server with invalid date counts: ", srv))
+                        paste0("Dropped server: ", .pool_frame_problem(df, "date counts", srv)))
         }
       }
       if (length(valid) == 0L) {
@@ -1892,10 +1895,7 @@
         } else if (identical(policy, "strict")) {
           return(list(
             result = NULL,
-            warnings = paste0(
-              "Strict pooling failed: invalid concept locator from server ",
-              srv
-            )
+            warnings = paste0("Strict pooling failed: ", .pool_frame_problem(df, "concept locator", srv))
           ))
         }
       }
@@ -1959,7 +1959,7 @@
           if (policy == "strict") {
             return(list(
               result = NULL,
-              warnings = paste0("Strict pooling failed: invalid Achilles results from server ", srv)
+              warnings = paste0("Strict pooling failed: ", .pool_frame_problem(df, "Achilles results", srv))
             ))
           }
         }
@@ -2032,10 +2032,10 @@
           if (policy == "strict") {
             return(list(
               result = NULL,
-              warnings = paste0("Strict pooling failed: invalid Achilles dist from server ", srv)
+              warnings = paste0("Strict pooling failed: ", .pool_frame_problem(df, "Achilles dist", srv))
             ))
           }
-          warnings <- c(warnings, paste0("Dropped server with invalid dist data: ", srv))
+          warnings <- c(warnings, paste0("Dropped server: ", .pool_frame_problem(df, "distribution", srv)))
         }
       }
       if (length(all_dfs) == 0) {

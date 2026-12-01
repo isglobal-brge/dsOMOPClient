@@ -206,7 +206,7 @@
   }, error = identity)
 
   tryCatch(
-    DSI::datashield.rm(conns, exec_symbol),
+    .ds_remove_present(conns, exec_symbol),
     error = function(e) NULL
   )
 

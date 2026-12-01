@@ -86,7 +86,7 @@
 
   for (server in expected) {
     for (target in c(output_symbol, cleanup_symbols)) {
-      tryCatch(DSI::datashield.rm(conns[server], target),
+      tryCatch(.ds_remove_present(conns[server], target),
                error = function(e) NULL)
     }
   }
@@ -587,7 +587,7 @@ ds.omop.cohort.create <- function(spec,
   } else {
     on.exit(for (server in names(conns)) {
       tryCatch(
-        DSI::datashield.rm(conns[server], output_symbol),
+        .ds_remove_present(conns[server], output_symbol),
         error = function(error) NULL
       )
     }, add = TRUE)

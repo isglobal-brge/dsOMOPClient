@@ -959,7 +959,7 @@ ds.omop.connect <- function(resource,
     failures <- character(0)
     for (server in intersect(server_names, servers)) {
       tryCatch(
-        DSI::datashield.rm(conns[server], target),
+        .ds_remove_present(conns[server], target),
         error = function(e) {
           failures[[server]] <<- conditionMessage(e)
         }
@@ -1311,7 +1311,7 @@ ds.omop.disconnect <- function(symbol = "omop", conns = NULL, datasources = NULL
 
   # The close result contains only TRUE; remove it even if another node failed.
   for (server in expected_servers) {
-    tryCatch(DSI::datashield.rm(conns[server], close_symbol),
+    tryCatch(.ds_remove_present(conns[server], close_symbol),
              error = function(e) NULL)
   }
   failed <- unique(c(names(close_errors),
@@ -1334,7 +1334,7 @@ ds.omop.disconnect <- function(symbol = "omop", conns = NULL, datasources = NULL
   for (server in expected_servers) {
     if (!symbol %in% before_remove[[server]]) next
     tryCatch(
-      DSI::datashield.rm(conns[server], symbol),
+      .ds_remove_present(conns[server], symbol),
       error = function(e) {
         remove_errors[[server]] <<- conditionMessage(e)
         NULL

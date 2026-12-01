@@ -52,7 +52,7 @@
     "(^|_)(email|email_address|e_mail)($|_)",
     "(^|_)(phone|phone_number|telephone|mobile|mobile_phone)($|_)",
     "(^|_)(comment|comments|free_text|freetext|narrative|remark|remarks)($|_)",
-    "_source_value$", "_source_concept_id$", "^value_as_string$",
+    "_source_value$", "^value_as_string$",
     "^value_source_value$", "^sig$", "^stop_reason$", "^lot_number$",
     "^unique_device_id$", "^note_text$", "^note_title$", "^note_source_value$",
     "^note_nlp_source_concept_id$", "^snippet$", "^lexical_variant$",
@@ -61,7 +61,8 @@
     "^latitude$", "^longitude$", "^provider_name$", "^npi$", "^dea$",
     "^care_site_name$"
   )
-  any(vapply(patterns, function(p) grepl(p, col), logical(1)))
+  .sourceConceptColumn(col) ||
+    any(vapply(patterns, function(p) grepl(p, col), logical(1)))
 }
 
 #' Informational assignment quasi-identifier classification
