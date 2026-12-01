@@ -571,6 +571,8 @@
 
 .v2w_index_source <- function(ctx, src, context) {
   if (.v2_is_param(src)) src <- .v2_param_value(src, context)
+  if (is.list(src) && identical(names(src), "pregnancy_hip"))
+    return(do.call(omop_pregnancy_source, src$pregnancy_hip))
   if (inherits(src, "omop_any_of")) {
     arms <- lapply(src$arms, .v2c_source, ctx = ctx, context = context)
     keys <- vapply(arms, .jcsCanonical, "")
@@ -1695,6 +1697,7 @@
     src <- p$index$source
     if (!is.null(src$any_of)) return(vapply(src$any_of, function(s) s$event %||% s$interval, ""))
     if (!is.null(src$cohort_definition_id)) return(paste0("cohort:", src$cohort_definition_id))
+    if (!is.null(src$pregnancy_hip)) return("hip:pregnancy")
     return(src$event %||% src$interval)
   }
   if (identical(p$kind, "match")) return(paste0("match:", id))

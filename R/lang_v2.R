@@ -1217,7 +1217,7 @@ print.omop_window <- function(x, ...) {
 #' \code{unique/drop/drop}.
 #'
 #' @param source An event, era, \code{list(cohort_definition_id = n)} or
-#'   \code{omop_any_of()}.
+#'   \code{omop_any_of()} or \code{omop_pregnancy_source()}.
 #' @param select Candidate selection (see Details).
 #' @param n Row for \code{select = "nth"}.
 #' @param offset Day offset added to the source start.
@@ -1257,6 +1257,8 @@ omop_index <- function(source, select = c("first", "first_eligible", "last", "al
 
 .v2_index_source <- function(source) {
   if (.v2_is_param(source) || inherits(source, "omop_any_of")) return(source)
+  if (is.list(source) && identical(names(source), "pregnancy_hip"))
+    return(do.call(omop_pregnancy_source, source$pregnancy_hip))
   if (is.list(source) && !inherits(source, c("omop_event", "omop_interval")) &&
       identical(names(source), "cohort_definition_id")) {
     id <- source$cohort_definition_id
@@ -1875,6 +1877,7 @@ print.omop_match <- function(x, ...) {
 }
 
 .v2_source_label_any <- function(s) {
+  if (is.list(s) && identical(names(s), "pregnancy_hip")) return("HIP pregnancy episodes")
   if (inherits(s, "omop_any_of")) {
     return(paste0("any of (", paste(vapply(s$arms, .v2_source_label, ""), collapse = ", "), ")"))
   }

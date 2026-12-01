@@ -136,6 +136,7 @@
       add("population.index")
       if (identical(p$index$select, "first_eligible")) add("population.first_eligible")
       if (!is.null(p$index$source$any_of)) add("population.any_of")
+      if (!is.null(p$index$source$pregnancy_hip)) add("population.pregnancy_hip")
     }
     if (identical(kind, "criteria")) add("population.criteria")
     if (identical(kind, "setop")) add("population.setop")
@@ -435,6 +436,9 @@
     !is.null(p$index$source$cohort_definition_id) || !is.null(p$cohort_definition_id)
   }, logical(1))
   if (any(pops_cohort)) tables <- c(tables, "cohort")
+  if (any(vapply(x$populations %||% list(), function(p)
+    !is.null(p$index$source$pregnancy_hip), logical(1))))
+    tables <- c(tables, "condition_occurrence", "procedure_occurrence", "observation", "measurement")
   for (v in .numberVariables(x)) {
     k <- v$derived$kind %||% ""
     if (k %in% c("charlson", "chads2", "chadsvasc", "dcsi", "hfrs", "elixhauser")) {
