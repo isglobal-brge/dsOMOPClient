@@ -1,0 +1,35 @@
+{
+  "id": "drug.adherence_components",
+  "case": "union_4_of_4",
+  "template_version": "1.0.0",
+  "definition_checksum": "6ee1e0f38ace00892edf8a5cf128b23e7ee3e7406adb087357fe363c7699d726",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "aa23d8b5f5dc0e7cb577c4ae39b2f4d1a437b183c880824e40b494e2f4d37beb",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "interval",
+    "interval.stockpile",
+    "output.concept_labels",
+    "output.wide",
+    "population.coverage.union",
+    "population.first_eligible",
+    "population.index",
+    "reducer.covered_days.effective_supply",
+    "reducer.supply_days",
+    "variable.derived",
+    "variable.reducer"
+  ],
+  "note": "union_4_of_4",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

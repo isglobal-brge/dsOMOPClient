@@ -27,7 +27,9 @@ load_numeric_cdm <- function(directory) {
     DBI::dbBegin(connections$postgresql)
   }
   if (Sys.getenv("NUMERIC_DUCKDB", "1") != "0") {
-    connections$duckdb <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = file.path(directory, "numeric_cdm.duckdb"))
+    driver <- if ("shared_home" %in% names(formals(duckdb::duckdb)))
+      duckdb::duckdb(shared_home = FALSE) else duckdb::duckdb()
+    connections$duckdb <- DBI::dbConnect(driver, dbdir = file.path(directory, "numeric_cdm.duckdb"))
     DBI::dbBegin(connections$duckdb)
   }
   counts <- list()

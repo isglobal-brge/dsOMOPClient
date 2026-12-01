@@ -1,0 +1,29 @@
+{
+  "id": "comorbidity.condition_history",
+  "case": "empty",
+  "template_version": "1.0.0",
+  "definition_checksum": "c82becaf815d58107df34e0d59089ced70a3eb9f69ed22fb7e3a46a74eb88334",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "09add91747e0b36050357cf1f190d604e8f8f53f9b0c50437c752c8fa09d8788",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.wide",
+    "population.first_eligible",
+    "population.index",
+    "variable.reducer"
+  ],
+  "note": "empty",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "panel.incidence",
+  "case": "repeated_empty",
+  "template_version": "1.0.0",
+  "definition_checksum": "ef561485b4f52c9c25061cd71009a6d496389913f5dce9fdffeb1f65d91f47d8",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "1f056cca76400fa6b329bd9ca99fc5207f754e9e8dcec5864c4a5bd7b02ee8ee",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.person_period",
+    "population.index"
+  ],
+  "note": "repeated_empty",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

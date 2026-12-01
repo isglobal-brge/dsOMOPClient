@@ -1,0 +1,30 @@
+{
+  "id": "socioeconomic.numeric_observation",
+  "case": "affine_missing",
+  "template_version": "1.0.0",
+  "definition_checksum": "6d9450cb15c329cb24b4dea22f6164ca9268d645a16f99c0820bd03db312e47f",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "58e3960b0d6ba83af6b2a532086f23f9265a6fed6c4cc52c55cfa403ad3bd7ae",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "event.unit",
+    "output.concept_labels",
+    "output.wide",
+    "population.first_eligible",
+    "population.index",
+    "variable.reducer"
+  ],
+  "note": "affine_missing",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

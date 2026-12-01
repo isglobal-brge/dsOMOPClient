@@ -197,6 +197,11 @@ recipe_merge <- function(a, b, prefix = NULL) {
   }
 
   out <- r
+  out$meta$recipe_library <- lapply(r$meta$recipe_library, function(entry) {
+    if (!is.null(entry$numeric_output)) entry$numeric_output <- rn$out(entry$numeric_output)
+    if (!is.null(entry$numeric_variable)) entry$numeric_variable <- rn$var(entry$numeric_variable)
+    entry
+  })
   if (!is.null(r$options$date_spec)) out$options$date_spec <- rn$any(r$options$date_spec)
   out$populations <- list()
   for (id in names(r$populations)) {
@@ -609,6 +614,8 @@ recipe_merge <- function(a, b, prefix = NULL) {
     out <- recipe_set_publish(out, unique(c(roots(a), roots(b))))
   }
   out$meta <- list(created = Sys.time(), modified = Sys.time())
+  provenance <- c(a$meta$recipe_library, b$meta$recipe_library)
+  if (length(provenance)) out$meta$recipe_library <- provenance
   # Parameters are shared by name: two definitions of one name are refused.
   recipe_params(out)
   out

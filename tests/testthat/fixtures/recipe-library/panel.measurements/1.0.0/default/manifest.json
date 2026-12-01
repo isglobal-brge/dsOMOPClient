@@ -1,0 +1,28 @@
+{
+  "id": "panel.measurements",
+  "template_version": "1.0.0",
+  "definition_checksum": "26b4a3fa10bd8bb8bd5dd49eac7625e32d793208649a264c7919e1f3f09e1f2e",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "fixture": "library-synthetic-v1",
+  "vocabulary": "library-synthetic-v1",
+  "operations": [
+    "concept_set",
+    "event",
+    "event.unit",
+    "output.concept_labels",
+    "output.person_period",
+    "population.first_eligible",
+    "population.index"
+  ],
+  "nfilter_subset": 5,
+  "fixture_tables_sha256": "923ded40b9c9ec27ccad88062e98f8609fc8358fceb99b276b46f5e5716bed24",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "oracle": "expected.json (hand-calculated), plus key/support/matching invariants in helper-recipe-library-cdm.R",
+  "expected_sha256": "6fed4691b5462ac2cd376d6a329cf1e510fad01c301d15aa11e5520f4bfc9618",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "drug.adherence_components",
+  "template_version": "1.0.0",
+  "definition_checksum": "6ee1e0f38ace00892edf8a5cf128b23e7ee3e7406adb087357fe363c7699d726",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "fixture": "library-synthetic-v1",
+  "vocabulary": "library-synthetic-v1",
+  "operations": [
+    "concept_set",
+    "event",
+    "interval",
+    "interval.stockpile",
+    "output.concept_labels",
+    "output.wide",
+    "population.first_eligible",
+    "population.index",
+    "reducer.covered_days.effective_supply",
+    "reducer.supply_days",
+    "variable.derived",
+    "variable.reducer"
+  ],
+  "nfilter_subset": 5,
+  "fixture_tables_sha256": "923ded40b9c9ec27ccad88062e98f8609fc8358fceb99b276b46f5e5716bed24",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "oracle": "expected.json (hand-calculated), plus key/support/matching invariants in helper-recipe-library-cdm.R",
+  "expected_sha256": "2af45d4195e8d75e54857f7894c95e15745a5e23c8dc54e34dff9221a45e0acd",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

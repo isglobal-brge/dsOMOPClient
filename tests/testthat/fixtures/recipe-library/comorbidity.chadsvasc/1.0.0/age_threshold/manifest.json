@@ -1,0 +1,28 @@
+{
+  "id": "comorbidity.chadsvasc",
+  "case": "age_threshold",
+  "template_version": "1.0.0",
+  "definition_checksum": "a16e7db13ed6a65fa2d592fcbb3dd851ad0083d8e405a44a2d46c27be97f2adb",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "66e4254112fa4769d7a70e3113822d9602cce552177afbdcbad5084628ef1c4b",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.wide",
+    "population.index",
+    "variable.derived"
+  ],
+  "note": "age_threshold",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

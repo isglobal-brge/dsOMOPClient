@@ -1,0 +1,32 @@
+{
+  "id": "matching.nested_case_control",
+  "template_version": "1.0.0",
+  "definition_checksum": "4ad4ea32f2fd796445a90f53ccbfe55ba817ffaa5f19d11f9f56bfb073849746",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "fixture": "library-synthetic-v1",
+  "vocabulary": "library-synthetic-v1",
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.wide",
+    "population.criteria",
+    "population.first_eligible",
+    "population.index",
+    "population.match",
+    "variable.derived",
+    "variable.population_column",
+    "variable.reducer"
+  ],
+  "nfilter_subset": 5,
+  "fixture_tables_sha256": "923ded40b9c9ec27ccad88062e98f8609fc8358fceb99b276b46f5e5716bed24",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "oracle": "expected.json (hand-calculated), plus key/support/matching invariants in helper-recipe-library-cdm.R",
+  "expected_sha256": "43108678ae592950e263be845c6f58a18bbbecbb7c4fb5bf63bac9e6812fbb88",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

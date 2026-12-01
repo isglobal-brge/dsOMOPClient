@@ -1,0 +1,33 @@
+{
+  "id": "matching.nested_case_control",
+  "case": "death",
+  "template_version": "1.0.0",
+  "definition_checksum": "4ad4ea32f2fd796445a90f53ccbfe55ba817ffaa5f19d11f9f56bfb073849746",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "55e34245230f329cdc75399f161d343655486823a28e34dd07a6dd2f59bdf646",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.wide",
+    "population.criteria",
+    "population.first_eligible",
+    "population.index",
+    "population.match",
+    "variable.derived",
+    "variable.population_column",
+    "variable.reducer"
+  ],
+  "note": "death",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

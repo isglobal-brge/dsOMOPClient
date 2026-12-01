@@ -1,0 +1,31 @@
+{
+  "id": "cohort.new_users",
+  "template_version": "1.0.0",
+  "definition_checksum": "b0e9a4a483ab2632a41e7cfde876d57c0c3d2d17c552b25a3b217d6399270c44",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "fixture": "library-synthetic-v1",
+  "vocabulary": "library-synthetic-v1",
+  "operations": [
+    "concept_set",
+    "event",
+    "interval",
+    "interval.ingredient",
+    "output.concept_labels",
+    "output.wide",
+    "population.first_eligible",
+    "population.index",
+    "variable.derived",
+    "variable.population_column"
+  ],
+  "nfilter_subset": 5,
+  "fixture_tables_sha256": "923ded40b9c9ec27ccad88062e98f8609fc8358fceb99b276b46f5e5716bed24",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "oracle": "expected.json (hand-calculated), plus key/support/matching invariants in helper-recipe-library-cdm.R",
+  "expected_sha256": "a37a341dec72fe1c00c3229d1b412caa0394d180da2177d11fa921b6f264042e",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

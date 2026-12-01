@@ -1,0 +1,36 @@
+{
+  "id": "cohort.active_comparator",
+  "case": "short_entry",
+  "template_version": "1.0.0",
+  "definition_checksum": "b3c2095b42e484f11407d8c844a0ba7750322688770eb5958d36c83d8ec3c8e9",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "a2f3c2e1ed89969c3fdf33772e63a02d780f0455523ec48298ccae90af3416be",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "interval",
+    "output.concept_labels",
+    "output.joined",
+    "output.survival",
+    "output.survival.censor_source",
+    "output.wide",
+    "population.any_of",
+    "population.first_eligible",
+    "population.index",
+    "publish.roots",
+    "variable.derived",
+    "variable.population_column"
+  ],
+  "note": "short_entry",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "panel.measurements",
+  "case": "unavailable",
+  "template_version": "1.0.0",
+  "definition_checksum": "26b4a3fa10bd8bb8bd5dd49eac7625e32d793208649a264c7919e1f3f09e1f2e",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "a7406ac76c9a9663076a44e0ca0040dbd5932162d608257515f8412c45e2ffa0",
+  "vocabulary_sha256": "21e7cc2949e4d13559a5494155e56cae4126b39420dd8db6350fe70fd0c8d95a",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "event.on_missing_table",
+    "event.unit",
+    "output.concept_labels",
+    "output.person_period",
+    "population.first_eligible",
+    "population.index"
+  ],
+  "note": "unavailable",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "cohort.active_comparator",
+  "template_version": "1.0.0",
+  "definition_checksum": "b3c2095b42e484f11407d8c844a0ba7750322688770eb5958d36c83d8ec3c8e9",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "fixture": "library-synthetic-v1",
+  "vocabulary": "library-synthetic-v1",
+  "operations": [
+    "concept_set",
+    "event",
+    "interval",
+    "output.concept_labels",
+    "output.joined",
+    "output.survival",
+    "output.survival.censor_source",
+    "output.wide",
+    "population.any_of",
+    "population.first_eligible",
+    "population.index",
+    "publish.roots",
+    "variable.derived",
+    "variable.population_column"
+  ],
+  "nfilter_subset": 5,
+  "fixture_tables_sha256": "923ded40b9c9ec27ccad88062e98f8609fc8358fceb99b276b46f5e5716bed24",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "oracle": "expected.json (hand-calculated), plus key/support/matching invariants in helper-recipe-library-cdm.R",
+  "expected_sha256": "b30b49f2d67d048f51baca3e0810d642ab2baed9b5772e12f5e3b0d85e9d7991",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

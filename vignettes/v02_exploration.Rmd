@@ -8,273 +8,416 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(eval = FALSE)
-```
+## Connect and inspect metadata
 
-## Numeric and category metadata in 2.10.5
+These examples use the synthetic `omop.questionnaire` resource on the existing
+Opal server from [Getting started](book-00-start.html). Exploration returns
+metadata and protected aggregates; it does not download clinical rows.
 
-Use `recipe_codebook(recipe)` to inspect prospective columns locally and
-`recipe_codebook(result)` to inspect an execution receipt. Both use the same
-presentation declarations; execution additionally resolves available sources
-and storage types. Preserve stable keys and declared column order when comparing
-sites. Public vocabulary labels are metadata; their presence does not establish
-that any patient has the corresponding value. Numeric binning and category
-presentation do not bypass the final disclosure gate.
 
-## Overview
 
-Before extracting data, you need to understand what's available in each CDM.
-dsOMOP provides schema metadata and **aggregate** exploration functions
-without returning clinical rows to the client.
 
-Each reviewed aggregate has its own disclosure contract. Person-bearing
-summaries gate on distinct persons; counts/cells may then be banded, omitted or
-blocked (see the *Security* vignette). This is not a blanket guarantee for
-unrestricted adaptive queries or for methods exported by other server packages.
-Client wrappers return a `dsomop_result` object with a `$per_site`
-list (one entry per server), an optional `$pooled` slot (`type = "combine"`
-or `"both"`),
-and a `$meta` slot that records the generated call and any server warnings.
-`as.data.frame()` converts scalar summaries as well as tables. A split view
-stacks the site results with a `server` column; a combined view converts its
-pooled result. Composite results retain their nested parts as list columns.
-
-## Prerequisites
-
-```{r connect}
+``` r
 library(dsOMOPClient)
-# Assume connections are established and the OMOP resource is attached:
-# ds.omop.connect(resource = "project.omop_cdm", conns = conns, symbol = "omop")
+conns <- ds.omop.login("https://localhost:8443", user = "administrator",
+  password = "password", resource = "omop.questionnaire", server = "site")$conns
 ```
 
-## Listing Tables and Columns
 
-```{r tables}
-tables <- ds.omop.tables(symbol = "omop", conns = conns)
-# Per-site and common-table metadata frames
 
-cols <- ds.omop.columns("condition_occurrence", symbol = "omop", conns = conns)
-# Per-site column metadata: name, type, nullability
+Listing readers such as `ds.omop.tables()` and `ds.omop.columns()` return a
+`dsomop_listing`: its named entries are the per-server frames, so `[[1]]`,
+`names()` and iteration keep their usual meaning. `$per_site` gives the same
+frames explicitly; `$pooled` and `$meta` provide common metadata and the
+request details alongside them.
+
+
+``` r
+columns <- ds.omop.columns("observation", datasources = conns)
+subset(columns$site, column_name %in% c("observation_concept_id",
+  "value_as_concept_id", "value_as_number", "observation_date"),
+  select = c(column_name, cdm_datatype, is_date, is_blocked))
 ```
 
-The pooled table and column listings contain names present on every server.
-Metadata fields that disagree between servers, or are absent on one, are `NA`;
-inspect `$per_site` for the individual definitions. Vocabulary catalog unions
-retain all released metadata columns, including when one server falls back to
-IDs from its `concept` table because a dedicated vocabulary table is absent.
 
-dsOMOP combines runtime schema introspection with an authorized OHDSI CDM
-specification. Standard tables/columns outside the recognized version fail
-closed; custom tables and columns appear only when the controller explicitly
-lists them in `dsomop.allowed_cdm_extensions`.
 
-## Relationships
+|column_name            |cdm_datatype |is_date |is_blocked |
+|:----------------------|:------------|:-------|:----------|
+|observation_concept_id |integer      |FALSE   |FALSE      |
+|observation_date       |date         |TRUE    |FALSE      |
+|value_as_number        |float        |FALSE   |FALSE      |
+|value_as_concept_id    |Integer      |FALSE   |FALSE      |
 
-```{r joins}
-joins <- ds.omop.joins(symbol = "omop", conns = conns)
-# Inferred join edges (person_id, visit_occurrence_id, *_concept_id, ...)
+The observation concept identifies a question; its value concept identifies a
+coded answer. They serve different roles. A numeric storage type for a concept
+ID does not make the ID a numeric measurement.
+
+
+``` r
+subset(columns$pooled, column_name %in% c("observation_concept_id",
+  "value_as_concept_id"), select = c(column_name, cdm_datatype))
 ```
 
-## Table and Column Statistics
 
-```{r stats}
-ts <- ds.omop.table.stats("measurement", symbol = "omop", conns = conns)
-# rows and persons (COUNT(DISTINCT person_id)); suppressed if small
 
-cs <- ds.omop.column.stats("measurement", "value_as_number",
-  concept_id = 3004410, symbol = "omop", conns = conns)
-cs$per_site$server1
+|column_name            |cdm_datatype |
+|:----------------------|:------------|
+|observation_concept_id |integer      |
+|value_as_concept_id    |Integer      |
+
+Pooled table and column listings contain names present on every server. A
+metadata field that disagrees, or is absent on one server, is `NA`; inspect
+`$per_site` for the individual definitions. Vocabulary unions retain all
+released metadata columns, including a fallback to the `concept` table when
+a dedicated vocabulary table is absent.
+
+Only recognized standard CDM fields and explicitly authorized extensions are
+available. Schema metadata do not authorize a release: the operation and its
+support are checked separately.
+
+## Separate rows from people
+
+
+``` r
+ds.omop.table.stats("observation", datasources = conns)
 ```
 
-`ds.omop.column.stats()` returns banded support/completeness fields and, for a
-reviewed numeric measure, a mean and sample `sd` over one within-person mean per
-contributor. The mean and standard deviation have different minimum-support
-floors. Raw minima/maxima and quantiles are deliberately absent; request the
-separately gated quantile or histogram endpoints when their estimand is
-appropriate.
+```
+#> <dsomop_result>
+#> Servers: site
+#> Type: both (per-server and pooled results)
+#>
+#> $site
+#> $rows
+#> [1] 70
+#>
+#> $persons
+#> [1] 20
+#>
+#>
+#> $pooled: the same as $site (one server)
+```
 
-For a pooled numeric or categorical summary, `n_distinct` is `NA`: the sites'
-counts do not identify how many values they share. `n_distinct_max` is the
-largest released site cardinality (a lower bound), and `n_distinct_sum` is
-their sum (an upper bound). Both bounds are `NA` if any site did not release
-its cardinality; `n_distinct_basis` explains the estimand. Categorical summaries
-retain their count fields without an inapplicable `NULL` mean.
+The row band begins at 70 while the person band begins at 20. A person can
+contribute several answers. These are bands, not exact counts.
 
-```{r pooled-column-stats}
+Most aggregate readers return a `dsomop_result`, with `$per_site`, an optional
+`$pooled` result (`type = "combine"` or `"both"`) and `$meta`. A split
+`as.data.frame()` view stacks the released site results with a `server`
+column; a combined view converts the pooled result. Scalar summaries convert
+as well as tables. Composite summaries retain nested parts as list columns.
+
+
+``` r
+weight <- ds.omop.column.stats("measurement", "value_as_number",
+  concept_id = 950002L, type = "both", datasources = conns)
+as.data.frame(weight)
+```
+
+
+
+| n_total| mean| n_persons| n_missing|      sd| n_distinct| n_distinct_max| n_distinct_sum|n_distinct_basis                                                                                                                                                                   |
+|-------:|----:|---------:|---------:|-------:|----------:|--------------:|--------------:|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|      60|   81|        35|         0| 15.3362|         NA|              4|              4|Cross-site overlap is unknown: n_distinct is NA; n_distinct_max is a lower bound and n_distinct_sum an upper bound. Both bounds are NA unless every site released its cardinality. |
+
+Numeric summaries use one within-person mean per contributor. Their mean and
+sample standard deviation have different minimum-support floors. Raw minima,
+maxima and quantiles are absent; quantiles and histograms have separate gates.
+Check the unit before treating a concept's values as one scale.
+
+
+``` r
+ds.omop.value.counts("measurement", "unit_concept_id", concept_id = 950002L,
+  datasources = conns)
+```
+
+```
+#> <dsomop_result>
+#> Servers: site
+#> Type: both (per-server and pooled results)
+#>
+#> $site
+#>   value  n n_persons concept_name
+#> 1  9529 60        35     kilogram
+#>
+#> $pooled: the same as $site (one server)
+```
+
+Here the weight records use kilogram, concept **9529**. The unit is a coded
+category, not a second numeric measure.
+
+
+``` r
 categorical <- ds.omop.column.stats("person", "gender_concept_id",
   type = "both", datasources = conns)
 as.data.frame(categorical)
 ```
 
-## Concept Prevalence
 
-Concepts in a table can be ranked by distinct persons (default) or records.
-The server suppresses small cells first and orders by the released count band,
-then by the public concept key; `top_n` never exposes exact within-band rank:
 
-```{r prevalence}
-prev <- ds.omop.concept.prevalence("condition_occurrence",
-  metric = "persons", top_n = 50, symbol = "omop", conns = conns)
-head(prev$per_site$server1)
+| n_total| n_persons| n_missing| n_distinct| n_distinct_max| n_distinct_sum|n_distinct_basis                                                                                                                                                                   |
+|-------:|---------:|---------:|----------:|--------------:|--------------:|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|      45|        45|         0|         NA|              2|              2|Cross-site overlap is unknown: n_distinct is NA; n_distinct_max is a lower bound and n_distinct_sum an upper bound. Both bounds are NA unless every site released its cardinality. |
+
+Categorical summaries retain their count fields without an inapplicable mean.
+Pooled `n_distinct` is `NA`: site cardinalities do not identify their overlap.
+`n_distinct_max` is a lower bound and `n_distinct_sum` an upper bound; both
+are unavailable if any site withheld its cardinality. `n_distinct_basis`
+explains that interpretation. These examples use one connection; the same
+return shapes apply to a federation.
+
+## Rank concepts by released support
+
+
+``` r
+ds.omop.concept.prevalence("observation", metric = "persons", top_n = 5L,
+  datasources = conns)
 ```
 
-### Person-column prevalence (demographics)
+```
+#> <dsomop_result>
+#> Servers: site
+#> Type: split (per-server results)
+#>
+#> $site
+#>   concept_id       concept_name n_persons n_records
+#> 1     900001 Education question        20        45
+#> 2     900002     Fever question        20        20
+```
 
-Pass an explicit `concept_col` to rank the categorical concepts on the `person`
-table. This is how you obtain gender, race, and ethnicity breakdowns:
+The server suppresses small cells before sorting by released count bands and
+the public concept key. Ties within a band do not reveal exact rankings.
+For demographics, name the person concept column explicitly:
 
-```{r person-cols}
+
+``` r
 ds.omop.concept.prevalence("person", concept_col = "gender_concept_id",
-  symbol = "omop", conns = conns)
-ds.omop.concept.prevalence("person", concept_col = "race_concept_id",
-  symbol = "omop", conns = conns)
-ds.omop.concept.prevalence("person", concept_col = "ethnicity_concept_id",
-  symbol = "omop", conns = conns)
+  datasources = conns)
 ```
 
-### Death table
+```
+#> <dsomop_result>
+#> Servers: site
+#> Type: split (per-server results)
+#>
+#> $site
+#>   concept_id concept_name n_persons n_records
+#> 1       8507         MALE        25        25
+#> 2       8532       FEMALE        20        20
+```
 
-The `death` table is explored the same way, naming its cause concept column:
+Use the cause column for death records, and keep it separate from the presence
+of a recorded death:
 
-```{r death}
+
+``` r
 ds.omop.concept.prevalence("death", concept_col = "cause_concept_id",
-  symbol = "omop", conns = conns)
+  datasources = conns)
 ```
 
-### All-concepts / global prevalence with pagination
-
-`global = TRUE` ranks concepts across **all** person-bearing CDM tables in one
-merged, re-gated ranking instead of a single table. Use `offset` together with
-`top_n` to page through the banded, public-key-stabilized ordering (the page is
-`[offset+1 .. offset+top_n]`):
-
-```{r global}
-# First page of the 25 most prevalent concepts across the whole CDM
-page1 <- ds.omop.concept.prevalence(global = TRUE, top_n = 25,
-  symbol = "omop", conns = conns)
-
-# Next page
-page2 <- ds.omop.concept.prevalence(global = TRUE, top_n = 25, offset = 25,
-  symbol = "omop", conns = conns)
+```
+#> <dsomop_result>
+#> Servers: site
+#> Type: split (per-server results)
+#>
+#> $site
+#>   concept_id          concept_name n_persons n_records
+#> 1     900201 Myocardial infarction        20        20
+#> 2     900202             Pneumonia        10        10
 ```
 
-Small cells are suppressed over the merged set *before* the page is taken, so
-pagination never reveals a blocked count or the exact ordering inside a count
-band.
+`global = TRUE` combines person-bearing CDM tables into one re-gated ranking.
+Pagination operates on that protected ranking:
 
-## Value Frequencies and Histograms
 
-```{r valuecounts}
-ds.omop.value.counts("person", "gender_concept_id",
-  symbol = "omop", conns = conns)
+``` r
+ds.omop.concept.prevalence(global = TRUE, top_n = 3L, offset = 0L,
+  datasources = conns)
+```
 
+```
+#> <dsomop_result>
+#> Servers: site
+#> Type: split (per-server results)
+#>
+#> $site
+#>   concept_id                 concept_name n_persons n_records     source_table
+#> 1     950001 Questionnaire study medicine        35        35    drug_exposure
+#> 2     950002  Body weight (questionnaire)        35        60      measurement
+#> 3       9202             Outpatient Visit        35        35 visit_occurrence
+```
+
+Use `offset = 3L` for the next page. A missing row is not evidence that no
+person has that concept.
+
+## Read value counts and completeness
+
+
+``` r
+counts <- ds.omop.value.counts("observation", "value_as_concept_id",
+  concept_id = 900001L, type = "both", datasources = conns)
+as.data.frame(counts)
+```
+
+
+
+|value  |  n| n_persons|concept_name         |
+|:------|--:|---------:|:--------------------|
+|900101 | 20|        20|Secondary education  |
+|900102 | 20|        20|University education |
+
+Pooled count frames keep `n` and any released `n_persons` column. A missing
+person count at a contributing server makes that pooled count `NA`; it never
+becomes a partial sum presented as complete. Tables without a person column
+have record counts only. Counts are protected independently of vocabulary
+labels, which describe public concepts without proving their presence.
+
+
+``` r
+ds.omop.missingness("measurement", columns = "value_as_number",
+  datasources = conns)
+```
+
+```
+#> <dsomop_result>
+#> Servers: site
+#> Type: split (per-server results)
+#>
+#> $site
+#>       column_name missing_rate n_total n_missing
+#> 1 value_as_number            0      35         0
+```
+
+Missing numeric values and an empty table are different conditions. Clinical
+and results tables need a reviewed route to `person_id`; repeated event rows
+are not treated as independent people.
+
+
+``` r
 ds.omop.value.histogram("measurement", "value_as_number",
-  concept_id = 3004410, symbol = "omop", conns = conns)
-
-ds.omop.value.quantiles("measurement", "value_as_number",
-  symbol = "omop", conns = conns)
+  concept_id = 950002L, bins = 3L, datasources = conns)
 ```
 
-Value counts enforce small-cell suppression, band-based ordering and a maximum
-number of distinct levels (see *Security*). Profiling a clinical/results table
-also requires a reviewed direct route to `person_id`; dsOMOP does not silently
-treat repeated event rows as independent people or ignore an inapplicable
-cohort scope.
-
-Pooled value-count frames keep `n` and every released `n_persons` column.
-If a contributing server has no `n_persons` field, that pooled count is `NA`;
-it is never a partial sum presented as a complete federation count. When every
-server's table lacks a person column, the result contains record counts only.
-
-## Other Profiling
-
-```{r misc}
-ds.omop.domain.coverage(scope = "pooled", symbol = "omop", conns = conns)
-ds.omop.missingness("measurement",
-  columns = c("value_as_number", "value_as_concept_id"),
-  symbol = "omop", conns = conns)
-ds.omop.crosstab("person", "gender_concept_id", "race_concept_id",
-  symbol = "omop", conns = conns)
+```
+#> <dsomop_result>
+#> Servers: site
+#> Type: split (per-server results)
+#>
+#> $site
+#>   bin_start   bin_end count
+#> 1  63.00000  75.33333    10
+#> 2  75.33333  87.66667    10
+#> 3  87.66667 100.00000    10
 ```
 
-## Scoping Exploration to a Cohort
+The histogram is its own protected release. Do not reconstruct hidden bins
+from an unrelated total or replace a withheld response with zero.
 
-Most exploration functions accept a unified `cohort =` argument so you can run
-the same profiling within a subpopulation. The argument accepts a cohort handle
-(from `ds.omop.cohort.create()` / `ds.omop.cohort.combine()` /
-`ds.omop.cohort.from_table()`), a numeric cohort definition id, or a server-side
-cohort table name:
+## Scope exploration to a cohort
 
-```{r cohort-scope}
-dm <- ds.omop.cohort.create(
-  spec = list(type = "condition", concept_set = c(201826)),
-  symbol = "omop", conns = conns)
+The practice resource already contains cohort **1**, with two questionnaire
+groups. A `cohort` argument also accepts a handle returned by
+`ds.omop.cohort.create()`, `ds.omop.cohort.combine()` or
+`ds.omop.cohort.from_table()`, or an approved server-side cohort table name.
 
-# Prevalence, statistics and missingness restricted to the diabetes cohort
-ds.omop.concept.prevalence("drug_exposure", cohort = dm,
-  symbol = "omop", conns = conns)
-ds.omop.column.stats("measurement", "value_as_number",
-  concept_id = 3004410, cohort = dm, symbol = "omop", conns = conns)
-ds.omop.missingness("measurement", cohort = dm,
-  symbol = "omop", conns = conns)
+
+``` r
+ds.omop.concept.prevalence("observation", cohort = 1L,
+  datasources = conns)
 ```
 
-See the *Cohort Management* vignette for building cohorts, including turning a
-workspace `omop.table` into a reusable cohort with
-`ds.omop.cohort.from_table()`.
-
-## Disclosure-Gated Manipulation of Extracted Tables
-
-Once a recipe has produced a server-side `omop.table` (see *Extraction*),
-you can reshape it **without** pulling any row-level data using
-disclosure-aware verbs. Each verb takes the *name(s)* of server-side `omop.table`
-symbols, computes the new frame on every server, and stores it under `newobj`.
-Only `omop.table` inputs are accepted; the result is re-gated on the number of
-**distinct person tokens** and re-tagged as an `omop.table`. Merge and row-bind
-can increase row counts (and a person-key join can multiply longitudinal rows),
-so analysts must still choose the intended grain. The distinct-person gate is
-reapplied and the verbs fail closed when support is insufficient.
-
-```{r verbs}
-# Join two token-keyed frames on the person key (only the person key is allowed)
-joined <- ds.omop.merge("baseline", "labs", by = "person_id", type = "left",
-  symbol = "omop", conns = conns)
-
-# Filter a category; typed expression filters also support numeric/date predicates
-women <- ds.omop.filter("baseline", var = "sex", op = "==", value = "F",
-  symbol = "omop", conns = conns)
-
-# Project to a subset of columns (the person token is always retained)
-slim <- ds.omop.select(joined, cols = c("age", "gender_concept_id"),
-  symbol = "omop", conns = conns)
-
-# Row-bind two schema-identical frames; the gate counts DISTINCT persons,
-# so binding a frame to itself cannot inflate the count past the threshold
-stacked <- ds.omop.bind_rows("wave1", "wave2", symbol = "omop", conns = conns)
+```
+#> <dsomop_result>
+#> Servers: site
+#> Type: split (per-server results)
+#>
+#> $site
+#>   concept_id       concept_name n_persons n_records
+#> 1     900001 Education question        10        20
+#> 2     900002     Fever question        10        10
 ```
 
-Each call returns (invisibly) the name of the new server-side symbol, which you
-can feed into further reviewed verbs, into `ds.omop.cohort.from_table()`, or
-into an allowlisted analysis method that explicitly supports the object's grain
-and protected columns. Generic `dsBaseClient` compatibility is not implied.
+This changes the population before calculating support. A cohort's size does
+not establish support for every value or subgroup within it. See
+[Cohort Management](v03_cohorts.html) for constructing reusable cohorts.
 
-## Multi-Server Schema Comparison
+## Work with published recipe outputs
 
-When working with several servers, compare their schemas before planning:
+The following recipe assigns age and sex at the first eligible outpatient
+visit. Its codebook describes columns without revealing patient values:
 
-```{r compare}
-comparison <- ds.omop.compare(symbol = "omop", conns = conns)
-comparison$common_tables   # tables present on every server
-comparison$server_only     # tables unique to particular servers
-comparison$column_diffs    # column differences across servers
+
+``` r
+baseline <- omop_study(omop_event("visit_occurrence", 9202L),
+  outputs = "baseline", baseline = list(age = omop_age(), sex = omop_sex()))
+published <- recipe_execute(baseline, out = c(baseline = "D_baseline"),
+  datasources = conns)
+recipe_codebook(published)[[1]]$columns[c("name", "r_type")]
 ```
 
-Use this comparison before the [multi-site category lesson](book-10-harmonise.html).
 
-## Schema Snapshot
 
-```{r snapshot}
-snapshot <- ds.omop.snapshot(symbol = "omop", conns = conns)
-# Tables, columns and relationships per server, for documentation/visualisation
+|name          |r_type    |
+|:-------------|:---------|
+|row_id        |character |
+|cohort_row_id |character |
+|person_id     |character |
+|age           |integer   |
+|sex           |factor    |
+
+Verbs operate on server-side symbols and retain protected keys. Filtering
+and selecting columns create another protected table:
+
+
+``` r
+ds.omop.filter("D_baseline", var = "sex", op = "==", value = "F",
+  newobj = "D_women", datasources = conns)
+ds.omop.select("D_women", cols = c("age", "sex"),
+  newobj = "D_selected", datasources = conns)
+dsBaseClient::ds.mean("D_selected$age", type = "combine",
+  datasources = conns)$Global.Mean
 ```
+
+
+
+|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
+|:---------------|-------------:|--------:|------:|------:|
+|studiesCombined |            30|        0|     14|     14|
+
+The mean describes the retained population. Filtering rechecks final support;
+duplicating rows with a join or row bind cannot inflate distinct-person support
+or loosen the observation-count density rule. Concept columns remain factors
+even when labels are shown as IDs. Use `ds.omop.table()` for their protected
+counts and the codebook to interpret their levels.
+
+`ds.omop.merge()` joins published tables on their protected person key;
+`ds.omop.bind_rows()` stacks compatible tables. Both can repeat a person's rows,
+so choose the intended grain before applying an analysis method. See
+[Reusable studies and standalone verbs](book-11-parameters.html).
+
+## Record the schema used
+
+
+``` r
+comparison <- ds.omop.compare(datasources = conns)
+comparison$common_tables
+```
+
+```
+#>  [1] "person"             "observation_period" "visit_occurrence"
+#>  [4] "drug_exposure"      "measurement"        "observation"
+#>  [7] "death"              "cdm_source"         "concept"
+#> [10] "vocabulary"         "concept_ancestor"   "cohort"
+```
+
+For several connections, also inspect `server_only` and `column_diffs` before
+assuming identical schemas. Save a snapshot with the study record:
+
+
+``` r
+snapshot <- ds.omop.snapshot(datasources = conns)
+saveRDS(snapshot, "schema-snapshot.rds")
+```
+
+A snapshot records schema metadata. It neither downloads source rows nor
+establishes that a later database contains the same people or events.

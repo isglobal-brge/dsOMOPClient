@@ -1,0 +1,28 @@
+{
+  "id": "survival.first_event",
+  "case": "boundary_0",
+  "template_version": "1.0.0",
+  "definition_checksum": "a84df27d04fb11e8573ce855bb89a77d75df9f1b8e4613d435c8de01feb9dc18",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "814fc36099fc731d5c95332462206f0e9c1d31f198ff1d451f1f08a7f75177b2",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.survival",
+    "population.first_eligible",
+    "population.index"
+  ],
+  "note": "boundary_0",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

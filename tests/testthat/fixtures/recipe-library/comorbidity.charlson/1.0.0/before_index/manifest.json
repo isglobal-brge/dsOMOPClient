@@ -1,0 +1,28 @@
+{
+  "id": "comorbidity.charlson",
+  "case": "before_index",
+  "template_version": "1.0.0",
+  "definition_checksum": "ff70012b1f2d318dfd8f3b7fdfdac0eb8cd5cdd58cc20149b6f6d3b3690091f2",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "c23fd3b7c17e01da2e6e4bcd5eaddaca2eed9f3b619fb330d8e4637704c2e2bf",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.wide",
+    "population.index",
+    "variable.derived"
+  ],
+  "note": "before_index",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

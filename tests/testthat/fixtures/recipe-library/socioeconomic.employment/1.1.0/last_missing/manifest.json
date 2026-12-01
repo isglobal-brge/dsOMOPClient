@@ -1,0 +1,29 @@
+{
+  "id": "socioeconomic.employment",
+  "case": "last_missing",
+  "template_version": "1.1.0",
+  "definition_checksum": "bf1f4d3d704516252e9e4d74c2b4f225e8ee60836a0fc8f6fac126ee7843e3cd",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "bb81f17016aaf238ee266f01941bd3464df628642e2c5229324a42cff51d26e9",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.wide",
+    "population.first_eligible",
+    "population.index",
+    "variable.reducer"
+  ],
+  "note": "last_missing",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

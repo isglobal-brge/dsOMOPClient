@@ -1,0 +1,28 @@
+{
+  "id": "comorbidity.hfrs",
+  "case": "future_excluded",
+  "template_version": "1.0.0",
+  "definition_checksum": "d3f781a99f3982c6421b272868009f890ba7a881a523409fd6be80c09d9da390",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "58f7b6fd446ba94a94ff015caf9ec489e8e64853ac58faabce7508e64d688393",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.wide",
+    "population.index",
+    "variable.derived"
+  ],
+  "note": "future_excluded",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

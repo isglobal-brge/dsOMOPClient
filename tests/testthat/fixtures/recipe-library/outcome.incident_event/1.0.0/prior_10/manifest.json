@@ -1,0 +1,29 @@
+{
+  "id": "outcome.incident_event",
+  "case": "prior_10",
+  "template_version": "1.0.0",
+  "definition_checksum": "2a79b512a7d2741af3854a64af8b902899700d4a51f5997daceecc46dd8d1c12",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "f9e343dd6a7a571898b83b6f1b9d44013ef6a2ee4675c6a1b619d2b06874313d",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.wide",
+    "population.first_eligible",
+    "population.index",
+    "variable.derived"
+  ],
+  "note": "prior_10",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

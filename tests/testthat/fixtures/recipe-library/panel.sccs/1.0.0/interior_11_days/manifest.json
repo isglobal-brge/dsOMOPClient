@@ -1,0 +1,30 @@
+{
+  "id": "panel.sccs",
+  "case": "interior_11_days",
+  "template_version": "1.0.0",
+  "definition_checksum": "e994e71dcdf5a1b10e9febbdb7b41d3b755c3f0954c72bf6cb2340de3ab64f0e",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "6c131e3315e76f3fadba1c218ce04d25c2b43d465c4e31076eadd7eeb53bacfc",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "interval",
+    "output.concept_labels",
+    "output.person_period",
+    "output.person_period.partition",
+    "population.first_eligible",
+    "population.index"
+  ],
+  "note": "interior_11_days",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

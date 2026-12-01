@@ -1,0 +1,31 @@
+{
+  "id": "cohort.new_users",
+  "case": "same_day_ingredients",
+  "template_version": "1.0.0",
+  "definition_checksum": "b0e9a4a483ab2632a41e7cfde876d57c0c3d2d17c552b25a3b217d6399270c44",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "dfc7e039a40abf876a8601a3eab31f12399ede69da0caef39a95f660763fcbc7",
+  "vocabulary_sha256": "ade87beda1b1217d812784243f29f5856a0b9f419c0b1b63b358297f68b66465",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "interval",
+    "interval.ingredient",
+    "output.concept_labels",
+    "output.wide",
+    "population.index",
+    "variable.derived",
+    "variable.population_column"
+  ],
+  "note": "same_day_ingredients",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}
