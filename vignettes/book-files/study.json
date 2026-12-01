@@ -1,0 +1,77 @@
+{
+  "strategusVersion": "1.6.0",
+  "sharedResources": [
+    {
+      "cohortDefinitions": [
+        {
+          "cohortId": 1,
+          "cohortName": "Outpatient visits",
+          "cohortDefinition": {
+            "ConceptSets": [
+              {
+                "id": 0,
+                "name": "Outpatient visits",
+                "expression": {
+                  "items": [
+                    {
+                      "concept": {
+                        "CONCEPT_ID": 9202
+                      },
+                      "isExcluded": false,
+                      "includeDescendants": false,
+                      "includeMapped": false
+                    }
+                  ]
+                }
+              }
+            ],
+            "PrimaryCriteria": {
+              "CriteriaList": [
+                {
+                  "VisitOccurrence": {
+                    "CodesetId": 0
+                  }
+                }
+              ],
+              "ObservationWindow": {
+                "PriorDays": 0,
+                "PostDays": 0
+              },
+              "PrimaryCriteriaLimit": {
+                "Type": "First"
+              }
+            },
+            "QualifiedLimit": {
+              "Type": "First"
+            },
+            "ExpressionLimit": {
+              "Type": "First"
+            },
+            "InclusionRules": [],
+            "CensoringCriteria": [],
+            "CensorWindow": {},
+            "EndStrategy": {
+              "DateOffset": {
+                "DateField": "EndDate",
+                "Offset": 0
+              }
+            },
+            "CollapseSettings": {
+              "CollapseType": "ERA",
+              "EraPad": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "moduleSpecifications": [
+    {
+      "module": "CohortGeneratorModule",
+      "settings": {
+        "generateStats": true
+      }
+    }
+  ],
+  "attr_class": "AnalysisSpecifications"
+}

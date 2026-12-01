@@ -115,14 +115,20 @@ education and cause of death. Education should have **24 missing values**.
 Both variables read all recorded history because no time window restricts them.
 
 ```{r explain}
-explained <- recipe_explain(people, datasources = conns)
-writeLines(head(explained$text, 9))
+recipe_explain(people, datasources = conns)
 ```
 
-Read this short opening in order: the population sets one row per person;
-`education` takes the last coded observation answer; `cause_of_death` takes the
-first coded death cause; the output arranges them as columns. The remaining
-explanation describes technical defaults; these are not observed patient counts.
+The default overview names the output, source tables, population and final
+minimum-person rule. It describes the definition; it does not estimate patient
+counts. For the selected values, windows and missing-value rules, ask for the
+complete explanation:
+
+```{r explain-semantics}
+recipe_explain(people, detail = "semantics", offline = TRUE)
+```
+
+`offline = TRUE` reads the recipe without contacting a server. It cannot confirm
+that the connected resource supports the recipe.
 
 ## Run: assign the result
 

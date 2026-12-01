@@ -11,7 +11,7 @@ vignette: >
 <div class="learn-box">
 **What you will learn**
 
-See six useful results, then choose the chapter that teaches your next step.
+See six useful results, then choose a workflow for your study.
 </div>
 
 Read the cards as a tour, or run them in order after the Opal login in
@@ -246,3 +246,17 @@ Choose meanings, time, units and table shape; compute at the server and interpre
 the released summaries. Each linked chapter develops one of these decisions.
 
 **Next:** [0. Getting started](book-00-start.html).
+
+## Continue from a result to a study
+
+| Your next task | Chapter |
+|---|---|
+| Start from an editable study template | [24. Recipe library](book-24-library.html) |
+| Find a registered analysis and its protection | [25. Analysis catalogues](book-25-analyses.html) |
+| Read OHDSI results, check quality or exchange cohorts | [26. OHDSI tools](book-26-ohdsi.html) |
+| Derive scores and unit-explicit formulas | [27. Clinical formulas](book-27-clinical.html) |
+| Stage timed creatinine or calculate growth scores | [28. Timed clinical variables](book-28-timed-clinical.html) |
+| Derive medication use, pregnancy episodes and attrition | [29. Derived study variables](book-29-derived-studies.html) |
+| Compare baseline with follow-up and save the definitions | [30. Study tools](book-30-study.html) |
+| Retain covariate IDs, risk conventions and result keys | [31. Interoperability](book-31-interoperability.html) |
+| Use the graphical interface on the same connections | [32. OMOP Studio](book-32-studio.html) |

@@ -101,11 +101,10 @@ occur in childhood. `ds.numNA()` reports no missing age: all 28 people contribut
 ## Read the simple-layer defaults
 
 ```{r defaults}
-explanation <- recipe_explain(outpatient)$text
-writeLines(grep("^Population|^Output|^  (prior_visits|age):", explanation, value = TRUE))
+recipe_explain(outpatient, detail = "summary", offline = TRUE)
 ```
 
-The short explanation identifies the population, prior-visit count, completed
+The detailed overview identifies the population, prior-visit count, completed
 age and baseline output. The study's default index selection is `first`. The population uses the default
 coverage policy; all requirements are combined with AND. Baseline has episode
 rows. For survival, supply outcomes and an explicit follow-up definition. For

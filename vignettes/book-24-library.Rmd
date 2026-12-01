@@ -263,4 +263,4 @@ Search by the analysis you need, inspect the template's population and policies,
 bind explicit study inputs, and analyse the published columns through protected
 methods. Save the resulting recipe alongside its codebook and source record.
 
-**Next:** revisit the [capability tour](book-showcase.html) to choose the next analysis for your study.
+**Next:** [25. Finding and running catalogue analyses](book-25-analyses.html).

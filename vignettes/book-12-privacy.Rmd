@@ -76,12 +76,12 @@ dsBaseClient::ds.summary("D_private$age", datasources = conns)
 #> $site
 #> $site$class
 #> [1] "integer"
-#> 
+#>
 #> $site$length
 #> [1] 48
-#> 
+#>
 #> $site$`quantiles & mean`
-#>   5%  10%  25%  50%  75%  90%  95% Mean 
+#>   5%  10%  25%  50%  75%  90%  95% Mean
 #>   34   34   34   43   49   49   49   42
 ```
 
@@ -134,7 +134,8 @@ ds.omop.filter("D_private", expr = omop_where(age > 200L),
 ```
 
 ```
-#> Error: OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
+#> Error:
+#> ! OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
 ```
 
 The refusal reports the policy boundary without providing the small private
@@ -160,7 +161,8 @@ recipe_to_plan(blocked)
 ```
 
 ```
-#> Error: Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: value_as_string (event 'obs_900002' value).
+#> Error:
+#> ! Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: value_as_string (event 'obs_900002' value).
 ```
 
 This definition is refused before execution. Use the reviewed coded answer
@@ -202,7 +204,8 @@ ds.omop.mutate("D_private", copied = person_id,
 ```
 
 ```
-#> Error: OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().
+#> Error:
+#> ! OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().
 ```
 
 The server needs keys to align rows and joins; an analyst mutation cannot copy,
@@ -213,9 +216,14 @@ rewrite or filter them. Use the declared population and join operations instead.
 *Class 3* covers ordinary analytic values, such as coded categories and numeric
 measurements, rather than identifiers. It does not mean “safe to download”:
 these values still remain private and their aggregates face release checks.
-The analyses in this book use DataSHIELD disclosure controls and add no noise.
-Some OHDSI analysis routes add noise fixed for each request, so repeating the
-same request returns the same answer.
+The recipe and dsBase examples in this chapter use release gates and
+small-cell controls. Other analysis routes can band counts, return intervals
+or add deterministic noise. Repeating an equivalent protected request does not
+provide fresh independent draws. The returned protection metadata identifies
+the route actually used; a catalogue disclosure flag is not a promise of one
+universal privacy mechanism. [Chapter 25](book-25-analyses.html) shows how to
+inspect a definition and its released answer, and
+[chapter 30](book-30-study.html) introduces route guidance.
 
 ## Exercise 1: a nonempty subset can also be too small
 
@@ -232,7 +240,8 @@ ds.omop.filter("D_private", expr = omop_where(age == 43 & sex == "F"),
 ```
 
 ```
-#> Error: OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
+#> Error:
+#> ! OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
 ```
 
 The four-person group is below `nfilter.subset = 5`, so it is refused just as
@@ -298,7 +307,7 @@ ds.omop.table("D_rare", "condition", datasources = rare_conns)
 ```
 
 ```
-#> All studies failed for reasons identified below 
+#> All studies failed for reasons identified below
 #> north: Failed: at least one cell has a non-zero count less than nfilter.tab i.e. 3
 #> south: Failed: at least one cell has a non-zero count less than nfilter.tab i.e. 3
 ```
@@ -333,52 +342,52 @@ dsBaseClient::ds.summary("D_rare_tables$condition", datasources = rare_conns)
 ```
 #> $north
 #> $north$class
-#> [1] "dsomop_concept_factor" "factor"               
-#> 
+#> [1] "dsomop_concept_factor" "factor"
+#>
 #> $north$length
 #> [1] 1347
-#> 
+#>
 #> $north$categories
-#> [1] "Rheumatoid_arthritis"                       
-#> [2] "Pyelonephritis"                             
-#> [3] "Asthma"                                     
+#> [1] "Rheumatoid_arthritis"
+#> [2] "Pyelonephritis"
+#> [3] "Asthma"
 #> [4] "Familial_Alzheimer_s_disease_of_early_onset"
-#> 
+#>
 #> $north$`count of 'Rheumatoid_arthritis'`
 #> [1] 6
-#> 
+#>
 #> $north$`count of 'Pyelonephritis'`
 #> [1] 5
-#> 
+#>
 #> $north$`count of 'Asthma'`
 #> [1] 0
-#> 
+#>
 #> $north$`count of 'Familial_Alzheimer_s_disease_of_early_onset'`
 #> [1] 11
-#> 
-#> 
+#>
+#>
 #> $south
 #> $south$class
-#> [1] "dsomop_concept_factor" "factor"               
-#> 
+#> [1] "dsomop_concept_factor" "factor"
+#>
 #> $south$length
 #> [1] 1347
-#> 
+#>
 #> $south$categories
-#> [1] "Rheumatoid_arthritis"                       
-#> [2] "Pyelonephritis"                             
-#> [3] "Asthma"                                     
+#> [1] "Rheumatoid_arthritis"
+#> [2] "Pyelonephritis"
+#> [3] "Asthma"
 #> [4] "Familial_Alzheimer_s_disease_of_early_onset"
-#> 
+#>
 #> $south$`count of 'Rheumatoid_arthritis'`
 #> [1] 12
-#> 
+#>
 #> $south$`count of 'Pyelonephritis'`
 #> [1] 0
-#> 
+#>
 #> $south$`count of 'Asthma'`
 #> [1] 4
-#> 
+#>
 #> $south$`count of 'Familial_Alzheimer_s_disease_of_early_onset'`
 #> [1] 7
 ```
@@ -400,7 +409,7 @@ ds.omop.table("D_rare", "condition", by = "sex", small = "missing", datasources 
 ```
 
 ```
-#> Combined (all valid sites): condition by sex 
+#> Combined (all valid sites): condition by sex
 #>                                                       D_rare$sex
 #> D_rare$condition                                       MALE FEMALE
 #>   Rheumatoid_arthritis                                   10      6
@@ -409,9 +418,9 @@ ds.omop.table("D_rare", "condition", by = "sex", small = "missing", datasources 
 #>   Familial_Alzheimer_s_disease_of_early_onset             8     10
 #>   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0
 #>   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0
-#> 
+#>
 #> By site:
-#> TABLE_STUDY.north_counts 
+#> TABLE_STUDY.north_counts
 #>                                                       D_rare$sex
 #> D_rare$condition                                       MALE FEMALE
 #>   Rheumatoid_arthritis                                    4      0
@@ -420,7 +429,7 @@ ds.omop.table("D_rare", "condition", by = "sex", small = "missing", datasources 
 #>   Familial_Alzheimer_s_disease_of_early_onset             4      7
 #>   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0
 #>   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0
-#> TABLE_STUDY.south_counts 
+#> TABLE_STUDY.south_counts
 #>                                                       D_rare$sex
 #> D_rare$condition                                       MALE FEMALE
 #>   Rheumatoid_arthritis                                    6      6
@@ -429,7 +438,7 @@ ds.omop.table("D_rare", "condition", by = "sex", small = "missing", datasources 
 #>   Familial_Alzheimer_s_disease_of_early_onset             4      3
 #>   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0
 #>   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0
-#> 
+#>
 #> Categories held by fewer than nfilter.tab people at a site are missing at that site.
 ```
 

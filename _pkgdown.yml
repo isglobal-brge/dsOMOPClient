@@ -81,6 +81,22 @@ navbar:
           href: articles/book-23-case-table1.html
         - text: "24. Starting from the recipe library"
           href: articles/book-24-library.html
+        - text: "25. Finding and running catalogue analyses"
+          href: articles/book-25-analyses.html
+        - text: "26. OHDSI results, quality checks and cohort exchange"
+          href: articles/book-26-ohdsi.html
+        - text: "27. Scores and clinical formulas"
+          href: articles/book-27-clinical.html
+        - text: "28. Timed kidney injury and growth scores"
+          href: articles/book-28-timed-clinical.html
+        - text: "29. Medicines, pregnancy episodes and attrition"
+          href: articles/book-29-derived-studies.html
+        - text: "30. A complete study record"
+          href: articles/book-30-study.html
+        - text: "31. Interoperable covariates, risk windows and results"
+          href: articles/book-31-interoperability.html
+        - text: "32. Working in OMOP Studio"
+          href: articles/book-32-studio.html
 articles:
   - title: Learn step by step
     navbar: ~
@@ -117,6 +133,17 @@ articles:
     navbar: ~
     contents:
       - book-24-library
+  - title: Analyses and study tools
+    navbar: ~
+    contents:
+      - book-25-analyses
+      - book-26-ohdsi
+      - book-27-clinical
+      - book-28-timed-clinical
+      - book-29-derived-studies
+      - book-30-study
+      - book-31-interoperability
+      - book-32-studio
   - title: Reference guides
     navbar: ~
     contents:

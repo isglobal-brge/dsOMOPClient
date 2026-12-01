@@ -1,0 +1,247 @@
+---
+title: "31. Interoperable covariates, risk windows and results"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{31. Interoperable covariates, risk windows and results}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<div class="learn-box">
+**What you will learn**
+
+Preserve FeatureExtraction identities, exchange exact risk-window conventions,
+retain complete result keys and prepare released negative-control estimates.
+</div>
+
+**You need:** an existing localhost Opal session with `omop.questionnaire_ohdsi`
+attached and `conns`. It includes two teaching exposure cohorts, IDs **1** and
+**2**, and reviewed aggregate result tables. These are synthetic inputs for
+learning the interfaces, not an effectiveness study.
+
+```{r book-local-server, include = FALSE}
+library(dsOMOPClient)
+source("tools/book/display.R")
+source("tools/book/connection.R")
+conns <- book_connect("questionnaire", advanced = "ohdsi")$conns
+```
+
+## Declare selected FeatureExtraction covariates
+
+Settings describe covariate definitions. They do not download all observed
+covariates. Select the analysis and public concepts you need, then evaluate
+them privately in an indexed recipe.
+
+```{r fe-settings}
+settings <- omop_feature_settings(list(MeasurementValueLongTerm = TRUE,
+  DemographicsAge = TRUE, longTermStartDays = -365L, endDays = -1L))
+weight <- omop_fe_covariate(settings, analysis_id = 706L,
+  concept_id = 950002L, unit_concept_id = 9529L)
+age <- omop_fe_covariate(settings, analysis_id = 2L)
+references <- omop_fe_references(list(weight, age))
+references$covariateRef[c("column", "covariateId", "analysisId", "conceptId",
+  "unitConceptId", "namespace")]
+```
+
+Analysis 706 selects the declared numeric measurement definition; analysis 2
+is demographic age. The references describe requested covariates, not which
+patients have a measurement. `unitConceptId` preserves the full unit identity.
+Names in this reference describe declarations rather than observed vocabulary
+labels. `analysisRef` retains the definition and `timeRef` retains temporal bins.
+
+```{r fe-id}
+omop_fe_id(706L, 950002L, kind = "numeric", unit_concept_id = 9529L)
+```
+
+The numeric encoding is concept × 1,000,000 + (unit modulo 1,000) × 1,000 +
+analysis. A domain concept covariate instead uses concept × 1,000 + analysis.
+Other families have category, range or hashed coded-result identities. Use
+`omop_fe_id()` rather than inventing an ID from a column name.
+
+Some encodings can collide. The private calculation still selects the declared
+full unit or concept/value pair; it never chooses a winner from observed
+patients. Colliding declarations cannot share one reference namespace. Keep
+the full reference records, not just the encoded number.
+
+```{r fe-execute}
+features <- omop_recipe(
+  populations = omop_population("visitors", index = omop_index(
+    omop_event("visit_occurrence", 9202L))),
+  variables = list(weight, age),
+  outputs = omop_output("features", rows = "visitors", format = "wide"))
+recipe_execute(features, out = c(features = "D_fe"), datasources = conns)
+dsBaseClient::ds.mean("D_fe$fe_950002529706", type = "combine",
+  datasources = conns)$Global.Mean
+```
+
+The constructor names its column `fe_950002529706`, preserving its declared
+identity. Keep those names by passing the variables as an unnamed list.
+The mean baseline weight is 80 kg among the 36 first-visit episodes. This result
+comes from the selected FeatureExtraction definition; using a similar native
+variable name does not establish semantic equivalence.
+
+## Preserve the temporal namespace
+
+```{r fe-temporal}
+temporal <- omop_feature_settings(list(temporal = TRUE, ConditionOccurrence = TRUE,
+  temporalStartDays = c(-365L, -30L), temporalEndDays = c(-31L, -1L)))
+history <- omop_fe_covariate(temporal, analysis_id = 101L,
+  concept_id = 900201L, time_id = 2L)
+omop_fe_references(list(history))$timeRef
+```
+
+The second interval is days −30 through −1, inclusive. Standard, temporal,
+annual and sequence definitions have separate namespaces. Sequence buckets use
+their declared date-part arithmetic, so they are not interchangeable with
+fixed day windows. Annual mode supports its declared domain-concept analyses;
+unsupported or inconsistent settings refuse. Supplied SQL or R extractors are
+not executed by the settings importer.
+
+## Exchange time at risk without changing the day count
+
+A pair of offsets is incomplete unless you also know its anchors, inclusive or
+elapsed day convention, minimum duration and censoring rules.
+
+```{r tar-import}
+risk <- omop_import_time_at_risk(list(riskWindowStart = 1L, riskWindowEnd = 60L,
+  startAnchor = "cohort start", endAnchor = "cohort start",
+  maxDaysAtRisk = 30L, minDaysAtRisk = 1L, removeSubjectsWithPriorOutcome = FALSE), package = "CohortMethod")
+risk[c("min_days", "max_days", "observation_anchor")]
+```
+
+CohortMethod's maximum caps the end at risk start + 30. Both ends are inclusive,
+so this permits **31 days**, before observation or next-window censoring.
+The imported native maximum retains those 31 days. Minimum duration is assessed
+on the full risk interval before an outcome shortens follow-up. Import adds no
+death censoring unless represented explicitly.
+
+```{r tar-output}
+risk_study <- omop_recipe(
+  populations = omop_population("visitors", index = omop_index(
+    omop_event("visit_occurrence", 9202L))),
+  outputs = omop_output("risk", rows = "visitors", format = "survival",
+    options = omop_time_at_risk_options(risk,
+      outcomes = list(event = omop_event("condition_occurrence", 900201L)))))
+recipe_execute(risk_study, out = c(risk = "D_risk"), datasources = conns)
+dsBaseClient::ds.mean("D_risk$time_at_risk", type = "combine",
+  datasources = conns)$Global.Mean
+```
+
+Here the mean full risk interval is 31 days. `time_at_risk` records duration
+before outcome censoring; `follow_up_days` stops at the first qualifying outcome.
+These are private columns. Ordinary native elapsed-day survival outputs use a
+different default convention; do not compare the two by column name alone.
+
+The imported observation period contains the index. Prior-outcome exclusion,
+when requested, uses the open interval from index minus lookback to risk start.
+Next-window censoring ends the previous interval one day before the next start.
+The imported ordering can depend on relative start offsets and ties, so retain
+the same cohort-row ordering for cross-tool comparisons.
+
+```{r tar-export}
+omop_export_time_at_risk(risk, package = "CohortMethod")
+```
+
+For IncidencePrevalence, `omop_import_time_at_risk(c(0, Inf),
+package = "IncidencePrevalence")` describes inclusive, nonnegative target-entry
+offsets capped at observation and cohort end. It exchanges the denominator's
+risk convention; eligibility, washouts, recurrent outcomes and calendar
+incidence estimators still require their own definitions. Reverse conversion
+refuses controls that cannot be represented exactly.
+
+## Keep complete result identities
+
+```{r physical-results}
+effects <- ds.omop.ohdsi.results("cm_result", type = "both", datasources = conns)
+effects$per_site[[1]][c("database_id", "analysis_id", "target_comparator_id",
+  "target_id", "comparator_id", "outcome_id", "log_rr", "se_log_rr")]
+effects$meta$pooling_reason
+```
+
+The reader resolves the public target/comparator pair within the authorised
+results schema. Only outcome 20 has sufficient arm/outcome support and appears
+in this release. Outcome 21 is omitted; its absence is not a zero effect.
+Projecting only `log_rr` would not
+bypass that check. Negative upstream suppression sentinels become missing,
+never zero.
+
+These database-bearing effects are not automatically pooled. Match full study
+keys and scientific definitions first. An analysis ID alone is not unique
+across databases, comparisons or outcomes. Inline-arm CohortMethod exports are
+also supported when they match a reviewed layout; no database ID is invented
+when an older layout does not contain one.
+
+```{r characterization-identities}
+ds.omop.analysis.run("dsomop:hades.characterization.target_counts",
+  datasources = conns)$per_site[[1]]
+```
+
+Here `database_id`, text `setting_id` and target identity travel with the
+protected count. SCCS layouts retain database, analysis, exposure-outcome set
+and coordinate identities. Schemas, unique keys and reference completeness are
+checked before caller filters or limits. A matching layout does not prove which
+upstream software produced the data. The package source's `interop/CONSUMERS.md`
+records supported boundaries; the [calibration input reference](../reference/omop_calibration_inputs.html)
+describes the released-effect adapter used below.
+
+## Declare negative controls as study assumptions
+
+A negative-control outcome assumes a true relative risk of one, or log relative
+risk zero. Selecting an outcome with a convenient observed estimate does not
+justify that assumption. The following concepts are teaching placeholders;
+a real protocol needs a scientifically justified control set.
+
+```{r control-definitions}
+controls <- list(
+  omop_negative_control(20L, concepts = 900201L, descendants = FALSE),
+  omop_negative_control(21L, concepts = 900202L, descendants = FALSE))
+inputs <- omop_calibration_inputs(effects, controls)
+inputs[[1]]
+```
+
+This selects already-released effect rows and retains every database, analysis,
+comparison and outcome key, adding `true_log_rr = 0`. Missing estimates stay
+missing. It does not infer a null outcome from the patients or fit calibration.
+
+Alternatively, compute protected native estimates from the exposure cohorts:
+
+```{r native-controls}
+native <- ds.omop.negative_controls(controls, target_id = 1L, comparator_id = 2L,
+  params = list(model_type = "poisson"), datasources = conns)
+native$per_site[[1]]
+native$meta$protection[[1]][[1]][c("protection", "note")]
+```
+
+The first control's protection record is shown; the result retains one record
+per control and server. These are the native effect route's estimand and protection, not automatically
+propensity-adjusted CohortMethod estimates. Equivalent outcome definitions reuse
+their existing deterministic protection. An unavailable estimate stays in the
+result as missing; another alias cannot recover it.
+
+For downstream empirical calibration, choose finite compatible log estimates
+and standard errors for one site, analysis and comparison, then use
+`EmpiricalCalibration::fitNull()` and `EmpiricalCalibration::calibrateP()` on
+the client. Multiple justified controls are needed. These teaching controls
+provide only one finite estimate here, so they do not support a meaningful
+calibration exercise. Protection changes uncertainty,
+and calibration does not undo that change or guarantee coverage.
+
+## Exercise: is a shared covariate ID enough?
+
+Two records have the same encoded numeric covariate ID but different full unit
+IDs. Can they be combined?
+
+<details><summary>Solution</summary>
+
+No. The numeric encoding uses the unit modulo 1,000, which can collide.
+Compare full unit identities, namespace, selected definition and time reference.
+Keep colliding declarations in separate reference namespaces rather than
+choosing a unit from the observed data.
+
+</details>
+
+**Next:** [32. Working in OMOP Studio](book-32-studio.html).
+
+```{r book-cleanup, include = FALSE}
+book_disconnect()
+```

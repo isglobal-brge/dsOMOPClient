@@ -104,7 +104,7 @@ dsBaseClient::ds.dim("D_fmt_wide", datasources = conns)
 ```
 #> $`dimensions of D_fmt_wide in site`
 #> [1] 28  6
-#> 
+#>
 #> $`dimensions of D_fmt_wide in combined studies`
 #> [1] 28  6
 ```
@@ -129,7 +129,7 @@ dsBaseClient::ds.dim("D_fmt_long", datasources = conns)
 ```
 #> $`dimensions of D_fmt_long in site`
 #> [1] 1735    9
-#> 
+#>
 #> $`dimensions of D_fmt_long in combined studies`
 #> [1] 1735    9
 ```
@@ -145,7 +145,7 @@ dsBaseClient::ds.table("D_fmt_long$concept_id",
 
 ```
 #> D_fmt_long$concept_id
-#>  Inpatient_Visit Outpatient_Visit 
+#>  Inpatient_Visit Outpatient_Visit
 #>               13             1722
 ```
 
@@ -169,7 +169,7 @@ dsBaseClient::ds.dim("D_fmt_features", datasources = conns)
 ```
 #> $`dimensions of D_fmt_features in site`
 #> [1] 28  6
-#> 
+#>
 #> $`dimensions of D_fmt_features in combined studies`
 #> [1] 28  6
 ```
@@ -197,7 +197,7 @@ dsBaseClient::ds.dim("D_fmt_baseline", datasources = conns)
 ```
 #> $`dimensions of D_fmt_baseline in site`
 #> [1] 28  6
-#> 
+#>
 #> $`dimensions of D_fmt_baseline in combined studies`
 #> [1] 28  6
 ```
@@ -225,7 +225,7 @@ dsBaseClient::ds.dim("D_fmt_panel", datasources = conns)
 ```
 #> $`dimensions of D_fmt_panel in site`
 #> [1] 84  8
-#> 
+#>
 #> $`dimensions of D_fmt_panel in combined studies`
 #> [1] 84  8
 ```
@@ -243,12 +243,12 @@ dsBaseClient::ds.summary("D_fmt_panel$visits_outpatient_visit_count",
 #> $site
 #> $site$class
 #> [1] "integer"
-#> 
+#>
 #> $site$length
 #> [1] 84
-#> 
+#>
 #> $site$`quantiles & mean`
-#>        5%       10%       25%       50%       75%       90%       95%      Mean 
+#>        5%       10%       25%       50%       75%       90%       95%      Mean
 #> 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000 1.0000000 1.0000000 0.1904762
 ```
 
@@ -274,10 +274,10 @@ DSI::datashield.symbols(conns)
 
 ```
 #> $site
-#> [1] "D_fmt_baseline"              "D_fmt_features"             
-#> [3] "D_fmt_long"                  "D_fmt_panel"                
+#> [1] "D_fmt_baseline"              "D_fmt_features"
+#> [3] "D_fmt_long"                  "D_fmt_panel"
 #> [5] "D_fmt_temporal"              "D_fmt_temporal.covariateRef"
-#> [7] "D_fmt_temporal.timeRef"      "D_fmt_wide"                 
+#> [7] "D_fmt_temporal.timeRef"      "D_fmt_wide"
 #> [9] "omop"
 ```
 
@@ -288,7 +288,7 @@ dsBaseClient::ds.dim("D_fmt_temporal", datasources = conns)
 ```
 #> $`dimensions of D_fmt_temporal in site`
 #> [1] 36  6
-#> 
+#>
 #> $`dimensions of D_fmt_temporal in combined studies`
 #> [1] 36  6
 ```
@@ -316,7 +316,7 @@ dsBaseClient::ds.dim("D_fmt_survival", datasources = conns)
 ```
 #> $`dimensions of D_fmt_survival in site`
 #> [1] 28  8
-#> 
+#>
 #> $`dimensions of D_fmt_survival in combined studies`
 #> [1] 28  8
 ```
@@ -332,7 +332,7 @@ survival_result$output.list$TABLES.COMBINED_all.sources_counts
 
 ```
 #> D_fmt_survival$event
-#>  0  1 
+#>  0  1
 #> 21  7
 ```
 
@@ -348,12 +348,12 @@ dsBaseClient::ds.summary("D_fmt_survival$follow_up_days", datasources = conns)
 #> $site
 #> $site$class
 #> [1] "integer"
-#> 
+#>
 #> $site$length
 #> [1] 28
-#> 
+#>
 #> $site$`quantiles & mean`
-#>        5%       10%       25%       50%       75%       90%       95%      Mean 
+#>        5%       10%       25%       50%       75%       90%       95%      Mean
 #>   993.350  1913.500  3821.250  7462.000 14257.500 18489.000 21647.200  9291.571
 ```
 
@@ -379,7 +379,7 @@ dsBaseClient::ds.dim("D_fmt_intervals", datasources = conns)
 ```
 #> $`dimensions of D_fmt_intervals in site`
 #> [1] 1735    7
-#> 
+#>
 #> $`dimensions of D_fmt_intervals in combined studies`
 #> [1] 1735    7
 ```
@@ -403,12 +403,12 @@ DSI::datashield.symbols(conns)
 
 ```
 #> $site
-#>  [1] "D_fmt_baseline"              "D_fmt_features"             
-#>  [3] "D_fmt_intervals"             "D_fmt_long"                 
-#>  [5] "D_fmt_panel"                 "D_fmt_sparse"               
-#>  [7] "D_fmt_sparse.covariateRef"   "D_fmt_survival"             
+#>  [1] "D_fmt_baseline"              "D_fmt_features"
+#>  [3] "D_fmt_intervals"             "D_fmt_long"
+#>  [5] "D_fmt_panel"                 "D_fmt_sparse"
+#>  [7] "D_fmt_sparse.covariateRef"   "D_fmt_survival"
 #>  [9] "D_fmt_temporal"              "D_fmt_temporal.covariateRef"
-#> [11] "D_fmt_temporal.timeRef"      "D_fmt_wide"                 
+#> [11] "D_fmt_temporal.timeRef"      "D_fmt_wide"
 #> [13] "omop"
 ```
 
@@ -419,7 +419,7 @@ dsBaseClient::ds.dim("D_fmt_sparse", datasources = conns)
 ```
 #> $`dimensions of D_fmt_sparse in site`
 #> [1] 70  5
-#> 
+#>
 #> $`dimensions of D_fmt_sparse in combined studies`
 #> [1] 70  5
 ```
@@ -444,7 +444,7 @@ dsBaseClient::ds.dim("D_fmt_membership", datasources = conns)
 ```
 #> $`dimensions of D_fmt_membership in site`
 #> [1] 28  6
-#> 
+#>
 #> $`dimensions of D_fmt_membership in combined studies`
 #> [1] 28  6
 ```
@@ -470,7 +470,7 @@ dsBaseClient::ds.dim("D_fmt_dictionary", datasources = conns)
 ```
 #> $`dimensions of D_fmt_dictionary in site`
 #> [1] 2 6
-#> 
+#>
 #> $`dimensions of D_fmt_dictionary in combined studies`
 #> [1] 2 6
 ```
@@ -507,7 +507,7 @@ dsBaseClient::ds.dim("D_fmt_joined", datasources = conns)
 ```
 #> $`dimensions of D_fmt_joined in site`
 #> [1] 28  5
-#> 
+#>
 #> $`dimensions of D_fmt_joined in combined studies`
 #> [1] 28  5
 ```
@@ -544,24 +544,26 @@ This is a local metadata operation. It does not count patient rows. Use the same
 call for long, period, survival or interval results; multi-component outputs
 return one entry per published table.
 
-Inspect the sparse reference table's column types:
+Inspect the sparse reference table's column types. Character reference names
+have character semantics, and Date columns elsewhere have date semantics;
+a structural measure role does not make them numeric:
 
 
 ``` r
 sparse_books <- recipe_codebook(sparse_result)
 reference_key <- grep("covariateRef$", names(sparse_books), value = TRUE)
-sparse_books[[reference_key]]$columns[c("name", "r_type")]
+sparse_books[[reference_key]]$columns[c("name", "r_type", "semantic_type")]
 ```
 
 
 
-|name         |r_type    |
-|:------------|:---------|
-|covariate_id |integer   |
-|source       |character |
-|concept_id   |factor    |
-|concept_name |character |
-|analysis     |character |
+|name         |r_type    |semantic_type |
+|:------------|:---------|:-------------|
+|covariate_id |integer   |numeric       |
+|source       |character |character     |
+|concept_id   |factor    |concept       |
+|concept_name |character |character     |
+|analysis     |character |character     |
 
 The covariate reference describes feature identities. It is distinct from the
 matrix of private person-linked values and from an observed-frequency table.
@@ -582,12 +584,12 @@ dsBaseClient::ds.summary("D_fmt_joined$visits", datasources = conns)
 #> $site
 #> $site$class
 #> [1] "integer"
-#> 
+#>
 #> $site$length
 #> [1] 28
-#> 
+#>
 #> $site$`quantiles & mean`
-#>        5%       10%       25%       50%       75%       90%       95%      Mean 
+#>        5%       10%       25%       50%       75%       90%       95%      Mean
 #>  11.75000  16.40000  23.75000  45.00000  75.25000 117.60000 152.20000  61.96429
 ```
 
@@ -612,12 +614,12 @@ dsBaseClient::ds.summary("D_fmt_wide$hemoglobin", datasources = conns)
 #> $site
 #> $site$class
 #> [1] "numeric"
-#> 
+#>
 #> $site$length
 #> [1] 28
-#> 
+#>
 #> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
+#>       5%      10%      25%      50%      75%      90%      95%     Mean
 #> 12.90500 13.14667 13.78500 14.32500 15.33542 15.70000 15.92375 14.46679
 ```
 
