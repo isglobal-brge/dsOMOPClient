@@ -32,7 +32,7 @@
 #' cases A--E provide worked serial-creatinine examples.
 #' \url{https://kdigo.org/wp-content/uploads/2019/01/KDIGO-2012-AKI-Guideline-English.pdf}
 #' @examples
-#' scr <- omop_event("measurement", omop_concept(3016723),
+#' scr <- omop_event("measurement", 3016723,
 #'   unit = omop_unit(8840))
 #' values <- omop_number(omop_number_rows(scr),
 #'   omop_number_spec(unit = omop_number_unit("unit:8840",

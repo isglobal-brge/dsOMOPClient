@@ -1731,8 +1731,8 @@ omop_observed_days <- function(window) {
 
 #' @rdname omop_age
 #' @param components For type=has_bled, a named list of nine binary numeric
-#'   declarations; see [omop_has_bled()].
-#' @seealso [omop_has_bled()] for HAS-BLED and Elixhauser definitions.
+#'   declarations; see \code{\link{omop_has_bled}}.
+#' @seealso \code{\link{omop_has_bled}} for HAS-BLED and Elixhauser definitions.
 #' @export
 omop_score <- function(type, reference_date = NULL, components = NULL) {
   if (missing(type)) stop("omop_score(): type is required.", call. = FALSE)

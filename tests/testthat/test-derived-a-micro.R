@@ -77,10 +77,19 @@ test_that("new derivations execute privately through one tiny DSLite site and ex
     aki=omop_kdigo_aki(scr),aki_si=omop_kdigo_aki(scr_si),
     elix=omop_score("elixhauser"),bled=omop_score("has_bled",components=components))
   vars$aki_bin<-omop_number_bins(vars$aki,breaks=c(-Inf,1,2,3,Inf),labels=c("none","one","two","three"))
+  # Integer expressions retain integer64 on the server. Clinical fractional
+  # arithmetic must agree with ordinary doubles and never warn on large ages.
+  integer_operand<-function(x,unit).formulaDerive(list(x=input(1,"days")),list(lit=x,as="integer"),unit)
+  vars$hfa_integer<-omop_growth_zscore("height_for_age",integer_operand(731,"days"),integer_operand(2,"1"),
+    height=integer_operand(86,"coordinate:cm"),measure="length")
+  large_age<-.formulaDerive(list(x=input(1,"days")),list(ifelse=list(test=.formulaTest("x",">",0),
+    yes=list(lit=2^60,as="integer"),no=list(lit=1,as="integer"))),"months")
+  vars$large_age<-omop_growth_zscore("height_for_age",large_age,integer_operand(2,"1"),
+    height=integer_operand(86,"coordinate:cm"),measure="length",age_unit="months")
   r<-omop_recipe(variables=vars,populations=omop_population("p",index=omop_index(ev(1))),outputs=omop_output("o",rows="p"))
   wire<-recipe_to_plan(r,version=2)
   expect_true(all(c("number.growth","number.aki") %in% dsOMOP:::.irOperations(dsOMOP:::.planNormalizeV2(wire))))
-  result<-recipe_execute(r,out=c(o="DerivedMicro"),symbol="derived",conns=ctx$conns)
+  expect_warning(result<-recipe_execute(r,out=c(o="DerivedMicro"),symbol="derived",conns=ctx$conns),NA)
   # Local test oracle only: no API provides these person-level rows.
   f<-ctx$server$getSessionData(ctx$server$getSessionIds()[[1L]],"DerivedMicro")
   expect_equal(f$aki,c(1,0,2,3,NA,NA))
@@ -89,6 +98,8 @@ test_that("new derivations execute privately through one tiny DSLite site and ex
   expect_equal(f$elix,c(0,-4,11,12,0,0))
   expect_equal(f$bled,c(4,4,4,NA,NA,3))
   expect_equal(f$hfa,c(0,0,-.45,0,.04,.09),tolerance=.01)
+  expect_equal(f$hfa_integer,rep(-.13,6))
+  expect_true(all(is.na(f$large_age[3:6])))
   # All four indicator results are checked against the independent frozen WHO
   # cases in the server micro file; here the compiler's input alignment is tested.
   expect_true(all(is.finite(f$wfa)));expect_true(all(is.finite(f$wfh)));expect_true(all(is.finite(f$bfa)))
@@ -97,7 +108,7 @@ test_that("new derivations execute privately through one tiny DSLite site and ex
   expect_identical(attr(f,"omop_numbers")$hfa$privacy_class,2L)
   expect_false(any(c("observed_at","aki_time","event_id") %in% names(f)))
   # One person still cannot pass the unchanged final release gate.
-  r$populations$p$include<-omop_person(omop_where(year_of_birth == 1962))
+  r$populations$p$filters<-list(omop_person(omop_where(year_of_birth == 1962)))
   expect_error(recipe_execute(r,out=c(o="SmallDerivedMicro"),symbol="derived",conns=ctx$conns))
   expect_false("SmallDerivedMicro" %in% ctx$server$symbols(ctx$server$getSessionIds()[[1L]]))
 })

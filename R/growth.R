@@ -34,8 +34,11 @@
 #' (position_flag=1) and uses the unadjusted measurement, matching anthro.
 #' From 9 months it adds 0.7 cm to standing height below 731 days, or subtracts 0.7 cm
 #' from recumbent length thereafter; WHO 2007 uses standing height. BMI is
-#' calculated from this adjusted height. Nonpositive inputs, unknown sex and
-#' unsupported ages are private NA. Align age and measurements in the recipe;
+#' calculated from this adjusted height. Nonpositive measurements, unknown sex and
+#' unsupported ages give private NA z-scores and z-score flags. The separate
+#' position flag uses only age and recorded position: missing/negative age is NA,
+#' otherwise it tests standing height below 9 months in WHO 2006.
+#' Align age and measurements in the recipe;
 #' scalar operands in event expressions need explicit broadcast.
 #'
 #' Reference tables, pinned sources, checksums and GPL-3 data licence ship in
@@ -44,7 +47,7 @@
 #' \url{https://www.who.int/tools/growth-reference-data-for-5to19-years/application-tools}.
 #' @examples
 #' # Bind each operand to the same child's assessment in a real recipe.
-#' height_event <- omop_event("measurement", omop_concept(3036277),
+#' height_event <- omop_event("measurement", 3036277,
 #'   unit = omop_unit(8582))
 #' height <- omop_number(omop_variable(event = height_event,
 #'   reducer = omop_reduce("last_value", missing = "keep")),

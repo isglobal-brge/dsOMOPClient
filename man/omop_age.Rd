@@ -76,7 +76,7 @@ recorded at construction so executions stay reproducible).}
 \item{type}{Score type.}
 
 \item{components}{For type=has_bled, a named list of nine binary numeric
-declarations; see [omop_has_bled()].}
+declarations; see \code{\link{omop_has_bled}}.}
 
 \item{name}{Population column: \code{"index_source"}, \code{"set_id"},
 \code{"is_case"} or \code{"sampling_weight"}.}
@@ -105,5 +105,5 @@ omop_age(); omop_age(bands = TRUE, age_breaks = c(0, 18, 65))
 omop_score("charlson"); omop_observed_days(omop_window(-365, 0))
 }
 \seealso{
-[omop_has_bled()] for HAS-BLED and Elixhauser definitions.
+\code{\link{omop_has_bled}} for HAS-BLED and Elixhauser definitions.
 }

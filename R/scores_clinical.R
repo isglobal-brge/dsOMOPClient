@@ -46,11 +46,22 @@
 #' OHDSI FeatureExtraction CharlsonIndex.sql, commit
 #' 53266f0233c2ee7cae127e8669ad35b0d60406ae.
 #' @examples
-#' # Each study binds the nine component definitions to real OMOP sources.
+#' # Illustrative local observation concepts storing the nine binary components;
+#' # replace these with the study's adjudicated component concepts and anchors.
+#' component_names <- c("hypertension", "renal", "liver", "stroke", "bleeding",
+#'   "labile_inr", "elderly", "drugs", "alcohol")
+#' components <- setNames(lapply(seq_along(component_names), function(i) {
+#'   omop_number_flag(omop_variable(
+#'     event = omop_event("observation", 2000000000L + i),
+#'     reducer = omop_reduce("last_value", missing = "keep")),
+#'     op = "eq", thresholds = 1)
+#' }), component_names)
+#' # A measured component can replace an adjudicated observation.
 #' high_bp <- omop_number_flag(omop_variable(
-#'   event = omop_event("measurement", omop_concept(3004249), unit = omop_unit(8876)),
+#'   event = omop_event("measurement", 3004249, unit = omop_unit(8876)),
 #'   reducer = omop_reduce("last_value")), op = "gt", thresholds = 160)
-#' # Use this as components$hypertension, plus the eight other components.
+#' components$hypertension <- high_bp
+#' has_bled <- omop_score("has_bled", components = components)
 #' # Example known answer: hypertension + renal + elderly + drugs = 4.
 #' elix <- omop_score("elixhauser", reference_date = "2020-01-01")
 #' # CHF (7), obesity (-4), depression (-3): index 0.
