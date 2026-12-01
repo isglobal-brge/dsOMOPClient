@@ -484,8 +484,8 @@
   frozen_expected<-.library_test_json(file.path(dir,"expected.json"))
   expect_identical(.library_test_canonical(frozen_expected$components),.library_test_canonical(spec$expected))
   expect_identical(frozen_expected$refusal,spec$error)
-  expect_identical(.library_test_canonical(dsOMOPClient:::.v2_plain(p)),.library_test_canonical(.library_test_json(file.path(dir,"plan.json"))))
-  expect_identical(.library_test_canonical(dsOMOPClient:::.planNormalizeV2(p)),.library_test_canonical(.library_test_json(file.path(dir,"normalized.json"))))
+  expect_identical(.library_test_plan(dsOMOPClient:::.v2_plain(p)),.library_test_plan(.library_test_json(file.path(dir,"plan.json"))))
+  expect_identical(.library_test_plan(dsOMOPClient:::.planNormalizeV2(p)),.library_test_plan(.library_test_json(file.path(dir,"normalized.json"))))
   expect_identical(d$payload,.library_test_canonical(.library_test_json(file.path(dir,"semantic.json"))))
   expect_identical(d$sha256,readLines(file.path(dir,"semantic.sha256")))
   expect_identical(.library_test_canonical(dsOMOPClient:::.planNormalizeV2(p)),.library_test_canonical(dsOMOP:::.planNormalizeV2(p)))
@@ -504,14 +504,14 @@
   dir <- .library_variant_dir(spec)
   fixture<-ctx$variant_fixture_hash
   vocabulary<-ctx$vocabulary_hash
-  if(record) .library_write_json(list(id=spec$id,case=spec$case,template_version="1.0.0",
+  if(record) .library_write_json(list(id=spec$id,case=spec$case,template_version=dsOMOPClient:::.library_entry(spec$id)$template_version,
     definition_checksum=r$meta$recipe_library[[1]]$definition_checksum,
     recording_base_client_commit=Sys.getenv("LIBRARY_CLIENT_COMMIT"),recording_working_tree=TRUE,
     server_commit=Sys.getenv("LIBRARY_SERVER_COMMIT"),
     client_version=as.character(packageVersion("dsOMOPClient")),server_version=as.character(packageVersion("dsOMOP")),
     normalizer="A-11",schema="native-v2",fixture_sha256=fixture,vocabulary_sha256=vocabulary,
     backend=backend,nfilter=5L,stockpile_cap_days=90L,operations=dsOMOPClient:::.plan_v2_operations(recipe_to_plan(r)),
-    note=spec$note,evidence="inst/recipe-library/evidence/library-fix1-tests.json"),file.path(dir,"manifest.json"))
+    note=spec$note,evidence="library-2.10.11.report.md"),file.path(dir,"manifest.json"))
   manifest<-.library_test_json(file.path(dir,"manifest.json"))
   expect_identical(manifest$definition_checksum,r$meta$recipe_library[[1]]$definition_checksum)
   if(backend==manifest$backend) {
@@ -551,6 +551,7 @@
       if(!sym%in%available) sym<-paste0(out[[root]],suffix)
       expect_true(sym%in%added)
       f<-.library_frames(ctx,sym)[[1]];got[[component]]<-f
+      .library_assert_presentation(spec$id, component, f)
       if(spec$id=="matching.nested_case_control") {
         membership<-.library_variant_match_keys(ctx,f,handle)
         if(exists(spec$case,envir=.library_variant_membership,inherits=FALSE))

@@ -5,9 +5,9 @@
   "category": "panel",
   "summary": "Assign observed intervals partitioned by drug exposure, annual-age bands and calendar years, with outcome counts and observed-day denominators. This simple risk definition is exposure time itself. Lagged, pre-exposure and post-exposure risk categories are not automatically added, and the recipe performs no conditional Poisson fitting.",
   "language_version": 2,
-  "min_client_version": "2.10.5",
+  "min_client_version": "2.10.11",
   "status": "recommended",
-  "documentation_revision": 1,
+  "documentation_revision": 2,
   "tags": [
     "panel",
     "sccs"

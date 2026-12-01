@@ -5,9 +5,9 @@
   "category": "socioeconomic",
   "summary": "Assign the latest pre-index value of a declared numeric social measure, such as a recorded deprivation score, on its supplied scale. This extracts recorded observations; it does not derive an area score from an address, equate different instruments or convert currencies.",
   "language_version": 2,
-  "min_client_version": "2.10.5",
+  "min_client_version": "2.10.11",
   "status": "recommended",
-  "documentation_revision": 1,
+  "documentation_revision": 2,
   "tags": [
     "socioeconomic",
     "numeric_observation"

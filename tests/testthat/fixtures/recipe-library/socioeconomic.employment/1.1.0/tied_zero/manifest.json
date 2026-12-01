@@ -1,0 +1,29 @@
+{
+  "id": "socioeconomic.employment",
+  "case": "tied_zero",
+  "template_version": "1.1.0",
+  "definition_checksum": "32da074fe468cf60a20f21c9ef5c0058d1cb05c118da8fe422a5b57c3e07bbf1",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "531734e16fb7ffb9a50e100964a9b7eaf4885d92e11c475d2ff93d955542ebf3",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.wide",
+    "population.first_eligible",
+    "population.index",
+    "variable.reducer"
+  ],
+  "note": "tied_zero",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}

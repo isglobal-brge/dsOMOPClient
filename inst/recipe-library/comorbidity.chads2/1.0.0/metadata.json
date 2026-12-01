@@ -5,9 +5,9 @@
   "category": "comorbidity",
   "summary": "Assign the existing CHADS2 score with condition history through index and age points at the same reference date. The recipe does not itself restrict the cohort to an indication population or turn the score into a treatment recommendation.",
   "language_version": 2,
-  "min_client_version": "2.10.5",
+  "min_client_version": "2.10.11",
   "status": "recommended",
-  "documentation_revision": 1,
+  "documentation_revision": 2,
   "tags": [
     "comorbidity",
     "chads2"

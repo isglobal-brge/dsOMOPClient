@@ -59,6 +59,7 @@ for definitions, fixed defaults, output grain, limitations and composition.
 }
 \examples{
 recipe_library_list(category = "demographics")
+recipe_library_list(query = "survival")
 recipe_library_describe("demographics.baseline")
 r <- recipe_library_instantiate("demographics.baseline",
   index = omop_event("visit_occurrence", 9201))

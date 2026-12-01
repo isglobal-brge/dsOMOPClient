@@ -21,7 +21,7 @@ test_that("every template takes the public DSLite path on the read-only demo CDM
   bindings <- list(index=omop_event("visit_occurrence",9201,name="entry"),
     education=4005823L,employment=4005823L,conditions=201820L,
     drug=c(1124300L,1154029L),drug_a=1124300L,drug_b=1154029L,
-    measure=omop_event("measurement",3025315,value="value_as_number",name="measure"),
+    measure=omop_event("measurement",3025315,value="value_as_number",unit=omop_unit(9529L),name="measure"),
     outcome=omop_event("condition_occurrence",201820,name="outcome"),
     outcome_a=omop_event("condition_occurrence",201820,name="cause_a"),
     outcome_b=omop_event("condition_occurrence",255573,name="cause_b"),

@@ -139,6 +139,9 @@
 }
 
 .library_connect <- function(resource, base, env, two_sites = FALSE, fixture_hash = NULL, vocabulary_hash = NULL, second_resource = NULL) {
+  # Older package helpers opt out globally. These fixtures exercise the
+  # current default explicitly; tests of other styles override it locally.
+  withr::local_options(list(dsomop.safe_labels = TRUE), .local_envir = env)
   config <- DSLite::defaultDSConfiguration(include = "dsOMOP")
   config$Options[["nfilter.subset"]] <- "5"
   servers <- list(); login <- DSI::newDSLoginBuilder()
@@ -272,6 +275,7 @@
       symbol <- intersect(candidates,added)
       expect_length(symbol,1L)
       f <- .library_frames(ctx,symbol[[1L]])[[1L]]
+      .library_assert_presentation(id, component, f)
       expect_identical(names(f),.library_expected_columns(id,component,r))
       expect_true(all(grepl("^p2[0-9a-f]+\\.[0-9a-f]{64}$",f$person_id)))
       expect_gte(length(unique(f$person_id)),5L)
@@ -308,7 +312,8 @@
     # These labels/IDs are independently fixed by .library_cdm_tables(), not
     # inferred from the executor or from clinical rows.
     if (col %in% c("concept_id","education_concept_id","employment_concept_id","cause_concept_id")) {
-      vocabulary <- c("History test"="990004","Numeric test"="990003","Answer test"="990101")
+      vocabulary <- c("History test"="990004","Numeric test"="990003","Answer test"="990101",
+        "History_test"="990004","Numeric_test"="990003","Answer_test"="990101")
       at <- match(out[[col]],names(vocabulary))
       out[[col]][!is.na(at)] <- unname(vocabulary[at[!is.na(at)]])
     }
@@ -350,4 +355,16 @@
   expect_true(file.exists(file),info=paste(id,"released schema fixture"))
   if (file.exists(file)) expect_identical(.library_test_canonical(schema),
     .library_test_canonical(.library_test_json(file)[[component]]),info=paste(id,component))
+}
+
+.library_assert_presentation <- function(id, component, frame) {
+  entry <- dsOMOPClient:::.library_entry(id)
+  schema <- .library_test_json(system.file("recipe-library", id,
+    entry$template_version, "output_schema.json", package = "dsOMOPClient"))
+  columns <- schema[[component]]$columns
+  for (name in names(columns)) if (identical(columns[[name]]$r_type, "factor")) {
+    expect_true(is.factor(frame[[name]]), info = paste(id, component, name))
+    expect_true(all(grepl("^[A-Za-z0-9._+-]+$", levels(frame[[name]]))),
+      info = paste(id, component, name, "safe labels"))
+  }
 }

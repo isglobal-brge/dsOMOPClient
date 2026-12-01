@@ -1,18 +1,18 @@
 # Installed recipe library
 
-The 24 versioned templates are local client definitions for the 2.10.4 native
+The 24 versioned templates are local client definitions for the native
 recipe language. They assign analysis tables through the ordinary
 `recipe_execute()` path. They are distinct from the aggregate QueryLibrary.
 
 ```r
 recipe_library_list(category = c("demographics", "survival"))
-recipe_library_describe("demographics.baseline", version = "1.0.0")
-r <- recipe_library_instantiate("demographics.baseline", version = "1.0.0")
+recipe_library_describe("demographics.baseline", version = "1.1.0")
+r <- recipe_library_instantiate("demographics.baseline", version = "1.1.0")
 r <- recipe_bind(r, index = omop_event("visit_occurrence", 9201))
 recipe_to_code(r)
 recipe_to_plan(r, version = 2L)
 # Connected execution, explicitly requested by the analyst:
-# recipe_execute(r, out = c(baseline = "analysis_baseline"), conns = conns)
+# recipe_execute(r, out = c(baseline = "analysis_baseline"), datasources = conns)
 ```
 
 Each ID/version directory contains its exact constructor expansion,
@@ -69,10 +69,22 @@ provides exposure partitions, not an estimator. Social questions, drug classes
 and outcomes require analyst definitions. No new server endpoints, SQL, wire
 fields, parameter types, configuration or persistent registry are needed.
 
-Package versions stay paired at the integration release. The catalogue's
-minimum target client release is 2.10.5; its server requirement is the integrated
-2.10.4 native capabilities. Vendor and release acceptance are recorded in the
-implementation report rather than inferred from this documentation.
+Concept-bearing templates use version 1.1.0 for the published factor contract
+and the default dsBase-safe labels: baseline demographics, death cause,
+education, employment and event logs. Their cohort selection, variable values
+and output grain are unchanged. Other templates retain version 1.0.0.
+Only the installed recommendation for each ID is shipped; an unavailable pin
+fails explicitly. Save a bound recipe to preserve its exact study definition.
+
+Concept IDs are factors even with translation disabled. Automatic and adaptive
+level lists use the server's ordinary public-vocabulary rules. Exact vocabulary
+names and identities remain in the codebook. `ds.omop.table()` and
+`recipe_execute(small_categories = "missing")` retain their native suppression
+rules, including secondary suppression. The latter requires in-memory output.
+A published table does not guarantee that each of its aggregates is releasable.
+Standalone verbs on published outputs recheck their normal disclosure rules;
+repeated rows cannot increase distinct-person support or observation-count
+density. `on_small_site = "skip"` is never inferred by a library template.
 
 ## Output schemas
 
@@ -103,5 +115,6 @@ nullability and identity roles exercised by its synthetic default binding.
 `describe()$output_schema` exposes that fixture contract. Measurement schemas
 are conditional on the bound source/concept set and vocabulary; the recorded
 single-concept schema is an example, not a promise to collapse several analytes.
-Concept-valued fields may be presented as harmonised labelled factors while
-retaining their OMOP concept identity; factor indices are never concept IDs.
+The `type` field is the native compiler type, before presentation. The explicit
+`r_type = "factor"` entries describe published concept columns; they retain
+OMOP concept identity, and factor indices are never concept IDs.

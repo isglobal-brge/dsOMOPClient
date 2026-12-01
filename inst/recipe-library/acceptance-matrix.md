@@ -1,8 +1,8 @@
-# Recipe library acceptance matrix (review R2)
+# Recipe library acceptance matrix
 
 Every path below is under
-`tests/testthat/fixtures/recipe-library/<entry>/1.0.0/`. `default/` is the
-previously reviewed default bundle. Every named variant has `bindings.json`,
+`tests/testthat/fixtures/recipe-library/<entry>/<template_version>/`. `default/` is the
+default bundle. Every named variant has `bindings.json`,
 `recipe.R`, independently constructed `control.R`, `plan.json`, `normalized.json`,
 `semantic.json`, `semantic.sha256`, `expected.json`, `schema.json`, and
 `manifest.json`. Refusal bundles verify rollback in memory and staged modes and declare no
@@ -80,3 +80,9 @@ result at both sites. This is an existing-verb test, not another template.
 
 Full suites remain integration/release work. Run manifests and the fix report
 record the exact targeted runs and revisions.
+
+The current port keeps every hand-calculated expected value and semantic digest.
+Plan metadata records the current client, and manifests describe SQLite validation.
+The five concept-bearing templates additionally declare their published factor
+types in the installed schemas. Tests explicitly enable the current safe-label
+default. The three-site federation exercises every template and both transports.

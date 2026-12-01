@@ -3,9 +3,8 @@
   "case": "earlier_ineligible",
   "template_version": "1.0.0",
   "definition_checksum": "912a220900a461e73a9a1de598b1ac5557e3b5e1d1a1c416001406fcf5afe7f3",
-  "server_commit": "18b096ffa72feb27dd7f99fcc2cf1ab43a10dae9",
-  "client_version": "2.10.4",
-  "server_version": "2.10.4",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
   "normalizer": "A-11",
   "schema": "native-v2",
   "fixture_sha256": "237b7b1f12c851e2396e1ab27ebe687e342a4caef1619c74d0c08c500e29b673",
@@ -27,14 +26,8 @@
     "variable.reducer"
   ],
   "note": "earlier_ineligible",
-  "evidence": "inst/recipe-library/evidence/library-fix1-tests.json",
-  "recording_base_client_commit": "172f924fd364821bc66dc23a8a512420d77a1872",
-  "recording_working_tree": true,
-  "fix1_validation": {
-    "evidence": "inst/recipe-library/evidence/library-fix1-tests.json",
-    "sqlite_client_commit": "021d403da260e3dd1a16f0cecbd38822ed6a2296",
-    "server_commit": "18b096ffa72feb27dd7f99fcc2cf1ab43a10dae9",
-    "independent_python_reference_client_commit": "076368501b8e3aa395d43bd19441568a2d7fa8fc",
-    "result": "passed"
-  }
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
 }

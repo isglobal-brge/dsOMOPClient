@@ -5,9 +5,9 @@
   "category": "comorbidity",
   "summary": "Assign the existing CHA2DS2-VASc score using its reviewed mappings and index-date age/sex rules. Eligibility for a particular clinical analysis must be specified in the study population.",
   "language_version": 2,
-  "min_client_version": "2.10.5",
+  "min_client_version": "2.10.11",
   "status": "recommended",
-  "documentation_revision": 1,
+  "documentation_revision": 2,
   "tags": [
     "comorbidity",
     "chadsvasc"

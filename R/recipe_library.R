@@ -186,6 +186,7 @@
 #'   \code{instantiate}: a fresh \code{omop_recipe}.
 #' @examples
 #' recipe_library_list(category = "demographics")
+#' recipe_library_list(query = "survival")
 #' recipe_library_describe("demographics.baseline")
 #' r <- recipe_library_instantiate("demographics.baseline",
 #'   index = omop_event("visit_occurrence", 9201))
@@ -267,8 +268,16 @@ recipe_library_describe <- function(id, version = NULL) {
 #' @export
 print.omop_recipe_library_description <- function(x, ...) {
   cat(x$id, " / ", x$template_version, "\n", x$summary, "\n\n", sep = "")
-  cat(x$documentation, "\n\n", x$shared_semantics, "\n\n", sep = "")
-  print(unclass(x)[setdiff(names(x), c("documentation", "shared_semantics", "template"))])
+  cat("Required inputs: ", paste(x$unresolved_parameters, collapse = ", "), "\n", sep = "")
+  defaults <- x$defaults[setdiff(names(x$defaults), x$unresolved_parameters)]
+  if (length(defaults)) {
+    cat("Defaults:\n")
+    for (name in names(defaults))
+      cat("  ", name, " = ", .v2_codegen(defaults[[name]]), "\n", sep = "")
+  }
+  cat("Publishes: ", paste(x$publish, collapse = ", "), "\n", sep = "")
+  cat("Inspect $documentation and $shared_semantics for policies,\n",
+      "$expanded_template for the recipe, and $output_schema for columns.\n", sep = "")
   invisible(x)
 }
 

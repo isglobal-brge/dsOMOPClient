@@ -5,9 +5,9 @@
   "category": "drug",
   "summary": "Assign transparent components for class-level adherence. PDC is effective covered observed days divided by observed days. The supplied MPR numerator sums each fill's supplied days clipped to the calendar window, including carry-in and overlapping fills; it is not observation-intersected and can exceed the denominator. These are explicit study conventions, not a universal adherence definition. Zero or missing denominator yields NA.",
   "language_version": 2,
-  "min_client_version": "2.10.5",
+  "min_client_version": "2.10.11",
   "status": "recommended",
-  "documentation_revision": 1,
+  "documentation_revision": 2,
   "tags": [
     "drug",
     "adherence_components"

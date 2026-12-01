@@ -1,4 +1,4 @@
-# Trusted, immutable language-2 constructor definitions, catalogue 1.0.0.
+# Trusted, immutable language-2 constructor definitions for the installed catalogue.
 # No analyst text or downloaded code is evaluated.
 .library_build <- function(id) {
   switch(id,

@@ -5,9 +5,9 @@
   "category": "outcome",
   "summary": "Assign first eligible events after a fully observed, event-free lookback. Incident means no qualifying recorded event in that lookback, not absence of disease throughout life. Same-day duplicates follow the deterministic index-event order. This is a case roster, not an incidence rate denominator.",
   "language_version": 2,
-  "min_client_version": "2.10.5",
+  "min_client_version": "2.10.11",
   "status": "recommended",
-  "documentation_revision": 1,
+  "documentation_revision": 2,
   "tags": [
     "outcome",
     "incident_event"

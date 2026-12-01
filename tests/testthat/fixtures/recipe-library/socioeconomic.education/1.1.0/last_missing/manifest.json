@@ -1,0 +1,29 @@
+{
+  "id": "socioeconomic.education",
+  "case": "last_missing",
+  "template_version": "1.1.0",
+  "definition_checksum": "9982f9835f0db437e5c6cbaaf3e2fc55cf49c449c9f784dcab9d8bffd7472bc7",
+  "client_version": "2.10.10",
+  "server_version": "2.10.10",
+  "normalizer": "A-11",
+  "schema": "native-v2",
+  "fixture_sha256": "1f67d4849cbc858f13665d670752d5c5a0905718947684984eb1f2786fd917a2",
+  "vocabulary_sha256": "b4c8478eadf088f91c7d22c02c373b393a957784f7de10dcbf83c8c17604b69b",
+  "backend": "sqlite",
+  "nfilter": 5,
+  "stockpile_cap_days": 90,
+  "operations": [
+    "concept_set",
+    "event",
+    "output.concept_labels",
+    "output.wide",
+    "population.first_eligible",
+    "population.index",
+    "variable.reducer"
+  ],
+  "note": "last_missing",
+  "backends": [
+    "sqlite"
+  ],
+  "evidence": "library-2.10.11.report.md; targeted library tests and three-site federation"
+}
