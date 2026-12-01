@@ -37,7 +37,7 @@
     })
     shiny::observeEvent(input$catalog, {
       catalog(.studio_try(.studio_read(state, "ds.omop.analysis.list", list(domain = .studio_text(input$domain)))))
-      shiny::updateSelectizeInput(session, "name", choices = .studio_choices(catalog(), "name"))
+      shiny::updateSelectizeInput(session, "name", choices = .studio_choices(catalog(), "name"), server = TRUE)
     })
     shiny::observeEvent(input$details, {
       definition(.studio_try(.studio_read(state, "ds.omop.analysis.get", list(name = input$name))))
