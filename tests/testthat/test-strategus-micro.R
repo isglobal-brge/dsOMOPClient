@@ -109,14 +109,16 @@ test_that("the runner recompiles closed jobs and calls only existing protected r
   expect_true(all(vapply(analyzed, function(x) identical(x$tables, "small_cohort_1"), logical(1))))
 })
 
-test_that("a tiny DSLite site executes the served cohort and characterization count", {
+test_that("a tiny DSLite site executes cohorts, characterization counts and native incidence", {
   ctx <- .study_micro_site()
-  source <- .strategus_micro_spec(incidence = FALSE, baseline = FALSE)
-  result <- recipe_run_strategus(recipe_read_strategus(source, "strategus_micro"),
-    symbol = "study", datasources = ctx$conns)
+  source <- .strategus_micro_spec(incidence = TRUE, baseline = FALSE)
+  spec <- recipe_read_strategus(source, "strategus_micro")
+  result <- suppressWarnings(recipe_run_strategus(spec,
+    symbol = "study", datasources = ctx$conns))
   expect_s3_class(result, "omop_strategus_result")
-  expect_identical(unname(result$cohorts), "strategus_micro_cohort_1")
-  expect_length(result$results, 2L)
+  expect_identical(unname(result$cohorts[["1"]]), "strategus_micro_cohort_1")
+  expect_length(result$results, length(spec$jobs))
+  expect_true(any(vapply(result$jobs, function(x) x$analysis == "dsomop:incidence.rate", logical(1))))
   expect_true(all(vapply(result$results, inherits, logical(1), "dsomop_result")))
   expect_true("strategus_micro_cohort_1" %in%
     ctx$server$symbols(ctx$server$getSessionIds()[[1L]]))
