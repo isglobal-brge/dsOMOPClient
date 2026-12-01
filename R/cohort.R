@@ -499,7 +499,8 @@ ds.omop.cohort.create <- function(spec,
   if (is.null(spec$type)) {
     stop("Cohort spec must include 'type'.", call. = FALSE)
   }
-  if (is.null(spec$concept_set) || length(spec$concept_set) == 0) {
+  if ((is.null(spec$concept_set) || length(spec$concept_set) == 0) &&
+      !identical(spec$type, "pregnancy_hip")) {
     stop("Cohort spec must include 'concept_set'.",
          call. = FALSE)
   }
