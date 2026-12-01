@@ -437,7 +437,7 @@
   if (any(pops_cohort)) tables <- c(tables, "cohort")
   for (v in .numberVariables(x)) {
     k <- v$derived$kind %||% ""
-    if (k %in% c("charlson", "chads2", "chadsvasc", "dcsi", "hfrs")) {
+    if (k %in% c("charlson", "chads2", "chadsvasc", "dcsi", "hfrs", "elixhauser")) {
       tables <- c(tables, "condition_occurrence")
       vocab <- TRUE
     }

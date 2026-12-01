@@ -783,7 +783,7 @@
     },
     died = if (!is.null(d$before)) out$before <- d$before,
     observed_days = NULL,
-    charlson = , chads2 = , chadsvasc = , dcsi = , hfrs = {
+    charlson = , chads2 = , chadsvasc = , dcsi = , hfrs = , elixhauser = {
       if (!is.null(d$reference_date)) out$reference_date <- d$reference_date
     },
     NULL)
