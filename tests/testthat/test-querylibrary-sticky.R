@@ -25,6 +25,17 @@ test_that("local QueryLibrary sticky catalog is complete and fail-closed", {
   cs01 <- all[all$upstream_id == "CS01", , drop = FALSE]
   expect_identical(cs01$status, "metadata_reference")
   expect_match(cs01$reason, "institutional care_site aggregate")
+  expect_identical(cs01$disclosure_class, "structural_metadata")
+  expect_true(cs01$potentially_disclosive)
+  expect_false(all$potentially_disclosive[all$upstream_id == "G15"])
+  expect_equal(sum(!is.na(executable$automatic_equivalent)), 116L)
+  expect_equal(sum(!is.na(all$automatic_equivalent)), 170L)
+  for (id in c("CO25", "DEX28", "DEX06", "PE07", "OP10", "DRC07")) {
+    expect_identical(all$automatic_equivalent[all$upstream_id == id],
+                     paste0("dsomop:querylibrary.", id))
+  }
+  expect_identical(all$automatic_equivalent[all$upstream_id == "PE11"],
+                   "dsomop:person.birth_month_distribution")
 })
 
 test_that("each mapped primitive builds a canonical privacy specification", {

@@ -179,12 +179,11 @@
   )
 }
 
-# Upstream questions that the dsOMOP analysis catalog (server 2.9.0 or later)
-# answers automatically, without preparation: per-person durations, counts and
-# demographic distributions get sticky DP or the standard gate according to
-# the server's dsomop.tools.mode; values and costs get standard summaries.
+# Reviewed direct protected variants at the pinned QueryLibrary commit. Keep
+# historical native targets stable; newer hints use the complete catalogue's
+# explicit semantics. Reference hints are included only in include_unavailable.
 .querylibrary_sticky_automatic <- function() {
-  c(
+  legacy <- c(
     PE06 = "dsomop:person.year_of_birth_distribution",
     PE12 = "dsomop:person.year_of_birth_distribution",
     PE11 = "dsomop:person.birth_month_distribution",
@@ -198,6 +197,24 @@
     DRC01 = "dsomop:drug_cost.cost_per_unit_stats",
     DRC03 = "dsomop:drug_cost.out_of_pocket_stats"
   )
+  reviewed <- c(
+    "CE01", "CE02", "CE03", "CE04", "CE05", "CE09", "CE10", "CE11", "CE12", "CE13",
+    "CE16", "CE17", "CO01", "CO02", "CO03", "CO04", "CO05", "CO09", "CO10", "CO11",
+    "CO12", "CO13", "CO14", "CO15", "CO16", "CO17", "CO18", "CO19", "CO20", "CO21",
+    "CO22", "CO23", "CO24", "CO25", "CS02", "DER03", "DER08", "DER09", "DER10", "DER11",
+    "DER12", "DER13", "DER14", "DER15", "DER16", "DER17", "DER18", "DER21", "DER23", "DER26",
+    "DEX01", "DEX02", "DEX03", "DEX04", "DEX05", "DEX06", "DEX07", "DEX08", "DEX09", "DEX13",
+    "DEX17", "DEX18", "DEX23", "DEX24", "DEX25", "DEX26", "DEX27", "DEX28", "DEX29", "DEX30",
+    "DEX31", "DEX32", "DEX33", "DEX34", "DEX35", "DEX36", "DEX37", "DEX38", "DEX39", "DEX41",
+    "DEX42", "DEX43", "DRC01", "DRC03", "DRC07", "OP01", "OP02", "OP03", "OP04", "OP05",
+    "OP06", "OP07", "OP08", "OP09", "OP10", "OP11", "OP12", "OP13", "OP14", "OP15",
+    "OP16", "OP17", "OP18", "OP19", "OP20", "PE02", "PE03", "PE06", "PE07", "PE08",
+    "PE09", "PE10", "PE11", "PE12", "PP01", "PP02"
+  )
+  ids <- c(reviewed, names(.querylibrary_sticky_unavailable()$metadata_reference))
+  automatic <- stats::setNames(paste0("dsomop:querylibrary.", ids), ids)
+  automatic[names(legacy)] <- legacy
+  automatic
 }
 
 .querylibrary_sticky_catalog_data <- function(include_unavailable = FALSE) {
@@ -247,11 +264,16 @@
   automatic <- .querylibrary_sticky_automatic()
   result$automatic_equivalent <- unname(automatic[result$upstream_id])
   result$disclosure_class <- ifelse(
-    result$status == "metadata_reference", "reference_metadata",
+    result$status == "metadata_reference",
+    ifelse(result$upstream_id == "CS01", "structural_metadata", "public_vocabulary"),
     ifelse(result$status == "blocked", "private_person_or_event_rows",
-           "patient_aggregate"))
+      ifelse(result$redesign_scope == "aggregate_of_private_rows", "private_rows_with_protected_aggregate",
+        ifelse(result$redesign_scope == "public_domain_aggregate", "source_labels_with_public_domain_aggregate",
+          ifelse(result$redesign_scope == "coarse_public_geography", "fine_geography_with_coarse_aggregate", "patient_aggregate")))))
+  result$potentially_disclosive <- result$status != "metadata_reference" | result$upstream_id == "CS01"
   result$protection_route <- ifelse(
-    result$status == "metadata_reference", "reviewed_reference_catalogue",
+    result$status == "metadata_reference",
+    ifelse(result$upstream_id == "CS01", "structural_count_suppression_and_banding", "closed_vocabulary_tables"),
     ifelse(result$status == "blocked", "private_typed_recipe_assignment",
            "bounded_sticky_primitive"))
   result$output_semantics <- ifelse(
@@ -288,8 +310,8 @@
 #'   redesigns.
 #' @return A data frame with mapping status, primitive family, statistic,
 #'   reducer, contribution contract, pinned source commit and
-#'   \code{automatic_equivalent}: the dsOMOP analysis-catalog entry (server
-#'   2.9.0 or later) that supplies a protected variant with no preparation, or
+#'   \code{automatic_equivalent}: the dsOMOP analysis-catalog entry whose
+#'   metadata describes a protected variant with no preparation, or
 #'   \code{NA}.
 #' @export
 omop_querylibrary_sticky_catalog <- function(include_unavailable = FALSE) {
@@ -783,8 +805,8 @@ ds.omop.querylibrary.sticky.release <- function(
          "redesign with omop_querylibrary_sticky(..., preparation = <recipe>) ",
          "so the release can prepare its input.",
          if (!is.na(automatic)) paste0(
-           " QueryLibrary ", redesign$upstream_id, " is also answered ",
-           "automatically, with no preparation, by ds.omop.analysis.run(\"",
+           " QueryLibrary ", redesign$upstream_id, " also has a protected variant ",
+           "with no preparation via ds.omop.analysis.run(\"",
            automatic, "\")."), call. = FALSE)
   }
   plan <- if (inherits(preparation, "omop_recipe")) {

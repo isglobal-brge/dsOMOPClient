@@ -14,8 +14,8 @@ redesigns.}
 \value{
 A data frame with mapping status, primitive family, statistic,
   reducer, contribution contract, pinned source commit and
-  \code{automatic_equivalent}: the dsOMOP analysis-catalog entry (server
-  2.9.0 or later) that supplies a protected variant with no preparation, or
+  \code{automatic_equivalent}: the dsOMOP analysis-catalog entry whose
+  metadata describes a protected variant with no preparation, or
   \code{NA}.
 }
 \description{

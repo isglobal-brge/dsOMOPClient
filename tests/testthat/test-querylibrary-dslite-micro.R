@@ -48,7 +48,7 @@ test_that("QueryLibrary reference and bounded alternatives work through DSLite",
   structural <- ds.omop.analysis.run("dsomop:querylibrary.CS01", type = "split",
                                      symbol = "qlmicro", conns = connections)
   expect_equal(nrow(structural$per_site[[1L]]), 0L)
-  for (id in c("CO20", "PE08", "CO16", "OP02")) {
+  for (id in c("CO20", "PE08", "CO16", "OP02", "OP10")) {
     direct <- ds.omop.analysis.run(paste0("dsomop:querylibrary.", id),
       type = "split", symbol = "qlmicro", conns = connections)$per_site[[1L]]
     expect_true(is.data.frame(direct), info = id)
