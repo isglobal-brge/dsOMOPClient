@@ -21,6 +21,29 @@ test_that("one local interoperability record exists for every admitted column", 
   expect_identical(recipe_codebook(different), recipe_codebook(result))
 })
 
+test_that("structural survival and panel columns retain public output windows", {
+  outcome <- omop_event("condition_occurrence", 990005L)
+  r <- recipe_library_instantiate("survival.first_event",
+    index = omop_event("visit_occurrence", 9201L), outcome = outcome, horizon = 180L)
+  columns <- recipe_codebook(r)[[1L]]$columns
+  records <- setNames(columns$interoperability, columns$stable_key)
+  expect_identical(records$follow_up_days$time_window$windows[[1L]]$declaration$end, 180L)
+  r <- recipe_library_instantiate("cohort.active_comparator",
+    drug_a = 990006L, drug_b = 990007L, outcome = outcome)
+  columns <- recipe_codebook(r, output = "itt_analysis")[[1L]]$columns
+  records <- setNames(columns$interoperability, columns$stable_key)
+  expect_length(records$follow_up_days$time_window$windows, 1L)
+  expect_true(any(vapply(records$follow_up_days$method$steps,
+    function(x) x$kind == "output" && x$id == "survival", logical(1))))
+  r <- recipe_library_instantiate("panel.measurements",
+    index = omop_event("visit_occurrence", 9201L),
+    measure = omop_event("measurement", 3000963L, name = "measure", unit = omop_unit(8713L)))
+  columns <- recipe_codebook(r)[[1L]]$columns
+  expect_true(all(lengths(columns$interoperability) > 0L))
+  expect_true(any(vapply(columns$interoperability, function(x)
+    length(x$time_window$windows) > 0L, logical(1))))
+})
+
 test_that("concept roles, formulas, scores and renamed columns retain declaration lineage", {
   ev <- omop_event("measurement", 3000963L, unit = omop_unit(8713L))
   v <- omop_variable(event = ev, reducer = omop_reduce("last_value"))

@@ -48,3 +48,17 @@ test_that("study bundle tampering and incompatible versions are explicit", {
   change(function(p) { p$format <- "dsomop-study-999"; p })
   expect_error(recipe_study_load(file), "unsupported format")
 })
+
+test_that("library versions and definition checksums are checked even for unbound custom templates", {
+  template <- recipe_library_instantiate("demographics.baseline")
+  file <- tempfile(fileext = ".json"); on.exit(unlink(file))
+  template$meta$recipe_library[[1L]]$template_version <- "0.0.0"
+  recipe_study_save(recipe_study_bundle(templates = list(baseline = template)), file)
+  expect_error(recipe_study_load(file), "library.*not installed")
+  expect_warning(recipe_study_load(file, "warn"), "library.*not installed")
+  template$meta$recipe_library[[1L]]$template_version <- "1.1.0"
+  template$meta$recipe_library[[1L]]$definition_checksum <- "changed"
+  recipe_study_save(recipe_study_bundle(templates = list(baseline = template)), file)
+  expect_error(recipe_study_load(file), "library definition checksum")
+  expect_warning(recipe_study_load(file, "warn"), "library definition checksum")
+})

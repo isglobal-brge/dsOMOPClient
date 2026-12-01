@@ -45,6 +45,7 @@
   if (is.null(variable)) variable <- node$number_columns[[row$stable_key]] %||%
     node$category_columns[[row$stable_key]] %||% plan$variables[[row$stable_key]]
   sources <- windows <- methods <- list()
+  lineage_keys <- row$stable_key
   add <- function(kind, id, declaration, version = plan$meta$semantic_version %||% "unresolved",
                   version_basis = "recipe_semantic_version") {
     methods[[length(methods) + 1L]] <<- list(kind = kind, id = id, version = version,
@@ -95,21 +96,38 @@
       if (d$kind == "repeated") windows[[paste0(path, "/repeated")]] <<- list(
         anchor = d$timepoints$anchor %||% "index", point = d$point,
         declaration = d$timepoints %||% d$visits)
+      if (d$kind %in% c("number_column", "category_column") &&
+          !is.null(d$column) && !d$column %in% lineage_keys && !is.null(plan$variables[[d$column]])) {
+        lineage_keys <<- c(lineage_keys, d$column)
+        walk(plan$variables[[d$column]], paste0(path, "/column/", d$column))
+      }
       demographic <- switch(d$kind, race = "race_concept_id", ethnicity = "ethnicity_concept_id", sex_mf = "gender_concept_id", NULL)
       if (!is.null(demographic)) sources[[length(sources) + 1L]] <<- list(value = .codebookConceptField("person", demographic))
     }
     for (key in names(x)) if (is.list(x[[key]])) walk(x[[key]], paste0(path, "/", key))
     if (is.null(names(x))) for (i in seq_along(x)) walk(x[[i]], paste0(path, "/", i))
   }
-  if (!is.null(variable)) walk(variable)
-  else {
-    add("output", node$format, list(format = node$format, options = node$options, component = component))
-    for (ref in c(node$sources, node$options$sources)) source(ref,
+  output_lineage <- function(id, part, seen = character()) {
+    if (id %in% seen) return(invisible(NULL))
+    out <- plan$outputs[[id]]; opts <- out$options
+    add("output", out$format, list(output = id, format = out$format, options = opts, component = part))
+    for (ref in c(out$sources, opts$sources, opts$outcomes, opts$exposures)) source(ref,
       if (row$semantic_type == "concept") "concept_id" else NULL)
-    walk(list(window = node$options$window), "output")
+    walk(list(window = opts$window), paste0("output/", id))
+    if (!is.null(opts$tar)) windows[[paste0("output/", id, "/tar")]] <<-
+      list(anchor = opts$tar$anchor %||% "index", declaration = opts$tar)
+    for (tar in names(opts$tars)) {
+      family <- .codebookSurvivalFamily(opts$format %||% "survival", opts, tar, id, TRUE)
+      if (part %in% unlist(family, use.names = FALSE)) windows[[paste0("output/", id, "/tars/", tar)]] <<-
+        list(anchor = opts$tars[[tar]]$anchor %||% "index", declaration = opts$tars[[tar]])
+    }
+    if (identical(out$format, "joined")) for (ref in opts$from)
+      output_lineage(ref$output, ref$component %||% ref$output, c(seen, id))
   }
+  if (!is.null(variable)) walk(variable)
+  else output_lineage(output, component)
   owners <- names(plan$variables)[vapply(names(plan$variables), function(key)
-    row$stable_key %in% .pnv2VariableColumns(key, plan$variables[[key]]), logical(1))]
+    any(lineage_keys %in% .pnv2VariableColumns(key, plan$variables[[key]])), logical(1))]
   for (path in names(formulas)) if (any(vapply(owners, function(owner)
       startsWith(paste0(path, "/"), paste0("/variables/", owner, "/")), logical(1)))) {
     f <- formulas[[path]]
