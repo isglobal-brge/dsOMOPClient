@@ -58,8 +58,8 @@ the server also checks the operation and the support for each result.
 
 
 ``` r
-columns <- ds.omop.columns("observation", datasources = conns)$site
-subset(columns, column_name %in% c("observation_concept_id", "value_as_concept_id",
+columns <- ds.omop.columns("observation", datasources = conns)
+subset(columns$site, column_name %in% c("observation_concept_id", "value_as_concept_id",
   "value_as_number", "value_as_string", "observation_date"),
   select = c(column_name, cdm_datatype, is_date, is_blocked))
 ```
@@ -109,8 +109,8 @@ The questionnaire chapters use a separate dataset for those answers.
 
 
 ``` r
-columns <- ds.omop.columns("visit_occurrence", datasources = conns)$site
-subset(columns, column_name %in% c("visit_start_date", "visit_end_date",
+columns <- ds.omop.columns("visit_occurrence", datasources = conns)
+subset(columns$site, column_name %in% c("visit_start_date", "visit_end_date",
   "visit_concept_id", "visit_type_concept_id"),
   select = c(column_name, cdm_datatype, is_date, is_blocked))
 ```
@@ -161,8 +161,8 @@ a count of deaths.
 
 
 ``` r
-columns <- ds.omop.columns("death", datasources = conns)$site
-subset(columns, column_name %in% c("death_date", "cause_concept_id", "cause_source_value"),
+columns <- ds.omop.columns("death", datasources = conns)
+subset(columns$site, column_name %in% c("death_date", "cause_concept_id", "cause_source_value"),
   select = c(column_name, cdm_datatype, is_date, is_blocked))
 ```
 
@@ -210,8 +210,8 @@ that somebody took the medicine every day?
 
 
 ``` r
-columns <- ds.omop.columns("drug_exposure", datasources = conns)$site
-subset(columns, column_name %in% c("drug_exposure_start_date",
+columns <- ds.omop.columns("drug_exposure", datasources = conns)
+subset(columns$site, column_name %in% c("drug_exposure_start_date",
   "drug_exposure_end_date", "days_supply"),
   select = c(column_name, cdm_datatype, is_date, is_blocked))
 ```
