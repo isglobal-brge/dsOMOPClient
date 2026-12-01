@@ -77,6 +77,13 @@
 #' refuses; use date_spec for that policy. No owner date permission is required
 #' on assignment. Existing publication, metadata support and aggregate gates
 #' still apply. Only symbols and disclosure-checked aggregates reach analysts.
+#'
+#' Day precision and the start/end date representations publish ordinary R
+#' \code{Date} columns. These can be used by generic date tools, including
+#' \code{dsDatesClient::ds.dateDiff()} and \code{dsDatesClient::ds.subsetByDate()},
+#' when those packages are available on the federation. Coarse period labels
+#' are factors: keep a day-precision date column alongside them for date
+#' arithmetic. Relative-day outputs are numeric offsets, not calendar dates.
 #' @return A date specification, source, variable or variable bundle.
 #' @examples
 #' omop_age_at("death")

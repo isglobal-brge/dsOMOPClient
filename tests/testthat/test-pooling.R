@@ -346,20 +346,20 @@ test_that(".pool_result column_stats strict SD propagates site suppression", {
     b = list(n_total = 200, n_missing = 0, mean = 20, sd = NA_real_)
   )
   result <- .pool_result(per_site, "column_stats", "strict")
-  expect_null(result$result$sd)
+  expect_identical(result$result$sd, NA_real_)
   expect_true(any(grepl("Strict pooling failed", result$warnings)))
 })
 
 test_that(".pool_result column_stats never pools n_distinct across sites", {
   # n_distinct sets overlap across servers, so they cannot be summed; the pooled
-  # view must expose n_total, mean, and sd but NOT n_distinct, even when every
-  # site reports one.
+  # view keeps its schema and marks the unknowable union as NA, even when
+  # every site reports one. Bounds remain available separately.
   per_site <- list(
     a = list(n_total = 100, n_missing = 0, mean = 10, sd = 2, n_distinct = 40),
     b = list(n_total = 200, n_missing = 0, mean = 20, sd = 3, n_distinct = 55)
   )
   result <- .pool_result(per_site, "column_stats", "strict")
-  expect_null(result$result$n_distinct)
+  expect_identical(result$result$n_distinct, NA_real_)
   expect_equal(result$result$n_total, 300)
   expect_false(is.null(result$result$sd))           # sd still pooled
 })
