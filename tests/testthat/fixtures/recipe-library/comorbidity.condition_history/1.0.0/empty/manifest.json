@@ -2,7 +2,7 @@
   "id": "comorbidity.condition_history",
   "case": "empty",
   "template_version": "1.0.0",
-  "definition_checksum": "15d108d8fcca1cee66d57055e13a4128daebf0cdb456dc24b9873c33951a365b",
+  "definition_checksum": "c82becaf815d58107df34e0d59089ced70a3eb9f69ed22fb7e3a46a74eb88334",
   "client_version": "2.10.10",
   "server_version": "2.10.10",
   "normalizer": "A-11",

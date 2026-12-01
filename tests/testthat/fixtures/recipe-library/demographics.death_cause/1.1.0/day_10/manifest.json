@@ -2,7 +2,7 @@
   "id": "demographics.death_cause",
   "case": "day_10",
   "template_version": "1.1.0",
-  "definition_checksum": "928bf311c6f5444a529258de8de5d4b5c9a12157c2439645ee174547a7bf25b9",
+  "definition_checksum": "c7565e2e034bf2e781fe1005bb7f40f987352147f6a6042b44075481c8fa49cb",
   "client_version": "2.10.10",
   "server_version": "2.10.10",
   "normalizer": "A-11",

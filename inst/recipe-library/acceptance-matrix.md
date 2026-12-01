@@ -83,6 +83,8 @@ record the exact targeted runs and revisions.
 
 The current port keeps every hand-calculated expected value and semantic digest.
 Plan metadata records the current client, and manifests describe SQLite validation.
+Constructor fingerprints also reflect explicit reducer-value intent and the new
+nullable numeric-presentation argument; these do not change the emitted semantics.
 The five concept-bearing templates additionally declare their published factor
 types in the installed schemas. Tests explicitly enable the current safe-label
 default. The three-site federation exercises every template and both transports.

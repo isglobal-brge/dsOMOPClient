@@ -2,7 +2,7 @@
   "id": "drug.era_summary",
   "case": "supply_fallback",
   "template_version": "1.0.0",
-  "definition_checksum": "0f1af12cde156cb7fdd2fb272b0d3ca9b96094b6ac06fd8e7d075fff9a6086bb",
+  "definition_checksum": "8779c3ce2c43ab67988654f8291fcf552d9cacbcbaa4cc5c92cd6cc99e9b41a1",
   "client_version": "2.10.10",
   "server_version": "2.10.10",
   "normalizer": "A-11",

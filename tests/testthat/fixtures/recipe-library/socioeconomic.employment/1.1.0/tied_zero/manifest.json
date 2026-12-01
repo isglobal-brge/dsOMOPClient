@@ -2,7 +2,7 @@
   "id": "socioeconomic.employment",
   "case": "tied_zero",
   "template_version": "1.1.0",
-  "definition_checksum": "32da074fe468cf60a20f21c9ef5c0058d1cb05c118da8fe422a5b57c3e07bbf1",
+  "definition_checksum": "bf1f4d3d704516252e9e4d74c2b4f225e8ee60836a0fc8f6fac126ee7843e3cd",
   "client_version": "2.10.10",
   "server_version": "2.10.10",
   "normalizer": "A-11",

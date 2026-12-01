@@ -1,7 +1,7 @@
 {
   "id": "matching.nested_case_control",
   "template_version": "1.0.0",
-  "definition_checksum": "912a220900a461e73a9a1de598b1ac5557e3b5e1d1a1c416001406fcf5afe7f3",
+  "definition_checksum": "4ad4ea32f2fd796445a90f53ccbfe55ba817ffaa5f19d11f9f56bfb073849746",
   "client_version": "2.10.10",
   "server_version": "2.10.10",
   "normalizer": "A-11",

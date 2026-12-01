@@ -2,7 +2,7 @@
   "id": "socioeconomic.education",
   "case": "last_missing",
   "template_version": "1.1.0",
-  "definition_checksum": "9982f9835f0db437e5c6cbaaf3e2fc55cf49c449c9f784dcab9d8bffd7472bc7",
+  "definition_checksum": "a2afcaa06b845c948ab25d9b8e2b509871db70b09d0bb45239460328d9dd912d",
   "client_version": "2.10.10",
   "server_version": "2.10.10",
   "normalizer": "A-11",

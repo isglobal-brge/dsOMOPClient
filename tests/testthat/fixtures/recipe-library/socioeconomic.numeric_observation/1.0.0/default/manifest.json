@@ -1,7 +1,7 @@
 {
   "id": "socioeconomic.numeric_observation",
   "template_version": "1.0.0",
-  "definition_checksum": "feb5be2a3cbe3f7d38386164173689d84f6ca55b35bb23aa5f83c68cba770319",
+  "definition_checksum": "6d9450cb15c329cb24b4dea22f6164ca9268d645a16f99c0820bd03db312e47f",
   "client_version": "2.10.10",
   "server_version": "2.10.10",
   "normalizer": "A-11",

@@ -2,7 +2,7 @@
   "id": "drug.adherence_components",
   "case": "kept_uncovered",
   "template_version": "1.0.0",
-  "definition_checksum": "22a2c17534f14684fe2d33c5c4fcf9a72a2d33a8f34d6c9ae19caf6ba5ac7efa",
+  "definition_checksum": "6ee1e0f38ace00892edf8a5cf128b23e7ee3e7406adb087357fe363c7699d726",
   "client_version": "2.10.10",
   "server_version": "2.10.10",
   "normalizer": "A-11",
