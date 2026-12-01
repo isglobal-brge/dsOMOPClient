@@ -392,7 +392,8 @@ print.dsomop_result <- function(x, ...) {
     print(pooled, ...)
     cat("\n")
   }
-  .print_protection(meta$protection)
+  .print_protection(meta$protection, control_ids = if (length(meta$controls))
+    vapply(meta$controls, function(control) as.character(control$outcome_id), character(1)))
   if (length(warns) > 0) {
     cat("Warnings:\n")
     for (w in warns) cat("  - ", w, "\n", sep = "")
@@ -401,9 +402,25 @@ print.dsomop_result <- function(x, ...) {
 }
 
 # Print how each server protected its result (dsOMOP >= 2.9.0 servers).
-.print_protection <- function(protection) {
+.print_protection <- function(protection, control_ids = NULL, label = "Protection") {
   if (!is.list(protection) || length(protection) == 0L) return(invisible())
+  is_record <- function(p) is.list(p) && is.character(p$protection) &&
+    length(p$protection) == 1L && !is.na(p$protection)
+  # Negative-control results retain outcome -> server metadata. Older results
+  # may have unnamed outcomes, but those groups must never become server names.
+  nested <- !is.null(control_ids) || any(vapply(protection, function(p)
+    is.list(p) && !is_record(p) && any(vapply(p, is_record, logical(1))), logical(1)))
+  if (nested) {
+    ids <- control_ids %||% names(protection)
+    for (i in seq_along(protection)) {
+      group <- if (length(ids) >= i && !is.na(ids[i]) && nzchar(ids[i]))
+        paste("outcome", ids[i]) else paste("control", i)
+      .print_protection(protection[[i]], label = paste("Protection for", group))
+    }
+    return(invisible())
+  }
   describe <- function(p) {
+    if (!is_record(p)) return("not reported")
     kind <- switch(p$protection,
       dp = paste0("differential privacy (epsilon ", format(p$epsilon),
                   ", sensitivity ", format(p$sensitivity), " person)"),
@@ -435,7 +452,7 @@ print.dsomop_result <- function(x, ...) {
     }
     kind
   }
-  cat("Protection:\n")
+  cat(label, ":\n", sep = "")
   kinds <- vapply(protection, describe, character(1))
   if (length(unique(kinds)) == 1L) {
     cat("  all servers: ", kinds[[1L]], "\n", sep = "")
@@ -446,7 +463,8 @@ print.dsomop_result <- function(x, ...) {
   for (e in estimands) cat("  Estimand: ", e, "\n", sep = "")
   notes <- unique(unlist(lapply(protection, `[[`, "note")))
   for (n in notes) cat("  ", n, "\n", sep = "")
-  if (length(unique(vapply(protection, `[[`, "", "protection"))) > 1L) {
+  if (length(unique(vapply(protection, function(p)
+      if (is_record(p)) p$protection else "not reported", character(1)))) > 1L) {
     cat("  Servers differ in protection; pooled values mix them.\n")
   }
   cat("\n")

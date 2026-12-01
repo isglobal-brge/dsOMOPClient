@@ -60,6 +60,8 @@ test_that("DSLite releases negative controls and physical CM identities through 
   expect_equal(x$per_site$site$log_rr[1], x$per_site$site$log_rr[2])
   expect_equal(x$per_site$site$se_log_rr[1], x$per_site$site$se_log_rr[2])
   expect_true(length(x$meta$protection) == 2)
+  expect_identical(names(x$meta$protection), c("20", "21"))
+  expect_output(print(x), "Protection for outcome 20:")
   expect_null(x$pooled)
   physical <- ds.omop.ohdsi.results("cm_result", symbol = "nc", datasources = conns)
   selected <- omop_calibration_inputs(physical, controls)$site
@@ -70,4 +72,43 @@ test_that("DSLite releases negative controls and physical CM identities through 
     symbol = "nc", datasources = conns)$per_site$site
   expect_identical(counts$setting_id, "settings-a")
   expect_identical(counts$database_id, "source-a")
+})
+
+test_that("negative-control printing keeps outcomes and servers distinct with missing estimates", {
+  controls <- list(omop_negative_control(20, cohort_id = 9L),
+    omop_negative_control(21, cohort_id = 10L))
+  estimate <- data.frame(arm = c("target", "comparator"),
+    log_estimate = rep(.1, 2), se_log_estimate = rep(.2, 2))
+  hidden <- estimate
+  hidden$log_estimate[] <- hidden$se_log_estimate[] <- NA_real_
+  calls <- 0L
+  testthat::local_mocked_bindings(ds.omop.analysis.run = function(...) {
+    calls <<- calls + 1L
+    dsomop_result(per_site = list(site_a = if (calls == 1L) estimate else hidden,
+      site_b = if (calls == 1L) data.frame() else estimate),
+      meta = list(protection = list(site_a = list(protection = "realised_sticky",
+        noise_reference_epsilon = .1), site_b = if (calls == 1L) NULL else
+        list(protection = "standard"))))
+  }, .package = "dsOMOPClient")
+  x <- ds.omop.negative_controls(controls, 1L, 2L)
+  expect_identical(names(x$meta$protection), c("20", "21"))
+  expect_identical(names(x$meta$protection[[1L]]), c("site_a", "site_b"))
+  expect_equal(x$per_site$site_a$log_rr, c(.1, NA_real_))
+  expect_equal(x$per_site$site_b$log_rr, c(NA_real_, .1))
+  out <- capture.output(print(x))
+  expect_true(any(grepl("Servers: site_a, site_b", out, fixed = TRUE)))
+  expect_true(all(paste0("Protection for outcome ", c(20, 21), ":") %in% out))
+  expect_true(any(grepl("site_b: not reported", out, fixed = TRUE)))
+  expect_false(any(grepl("Servers: 20|Servers: 21", out)))
+  expect_null(x$pooled)
+})
+
+test_that("unnamed legacy negative-control protection also prints without treating controls as sites", {
+  x <- dsomop_result(per_site = list(site = data.frame(outcome_id = 20L, log_rr = .1)),
+    meta = list(protection = list(list(site = list(protection = "realised_sticky",
+      noise_reference_epsilon = .1)))))
+  out <- capture.output(print(x))
+  expect_true("Servers: site" %in% out)
+  expect_true("Protection for control 1:" %in% out)
+  expect_true(any(grepl("all servers: heuristic", out, fixed = TRUE)))
 })

@@ -107,7 +107,8 @@ ds.omop.negative_controls <- function(controls, target_id, comparator_id,
     }))
   })
   dsomop_result(per_site = frames, meta = list(controls = controls,
-    protection = lapply(runs, function(x) x$meta$protection),
+    protection = stats::setNames(lapply(runs, function(x) x$meta$protection),
+      vapply(controls, function(x) as.character(x$outcome_id), character(1))),
     estimand = "Protected native CohortMethod estimates; calibrate separately by site and analysis."))
 }
 
