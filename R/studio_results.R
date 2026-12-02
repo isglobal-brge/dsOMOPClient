@@ -53,6 +53,8 @@
   if ("recipe" %in% names(args)) code <- paste(recipe_to_code(args$recipe), code, sep = "\n\n")
   result <- .studio_capture(do.call(fn, args), code, state$sites)
   result$metadata <- metadata
+  if (name %in% c("ds.omop.ohdsi.summary", "ds.omop.ohdsi.status"))
+    result$rows_empty <- "No result tables were reported for this tool."
   state$history <- c(state$history, list(list(time = as.character(Sys.time()),
     code = code, error = result$error, warnings = result$warnings)))
   result
@@ -79,20 +81,34 @@
 }
 
 .studio_table_ui <- function(x, uncertain_zero = FALSE,
-    empty = "No released rows. Omitted or suppressed categories are not zero.") {
+    empty = "No released rows. Omitted or suppressed categories are not zero.", compact = TRUE) {
   if (!nrow(x)) return(.studio_blank(empty))
-  shiny::div(class = "studio-scroll", shiny::tags$table(
-    class = "table table-sm table-hover studio-table",
-    shiny::tags$thead(shiny::tags$tr(lapply(names(x), shiny::tags$th))),
-    shiny::tags$tbody(lapply(seq_len(nrow(x)), function(i) {
-      suppressed <- "suppressed" %in% names(x) && isTRUE(x$suppressed[[i]])
-      shiny::tags$tr(lapply(x, function(col) {
-        value <- if (suppressed) "Suppressed" else .studio_cell(col[[i]], uncertain_zero)
-        shiny::tags$td(class = if (grepl("Not released|Suppressed|possibly suppressed", value))
-          "studio-missing", value)
+  key_columns <- if (all(c("name", "description") %in% names(x)))
+    c("name", "description", "domain", "availability") else
+    if (all(c("id", "summary") %in% names(x)))
+      c("id", "title", "category", "summary", "required_parameters") else
+      if (all(c("concept_id", "concept_name", "vocabulary_id") %in% names(x)))
+        c("concept_id", "concept_name", "domain_id", "vocabulary_id", "standard_concept") else character()
+  if (compact && ncol(x) > 7L && length(key_columns)) return(shiny::tagList(
+    .studio_table_ui(x[, intersect(key_columns, names(x)), drop = FALSE], uncertain_zero, empty, compact = FALSE),
+    shiny::tags$details(shiny::tags$summary("All returned columns"),
+      .studio_table_ui(x, uncertain_zero, empty, compact = FALSE))))
+  long <- nrow(x) > 30L || (nrow(x) > 10L && any(c("summary", "description") %in% names(x)))
+  kv <- identical(names(x), c("Field", "Value"))
+  shiny::tagList(
+    if (long) .studio_blank(paste(nrow(x), "rows. Scroll within the table to inspect all rows.")),
+    shiny::div(class = paste("studio-scroll", if (long) "studio-scroll-long"), shiny::tags$table(
+      class = paste("table table-sm table-hover studio-table", if (kv) "studio-kv"),
+      shiny::tags$thead(shiny::tags$tr(lapply(names(x), shiny::tags$th))),
+      shiny::tags$tbody(lapply(seq_len(nrow(x)), function(i) {
+        suppressed <- "suppressed" %in% names(x) && isTRUE(x$suppressed[[i]])
+        shiny::tags$tr(lapply(x, function(col) {
+          value <- if (suppressed) "Suppressed" else .studio_cell(col[[i]], uncertain_zero)
+          shiny::tags$td(class = if (grepl("Not released|Suppressed|possibly suppressed", value))
+            "studio-missing", value)
+        }))
       }))
-    }))
-  ))
+    )))
 }
 
 .studio_factor_table_ui <- function(x) {
@@ -127,6 +143,18 @@
       frame <- cbind(level = rownames(frame), frame, stringsAsFactors = FALSE)
     } else frame <- as.data.frame.table(x, responseName = "value", stringsAsFactors = FALSE)
     return(.studio_table_ui(frame, uncertain_zero, empty))
+  }
+  if (is.list(x) && is.matrix(x$counts) && !is.null(x$row_col) && !is.null(x$col_col)) {
+    details <- x; details$counts <- NULL
+    missing_labels <- unique(c(
+      if (grepl("(^|_)concept_id$", x$row_col)) rownames(x$counts)[grepl("^[0-9]+$", rownames(x$counts))],
+      if (grepl("(^|_)concept_id$", x$col_col)) colnames(x$counts)[grepl("^[0-9]+$", colnames(x$counts))]))
+    return(shiny::tagList(
+      .studio_blank(paste("Rows:", x$row_col, "· Columns:", x$col_col, "· Count:", x$count_mode)),
+      .studio_value_ui(x$counts, uncertain_zero, empty),
+      if (length(missing_labels)) .studio_blank(paste("Vocabulary labels were not returned for concept IDs",
+        paste(missing_labels, collapse = ", "), "— the IDs are shown.")),
+      shiny::tags$details(shiny::tags$summary("Cross-tab details"), .studio_value_ui(details, uncertain_zero, empty))))
   }
   if (is.list(x)) {
     if (!length(x)) return(.studio_blank("None."))
@@ -195,6 +223,8 @@
   x <- result$value
   wrapped <- inherits(x, c("dsomop_result", "dsomop_listing"))
   public_metadata <- isTRUE(metadata %||% result$metadata)
+  value_ui <- function(value) .studio_value_ui(value, empty = result$rows_empty %||%
+    "No released rows. Omitted or suppressed categories are not zero.")
   body <- if (wrapped) {
     ps <- x$per_site
     sites <- unique(c(result$sites, x$meta$servers, names(ps)))
@@ -203,19 +233,19 @@
     shiny::tagList(
       if (public_metadata) .studio_metadata_ui(ps, "No matching entries.") else shiny::tagList(
         if (!single && !is.null(x$pooled)) shiny::tags$section(class = "studio-site pooled",
-          shiny::h5("Pooled"), .studio_value_ui(x$pooled)),
+          shiny::h5("Pooled"), value_ui(x$pooled)),
         if (single) shiny::tags$section(class = "studio-site", shiny::h5(sites[[1L]]),
-          .studio_value_ui(ps[[1L]])),
+          value_ui(ps[[1L]])),
         if (single && !is.null(x$pooled) && !.studio_equal(ps[[1L]], x$pooled))
-          shiny::tags$details(class = "studio-site pooled", shiny::tags$summary("Pooled"), .studio_value_ui(x$pooled)),
+          shiny::tags$details(class = "studio-site pooled", shiny::tags$summary("Pooled"), value_ui(x$pooled)),
         if (!single) shiny::tagList(
           shiny::h5("Per-site results"),
           lapply(sites, function(site) shiny::tags$details(class = "studio-site",
-            shiny::tags$summary(site), .studio_value_ui(ps[[site]]))),
+            shiny::tags$summary(site), value_ui(ps[[site]]))),
           if (is.null(x$pooled) && length(x$meta$pooling_reason)) .studio_blank(x$meta$pooling_reason))),
       shiny::tags$details(shiny::tags$summary("Protection, pooling and reader metadata"),
                          .studio_value_ui(x$meta)))
-  } else .studio_value_ui(x)
+  } else value_ui(x)
   shiny::tagList(
     lapply(result$warnings, function(w) shiny::div(class = "alert alert-warning", w)),
     if (wrapped && length(x$meta$warnings)) lapply(x$meta$warnings, function(w)

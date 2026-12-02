@@ -44,7 +44,8 @@
   shiny::tags$details(open = TRUE, shiny::tags$summary("Explicit plan references"),
     .studio_blank("Arrows follow named references. The full plan below preserves every field; the explanation describes implicit defaults."),
     shiny::div(class = "studio-scroll", shiny::tags$svg(
-      xmlns = "http://www.w3.org/2000/svg", width = 1260, height = height,
+      xmlns = "http://www.w3.org/2000/svg", width = "100%", height = height,
+      viewBox = paste("0 0 1260", height), style = "height:auto;max-width:1260px",
       role = "img", `aria-label` = "Recipe plan definitions and their explicit references",
       shiny::tags$defs(shiny::tags$marker(id = "studio-arrow", viewBox = "0 0 10 10",
         refX = 9, refY = 5, markerWidth = 6, markerHeight = 6, orient = "auto-start-reverse",

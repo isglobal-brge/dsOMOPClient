@@ -131,12 +131,12 @@ ds.omop.studio <- function(conns = NULL, symbol = "omop",
     ".studio-sites{display:block}",
     ".studio-site{min-width:0;max-width:100%;border-left:3px solid #cbd5e1;padding:.6rem .8rem;margin:.5rem 0}",
     ".studio-site.pooled{border-color:#2563eb}.studio-site h5{font-size:1rem}",
-    ".studio-table{font-size:.85rem;white-space:normal;width:100%;overflow-wrap:anywhere}.studio-table th{color:#475569}.studio-table th,.studio-table td{padding:.4rem .55rem;vertical-align:top}",
+    ".studio-table{font-size:.85rem;white-space:normal;width:100%;overflow-wrap:break-word}.studio-table th{color:#475569}.studio-table th,.studio-table td{padding:.4rem .55rem;vertical-align:top;min-width:5rem}.studio-kv th:first-child,.studio-kv td:first-child{width:24%;min-width:10rem}.studio-site>summary{font-weight:550}",
     ".studio-missing{color:#9a3412;font-style:italic}.studio-error{color:#9f1239}",
     ".studio-controls{display:flex;gap:1rem;flex-wrap:wrap;align-items:end;margin-bottom:1rem}",
-    ".studio-controls .form-group{min-width:180px;max-width:100%;flex:1 1 220px}.studio-controls .shiny-input-container{width:auto}.studio-controls .selectize-control{min-width:0}.selectize-input{overflow-wrap:anywhere}.selectize-input.items{display:flex;flex-wrap:wrap;gap:.2rem}.selectize-input .item{max-width:100%;white-space:normal;overflow-wrap:anywhere}.selectize-dropdown .option{white-space:normal;overflow-wrap:anywhere}.studio-scroll{overflow:auto;max-height:34rem;max-width:100%}.studio-controls .studio-wide{flex:2 1 480px;min-width:0}",
+    ".studio-controls .form-group{min-width:180px;max-width:100%;flex:1 1 220px}.studio-controls .shiny-input-container{width:auto}.studio-controls .selectize-control{min-width:0}.selectize-input{overflow-wrap:anywhere}.selectize-input.items{display:flex;flex-wrap:wrap;gap:.2rem}.selectize-input .item{max-width:100%;white-space:normal;overflow-wrap:anywhere}.selectize-dropdown .option{white-space:normal;overflow-wrap:anywhere}.studio-scroll{overflow:auto;max-width:100%}.studio-scroll-long{max-height:34rem}.studio-controls .studio-wide{flex:2 1 480px;min-width:0}",
     ".studio-code,textarea{font-family:ui-monospace,monospace;font-size:.85rem}",
     ".studio-node{padding:.5rem;border:1px solid #cbd5e1;border-radius:.4rem;margin:.5rem 0}",
-    "details{margin:.5rem 0}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}"
+    "details{margin:.25rem 0}details.studio-site{padding:.3rem .8rem}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}"
   )
 }
