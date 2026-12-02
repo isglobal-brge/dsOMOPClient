@@ -148,6 +148,7 @@ articles:
     navbar: ~
     contents:
       - starts_with('v0')
+      - study-patterns
 footer:
   structure:
     left: book_author
