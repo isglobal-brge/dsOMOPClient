@@ -15,8 +15,9 @@ and Strategus specifications). `recipe_explain()` now opens with a short overvie
   effective lower/upper date to the first/last day of its month; relative recipe windows use the nearest signed
   day-grid point. Requested and effective parameters show any changes.
 - Aggregate recipe attrition now refuses nonzero `index.offset`, shifted Circe event dates or index ends, Circe
-  collapse padding, interval persistence, and nonzero offsets from computed `index_end` anchors. These compositions
-  can change coverage, selection, grouping or clipped ends and cannot be faithfully flattened to one public bound.
+  collapse padding or `censor_start`, interval persistence, and nonzero offsets from computed `index_end` anchors.
+  These compositions can change coverage, selection, grouping or clipped ends and cannot be faithfully flattened
+  to one public bound.
   Use unshifted sources and express the complete boundary in one window, or use fixed-date bounds. Private recipe
   execution keeps its exact inputs.
 - Outcome/exposure concept IDs absent from the site's `concept` table now match no events instead of falling back
