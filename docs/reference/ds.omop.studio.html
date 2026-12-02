@@ -11,7 +11,7 @@ connections. Initialise the OMOP resource with ds.omop.connect() first."></head>
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,9 +130,11 @@ embedding or testing without contacting any servers.</p></dd>
 their per-site and pooled views, protection metadata and refusal messages.
 Missing or suppressed releases are never replaced with zero. Executed data
 stay on the servers; Studio displays the returned output handles and previews.</p>
-<p>Shiny and bslib are optional dependencies. Install them with
-<code>install.packages(c("shiny", "bslib"))</code> to use Studio. Closing Studio leaves
-the supplied connections open. No credentials are stored by the app.</p>
+<p>Studio requires shiny, bslib and dsBaseClient (&gt;= 6.3.0); install them with
+<code>install.packages(c("shiny", "bslib", "dsBaseClient"))</code>. Published factor
+tables also require dsBase methods on every selected server; Settings and
+Overview report their availability. Closing Studio leaves the supplied
+connections open. No credentials are stored by the app.</p>
     </div>
 
     <div class="section level2">

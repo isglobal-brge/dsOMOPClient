@@ -8,8 +8,11 @@ explanations.
 
 **You need:** the existing localhost Opal login, an attached OMOP
 resource and its connections in `conns`. The examples below use
-`omop.questionnaire`. Studio’s optional Shiny and bslib packages must be
-available on your computer.
+`omop.questionnaire`. Studio requires Shiny, bslib and dsBaseClient \>=
+6.3.0 on your computer (`install.packages(c("shiny", "bslib",
+"dsBaseClient"))`), and its published factor tables need dsBase methods
+on every selected server, whose availability appears in Settings and
+Overview (Unknown when method listings cannot be read).
 
 ## Open Studio
 

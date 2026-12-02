@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,18 @@
       <small>Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.10.12" id="dsomopclient-21012">dsOMOPClient 2.10.12<a class="anchor" aria-label="anchor" href="#dsomopclient-21012"></a></h2>
+<p>Use matching dsOMOP and dsOMOPClient 2.10.12 packages. No new server methods need publishing.</p>
+<p>OMOP Studio is easier to read and use, on one site and across many:</p>
+<ul><li>Pooled results come first at full width, and each site’s result has its own section, so no count is hidden off the edge of the screen however many sites are connected.</li>
+<li>Long details (connection status, template descriptions, analysis definitions, plans, previews) start folded, after a short summary.</li>
+<li>Studio requires dsBaseClient 6.3.0 or later (<code>install.packages("dsBaseClient")</code>) and shows in Settings whether each server has the dsBase methods that published factor tables use.</li>
+<li>Templates say which parameters still need a value and offer the events and concept sets you declared.</li>
+<li>OHDSI tool summaries offer the list of available tools.</li>
+</ul><p>Concept categories have one key per concept on every database: <code>8532</code> and <code>8532.0</code> are the same category, labelled FEMALE, in value counts, cross-tabulations and pooled results. A concept missing from the site’s vocabulary keeps its ID. If one site releases the same concept under two raw spellings, the pooled value is left out with a warning; the site’s own levels stay visible.</p>
+<p>With dsOMOP 2.10.12, SQLite category columns use one representation decided over the whole column; a column that mixes text and numbers is refused until it is normalised. Some gates are stricter: prevalence listings drop concepts below <code>nfilter.subset</code> before paging, cross-tab cells use the larger of <code>nfilter.tab</code> and <code>nfilter.subset</code>, and a margin without enough distinct people is withheld. Some small cells and strata that 2.10.11 released are now withheld.</p>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.10.11" id="dsomopclient-21011">dsOMOPClient 2.10.11<a class="anchor" aria-label="anchor" href="#dsomopclient-21011"></a></h2>
 <p>Use matching dsOMOP and dsOMOPClient 2.10.11 packages. No new server methods need publishing.</p>

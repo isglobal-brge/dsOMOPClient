@@ -118,8 +118,8 @@ mappings[c("concept_id", "related_concept_id", "related_concept_name",
 ```
 
 | concept\_id | related\_concept\_id | related\_concept\_name                   | relationship\_id | direction |
-| :---------- | :------------------- | :--------------------------------------- | :--------------- | :-------- |
-| 192671      | 35208414             | Gastrointestinal hemorrhage, unspecified | Maps to          | reverse   |
+| ----------: | -------------------: | :--------------------------------------- | :--------------- | :-------- |
+|      192671 |             35208414 | Gastrointestinal hemorrhage, unspecified | Maps to          | reverse   |
 
 `reverse` means the related concept **35208414** is the source of the
 mapping into the requested target **192671**. Inspect that source code

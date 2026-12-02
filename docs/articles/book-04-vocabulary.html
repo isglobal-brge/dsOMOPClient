@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -252,15 +252,15 @@
 <span>  <span class="st">"relationship_id"</span>, <span class="st">"direction"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
-<th align="left">concept_id</th>
-<th align="left">related_concept_id</th>
+<th align="right">concept_id</th>
+<th align="right">related_concept_id</th>
 <th align="left">related_concept_name</th>
 <th align="left">relationship_id</th>
 <th align="left">direction</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td align="left">192671</td>
-<td align="left">35208414</td>
+<td align="right">192671</td>
+<td align="right">35208414</td>
 <td align="left">Gastrointestinal hemorrhage, unspecified</td>
 <td align="left">Maps to</td>
 <td align="left">reverse</td>
@@ -392,7 +392,7 @@
 <span><span class="va">concept_file</span> <span class="op">&lt;-</span> <span class="st">"book-concepts.rds"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>asthma <span class="op">=</span> <span class="va">asthma</span><span class="op">)</span>, <span class="va">concept_file</span><span class="op">)</span></span>
 <span><span class="va">asthma</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; omop_concept_set : 317009 </span></span>
+<pre><code><span><span class="co">#&gt; omop_concept_set : 317009</span></span>
 <span><span class="co">#&gt;   includes: descendants</span></span></code></pre>
 <p>The printed definition includes the seed and requests its descendants. <code>book-concepts.rds</code> now stores that definition for reuse. Setting <code>descendants = FALSE</code> would select only the seed.</p>
 <p><strong>Exercise 1.</strong> Keep Asthma’s children but exclude the seed itself. Save the set and read it back. Does the saved definition preserve the exclusion?</p>
@@ -405,7 +405,7 @@
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">saved_sets</span>, <span class="va">concept_file</span><span class="op">)</span></span>
 <span><span class="va">saved_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">concept_file</span><span class="op">)</span></span>
 <span><span class="va">saved_sets</span><span class="op">$</span><span class="va">children_only</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; omop_concept_set : 317009 </span></span>
+<pre><code><span><span class="co">#&gt; omop_concept_set : 317009</span></span>
 <span><span class="co">#&gt;   includes: descendants, exclusions</span></span></code></pre>
 <p>The reloaded definition still requests descendants and excludes 317009 itself. An excluded set could also include descendants if you wanted to remove an entire branch. This file contains definitions, not patient data.</p>
 </details>

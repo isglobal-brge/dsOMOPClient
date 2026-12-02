@@ -274,10 +274,10 @@ counts <- ds.omop.value.counts("person", "gender_concept_id",
 as.data.frame(counts)
 ```
 
-| value  |    n | n\_persons | concept\_name   |
-| :----- | ---: | ---------: | :-------------- |
-| 8532.0 | 1370 |       1370 | concept\_8532.0 |
-| 8507.0 | 1320 |       1320 | concept\_8507.0 |
+| value |    n | n\_persons | concept\_name |
+| :---- | ---: | ---------: | :------------ |
+| 8532  | 1370 |       1370 | FEMALE        |
+| 8507  | 1320 |       1320 | MALE          |
 
 The combined frame keeps both record and person counts. This resource
 has one row per person, so those two bands agree.
