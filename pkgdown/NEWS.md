@@ -10,6 +10,15 @@ treatment pathways, pregnancy episodes, attrition tables); study bundles and `ds
 interoperability (covariate settings, time-at-risk conventions, negative controls, ATLAS definitions, PhenotypeLibrary
 and Strategus specifications). `recipe_explain()` now opens with a short overview.
 
+- Aggregate attrition snaps nested numeric and date boundaries to public grids regardless of recipe names, while
+  preserving concept IDs and valid date inputs. Requested and effective parameters show any changes.
+- CohortMethod and negative-control estimates reuse noise for definitions equivalent after vocabulary resolution;
+  absent concept IDs and exclusions that remove nothing cannot create fresh draws. Different resolved definitions
+  receive separate draws even when their realised outcomes are identical. Under unlimited queries those draws can
+  be averaged; multi-concept definitions broaden this residual risk beyond 2.10.10. See the server's
+  DISCLOSURE_CONTROL.md. Outcome definitions accept at most 10,000 supplied concept and exclusion IDs and at most
+  10,000 expanded IDs per set.
+
 # dsOMOPClient 2.10.10
 
 Pooled summaries keep a stable shape across sites: non-numeric column statistics report distinct-count bounds instead

@@ -34,6 +34,14 @@ Use with dsOMOP 2.10.11.
 - Recipe interchange preserves concept presentation maps, and generated R scripts quote recipe names safely.
 - Negative-control results print their protection per outcome and per server, including missing estimates.
 - Recipe attrition requires recipe language 2.
+- Aggregate attrition snaps nested numeric and date boundaries to public grids regardless of recipe names, while
+  preserving concept IDs and valid date inputs. Requested and effective parameters show any changes.
+- CohortMethod and negative-control estimates reuse noise for definitions equivalent after vocabulary resolution;
+  absent concept IDs and exclusions that remove nothing cannot create fresh draws. Different resolved definitions
+  receive separate draws even when their realised outcomes are identical. Under unlimited queries those draws can
+  be averaged; multi-concept definitions broaden this residual risk beyond 2.10.10. See the server's
+  DISCLOSURE_CONTROL.md. Outcome definitions accept at most 10,000 supplied concept and exclusion IDs and at most
+  10,000 expanded IDs per set.
 - The tutorial book has new chapters on the recipe library, the analysis catalogues, the OHDSI tools, derived clinical
   variables, study tools, interoperability and Studio, and every chapter was re-run on the current API.
 
