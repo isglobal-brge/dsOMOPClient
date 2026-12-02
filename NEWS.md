@@ -27,7 +27,8 @@ Use with dsOMOP 2.10.12.
   searches distinguish no matches from suppressed results, and long analysis
   names wrap inside the selector.
 
-All privacy gates, suppression, count banding and noise rules are unchanged.
+The client changes no privacy gate, suppression, banding or noise rule; dsOMOP 2.10.12
+makes some server gates stricter (see its NEWS).
 The book's affected outputs are regenerated from the public synthetic resources.
 
 # dsOMOPClient 2.10.11
