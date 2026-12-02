@@ -1,3 +1,8 @@
+# dsOMOPClient 2.10.13
+
+No functional change. Version matches dsOMOP 2.10.13, which extends SQLite
+whole-column type checks to raw catalogue fields and release-gate inputs.
+
 # dsOMOPClient 2.10.12
 
 Use with dsOMOP 2.10.12.
