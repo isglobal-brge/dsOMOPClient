@@ -1,3 +1,24 @@
+.vocabulary_hierarchy_setup <- function(env = parent.frame()) {
+  ctx<-.clf_setup(env=env);.numeric_lexer(env=env)
+  for(path in ctx$paths) {
+    con<-DBI::dbConnect(RSQLite::SQLite(),path)
+    DBI::dbExecute(con,"INSERT INTO concept SELECT 45000123, concept_name, domain_id, vocabulary_id, concept_class_id, standard_concept, concept_code, valid_start_date, valid_end_date, invalid_reason FROM concept WHERE concept_id=45000124 AND NOT EXISTS (SELECT 1 FROM concept WHERE concept_id=45000123)")
+    for(id in 45000301:45000302)DBI::dbExecute(con,paste0("INSERT INTO concept SELECT ",id,", 'Ancestor",id,"', domain_id, 'SNOMED', concept_class_id, standard_concept, '",id,"', valid_start_date, valid_end_date, invalid_reason FROM concept WHERE concept_id=45000124"))
+    ca<-expand.grid(ancestor_concept_id=45000301:45000302,descendant_concept_id=45000123:45000125)
+    ca$min_levels_of_separation<-1L;ca$max_levels_of_separation<-3L
+    DBI::dbWriteTable(con,"concept_ancestor",ca,append=TRUE);DBI::dbDisconnect(con)
+  }
+  ctx
+}
+
+.vocabulary_duplicate_observations <- function(ctx) {
+  for(path in ctx$paths) {
+    con<-DBI::dbConnect(RSQLite::SQLite(),path)
+    DBI::dbExecute(con,"INSERT INTO observation (observation_id,person_id,observation_concept_id,observation_date,observation_type_concept_id,value_as_concept_id) SELECT observation_id+1000,person_id,observation_concept_id,observation_date,observation_type_concept_id,value_as_concept_id FROM observation WHERE observation_concept_id=45000120")
+    DBI::dbDisconnect(con)
+  }
+}
+
 test_that("C09 C10 ATC levels use classes and preflight every declared input", {
   ctx<-.clf_setup();.numeric_lexer()
   for(path in ctx$paths) {
@@ -49,15 +70,7 @@ test_that("C20 C23 code styles and deterministic language candidates preserve ze
 })
 
 test_that("C10 C15 C16 C19 C60 hierarchy ambiguity and exact separation are public contracts", {
-  ctx<-.clf_setup();.numeric_lexer()
-  for(path in ctx$paths) {
-    con<-DBI::dbConnect(RSQLite::SQLite(),path)
-    DBI::dbExecute(con,"INSERT INTO concept SELECT 45000123, concept_name, domain_id, vocabulary_id, concept_class_id, standard_concept, concept_code, valid_start_date, valid_end_date, invalid_reason FROM concept WHERE concept_id=45000124 AND NOT EXISTS (SELECT 1 FROM concept WHERE concept_id=45000123)")
-    for(id in 45000301:45000302)DBI::dbExecute(con,paste0("INSERT INTO concept SELECT ",id,", 'Ancestor",id,"', domain_id, 'SNOMED', concept_class_id, standard_concept, '",id,"', valid_start_date, valid_end_date, invalid_reason FROM concept WHERE concept_id=45000124"))
-    ca<-expand.grid(ancestor_concept_id=45000301:45000302,descendant_concept_id=45000123:45000125)
-    ca$min_levels_of_separation<-1L;ca$max_levels_of_separation<-3L
-    DBI::dbWriteTable(con,"concept_ancestor",ca,append=TRUE);DBI::dbDisconnect(con)
-  }
+  ctx<-.vocabulary_hierarchy_setup()
   e<-omop_event("observation",45000120L)
   v<-omop_variable(event=e,reducer=omop_reduce("last_value",value="value_as_concept_id"))
   domain<-omop_concept_set(45000123:45000125)
@@ -77,12 +90,25 @@ test_that("C10 C15 C16 C19 C60 hierarchy ambiguity and exact separation are publ
     expect_true(all(f$priority=="Ancestor45000302"))
     expect_true(all(f$flags_a==1L));expect_true(all(f$flags_b==1L));expect_equal(nrow(f),18L)
   }
-  flags<-omop_category_indicators(omop_category_rows(e,"value_as_concept_id",roll(separation=3,distance="max",multiple="all")),c(a="concept:45000301",b="concept:45000302"))
+  .vocabulary_duplicate_observations(ctx)
   for(path in ctx$paths) {
     con<-DBI::dbConnect(RSQLite::SQLite(),path)
-    DBI::dbExecute(con,"INSERT INTO observation (observation_id,person_id,observation_concept_id,observation_date,observation_type_concept_id,value_as_concept_id) SELECT observation_id+1000,person_id,observation_concept_id,observation_date,observation_type_concept_id,value_as_concept_id FROM observation WHERE observation_concept_id=45000120")
-    DBI::dbDisconnect(con)
+    DBI::dbExecute(con,"UPDATE concept SET vocabulary_id='SNOMED' WHERE concept_id IN (45000123,45000124,45000125)");DBI::dbDisconnect(con)
   }
+  self<-omop_recipe(variables=list(zero=omop_category(v,roll(separation=0)),named=omop_category(v,roll(ancestors=paste0("concept:",45000123:45000125)))))
+  recipe_execute(self,out="NamedSelf",symbol="labels",conns=ctx$conns)
+  for(f in .clf_frames(ctx,"NamedSelf"))expect_identical(as.character(f$zero),as.character(f$named))
+})
+
+test_that("C19 pooled hierarchy indicators support dsBase tables and Gaussian models", {
+  skip_if_not_installed("dsBaseClient")
+  skip_if_not_installed("dsBase")
+  ctx<-.vocabulary_hierarchy_setup()
+  e<-omop_event("observation",45000120L)
+  domain<-omop_concept_set(45000123:45000125)
+  roll<-function(...)omop_category_spec(rollup=omop_category_rollup("snomed",domain=domain,...))
+  flags<-omop_category_indicators(omop_category_rows(e,"value_as_concept_id",roll(separation=3,distance="max",multiple="all")),c(a="concept:45000301",b="concept:45000302"))
+  .vocabulary_duplicate_observations(ctx)
   bool<-function(x)omop_category(omop_category_reduce(x,omop_reduce("any")),omop_category_spec(binary=omop_category_binary("factor")))
   pooled<-omop_recipe(variables=list(a=bool(flags$a),b=bool(flags$b),total=omop_category_reduce(flags$a,omop_reduce("sum"))))
   recipe_execute(pooled,out="Overlapping",symbol="labels",conns=ctx$conns)
@@ -92,13 +118,6 @@ test_that("C10 C15 C16 C19 C60 hierarchy ambiguity and exact separation are publ
   }
   fit<-dsBaseClient::ds.glm(formula="total ~ 1",data="Overlapping",family="gaussian",datasources=ctx$conns)
   expect_equal(unname(fit$coefficients[1L,1L]),2,tolerance=1e-6)
-  for(path in ctx$paths) {
-    con<-DBI::dbConnect(RSQLite::SQLite(),path)
-    DBI::dbExecute(con,"UPDATE concept SET vocabulary_id='SNOMED' WHERE concept_id IN (45000123,45000124,45000125)");DBI::dbDisconnect(con)
-  }
-  self<-omop_recipe(variables=list(zero=omop_category(v,roll(separation=0)),named=omop_category(v,roll(ancestors=paste0("concept:",45000123:45000125)))))
-  recipe_execute(self,out="NamedSelf",symbol="labels",conns=ctx$conns)
-  for(f in .clf_frames(ctx,"NamedSelf"))expect_identical(as.character(f$zero),as.character(f$named))
 })
 
 test_that("C12 C13 C14 ICD10 rollup deduplicates reverse maps and follows exact class edges", {
