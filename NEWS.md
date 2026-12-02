@@ -8,6 +8,10 @@ Use with dsOMOP 2.10.12.
   `8532.0` form one category. Cross-tab rows, columns and strata pool by concept
   identity while retaining vocabulary labels. Missing vocabulary entries retain
   their concept ID; no label is invented.
+- Signed numeric and text zero pool as concept `0`. Keys duplicated within a
+  site are unavailable in pooled counts and strata, with a warning; inspect
+  the separately released per-site levels, whose raw labels remain distinct.
+  No count is silently omitted from an ambiguous pooled category.
 - Studio shows pooled releases at full width and collapses per-site results,
   without duplicating an identical single-site result. Nested details collapse
   by default; scalar properties, record counts and connection status use compact

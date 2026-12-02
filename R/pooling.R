@@ -408,8 +408,20 @@
   out <- lapply(frames, function(frame) {
     if (!is.data.frame(frame)) return(frame)
     for (column in intersect(columns, names(frame))) {
-      if (column == "value" || is.character(frame[[column]]) || is.factor(frame[[column]]))
-        frame[[column]] <- .conceptIdKey(frame[[column]])
+      if (column == "value" || is.character(frame[[column]]) || is.factor(frame[[column]])) {
+        raw <- frame[[column]]
+        keys <- .conceptIdKey(raw)
+        # Older servers return raw value strings. Preserve their distinction
+        # before canonicalization; current servers already label collisions.
+        if (column == "value" && anyDuplicated(keys) &&
+            any(as.character(raw) != keys, na.rm = TRUE)) {
+          labels <- frame$concept_name %||% keys
+          duplicate <- duplicated(keys) | duplicated(keys, fromLast = TRUE)
+          labels[duplicate] <- paste0(labels[duplicate], " [", as.character(raw)[duplicate], "]")
+          frame$concept_name <- labels
+        }
+        frame[[column]] <- keys
+      }
     }
     frame
   })
@@ -485,6 +497,15 @@
   # Pass 1: union of keys, in first-seen order.
   site_keys <- lapply(valid, .analysis_pooling_key, key_columns = key_cols)
   all_keys <- unique(unlist(site_keys, use.names = FALSE))
+  duplicate_keys <- unique(unlist(lapply(site_keys, function(keys) keys[duplicated(keys)]),
+                                  use.names = FALSE))
+  if (length(duplicate_keys)) {
+    warnings <- c(warnings, paste0(
+      "Keys duplicated within a server are unavailable in the pool; ",
+      "separately released counts have no exact combination rule."))
+    all_keys <- setdiff(all_keys, duplicate_keys)
+  }
+  if (!length(all_keys)) return(list(result = NULL, warnings = warnings))
   key_rows <- lapply(all_keys, function(key) {
     for (srv in names(valid)) {
       at <- match(key, site_keys[[srv]])
@@ -2234,7 +2255,20 @@
       if (grepl("(^|_)concept_id$", s$stratify_by %||% ""))
         .conceptIdKey(keys) else as.character(keys)
     })
+    if (any(vapply(seq_along(strat_sites), function(i) {
+      length(site_keys[[i]]) != length(strat_sites[[i]]$strata) || anyNA(site_keys[[i]])
+    }, logical(1)))) return(list(result = NULL,
+      warnings = c(warnings, "Cross-tab stratum identities are incomplete.")))
     all_levels <- unique(unlist(site_keys, use.names = FALSE))
+    duplicate_keys <- unique(unlist(lapply(site_keys, function(keys) keys[duplicated(keys)]),
+                                    use.names = FALSE))
+    if (length(duplicate_keys)) {
+      warnings <- c(warnings, paste0(
+        "Cross-tab strata duplicated within a server are unavailable in the pool; ",
+        "separately released slices have no exact combination rule."))
+      all_levels <- setdiff(all_levels, duplicate_keys)
+    }
+    if (!length(all_levels)) return(list(result = NULL, warnings = warnings))
     pooled_strata <- list()
     labels <- character()
     for (lv in all_levels) {
