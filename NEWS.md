@@ -10,7 +10,8 @@ Use with dsOMOP 2.10.12.
 - Studio shows pooled releases at full width and collapses per-site results,
   without duplicating an identical single-site result. Nested details collapse
   by default; scalar properties, record counts and connection status use compact
-  tables. Public catalogs and vocabulary metadata show shared entries once and
+  tables. Validation outcomes, published names and tool availability stay visible
+  in per-site summaries. Public catalogs and vocabulary metadata show shared entries once and
   retain site differences, without attempting statistical pooling.
 - Studio templates identify unbound parameters and offer declared events and
   concept sets in Full recipe. Declare them in Compose, then bind the selected

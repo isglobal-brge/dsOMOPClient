@@ -39,7 +39,8 @@
     "ds.omop.concept.search", "ds.omop.concept.lookup", "ds.omop.concept.ancestors",
     "ds.omop.concept.descendants", "ds.omop.concept.synonyms", "ds.omop.concept.relationships",
     "ds.omop.tables", "ds.omop.columns", "ds.omop.achilles.catalog", "ds.omop.achilles.analyses")
-  site_only <- name %in% c("ds.omop.ohdsi.status", "ds.omop.ohdsi.summary", "ds.omop.achilles.status")
+  site_only <- name %in% c("ds.omop.ohdsi.status", "ds.omop.ohdsi.summary", "ds.omop.achilles.status",
+    "recipe_validate", "recipe_preview", "ds.omop.plan.validate", "ds.omop.plan.preview")
   if ("type" %in% supported && is.null(args$type)) args$type <- if (metadata || site_only) "split" else "both"
   if ("pooling_policy" %in% supported) args$pooling_policy <- "strict"
   code_args <- args
@@ -279,8 +280,16 @@
     body, .studio_code_ui(result$code))
 }
 
-# A concise view of public connection information; retain every original field
-# in the collapsed detail, including per-site connection failures.
+# Lead with a summary while keeping public warnings visible and all details available.
+.studio_summary_ui <- function(result, summary, details) {
+  x <- result$value
+  warnings <- result$warnings
+  if (inherits(x, c("dsomop_result", "dsomop_listing"))) warnings <- c(warnings, x$meta$warnings)
+  shiny::tagList(lapply(unique(warnings), function(w) shiny::div(class = "alert alert-warning", w)),
+    summary, shiny::tags$details(shiny::tags$summary(details), .studio_result_ui(result)))
+}
+
+# A concise view of public connection information, including site failures.
 .studio_status_ui <- function(result, empty = "Load the overview to inspect connected sites.") {
   if (is.null(result) || !is.null(result$error)) return(.studio_result_ui(result, empty))
   x <- result$value

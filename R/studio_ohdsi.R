@@ -58,13 +58,40 @@
         if (view == "ohdsi.results") args <- list(table_name = input$table,
           tool_id = .studio_text(input$tool), columns = .studio_csv(input$columns),
           filters = .studio_json(input$filters), order_by = .studio_text(input$order), limit = as.integer(input$limit))
-        .studio_read(state, paste0("ds.omop.", view), args)
+        answer <- .studio_read(state, paste0("ds.omop.", view), args)
+        answer$view <- view
+        answer
       }))
     })
-    output$result <- shiny::renderUI(.studio_result_ui(result(), "Choose an OHDSI view and load its results."))
+    output$result <- shiny::renderUI(.studio_ohdsi_result_ui(result()))
     .studio_reset_on_sites(state, list(result))
     result
   })
+}
+
+.studio_ohdsi_result_ui <- function(result) {
+  if (is.null(result) || !is.null(result$error) ||
+      !isTRUE(result$view %in% c("achilles.status", "ohdsi.status", "ohdsi.summary")))
+    return(.studio_result_ui(result, "Choose an OHDSI view and load its results."))
+  ps <- result$value$per_site
+  sites <- unique(c(result$sites, names(ps)))
+  if (!length(sites)) return(.studio_result_ui(result))
+  rows <- unlist(lapply(sites, function(site) {
+    payload <- ps[[site]]
+    entries <- if (result$view == "ohdsi.status" && length(payload)) payload else list(payload)
+    lapply(entries, function(tool) {
+      available <- tool$available
+      tables <- tool$n_tables
+      if (is.null(tables) && !is.null(tool$tables)) tables <- if (is.data.frame(tool$tables)) nrow(tool$tables) else length(tool$tables)
+      row <- data.frame(Site = site,
+        Tool = tool$tool_name %||% tool$tool_id %||% if (result$view == "achilles.status") "Achilles" else "Not reported",
+        Availability = if (isTRUE(available)) "Available" else if (identical(available, FALSE)) "No result tables" else "Unavailable",
+        `Result tables` = .studio_cell(tables), check.names = FALSE)
+      if (result$view == "achilles.status") row$Analyses <- .studio_cell(tool$n_analyses)
+      row
+    })
+  }), recursive = FALSE)
+  .studio_summary_ui(result, .studio_table_ui(do.call(rbind, rows)), "Full tool availability details")
 }
 
 .studio_tool_choices <- function(result) {
