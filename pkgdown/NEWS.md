@@ -1,3 +1,28 @@
+# dsOMOPClient 2.10.12
+
+Use matching dsOMOP and dsOMOPClient 2.10.12 packages. No new server methods need publishing.
+
+OMOP Studio is easier to read and use, on one site and across many:
+
+- Pooled results come first at full width, and each site's result has its own section, so no count is hidden off the
+  edge of the screen however many sites are connected.
+- Long details (connection status, template descriptions, analysis definitions, plans, previews) start folded, after
+  a short summary.
+- Studio requires dsBaseClient 6.3.0 or later (`install.packages("dsBaseClient")`) and shows in Settings whether each
+  server has the dsBase methods that published factor tables use.
+- Templates say which parameters still need a value and offer the events and concept sets you declared.
+- OHDSI tool summaries offer the list of available tools.
+
+Concept categories have one key per concept on every database: `8532` and `8532.0` are the same category, labelled
+FEMALE, in value counts, cross-tabulations and pooled results. A concept missing from the site's vocabulary keeps its
+ID. If one site releases the same concept under two raw spellings, the pooled value is left out with a warning; the
+site's own levels stay visible.
+
+With dsOMOP 2.10.12, SQLite category columns use one representation decided over the whole column; a column that
+mixes text and numbers is refused until it is normalised. Some gates are stricter: prevalence listings drop concepts
+below `nfilter.subset` before paging, cross-tab cells use the larger of `nfilter.tab` and `nfilter.subset`, and a
+margin without enough distinct people is withheld. Some small cells and strata that 2.10.11 released are now withheld.
+
 # dsOMOPClient 2.10.11
 
 Use matching dsOMOP and dsOMOPClient 2.10.11 packages. No new server methods need publishing.
