@@ -15,7 +15,7 @@
     status <- shiny::reactiveVal(NULL)
     disclosure <- shiny::reactiveVal(NULL)
     output$site_selector <- shiny::renderUI({
-      if (is.null(state$conns)) return(.studio_blank("Using the OMOP session's connections. Pass conns to ds.omop.studio() to select individual sites."))
+      if (is.null(state$conns)) return(.studio_blank("Using the OMOP session’s connections. Launch Studio with named connections to select individual sites."))
       shiny::checkboxGroupInput(session$ns("sites"), "Connected sites", names(state$conns),
                                 selected = shiny::isolate(state$sites))
     })
@@ -26,8 +26,8 @@
       status(.studio_try(.studio_read(state, "ds.omop.status")))
       disclosure(.studio_try(.studio_read(state, "ds.omop.disclosure.settings")))
     })
-    output$status <- shiny::renderUI(.studio_result_ui(status()))
-    output$disclosure <- shiny::renderUI(.studio_result_ui(disclosure()))
+    output$status <- shiny::renderUI(.studio_status_ui(status(), "Inspect the connection to see site status."))
+    output$disclosure <- shiny::renderUI(.studio_result_ui(disclosure(), "Inspect disclosure settings to see the active protection rules."))
     output$history <- shiny::renderUI(.studio_value_ui(state$history))
     output$download <- shiny::downloadHandler(filename = "studio-calls.R", content = function(file) {
       lines <- unlist(lapply(state$history, function(entry) c(paste0("# ", entry$time), entry$code, "")), use.names = FALSE)

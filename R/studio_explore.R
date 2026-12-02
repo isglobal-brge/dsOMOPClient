@@ -97,9 +97,10 @@
         .studio_read(state, request$name, request$args)
       }))
     })
-    output$result <- shiny::renderUI(.studio_result_ui(result()))
+    output$result <- shiny::renderUI(.studio_result_ui(result(), "Choose a view and load its results."))
     output$metadata <- shiny::renderUI(shiny::tagList(
-      .studio_result_ui(tables()), .studio_result_ui(columns())))
+      .studio_result_ui(tables(), "Load tables and columns to browse the catalog."),
+      if (!is.null(columns())) .studio_result_ui(columns())))
     .studio_reset_on_sites(state, list(result, tables, columns))
     list(result = result, tables = tables, columns = columns)
   })

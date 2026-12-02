@@ -5,7 +5,8 @@
     shiny::div(class = "studio-controls",
       shiny::textInput(ns("domain"), "Domain filter (optional)", ""),
       shiny::actionButton(ns("catalog"), "Load catalog"),
-      shiny::selectizeInput(ns("name"), "Analysis", character()),
+      shiny::div(class = "form-group studio-wide",
+        shiny::selectizeInput(ns("name"), "Analysis", character(), width = "100%")),
       shiny::actionButton(ns("details"), "Show definition")),
     shiny::uiOutput(ns("definition")),
     shiny::textAreaInput(ns("params"), "Parameters (JSON object)", "{}", rows = 5, width = "100%"),
@@ -48,9 +49,9 @@
         tables = .studio_csv(input$tables), scope_combine = input$combine,
         newobj = .studio_text(input$newobj)))))
     })
-    output$catalog_result <- shiny::renderUI(.studio_result_ui(catalog()))
-    output$definition <- shiny::renderUI(.studio_result_ui(definition()))
-    output$result <- shiny::renderUI(.studio_result_ui(result()))
+    output$catalog_result <- shiny::renderUI(.studio_result_ui(catalog(), "Load the catalog to browse available analyses."))
+    output$definition <- shiny::renderUI(.studio_result_ui(definition(), "Select an analysis and show its definition."))
+    output$result <- shiny::renderUI(.studio_result_ui(result(), "Select an analysis and run it to see results."))
     .studio_reset_on_sites(state, list(catalog, definition, result))
     list(catalog = catalog, definition = definition, result = result)
   })

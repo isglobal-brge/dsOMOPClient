@@ -36,7 +36,11 @@
       if (identical(input$source, "plan")) {
         if (is.null(plan()) || !is.null(plan()$error)) stop("Upload a valid plan first.")
         list(plan = plan()$value)
-      } else list(recipe = state$recipe)
+      } else {
+        unbound <- .studio_unbound_message(state$recipe)
+        if (!is.null(unbound)) stop(unbound, call. = FALSE)
+        list(recipe = state$recipe)
+      }
     }
     for (action in c("validate", "preview", "run")) local({
       operation <- action
@@ -59,9 +63,9 @@
         if (operation == "run") result(answer) else preview(answer)
       })
     })
-    output$result <- shiny::renderUI(.studio_result_ui(result()))
-    output$preview_result <- shiny::renderUI(.studio_result_ui(preview()))
-    output$plan <- shiny::renderUI(.studio_result_ui(plan()))
+    output$result <- shiny::renderUI(.studio_result_ui(result(), "Execute a validated recipe or plan to publish outputs."))
+    output$preview_result <- shiny::renderUI(.studio_result_ui(preview(), "Validate or preview the current recipe or uploaded plan."))
+    output$plan <- shiny::renderUI(.studio_result_ui(plan(), "Upload a plan file to inspect it here. The Builder recipe is selected by default."))
     shiny::observeEvent(list(state$recipe, input$source), { result(NULL); preview(NULL) }, ignoreInit = TRUE)
     .studio_reset_on_sites(state, list(result, preview))
     list(result = result, preview = preview, plan = plan)

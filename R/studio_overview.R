@@ -52,19 +52,42 @@
         .studio_try(.studio_read(state, "ds.omop.table.stats", list(table = table)))
       }), input$domains)
     })
-    for (name in c("people", "sex", "coverage", "status", "age")) local({
+    empty <- c(people = "Load the overview to see the protected person count.",
+      sex = "Load the overview to see recorded sex categories.",
+      coverage = "Load the overview to see domain coverage.",
+      age = "Enter a cohort and load its age distribution.")
+    for (name in names(empty)) local({
       key <- name
-      output[[key]] <- shiny::renderUI(.studio_result_ui(results[[key]]))
+      output[[key]] <- shiny::renderUI(.studio_result_ui(results[[key]], empty[[key]]))
     })
-    output$records <- shiny::renderUI({
-      shiny::tagList(lapply(names(results$records), function(name) {
-        shiny::tags$details(open = TRUE, shiny::tags$summary(name),
-                           .studio_result_ui(results$records[[name]]))
-      }))
-    })
+    output$status <- shiny::renderUI(.studio_status_ui(results$status))
+    output$records <- shiny::renderUI(.studio_record_counts_ui(results$records))
     shiny::observeEvent(state$sites, {
       for (name in names(shiny::isolate(shiny::reactiveValuesToList(results)))) results[[name]] <- NULL
     }, ignoreInit = TRUE, priority = 100)
     results
   })
+}
+
+.studio_record_counts_ui <- function(results) {
+  if (!length(results)) return(.studio_blank("Choose domains and load their record counts."))
+  rows <- list()
+  for (domain in names(results)) {
+    result <- results[[domain]]
+    x <- result$value
+    if (!is.null(result$error) || !inherits(x, "dsomop_result")) next
+    views <- if (length(x$per_site) == 1L) x$per_site else c(list(Pooled = x$pooled), x$per_site)
+    for (site in names(views)) {
+      value <- views[[site]]
+      rows[[length(rows) + 1L]] <- data.frame(Domain = domain, Site = site,
+        People = .studio_cell(value$persons), Records = .studio_cell(value$rows))
+    }
+  }
+  shiny::tagList(
+    if (length(rows)) .studio_table_ui(do.call(rbind, rows)),
+    lapply(results, function(result) if (!is.null(result$error)) .studio_result_ui(result)),
+    .studio_blank("Counts retain the public readers' protection and pooling rules."),
+    shiny::tags$details(shiny::tags$summary("Record count details and R calls"),
+      lapply(names(results), function(domain) shiny::tags$details(
+        shiny::tags$summary(domain), .studio_result_ui(results[[domain]])))))
 }

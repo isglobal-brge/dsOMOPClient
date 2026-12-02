@@ -11,7 +11,8 @@
       shiny::textInput(ns("ids"), "Analysis IDs (comma-separated)", "1"),
       shiny::textInput(ns("domain"), "Analysis domain (optional)", ""),
       shiny::textInput(ns("table"), "Result table", ""),
-      shiny::textInput(ns("tool"), "Tool ID", "")),
+      shiny::selectizeInput(ns("tool"), "Tool", character()),
+      shiny::uiOutput(ns("tool_hint"))),
     shiny::tags$details(shiny::tags$summary("Result table options"),
       shiny::textInput(ns("columns"), "Columns (comma-separated; blank = defaults)", ""),
       shiny::textAreaInput(ns("filters"), "Filters (JSON object)", "{}", rows = 3),
@@ -24,6 +25,22 @@
 .studio_ohdsi_server <- function(id, state) {
   shiny::moduleServer(id, function(input, output, session) {
     result <- shiny::reactiveVal(NULL)
+    tool_status <- shiny::reactiveVal(NULL)
+    tool_choices <- shiny::reactive({ .studio_tool_choices(tool_status()) })
+    shiny::observeEvent(list(input$view, state$sites), {
+      if (!isTRUE(input$view %in% c("ohdsi.summary", "ohdsi.results"))) return()
+      tool_status(.studio_try(.studio_read(state, "ds.omop.ohdsi.status")))
+      choices <- tool_choices()
+      selected <- if (isTRUE(input$tool %in% unname(choices))) input$tool else if (length(choices)) unname(choices[[1L]]) else character()
+      shiny::updateSelectizeInput(session, "tool", choices = choices, selected = selected)
+    }, ignoreNULL = TRUE)
+    output$tool_hint <- shiny::renderUI({
+      if (!isTRUE(input$view %in% c("ohdsi.summary", "ohdsi.results"))) return(NULL)
+      if (!is.null(tool_status()$error)) return(.studio_result_ui(tool_status()))
+      .studio_blank(if (length(tool_choices()))
+        "Choose a recognized tool. Tools without result tables still have an availability summary."
+        else "No tools were reported by the selected sites.")
+    })
     shiny::observeEvent(input$run, {
       result(.studio_try({
         view <- match.arg(input$view, c("achilles.status", "achilles.catalog", "achilles.analyses",
@@ -32,15 +49,35 @@
         args <- list()
         if (view %in% c("achilles.results", "achilles.distribution")) args$analysis_ids <- .studio_ids(input$ids, optional = FALSE)
         if (view == "achilles.analyses") args$domain <- .studio_text(input$domain)
-        if (view == "ohdsi.summary") args$tool_id <- input$tool
+        if (view == "ohdsi.summary") {
+          tool <- .studio_text(input$tool)
+          if (is.null(tool) || !tool %in% unname(tool_choices()))
+            stop("Choose a tool from the list before loading its summary.", call. = FALSE)
+          args$tool_id <- tool
+        }
         if (view == "ohdsi.results") args <- list(table_name = input$table,
           tool_id = .studio_text(input$tool), columns = .studio_csv(input$columns),
           filters = .studio_json(input$filters), order_by = .studio_text(input$order), limit = as.integer(input$limit))
         .studio_read(state, paste0("ds.omop.", view), args)
       }))
     })
-    output$result <- shiny::renderUI(.studio_result_ui(result()))
+    output$result <- shiny::renderUI(.studio_result_ui(result(), "Choose an OHDSI view and load its results."))
     .studio_reset_on_sites(state, list(result))
     result
   })
+}
+
+.studio_tool_choices <- function(result) {
+  if (is.null(result) || !is.null(result$error)) return(character())
+  sites <- result$value$per_site
+  ids <- unique(unlist(lapply(sites, names), use.names = FALSE))
+  ids <- ids[vapply(ids, function(id) any(vapply(sites, function(site)
+    is.list(site[[id]]) && !is.null(site[[id]]$tool_name), logical(1))), logical(1))]
+  labels <- vapply(ids, function(id) {
+    values <- lapply(sites, `[[`, id)
+    title <- Filter(Negate(is.null), lapply(values, `[[`, "tool_name"))[[1L]]
+    available <- any(vapply(values, function(x) isTRUE(x$available), logical(1)))
+    paste0(title, if (!available) " — no result tables" else "")
+  }, "")
+  stats::setNames(ids, labels)
 }

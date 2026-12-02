@@ -44,8 +44,9 @@
       state$concepts <- unique(c(state$concepts, intersect(input$picked, choices())))
     })
     shiny::observeEvent(input$clear, { state$concepts <- character() })
-    output$result <- shiny::renderUI(.studio_result_ui(result()))
-    output$basket <- shiny::renderUI(.studio_value_ui(state$concepts))
+    output$result <- shiny::renderUI(.studio_result_ui(result(), "Enter search text or concept IDs, then load concepts."))
+    output$basket <- shiny::renderUI(if (length(state$concepts)) .studio_value_ui(state$concepts) else
+      .studio_blank("Your basket is empty. Search for concepts and add a selection."))
     .studio_reset_on_sites(state, list(result))
     list(result = result, choices = choices)
   })
