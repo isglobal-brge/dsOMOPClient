@@ -1,5 +1,13 @@
 # Changelog
 
+## dsOMOPClient 2.10.13
+
+Use matching dsOMOP and dsOMOPClient 2.10.13 packages. No new server
+methods need publishing, and the client has no functional change. With
+dsOMOP 2.10.13, SQLite checks the type of every column a release reads,
+whatever its name: a column that mixes text and numbers anywhere in its
+table is refused until it is normalised to one type.
+
 ## dsOMOPClient 2.10.12
 
 Use matching dsOMOP and dsOMOPClient 2.10.12 packages. No new server
