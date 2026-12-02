@@ -93,3 +93,15 @@ test_that("empty Studio cards explain the action they await", {
     expect_false(grepl("recipe_bind|recipe_to_plan|v1", preview()$error))
   })
 })
+
+
+test_that("compact metadata tables preserve suppression markers", {
+  skip_if_not_installed("shiny")
+  x <- data.frame(concept_id = 123, concept_name = "hidden name", vocabulary_id = "hidden vocab",
+    domain_id = "hidden domain", standard_concept = "S", concept_code = "hidden code",
+    valid_start = "2000-01-01", valid_end = "2099-12-31", suppressed = TRUE)
+  html <- .st_html(.studio_table_ui(x))
+  expect_false(grepl("hidden|>123<", html))
+  expect_match(html, "Suppressed", fixed = TRUE)
+  expect_match(html, "All returned columns", fixed = TRUE)
+})

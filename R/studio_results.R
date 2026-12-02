@@ -89,6 +89,7 @@
       c("id", "title", "category", "summary", "required_parameters") else
       if (all(c("concept_id", "concept_name", "vocabulary_id") %in% names(x)))
         c("concept_id", "concept_name", "domain_id", "vocabulary_id", "standard_concept") else character()
+  if (length(key_columns) && "suppressed" %in% names(x)) key_columns <- c(key_columns, "suppressed")
   if (compact && ncol(x) > 7L && length(key_columns)) return(shiny::tagList(
     .studio_table_ui(x[, intersect(key_columns, names(x)), drop = FALSE], uncertain_zero, empty, compact = FALSE),
     shiny::tags$details(shiny::tags$summary("All returned columns"),
