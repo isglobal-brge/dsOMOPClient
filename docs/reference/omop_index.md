@@ -42,7 +42,8 @@ omop_coverage(
 
   - source:
     
-    An event, era, `list(cohort_definition_id = n)` or `omop_any_of()`.
+    An event, era, `list(cohort_definition_id = n)` or `omop_any_of()`
+    or `omop_pregnancy_source()`.
 
   - select:
     

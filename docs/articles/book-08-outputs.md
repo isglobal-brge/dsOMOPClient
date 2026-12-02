@@ -515,21 +515,23 @@ This is a local metadata operation. It does not count patient rows. Use
 the same call for long, period, survival or interval results;
 multi-component outputs return one entry per published table.
 
-Inspect the sparse reference table’s column types:
+Inspect the sparse reference table’s column types. Character reference
+names have character semantics, and Date columns elsewhere have date
+semantics; a structural measure role does not make them numeric:
 
 ``` r
 sparse_books <- recipe_codebook(sparse_result)
 reference_key <- grep("covariateRef$", names(sparse_books), value = TRUE)
-sparse_books[[reference_key]]$columns[c("name", "r_type")]
+sparse_books[[reference_key]]$columns[c("name", "r_type", "semantic_type")]
 ```
 
-| name          | r\_type   |
-| :------------ | :-------- |
-| covariate\_id | integer   |
-| source        | character |
-| concept\_id   | factor    |
-| concept\_name | character |
-| analysis      | character |
+| name          | r\_type   | semantic\_type |
+| :------------ | :-------- | :------------- |
+| covariate\_id | integer   | numeric        |
+| source        | character | character      |
+| concept\_id   | factor    | concept        |
+| concept\_name | character | character      |
+| analysis      | character | character      |
 
 The covariate reference describes feature identities. It is distinct
 from the matrix of private person-linked values and from an

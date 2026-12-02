@@ -111,8 +111,26 @@ missing values**. Both variables read all recorded history because no
 time window restricts them.
 
 ``` r
-explained <- recipe_explain(people, datasources = conns)
-writeLines(head(explained$text, 9))
+recipe_explain(people, datasources = conns)
+```
+
+    #> Recipe overview
+    #> Produces: 'people': a table of variables per person.
+    #> Data: observation; death.
+    #> Population: 'base': people meeting the declared criteria.
+    #> Privacy: patient rows stay on each server. Final outputs must pass its minimum-person rule; small results may be refused or suppressed. Further summaries keep their own disclosure checks.
+    #> Use detail = "semantics" for variables, time windows and all rules.
+    #> Execution would use the publication protocol on every site.
+    #>
+    #> [server explain attached for: site ]
+
+The default overview names the output, source tables, population and
+final minimum-person rule. It describes the definition; it does not
+estimate patient counts. For the selected values, windows and
+missing-value rules, ask for the complete explanation:
+
+``` r
+recipe_explain(people, detail = "semantics", offline = TRUE)
 ```
 
     #> Recipe plan
@@ -124,12 +142,16 @@ writeLines(head(explained$text, 9))
     #> Published: people
     #> Defaults relied on:
     #>   - variable 'education': rows with a NULL value are skipped before the row is selected (missing = "skip")
+    #>   - variable 'cause_of_death': rows with a NULL value are skipped before the row is selected (missing = "skip")
+    #> Concept presentation: factors; identity is the declared concept class, preserved through aliases and value-preserving reducers.
+    #> Label precedence: variable recode, recipe recode, vocabulary name, decimal ID fallback. Explicit equal recodes merge categories.
+    #> Federation: permitted ID union, including declared unused levels; newest comparable vocabulary version, then bytewise name tie. Unresolved versions never establish recency.
+    #> Generated names: ASCII snake_case vocabulary tokens; colliding automatic names gain concept-ID suffixes. Vocabulary-dependent names are unresolved until permitted federation reconciliation.
+    #> variables.education: concept origin follows reducer last_value over value_as_concept_id; explicit variable name is retained.
+    #> variables.cause_of_death: concept origin follows reducer first_value over cause_concept_id; explicit variable name is retained.
 
-Read this short opening in order: the population sets one row per
-person; `education` takes the last coded observation answer;
-`cause_of_death` takes the first coded death cause; the output arranges
-them as columns. The remaining explanation describes technical defaults;
-these are not observed patient counts.
+`offline = TRUE` reads the recipe without contacting a server. It cannot
+confirm that the connected resource supports the recipe.
 
 ## Run: assign the result
 
@@ -344,7 +366,8 @@ source_cause <- omop_recipe(variables = list(cause = omop_variable(
 recipe_to_plan(source_cause)
 ```
 
-    #> Error: Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: cause_source_value (variable 'cause' reducer value).
+    #> Error:
+    #> ! Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: cause_source_value (variable 'cause' reducer value).
 
 The source-value field is blocked before execution. A new variable name
 does not change its protection; use `cause_concept_id` for the coded

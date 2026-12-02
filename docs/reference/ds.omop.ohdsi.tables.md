@@ -41,7 +41,8 @@ ds.omop.ohdsi.tables(
 
 A `dsomop_result`. `$pooled` stacks the servers' catalogs with a
 `.server` column; it is `NULL` (with `meta$pooling_reason`) when a
-server is unavailable.
+server is unavailable. All released columns are retained, with typed
+`NA` where a server's catalog omits a field.
 
 ## Examples
 

@@ -84,9 +84,9 @@ table(catalog$statistic)
 #>           binary_rate      bounded_distinct          bounded_mean
 #>                     7                     1                     7
 #>  bounded_record_count categorical_histogram                 count
-#>                     4                    31                     8
+#>                     4                    35                    10
 #>     numeric_histogram
-#>                    71
+#>                    79
 ```
 
 Every category domain, numeric/date break, bound, concept set, time
@@ -109,7 +109,7 @@ age_at_2025
 #>   Primitive: numeric_histogram
 #>   Reducer: mean
 #>   Input: a table prepared with ds.omop.dp.prepare()
-#>   Automatic equivalent: ds.omop.analysis.run("dsomop:person.year_of_birth_distribution") (no preparation)
+#>   Automatic protected variant: ds.omop.analysis.run("dsomop:person.year_of_birth_distribution") (no preparation)
 #>   Upstream SQL authorized: no
 ```
 
@@ -186,7 +186,7 @@ unavailable. They do not silently fall back to a different query:
 ``` r
 omop_querylibrary_sticky("PE08")
 #> Error:
-#> ! QueryLibrary PE08 is blocked: exact ZIP geography.
+#> ! variable must be one non-empty character value.
 ```
 
 Use `omop_querylibrary_sticky_catalog(include_unavailable = TRUE)` to

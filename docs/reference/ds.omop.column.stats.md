@@ -90,9 +90,15 @@ ds.omop.column.stats(
 A `dsomop_result`. Each `$per_site` entry is a list with `n_total`,
 `n_missing`, `n_distinct` and, for person tables, `n_persons` (counts
 banded; a suppressed value is `NA`), plus `mean` and `sd` for numeric
-columns. `$pooled` sums the counts, weights the mean by the contributing
-persons and pools the SD; the distinct count is not additive and is not
-pooled.
+columns. `$pooled` retains the fields for that column type, sums the
+banded counts, weights numeric means by contributing persons and pools
+the SD. Unavailable statistics are typed `NA`. Cross-site overlap is
+unknown: `n_distinct` is `NA`; `n_distinct_max` (maximum of site
+cardinalities) is a lower bound and `n_distinct_sum` (their sum) an
+upper bound on the union cardinality. Both bounds are `NA` if any site
+cardinality is unavailable, under either pooling policy.
+`n_distinct_basis` explains these bounds. `as.data.frame()` returns one
+row per summary (with a server column for split results).
 
 ## Examples
 

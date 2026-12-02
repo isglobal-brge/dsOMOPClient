@@ -1,21 +1,17 @@
-# Explain a recipe: its semantics and every default it relies on
+# Explain what a recipe produces
 
-Renders what a recipe means as prose: each population (index, selection,
-end, observation coverage, criteria), each variable (reducer, window,
-missing-value rule, the column class of what it projects), each output
-(grain, collapse, follow-up, censoring, representation) and the
-publication roots. Every default the recipe relies on is stated (for
-example the 730-day follow-up of a survival output without `tar`, the
-banded `age_group` of a baseline output, the unique/drop/drop
-observation coverage of an indexed population). No counts and no SQL are
-shown.
+By default, gives a short explanation of the outputs, their source data,
+the selected population and the main privacy consequence. Use `detail =
+"summary"` for the original technical overview or `detail = "semantics"`
+for every node, default and rule. No counts or SQL are shown.
+Explanation does not compile or execute an output.
 
 ## Usage
 
 ``` r
 recipe_explain(
   recipe,
-  detail = c("summary", "semantics"),
+  detail = c("short", "summary", "semantics"),
   conns = NULL,
   symbol = "omop",
   offline = NULL,
@@ -31,7 +27,8 @@ recipe_explain(
 
   - detail:
     
-    `"summary"` (one line per node) or `"semantics"` (every default and
+    `"short"` (default, a beginner-friendly overview), `"summary"` (the
+    original technical overview), or `"semantics"` (every default and
     rule spelled out).
 
   - conns:
@@ -67,7 +64,9 @@ normalised plan, or `NULL` for an offline v1 explanation),
 frame of the defaults relied on), `$digest` (the semantic digest, or
 `NULL` when unavailable), `$server` (per-server explain payloads, when
 `conns` is given) and `$refusal` (why execution on these servers would
-be refused, if it would). Printing it shows the text.
+be refused, if it would). Printing it shows the selected text. `print(x,
+detail = "semantics")` shows the full explanation without contacting the
+servers again.
 
 ## Details
 
@@ -106,6 +105,9 @@ unresolved.
 
 ``` r
 if (FALSE) { # \dontrun{
-recipe_explain(recipe, detail = "semantics")
+recipe_explain(recipe)
+recipe_explain(recipe, detail = "summary")
+explanation <- recipe_explain(recipe)
+print(explanation, detail = "semantics")
 } # }
 ```

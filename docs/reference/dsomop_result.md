@@ -9,7 +9,7 @@ timestamp, and any pooling warnings.
 ## Usage
 
 ``` r
-dsomop_result(per_site, pooled = NULL, meta = list())
+dsomop_result(per_site, pooled = NULL, meta = list(), schema = per_site)
 ```
 
 ## Arguments
@@ -35,7 +35,16 @@ dsomop_result(per_site, pooled = NULL, meta = list())
     of the pooled result) and `pooling_reason` (why no pooled result was
     formed), are kept as given.
 
+  - schema:
+    
+    Per-site prototypes for the pooled output, defaulting to `per_site`.
+    Use an empty list for a derived display whose schema differs from
+    the server wire payload (for example a DP release).
+
 ## Value
 
 A `dsomop_result` object (a list with class `c("dsomop_result",
-"list")`).
+"list")`). A present pooled result has no NULL leaves. Fields without a
+released value or a pooling rule are typed `NA`, with a warning;
+non-additive fields are never implicitly summed. List summaries support
+direct `as.data.frame()` conversion.

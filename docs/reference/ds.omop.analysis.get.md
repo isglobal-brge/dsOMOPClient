@@ -59,10 +59,11 @@ ds.omop.analysis.get(
 A `dsomop_result` object. The pooled element is a named list with the
 entry's `name`, `description`, `domain`, `mode`, `params`,
 `compute_kind`, `disclosure`, `scope`, `adapter`, and the inert
-client-side `plot` recipe (`NULL` when the entry ships none). External
-packs also expose their pinned package/version and closed output
-contract, so federated execution can require exact metadata equality
-across nodes.
+client-side `plot` recipe (`NA` in the pooled view when the entry ships
+none). Other unavailable optional metadata fields likewise remain `NA`.
+External packs also expose their pinned package/version and closed
+output contract, so federated execution can require exact metadata
+equality across nodes.
 
 ## See also
 

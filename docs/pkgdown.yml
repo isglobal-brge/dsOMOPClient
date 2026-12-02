@@ -26,13 +26,23 @@ articles:
   book-21-case-glucose: book-21-case-glucose.html
   book-22-case-drug: book-22-case-drug.html
   book-23-case-table1: book-23-case-table1.html
+  book-24-library: book-24-library.html
+  book-25-analyses: book-25-analyses.html
+  book-26-ohdsi: book-26-ohdsi.html
+  book-27-clinical: book-27-clinical.html
+  book-28-timed-clinical: book-28-timed-clinical.html
+  book-29-derived-studies: book-29-derived-studies.html
+  book-30-study: book-30-study.html
+  book-31-interoperability: book-31-interoperability.html
+  book-32-studio: book-32-studio.html
   book-showcase: book-showcase.html
+  study-patterns: study-patterns.html
   v02_exploration: v02_exploration.html
   v03_cohorts: v03_cohorts.html
   v04_extraction: v04_extraction.html
   v06_security: v06_security.html
   v07_querylibrary_sticky: v07_querylibrary_sticky.html
-last_built: 2026-11-19T15:42Z
+last_built: 2026-12-02T05:46Z
 urls:
   reference: https://isglobal-brge.github.io/dsOMOPClient/reference
   article: https://isglobal-brge.github.io/dsOMOPClient/articles

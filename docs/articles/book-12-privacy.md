@@ -121,7 +121,8 @@ ds.omop.filter("D_private", expr = omop_where(age > 200L),
   newobj = "D_too_small", datasources = conns)
 ```
 
-    #> Error: OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
+    #> Error:
+    #> ! OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
 
 The refusal reports the policy boundary without providing the small
 private count. The previous `D_private` object remains available. Empty
@@ -147,7 +148,8 @@ blocked <- omop_recipe(variables = list(answer = omop_variable(
 recipe_to_plan(blocked)
 ```
 
-    #> Error: Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: value_as_string (event 'obs_900002' value).
+    #> Error:
+    #> ! Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: value_as_string (event 'obs_900002' value).
 
 This definition is refused before execution. Use the reviewed coded
 answer `value_as_concept_id` and translated categories when it answers
@@ -187,7 +189,8 @@ ds.omop.mutate("D_private", copied = person_id,
   newobj = "D_key_copy", datasources = conns)
 ```
 
-    #> Error: OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().
+    #> Error:
+    #> ! OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().
 
 The server needs keys to align rows and joins; an analyst mutation
 cannot copy, rewrite or filter them. Use the declared population and
@@ -198,9 +201,17 @@ join operations instead.
 *Class 3* covers ordinary analytic values, such as coded categories and
 numeric measurements, rather than identifiers. It does not mean “safe to
 download”: these values still remain private and their aggregates face
-release checks. The analyses in this book use DataSHIELD disclosure
-controls and add no noise. Some OHDSI analysis routes add noise fixed
-for each request, so repeating the same request returns the same answer.
+release checks. The recipe and dsBase examples in this chapter use
+release gates and small-cell controls. Other analysis routes can band
+counts, return intervals or add deterministic noise. Repeating an
+equivalent protected request does not provide fresh independent draws.
+The returned protection metadata identifies the route actually used; a
+catalogue disclosure flag is not a promise of one universal privacy
+mechanism.
+[Chapter 25](https://isglobal-brge.github.io/dsOMOPClient/articles/book-25-analyses.md)
+shows how to inspect a definition and its released answer, and
+[chapter 30](https://isglobal-brge.github.io/dsOMOPClient/articles/book-30-study.md)
+introduces route guidance.
 
 ## Exercise 1: a nonempty subset can also be too small
 
@@ -215,7 +226,8 @@ ds.omop.filter("D_private", expr = omop_where(age == 43 & sex == "F"),
   newobj = "D_small_group", datasources = conns)
 ```
 
-    #> Error: OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
+    #> Error:
+    #> ! OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
 
 The four-person group is below `nfilter.subset = 5`, so it is refused
 just as the empty group was. The message does not disclose the small

@@ -53,7 +53,9 @@ ds.omop.vocab.classes(
 ## Value
 
 A `dsomop_result`. `per_site` holds each server's concept class frame;
-`pooled` is the de-duplicated union across servers.
+`pooled` is the de-duplicated union across servers. It retains every
+released column, using `NA` for metadata missing from a server's
+fallback frame.
 
 ## Examples
 

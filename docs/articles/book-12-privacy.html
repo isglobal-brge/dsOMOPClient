@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,15 @@
     <li><a class="dropdown-item" href="../articles/book-21-case-glucose.html">21. Case study: glucose trajectories</a></li>
     <li><a class="dropdown-item" href="../articles/book-22-case-drug.html">22. Case study: drug utilisation</a></li>
     <li><a class="dropdown-item" href="../articles/book-23-case-table1.html">23. Case study: describing the same population across two sites</a></li>
+    <li><a class="dropdown-item" href="../articles/book-24-library.html">24. Starting from the recipe library</a></li>
+    <li><a class="dropdown-item" href="../articles/book-25-analyses.html">25. Finding and running catalogue analyses</a></li>
+    <li><a class="dropdown-item" href="../articles/book-26-ohdsi.html">26. OHDSI results, quality checks and cohort exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/book-27-clinical.html">27. Scores and clinical formulas</a></li>
+    <li><a class="dropdown-item" href="../articles/book-28-timed-clinical.html">28. Timed kidney injury and growth scores</a></li>
+    <li><a class="dropdown-item" href="../articles/book-29-derived-studies.html">29. Medicines, pregnancy episodes and attrition</a></li>
+    <li><a class="dropdown-item" href="../articles/book-30-study.html">30. A complete study record</a></li>
+    <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
+    <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -85,7 +94,7 @@
                         <h4 data-toc-skip class="author">David Sarrat González</h4>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/candidate-2.10.9/vignettes/book-12-privacy.Rmd" class="external-link"><code>vignettes/book-12-privacy.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-12-privacy.Rmd" class="external-link"><code>vignettes/book-12-privacy.Rmd</code></a></small>
       <div class="d-none name"><code>book-12-privacy.Rmd</code></div>
     </div>
 
@@ -165,12 +174,12 @@
 <pre><code><span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $site$class</span></span>
 <span><span class="co">#&gt; [1] "integer"</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$length</span></span>
 <span><span class="co">#&gt; [1] 48</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;   5%  10%  25%  50%  75%  90%  95% Mean </span></span>
+<span><span class="co">#&gt;   5%  10%  25%  50%  75%  90%  95% Mean</span></span>
 <span><span class="co">#&gt;   34   34   34   43   49   49   49   42</span></span></code></pre>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_private$age"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
@@ -210,7 +219,8 @@
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.filter.html">ds.omop.filter</a></span><span class="op">(</span><span class="st">"D_private"</span>, expr <span class="op">=</span> <span class="fu"><a href="../reference/omop_where.html">omop_where</a></span><span class="op">(</span><span class="va">age</span> <span class="op">&gt;</span> <span class="fl">200L</span><span class="op">)</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_too_small"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error: OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Error:</span></span>
+<span><span class="co">#&gt; ! OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().</span></span></code></pre>
 <p>The refusal reports the policy boundary without providing the small private count. The previous <code>D_private</code> object remains available. Empty and undersized results share this protection; do not interpret the diagnostic as a patient count.</p>
 </div>
 <div class="section level2">
@@ -224,7 +234,8 @@
 <span>  reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"first_value"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span><span class="st">"people"</span>, format <span class="op">=</span> <span class="st">"wide"</span>, grain <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_to_plan.html">recipe_to_plan</a></span><span class="op">(</span><span class="va">blocked</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error: Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: value_as_string (event 'obs_900002' value).</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Error:</span></span>
+<span><span class="co">#&gt; ! Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: value_as_string (event 'obs_900002' value).</span></span></code></pre>
 <p>This definition is refused before execution. Use the reviewed coded answer <code>value_as_concept_id</code> and translated categories when it answers the question, as in <a href="book-10-harmonise.html">chapter 10</a>. Free text is not needed for that analysis.</p>
 </div>
 <div class="section level2">
@@ -246,13 +257,14 @@
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.mutate.html">ds.omop.mutate</a></span><span class="op">(</span><span class="st">"D_private"</span>, copied <span class="op">=</span> <span class="va">person_id</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_key_copy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error: OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Error:</span></span>
+<span><span class="co">#&gt; ! OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().</span></span></code></pre>
 <p>The server needs keys to align rows and joins; an analyst mutation cannot copy, rewrite or filter them. Use the declared population and join operations instead.</p>
 </div>
 <div class="section level2">
 <h2 id="what-the-disclosure-checks-mean">What the disclosure checks mean<a class="anchor" aria-label="anchor" href="#what-the-disclosure-checks-mean"></a>
 </h2>
-<p><em>Class 3</em> covers ordinary analytic values, such as coded categories and numeric measurements, rather than identifiers. It does not mean “safe to download”: these values still remain private and their aggregates face release checks. The analyses in this book use DataSHIELD disclosure controls and add no noise. Some OHDSI analysis routes add noise fixed for each request, so repeating the same request returns the same answer.</p>
+<p><em>Class 3</em> covers ordinary analytic values, such as coded categories and numeric measurements, rather than identifiers. It does not mean “safe to download”: these values still remain private and their aggregates face release checks. The recipe and dsBase examples in this chapter use release gates and small-cell controls. Other analysis routes can band counts, return intervals or add deterministic noise. Repeating an equivalent protected request does not provide fresh independent draws. The returned protection metadata identifies the route actually used; a catalogue disclosure flag is not a promise of one universal privacy mechanism. <a href="book-25-analyses.html">Chapter 25</a> shows how to inspect a definition and its released answer, and <a href="book-30-study.html">chapter 30</a> introduces route guidance.</p>
 </div>
 <div class="section level2">
 <h2 id="exercise-1-a-nonempty-subset-can-also-be-too-small">Exercise 1: a nonempty subset can also be too small<a class="anchor" aria-label="anchor" href="#exercise-1-a-nonempty-subset-can-also-be-too-small"></a>
@@ -262,7 +274,8 @@
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.filter.html">ds.omop.filter</a></span><span class="op">(</span><span class="st">"D_private"</span>, expr <span class="op">=</span> <span class="fu"><a href="../reference/omop_where.html">omop_where</a></span><span class="op">(</span><span class="va">age</span> <span class="op">==</span> <span class="fl">43</span> <span class="op">&amp;</span> <span class="va">sex</span> <span class="op">==</span> <span class="st">"F"</span><span class="op">)</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_small_group"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error: OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Error:</span></span>
+<span><span class="co">#&gt; ! OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().</span></span></code></pre>
 <p>The four-person group is below <code>nfilter.subset = 5</code>, so it is refused just as the empty group was. The message does not disclose the small count; here the count was known from the public teaching data. In a real study, retain a scientifically justified larger population or report that the intended analysis cannot be released.</p>
 </details>
 </div>
@@ -298,7 +311,7 @@
 <span>    outputs <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span><span class="st">"rare"</span>, format <span class="op">=</span> <span class="st">"wide"</span>, grain <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rare <span class="op">=</span> <span class="st">"D_rare"</span><span class="op">)</span>, symbol <span class="op">=</span> <span class="st">"rare"</span>, datasources <span class="op">=</span> <span class="va">rare_conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.table.html">ds.omop.table</a></span><span class="op">(</span><span class="st">"D_rare"</span>, <span class="st">"condition"</span>, datasources <span class="op">=</span> <span class="va">rare_conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; All studies failed for reasons identified below </span></span>
+<pre><code><span><span class="co">#&gt; All studies failed for reasons identified below</span></span>
 <span><span class="co">#&gt; north: Failed: at least one cell has a non-zero count less than nfilter.tab i.e. 3</span></span>
 <span><span class="co">#&gt; south: Failed: at least one cell has a non-zero count less than nfilter.tab i.e. 3</span></span></code></pre>
 <p>Some condition is held by one or two people at a site, so no count of that table is released there. For a descriptive table, make a copy in which, at each site, the categories held by fewer than three people are missing. dsBase’s own table and summary then work on it:</p>
@@ -345,59 +358,59 @@
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_rare_tables$condition"</span>, datasources <span class="op">=</span> <span class="va">rare_conns</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; $north</span></span>
 <span><span class="co">#&gt; $north$class</span></span>
-<span><span class="co">#&gt; [1] "dsomop_concept_factor" "factor"               </span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; [1] "dsomop_concept_factor" "factor"</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $north$length</span></span>
 <span><span class="co">#&gt; [1] 1347</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $north$categories</span></span>
-<span><span class="co">#&gt; [1] "Rheumatoid_arthritis"                       </span></span>
-<span><span class="co">#&gt; [2] "Pyelonephritis"                             </span></span>
-<span><span class="co">#&gt; [3] "Asthma"                                     </span></span>
+<span><span class="co">#&gt; [1] "Rheumatoid_arthritis"</span></span>
+<span><span class="co">#&gt; [2] "Pyelonephritis"</span></span>
+<span><span class="co">#&gt; [3] "Asthma"</span></span>
 <span><span class="co">#&gt; [4] "Familial_Alzheimer_s_disease_of_early_onset"</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $north$`count of 'Rheumatoid_arthritis'`</span></span>
 <span><span class="co">#&gt; [1] 6</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $north$`count of 'Pyelonephritis'`</span></span>
 <span><span class="co">#&gt; [1] 5</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $north$`count of 'Asthma'`</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $north$`count of 'Familial_Alzheimer_s_disease_of_early_onset'`</span></span>
 <span><span class="co">#&gt; [1] 11</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $south</span></span>
 <span><span class="co">#&gt; $south$class</span></span>
-<span><span class="co">#&gt; [1] "dsomop_concept_factor" "factor"               </span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; [1] "dsomop_concept_factor" "factor"</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $south$length</span></span>
 <span><span class="co">#&gt; [1] 1347</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $south$categories</span></span>
-<span><span class="co">#&gt; [1] "Rheumatoid_arthritis"                       </span></span>
-<span><span class="co">#&gt; [2] "Pyelonephritis"                             </span></span>
-<span><span class="co">#&gt; [3] "Asthma"                                     </span></span>
+<span><span class="co">#&gt; [1] "Rheumatoid_arthritis"</span></span>
+<span><span class="co">#&gt; [2] "Pyelonephritis"</span></span>
+<span><span class="co">#&gt; [3] "Asthma"</span></span>
 <span><span class="co">#&gt; [4] "Familial_Alzheimer_s_disease_of_early_onset"</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $south$`count of 'Rheumatoid_arthritis'`</span></span>
 <span><span class="co">#&gt; [1] 12</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $south$`count of 'Pyelonephritis'`</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $south$`count of 'Asthma'`</span></span>
 <span><span class="co">#&gt; [1] 4</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $south$`count of 'Familial_Alzheimer_s_disease_of_early_onset'`</span></span>
 <span><span class="co">#&gt; [1] 7</span></span></code></pre>
 <p>A zero now means “fewer than three people” at that site. When the people made missing at a site would be only one or two, the next smallest category is made missing too, so that subtracting the table from a total never reveals a small count. The copy is for descriptive tables: those people’s conditions are missing in it. For models, group rare categories instead (<code><a href="../reference/omop_category_spec.html">omop_category_recode()</a></code>, <code><a href="../reference/omop_category_spec.html">omop_category_rollup()</a></code>). To publish a recipe’s outputs this way from the start, pass <code>small_categories = "missing"</code> to <code><a href="../reference/recipe_execute.html">recipe_execute()</a></code>.</p>
 <p>For a two-way table, <code><a href="../reference/ds.omop.table.html">ds.omop.table()</a></code> can make the small cells missing in its temporary copy; the published table is unchanged:</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.html">ds.omop.table</a></span><span class="op">(</span><span class="st">"D_rare"</span>, <span class="st">"condition"</span>, by <span class="op">=</span> <span class="st">"sex"</span>, small <span class="op">=</span> <span class="st">"missing"</span>, datasources <span class="op">=</span> <span class="va">rare_conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Combined (all valid sites): condition by sex </span></span>
+<pre><code><span><span class="co">#&gt; Combined (all valid sites): condition by sex</span></span>
 <span><span class="co">#&gt;                                                       D_rare$sex</span></span>
 <span><span class="co">#&gt; D_rare$condition                                       MALE FEMALE</span></span>
 <span><span class="co">#&gt;   Rheumatoid_arthritis                                   10      6</span></span>
@@ -406,9 +419,9 @@
 <span><span class="co">#&gt;   Familial_Alzheimer_s_disease_of_early_onset             8     10</span></span>
 <span><span class="co">#&gt;   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0</span></span>
 <span><span class="co">#&gt;   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; By site:</span></span>
-<span><span class="co">#&gt; TABLE_STUDY.north_counts </span></span>
+<span><span class="co">#&gt; TABLE_STUDY.north_counts</span></span>
 <span><span class="co">#&gt;                                                       D_rare$sex</span></span>
 <span><span class="co">#&gt; D_rare$condition                                       MALE FEMALE</span></span>
 <span><span class="co">#&gt;   Rheumatoid_arthritis                                    4      0</span></span>
@@ -417,7 +430,7 @@
 <span><span class="co">#&gt;   Familial_Alzheimer_s_disease_of_early_onset             4      7</span></span>
 <span><span class="co">#&gt;   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0</span></span>
 <span><span class="co">#&gt;   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0</span></span>
-<span><span class="co">#&gt; TABLE_STUDY.south_counts </span></span>
+<span><span class="co">#&gt; TABLE_STUDY.south_counts</span></span>
 <span><span class="co">#&gt;                                                       D_rare$sex</span></span>
 <span><span class="co">#&gt; D_rare$condition                                       MALE FEMALE</span></span>
 <span><span class="co">#&gt;   Rheumatoid_arthritis                                    6      6</span></span>
@@ -426,7 +439,7 @@
 <span><span class="co">#&gt;   Familial_Alzheimer_s_disease_of_early_onset             4      3</span></span>
 <span><span class="co">#&gt;   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0</span></span>
 <span><span class="co">#&gt;   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; Categories held by fewer than nfilter.tab people at a site are missing at that site.</span></span></code></pre>
 <p>The labels, such as <code>Chronic_paralysis_due_to_lesion_of_spinal_cord</code>, keep only letters, digits, <code>.</code>, <code>_</code>, <code>-</code> and <code>+</code>: Opal’s DataSHIELD parser refuses spaces, accents and most punctuation inside the requests that dsBase’s functions send, so published labels are written that way, identically at every site. <code><a href="../reference/recipe_codebook.html">recipe_codebook()</a></code> keeps the exact vocabulary names.</p>
 </div>

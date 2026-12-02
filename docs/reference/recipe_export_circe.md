@@ -1,10 +1,11 @@
 # Export a recipe population to an OHDSI Circe cohort expression
 
-Maps the recipe POPULATION / cohort layer to an OHDSI Circe
-cohort-expression JSON (the format ATLAS imports/exports). The entry
-event comes only from an explicit `omop_index_event`. This is an
-executable, fail-closed subset: unsupported semantics raise an error
-rather than being omitted and accidentally broadening the cohort.
+Exports a population using the Circe cohort-expression JSON format used
+by ATLAS. Imported definitions execute through typed language-2
+operators and retain their source JSON and provenance. An unchanged
+import exports its complete original expression; edits to supported
+operators are translated back to Circe. Unsupported edits raise an
+error.
 
 ## Usage
 
@@ -33,54 +34,28 @@ The Circe JSON string (if `file` is `NULL`) or the file path invisibly.
 
 ## Details
 
-**Supported constructs (recipe \<-\> Circe):**
+The bridge covers 16 CDM event types, mixed concept expansion and
+exclusion flags, multiple entry events, First/Last/All selection at each
+stage, nested ALL/ANY/AT\_LEAST/AT\_MOST groups, inclusion rules,
+demographics, observation requirements, independent start/end windows,
+occurrence counts, DateOffset ends, censoring, date adjustments and ERA
+collapse. Protected typed event attributes include numeric/date ranges
+and standard concept selectors.
 
-  - `omop_index_event` on a condition/drug/measurement/observation/
-    procedure/device/visit table -\> PrimaryCriteria First/Last. Direct
-    dsOMOP plans also support All; Circe All is rejected because Circe
-    subsequently applies ERA collapse while dsOMOP preserves individual
-    episodes.
+Source values and source concept selectors, provider/location linkage,
+event-level correlated criteria, CustomEra and LocationRegion are
+refused with a construct-specific explanation. Custom drug ends require
+a blocked source-concept selector. Arbitrary native recipe estimands
+(including person-set operations and coverage-policy overrides) have no
+exact export. Use `recipe_circe_check` for field-level diagnostics and
+`recipe_circe_support` for the coverage matrix.
 
-  - `omop_filter_has_concept` -\> InclusionRule occurrence criteria; it
-    is never implicitly promoted to an entry event.
-
-  - `omop_filter_not_has_concept` -\> InclusionRule occurrence "exactly
-    0" criteria.
-
-  - `omop_filter_concept_count` -\> InclusionRule occurrence "at least
-    N" criteria.
-
-  - `omop_filter_has_measurement` -\> Measurement criteria, including
-    one-sided numeric bounds (inclusive minimum or exclusive maximum).
-    Two-sided half-open ranges and authenticated safe-bin contracts
-    cannot be represented equivalently and are rejected.
-
-  - `omop_filter_sex` / `omop_filter_age` -\> DemographicCriteria Gender
-    / Age.
-
-  - Filter `window = list(start, end)` day offsets -\> criteria
-    `StartWindow` (index-relative days).
-
-  - `omop_filter_prior_observation` / `omop_filter_followup` -\> the
-    entry event `ObservationWindow` (PriorDays / PostDays).
-
-  - An explicit OHDSI `DateOffset` end strategy (`StartDate` or
-    `EndDate` plus an integer offset) -\> `EndStrategy`. With no
-    strategy, cohort exit defaults to the covering observation-period
-    end.
-
-  - An `omop_filter_group(operator = "OR")` -\> a nested Circe
-    CriteriaGroup of Type ANY; the population's top-level AND criteria
-    map to the cohort's implicit ALL.
-
-**Intentionally unsupported** (rejected, never silently lost):
-set-operation populations, `cohort_definition_id` references,
-fixed-reference ages/windows, `age_group`, `visit_count`,
-`missing_measurement`, `value_bin` / `value_concept` / `date_range`
-(row-level) filters, and the recipe variable/output layer. Circe end
-strategies other than DateOffset, censoring strategies, non-start
-windows, unsupported occurrence operators, multiple primary criteria,
-and nested groups are rejected on import.
+The original legacy export subset remains available for populations
+built with `omop_index_event`. Its recurrent episodes lack Circe's
+collapse rule, so legacy All export remains refused. Imported
+expressions require a server advertising `population.circe`; they cannot
+be downgraded to language 1 without losing semantics. The variable and
+output layers are outside the Circe cohort expression.
 
 ## See also
 

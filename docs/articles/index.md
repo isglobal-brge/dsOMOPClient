@@ -56,6 +56,30 @@
   - [23. Case study: describing the same population across two
     sites](https://isglobal-brge.github.io/dsOMOPClient/articles/book-23-case-table1.md):
 
+### Study templates
+
+  - [24. Starting from the recipe
+    library](https://isglobal-brge.github.io/dsOMOPClient/articles/book-24-library.md):
+
+### Analyses and study tools
+
+  - [25. Finding and running catalogue
+    analyses](https://isglobal-brge.github.io/dsOMOPClient/articles/book-25-analyses.md):
+  - [26. OHDSI results, quality checks and cohort
+    exchange](https://isglobal-brge.github.io/dsOMOPClient/articles/book-26-ohdsi.md):
+  - [27. Scores and clinical
+    formulas](https://isglobal-brge.github.io/dsOMOPClient/articles/book-27-clinical.md):
+  - [28. Timed kidney injury and growth
+    scores](https://isglobal-brge.github.io/dsOMOPClient/articles/book-28-timed-clinical.md):
+  - [29. Medicines, pregnancy episodes and
+    attrition](https://isglobal-brge.github.io/dsOMOPClient/articles/book-29-derived-studies.md):
+  - [30. A complete study
+    record](https://isglobal-brge.github.io/dsOMOPClient/articles/book-30-study.md):
+  - [31. Interoperable covariates, risk windows and
+    results](https://isglobal-brge.github.io/dsOMOPClient/articles/book-31-interoperability.md):
+  - [32. Working in OMOP
+    Studio](https://isglobal-brge.github.io/dsOMOPClient/articles/book-32-studio.md):
+
 ### Reference guides
 
   - [Schema
@@ -83,3 +107,6 @@
 
   - [OHDSI QueryLibrary protected
     analyses](https://isglobal-brge.github.io/dsOMOPClient/articles/v07_querylibrary_sticky.md):
+
+  - [Build and save a study
+    workflow](https://isglobal-brge.github.io/dsOMOPClient/articles/study-patterns.md):

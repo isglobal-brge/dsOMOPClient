@@ -181,7 +181,8 @@ Solution
 ds.omop.table.stats("person", symbol = "missing_handle", datasources = conns)
 ```
 
-    #> Error: No OMOP session 'missing_handle'. Call ds.omop.connect() first.
+    #> Error:
+    #> ! No OMOP session 'missing_handle'. Call ds.omop.connect() first.
 
 The message identifies a missing session handle. It says nothing about
 whether the database has a person table. Use `omop`, or attach a

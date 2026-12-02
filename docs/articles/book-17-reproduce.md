@@ -27,29 +27,36 @@ connections. A record for another dataset would not document this study.
 ``` r
 vocabularies <- ds.omop.vocab.vocabularies(datasources = conns)$per_site
 sources <- ds.omop.cdm.source(datasources = conns)$per_site
-vocabulary_rows <- do.call(rbind, lapply(names(vocabularies), function(site) {
-  x <- vocabularies[[site]]
-  x <- x[x$vocabulary_id == "Questionnaire", c("vocabulary_id", "vocabulary_version"), drop = FALSE]
-  data.frame(Site = site, x)
-}))
-vocabulary_rows
+vocabularies$site
 ```
 
-| Site  | vocabulary\_id | vocabulary\_version |
-| :---- | :------------- | :------------------ |
-| site  | Questionnaire  | 2025-01-01          |
-| site2 | Questionnaire  | 2026-01-01          |
+| vocabulary\_id | vocabulary\_version |
+| :------------- | :------------------ |
+| Questionnaire  | 2025-01-01          |
 
 ``` r
-source_rows <- do.call(rbind, lapply(names(sources), function(site)
-  data.frame(Site = site, sources[[site]][c("cdm_source_name", "cdm_version", "source_release_date")])))
-source_rows
+vocabularies$site2
 ```
 
-| Site  | cdm\_source\_name               | cdm\_version | source\_release\_date |
-| :---- | :------------------------------ | :----------- | :-------------------- |
-| site  | Synthetic questionnaire dataset | 5.4          | 2025-01-01            |
-| site2 | Synthetic questionnaire dataset | 5.4          | 2025-01-01            |
+| vocabulary\_id | vocabulary\_version |
+| :------------- | :------------------ |
+| Questionnaire  | 2026-01-01          |
+
+``` r
+sources$site[c("cdm_source_name", "cdm_version", "source_release_date")]
+```
+
+| cdm\_source\_name               | cdm\_version | source\_release\_date |
+| :------------------------------ | :----------- | :-------------------- |
+| Synthetic questionnaire dataset | 5.4          | 2025-01-01            |
+
+``` r
+sources$site2[c("cdm_source_name", "cdm_version", "source_release_date")]
+```
+
+| cdm\_source\_name               | cdm\_version | source\_release\_date |
+| :------------------------------ | :----------- | :-------------------- |
+| Synthetic questionnaire dataset | 5.4          | 2025-01-01            |
 
 The questionnaire vocabulary dates are 2025-01-01 and 2026-01-01. Retain
 both: newer wording can change labels even when concept IDs stay the
@@ -99,7 +106,7 @@ These files contain definitions and metadata, not patient rows.
 record_dir <- "questionnaire-study"
 dir.create(record_dir, showWarnings = FALSE)
 recipe_save(check, file.path(record_dir, "recipe.json"))
-explanation <- recipe_explain(check)
+explanation <- recipe_explain(check, detail = "semantics", offline = TRUE)
 writeLines(explanation$text, file.path(record_dir, "explanation.txt"))
 writeLines(explanation$digest, file.path(record_dir, "plan-digest.txt"))
 saveRDS(published, file.path(record_dir, "codebook-site.rds"))
@@ -113,9 +120,9 @@ saveRDS(ds.omop.server.version(datasources = conns), file.path(record_dir, "serv
 list.files(record_dir)
 ```
 
-    #> [1] "client-packages.csv" "codebook-site.rds"   "codebook-site2.rds"
-    #> [4] "explanation.txt"     "plan-digest.txt"     "recipe.json"
-    #> [7] "server-packages.rds" "sources.rds"         "vocabularies.rds"
+    #> [1] "client-packages.csv" "codebook-site.rds"   "explanation.txt"
+    #> [4] "plan-digest.txt"     "recipe.json"         "server-packages.rds"
+    #> [7] "sources.rds"         "vocabularies.rds"
 
 The filenames identify the definition, software and data sources needed
 to repeat the study. Matching digests establish matching rules; they
@@ -183,27 +190,35 @@ circe_check <- recipe_circe_check(circe_json)
 circe_check$issues[c("path", "remedy")]
 ```
 
-| path                 | remedy                                                                         |
-| :------------------- | :----------------------------------------------------------------------------- |
-| $.AdditionalCriteria | AdditionalCriteria has no implemented adapter; retain the complete definition. |
-| $.PrimaryCriteria    | Provide an object with the documented structural fields.                       |
+| path                                              | remedy                                                                                                 |
+| :------------------------------------------------ | :----------------------------------------------------------------------------------------------------- |
+| $.AdditionalCriteria.CriteriaList\[1\].Criteria   | CustomEra and LocationRegion have no protected table-event equivalent; use a supported CDM event type. |
+| $.AdditionalCriteria.CriteriaList\[1\]\[field:1\] | This field has no protected translation; retain the complete source definition.                        |
+| $.PrimaryCriteria                                 | Use the documented object fields.                                                                      |
+| $.PrimaryCriteria.CriteriaList                    | Supply at least one entry event.                                                                       |
 
-The check identifies structural problems in this example, so it is not
-ready for extraction. Attempt the strict import and read its refusal:
+This example deliberately omits the entry definition and includes an
+unrecognised clause. The check identifies those structural problems, so
+it is not ready for extraction. Attempt the strict import and read its
+refusal:
 
 ``` r
 recipe_import_circe(circe_json)
 ```
 
-    #> Error: unsupported_circe_construct: $.AdditionalCriteria; AdditionalCriteria has no implemented adapter; retain the complete definition. Inspect recipe_circe_check() for all structural issues.
+    #> Error:
+    #> ! unsupported_circe_construct: $.AdditionalCriteria.CriteriaList[1].Criteria; CustomEra and LocationRegion have no protected table-event equivalent; use a supported CDM event type. Inspect recipe_circe_check() for all structural issues.
 
-`unsupported_circe_construct` identifies the unsupported
-`AdditionalCriteria` rule. Keep the complete cohort definition and
-implement that rule in a reviewed native recipe before extracting. A
-successful strict import means every construct had an adapter; you must
-still compare the translated population with the intended inclusion and
-exclusion rules. Never delete a scientific criterion merely to make an
-import succeed.
+`unsupported_circe_construct` points inside the malformed
+`AdditionalCriteria` clause; it does not mean that all additional
+criteria are unsupported.
+[Chapter 26](https://isglobal-brge.github.io/dsOMOPClient/articles/book-26-ohdsi.md)
+works through a complete supported definition. For a real cohort, retain
+the complete definition and implement any required unsupported rule in a
+reviewed native recipe before extracting. A successful strict import
+means every construct had an adapter; you must still compare the
+translated population with the intended inclusion and exclusion rules.
+Never delete a scientific criterion merely to make an import succeed.
 
 **3. Read the actual calendar levels.** Which years can the assigned
 death-period column represent, and are they ordered?
@@ -213,14 +228,16 @@ Solution 3
 ``` r
 columns <- recipe_codebook(result)[[1]]$columns
 period <- match("death_period", columns$name)
-data.frame(Year = columns$levels[[period]]$labels,
-  Type = columns$r_type[[period]])
+columns$levels[[period]]$labels
 ```
 
-| Year | Type            |
-| :--- | :-------------- |
-| 2023 | ordered\_factor |
-| 2024 | ordered\_factor |
+    #> [1] "2023" "2024"
+
+``` r
+columns$r_type[[period]]
+```
+
+    #> [1] "ordered_factor"
 
 The levels are 2023 and 2024 in chronological order. A column called
 “year” could instead be numeric or a Date under a different
@@ -267,7 +284,8 @@ ds.omop.analysis.run("dsomop:incidence.rate",
   params = list(clean_window = 365), datasources = conns)
 ```
 
-    #> Error: unsupported_clean_window: params.clean_window; zero selects the descriptive first-episode/full-window estimand; use a validated native risk recipe when a clean period is required
+    #> Error:
+    #> ! unsupported_clean_window: params.clean_window; zero selects the descriptive first-episode/full-window estimand; use a validated native risk recipe when a clean period is required
 
 `unsupported_clean_window` means this analysis cannot implement the
 required clean period. Preserve continuous prior observation, the

@@ -53,7 +53,8 @@ ds.omop.vocab.domains(
 ## Value
 
 A `dsomop_result`. `per_site` holds each server's domain frame; `pooled`
-is the de-duplicated union across servers.
+is the de-duplicated union across servers. It retains every released
+column, using `NA` for metadata missing from a server's fallback frame.
 
 ## Examples
 

@@ -4,8 +4,8 @@
 
 <!-- end list -->
 
-  - `as.data.frame(<dsomop_result>)` : Convert dsomop\_result to
-    data.frame
+  - `as.data.frame(<dsomop_result>)` `as.data.frame(<dsomop_summary>)` :
+    Convert dsomop\_result to data.frame
 
   - `as.table(<dsomop_table>)` : The combined counts of a
     ds.omop.table() result, as the plain table that dsOMOPClient 2.10.8
@@ -48,6 +48,9 @@
   - `ds.omop.client.version()` : dsOMOPClient version
 
   - `ds.omop.code()` : Get the R code that produced a result
+
+  - `ds.omop.cohort.attrition()` `recipe_attrition()` : Release an
+    attrition table for a cohort or recipe
 
   - `ds.omop.cohort.combine()` : Combine two cohorts with set operations
 
@@ -126,12 +129,17 @@
 
   - `ds.omop.domain.coverage()` : Get cross-table domain coverage
 
+  - `ds.omop.dose()` : Derive cumulative and average daily ingredient
+    doses on the server
+
   - `ds.omop.dp.prepare()` : Prepare a person-local table for sticky DP
     releases
 
   - `ds.omop.dp.release()` : Request a sticky privacy release
 
   - `ds.omop.dp.status()` : Inspect sticky privacy-release services
+
+  - `ds.omop.dqd()` : Run protected DataQualityDashboard-style checks
 
   - `ds.omop.drop_empty_levels()` : Drop levels that are empty at every
     site, for models
@@ -155,6 +163,9 @@
   - `ds.omop.missingness()` : Get missingness rates for columns
 
   - `ds.omop.mutate()` : Derive columns of a server-side omop.table
+
+  - `ds.omop.negative_controls()` : Compute protected negative-control
+    estimates at each site
 
   - `ds.omop.ohdsi.results()` : Query an OHDSI result table
 
@@ -216,6 +227,12 @@
 
   - `ds.omop.plan.validate()` : Validate an extraction plan
 
+  - `ds.omop.polypharmacy()` : Count distinct treatments exposed in a
+    window on the server
+
+  - `ds.omop.pregnancy_episodes()` `omop_pregnancy_source()` : Create
+    outcome-anchored HIP pregnancy episodes on the server
+
   - `ds.omop.prevalence()` : Covariate prevalence over a cohort, in one
     call
 
@@ -229,6 +246,9 @@
 
   - `ds.omop.querylibrary.sticky.release()` : Release a pinned
     QueryLibrary sticky redesign
+
+  - `ds.omop.routes()` `print(<omop_routes>)` : Find the protection
+    route for an analysis question
 
   - `ds.omop.safe.cutpoints()` : Get safe numeric cutpoints for a column
 
@@ -247,6 +267,8 @@
 
   - `ds.omop.status()` : Get OMOP session status
 
+  - `ds.omop.studio()` : Launch OMOP Studio
+
   - `ds.omop.table()` :
     
     Tables of published categories, as `ds.table()` returns them
@@ -254,6 +276,9 @@
   - `ds.omop.table.stats()` : Get table-level statistics
 
   - `ds.omop.tables()` : List tables in the OMOP CDM database
+
+  - `ds.omop.treatment_pathways()` : Release protected treatment-era
+    pathway counts
 
   - `ds.omop.value.counts()` : Get value frequencies for a column
 
@@ -273,6 +298,8 @@
 
   - `dsomop_conventions` `dsomop_result_views` : Result views,
     connections and pooling in dsOMOPClient
+
+  - `dsomop_route_guide` : Choose an analysis route
 
   - `omop.date_handling()` : Build a date handling specification
 
@@ -341,6 +368,9 @@
     `omop_score()` `omop_population_column()` : Person-derived and
     population-column variables
 
+  - `omop_calibration_inputs()` : Select calibration inputs from
+    released physical CohortMethod results
+
   - `omop_category_column()` : Copy a categorical output column before
     presentation
 
@@ -369,6 +399,9 @@
     `omop_date_parts()` `omop_time_between()` `omop_age_at()` :
     Composable calendar presentation and anchored ages
 
+  - `omop_ddd_reference()` : Supply a licensed defined daily dose
+    reference
+
   - `omop_episode_members()` : Events linked to oncology/treatment
     episodes
 
@@ -381,6 +414,12 @@
     `omop_max_value()` `omop_value_at_index()` `omop_days_since()`
     `omop_days_until()` `omop_first_date()` `omop_last_date()` :
     Simple-layer variables (shortcuts)
+
+  - `omop_fe_id()` : Compute a FeatureExtraction covariate identifier
+
+  - `omop_feature_settings()` `omop_fe_covariate()`
+    `omop_fe_references()` : Import FeatureExtraction settings and
+    construct covariates
 
   - `omop_filter()` `omop_filter_sex()` `omop_filter_age()`
     `omop_filter_age_group()` `omop_filter_cohort()`
@@ -398,9 +437,20 @@
     `omop_formula_egfr_ckdepi2021()` : Versioned clinical formulas
     expanded into private numeric declarations
 
+  - `omop_formula_ldl_friedewald()` `omop_formula_qtc()`
+    `omop_formula_bsa()` `omop_formula_corrected_calcium()`
+    `omop_formula_anion_gap()` `omop_formula_hba1c_category()`
+    `omop_formula_anaemia_who()` : Clinical formulas and reference
+    categories as private numeric declarations
+
+  - `omop_growth_zscore()` : WHO growth z-scores and implausibility
+    flags
+
   - `omop_has()` `omop_has_not()` `omop_count_is()` `omop_not()`
     `omop_all()` `omop_any()` `omop_person()` `omop_age_is()`
     `omop_observed()` `omop_in_cohort()` : Population criteria
+
+  - `omop_has_bled()` : HAS-BLED and Elixhauser clinical scores
 
   - `omop_history()` : Medical history covariates (simple layer)
 
@@ -410,8 +460,13 @@
   - `omop_index_event()` : Define the OMOP event that anchors a
     longitudinal population
 
+  - `omop_kdigo_aki()` : KDIGO acute kidney injury stages from serial
+    creatinine
+
   - `omop_match()` `omop_age_band()` `omop_strata()` : Matched and
     nested case-control sampling
+
+  - `omop_negative_control()` : Declare a negative-control outcome
 
   - `omop_new_users()` : New users of a drug (simple layer)
 
@@ -448,6 +503,10 @@
     per person or episode
 
   - `omop_study()` : A study in one call (simple layer)
+
+  - `omop_time_at_risk()` `omop_import_time_at_risk()`
+    `omop_export_time_at_risk()` `omop_time_at_risk_options()` :
+    Exchange OHDSI time-at-risk definitions
 
   - `omop_timepoint()` `omop_timepoints()` `omop_visits()`
     `omop_repeated()` : Prespecified repeated-measure columns
@@ -543,8 +602,7 @@
 
   - `recipe_circe_check()` : Check a Circe definition without execution
 
-  - `recipe_circe_support()` : Inspect the supported Circe exchange
-    subset
+  - `recipe_circe_support()` : Inspect Circe exchange coverage
 
   - `recipe_codebook()` : Describe output tables without querying
     patient data
@@ -555,8 +613,7 @@
 
   - `recipe_execute()` : Execute a recipe: compile to plan and run
 
-  - `recipe_explain()` : Explain a recipe: its semantics and every
-    default it relies on
+  - `recipe_explain()` : Explain what a recipe produces
 
   - `recipe_export_circe()` : Export a recipe population to an OHDSI
     Circe cohort expression
@@ -572,10 +629,17 @@
 
   - `recipe_import_yaml()` : Import a recipe from YAML
 
+  - `recipe_library_list()` `recipe_library_instantiate()`
+    `recipe_library_describe()` : Discover and instantiate the installed
+    recipe library
+
   - `recipe_lint()` : Lint a recipe for common authoring mistakes (pure
     client-side)
 
   - `recipe_load()` : Load a recipe from JSON or YAML
+
+  - `recipe_load_phenotype()` : Load OHDSI PhenotypeLibrary definitions
+    as a recipe
 
   - `recipe_preview()` : Preview a recipe on the server
 
@@ -583,6 +647,9 @@
 
   - `recipe_preview_stats()` : Preview aggregate stats for a recipe
     (without materializing)
+
+  - `recipe_read_strategus()` `recipe_run_strategus()` : Read and run
+    the served parts of a Strategus specification
 
   - `recipe_remove_filter()` : Remove a filter from the recipe
 
@@ -599,10 +666,18 @@
 
   - `recipe_set_scope()` : Set the recipe-level population scope
 
+  - `recipe_study_bundle()` `recipe_study_save()` `recipe_study_load()`
+    : Keep a study's recipes, templates and parameters together
+
+  - `recipe_study_change()` : Compare baseline and follow-up
+    measurements in one indexed study
+
   - `recipe_to_code()` : Generate reproducible R code from a recipe
 
   - `recipe_to_plan()` : Convert a recipe to an extraction plan
 
   - `recipe_validate()` : Validate a recipe on the server
+
+  - `study_patterns` : Worked study patterns
 
   - `summary(<omop_plan>)` : Summarise an extraction plan

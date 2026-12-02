@@ -455,18 +455,48 @@ birth date, unlike exact age. It is a duration, not a calendar label.
 ## Exercise 2: distinguish a period from a duration
 
 Which variable represents a calendar category and which measures elapsed
-time? Confirm using the short descriptions from `recipe_explain()`.
+time? Confirm using the variable definitions in `recipe_explain(detail =
+"summary")`.
 
 Solution 2
 
 ``` r
-month_explanation <- recipe_explain(months)$text
-duration_explanation <- recipe_explain(elapsed)$text
-writeLines(grep("^  (month|days):", c(month_explanation, duration_explanation), value = TRUE))
+recipe_explain(months, detail = "summary", offline = TRUE)
 ```
 
+    #> Recipe plan
+    #> Population 'base' (criteria): none
+    #> Variables:
     #>   month: calendar_date
+    #> Output 'people' [wide] rows 'base', grain person
+    #> Published: people
+    #> Concept presentation: factors; identity is the declared concept class, preserved through aliases and value-preserving reducers.
+    #> Label precedence: variable recode, recipe recode, vocabulary name, decimal ID fallback. Explicit equal recodes merge categories.
+    #> Federation: permitted ID union, including declared unused levels; newest comparable vocabulary version, then bytewise name tie. Unresolved versions never establish recency.
+    #> Generated names: ASCII snake_case vocabulary tokens; colliding automatic names gain concept-ID suffixes. Vocabulary-dependent names are unresolved until permitted federation reconciliation.
+    #> Date variable 'month': calendar_date; partial=none; invalid=na; future=allow; precision=month; representation=factor; level_range=2020-03-01,2020-07-31; precedence variable > recipe > design; class 2 quasi_identifier; Gregorian 0001..9999 (outside domain -> typed NA).
+    #> Sources: visit_occurrence / first / start / person / 1; selected in existing total event order; missing anchors retain the roster.
+    #> Partial policy none; no imputation; invalid values -> NA; future policy allow.
+    #> date.presentation required; day -> R Date; coarsened periods -> ordered factor (polynomial contrasts), with factor/number/start/end alternatives. Numeric period indices use the period containing origin as zero; year numbers remain calendar/fiscal years. Cyclic terms use 2*pi*(k-1)/P, P=12/7/4.
+
+``` r
+recipe_explain(elapsed, detail = "summary", offline = TRUE)
+```
+
+    #> Recipe plan
+    #> Population 'base' (criteria): none
+    #> Variables:
     #>   days: time_between
+    #> Output 'people' [wide] rows 'base', grain person
+    #> Published: people
+    #> Concept presentation: factors; identity is the declared concept class, preserved through aliases and value-preserving reducers.
+    #> Label precedence: variable recode, recipe recode, vocabulary name, decimal ID fallback. Explicit equal recodes merge categories.
+    #> Federation: permitted ID union, including declared unused levels; newest comparable vocabulary version, then bytewise name tie. Unresolved versions never establish recency.
+    #> Generated names: ASCII snake_case vocabulary tokens; colliding automatic names gain concept-ID suffixes. Vocabulary-dependent names are unresolved until permitted federation reconciliation.
+    #> Date variable 'days': time_between; partial=none; invalid=na; future=allow; precedence variable > recipe > design; class 2 quasi_identifier; Gregorian 0001..9999 (outside domain -> typed NA).
+    #> Sources: visit_occurrence / first / start / person / 1 / death / first / start / person / 1; selected in existing total event order; missing anchors retain the roster.
+    #> Partial policy none; no imputation; invalid values -> NA; future policy allow.
+    #> Unit days; completed calendar anniversaries; Feb 29 -> March 1; months clamp from original day; decimal years divide by anniversary interval; absolute=FALSE; rounding=none; date.elapsed required.
 
 `calendar_date` identifies the calendar variable; its definition above
 chooses month precision. `time_between` identifies the elapsed-days
@@ -481,16 +511,14 @@ definition, patient dates, or both?
 Solution 3
 
 ``` r
-json <- recipe_export_json(months)
-writeLines(grep("2020-03-01|2020-07-31", strsplit(json, "\n")[[1]], value = TRUE))
+recipe_export_json(months, file = "month-definition.json")
 ```
 
-    #>         "level_range": ["2020-03-01", "2020-07-31"]
-
-The public `level_range` dates 2020-03-01 and 2020-07-31 appear because
-we declared them. JSON contains study definitions, including any fixed
-`origin` or `as_of` dates, but no extracted patient dates. This is why
-“no dates in JSON” would be the wrong claim.
+Open `month-definition.json` in a text editor. The public `level_range`
+dates 2020-03-01 and 2020-07-31 appear because we declared them. JSON
+contains study definitions, including any fixed `origin` or `as_of`
+dates, but no extracted patient dates. This is why “no dates in JSON”
+would be the wrong claim.
 
 ## Recap
 

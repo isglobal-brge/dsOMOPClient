@@ -119,7 +119,8 @@ A `dsomop_result`. Each `$per_site` entry is a data frame with
 `source_table` for a global ranking. `$pooled` sums `n_persons` and
 `n_records` per concept (and source table) over the servers, ranks by
 `metric` and keeps the first `top_n`; a concept must be released by
-every server.
+every server. An optional count column absent on any site remains `NA`
+in the pooled frame.
 
 ## Examples
 

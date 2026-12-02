@@ -3,10 +3,9 @@
 Reverse of `recipe_export_circe`: parses an OHDSI Circe
 cohort-expression JSON (as produced by ATLAS or by
 `recipe_export_circe`) into an `omop_population`, reconstructing the
-supported constructs (explicit entry event, inclusion-rule occurrence /
-presence criteria, demographics, observation windows, OR groups).
-Unsupported semantics are rejected rather than warned about and dropped.
-See `recipe_export_circe` for the full supported-constructs list.
+supported constructs through typed language-2 operators. Unsupported
+semantics are rejected rather than warned about and dropped. See
+`recipe_export_circe` for the full supported-constructs list.
 
 ## Usage
 

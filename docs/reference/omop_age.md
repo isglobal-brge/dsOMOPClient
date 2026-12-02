@@ -37,7 +37,7 @@ omop_followup(reference_date)
 
 omop_observed_days(window)
 
-omop_score(type, reference_date = NULL)
+omop_score(type, reference_date = NULL, components = NULL)
 
 omop_population_column(
   name = c("index_source", "set_id", "is_case", "sampling_weight")
@@ -87,6 +87,11 @@ omop_population_column(
     
     Score type.
 
+  - components:
+    
+    For type=has\_bled, a named list of nine binary numeric
+    declarations; see `omop_has_bled`.
+
   - name:
     
     Population column: `"index_source"`, `"set_id"`, `"is_case"` or
@@ -105,8 +110,12 @@ TRUE` gives the legacy `age_group` on the server's default grid or on
 0). Exact age and exact birth components are ordinary quasi-identifier
 columns on assign paths (released only through the final minimum-persons
 rule). `omop_score()` computes a comorbidity score (charlson, chads2,
-chadsvasc, dcsi, hfrs) over conditions on or before the reference date
-(the index when `NULL`).
+chadsvasc, dcsi, hfrs, elixhauser) over conditions on or before the
+reference date (the index when `NULL`).
+
+## See also
+
+`omop_has_bled` for HAS-BLED and Elixhauser definitions.
 
 ## Examples
 

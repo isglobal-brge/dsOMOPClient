@@ -88,7 +88,10 @@ A `dsomop_result`. Each `$per_site` entry is a list with `summary`
 histogram bins, categorical values and yearly counts summed, the date
 range spanned, and the non-additive parts (quantiles,
 `pct_persons_multi`, and missing rates the servers return without
-counts) left `NULL` or `NA` with a warning.
+counts) left as typed `NA` with a warning. A component absent on a
+server is unavailable to strict pooling; it is never silently pooled
+over fewer servers. `as.data.frame()` keeps the nested parts in list
+columns.
 
 ## Examples
 

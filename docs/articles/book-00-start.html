@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,15 @@
     <li><a class="dropdown-item" href="../articles/book-21-case-glucose.html">21. Case study: glucose trajectories</a></li>
     <li><a class="dropdown-item" href="../articles/book-22-case-drug.html">22. Case study: drug utilisation</a></li>
     <li><a class="dropdown-item" href="../articles/book-23-case-table1.html">23. Case study: describing the same population across two sites</a></li>
+    <li><a class="dropdown-item" href="../articles/book-24-library.html">24. Starting from the recipe library</a></li>
+    <li><a class="dropdown-item" href="../articles/book-25-analyses.html">25. Finding and running catalogue analyses</a></li>
+    <li><a class="dropdown-item" href="../articles/book-26-ohdsi.html">26. OHDSI results, quality checks and cohort exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/book-27-clinical.html">27. Scores and clinical formulas</a></li>
+    <li><a class="dropdown-item" href="../articles/book-28-timed-clinical.html">28. Timed kidney injury and growth scores</a></li>
+    <li><a class="dropdown-item" href="../articles/book-29-derived-studies.html">29. Medicines, pregnancy episodes and attrition</a></li>
+    <li><a class="dropdown-item" href="../articles/book-30-study.html">30. A complete study record</a></li>
+    <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
+    <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -85,7 +94,7 @@
                         <h4 data-toc-skip class="author">David Sarrat González</h4>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/candidate-2.10.9/vignettes/book-00-start.Rmd" class="external-link"><code>vignettes/book-00-start.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-00-start.Rmd" class="external-link"><code>vignettes/book-00-start.Rmd</code></a></small>
       <div class="d-none name"><code>book-00-start.Rmd</code></div>
     </div>
 
@@ -93,51 +102,31 @@
     
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Install the client packages, connect to the Opal server and choose a resource.</p>
+<p>Use the client packages to connect to the Opal server and choose a resource.</p>
 </div>
 <div class="section level2">
 <h2 id="before-you-start">Before you start<a class="anchor" aria-label="anchor" href="#before-you-start"></a>
 </h2>
 <p>The book uses an Opal server at <code>https://localhost:8443</code>. Its administrator has already loaded the data as OMOP CDM resources and installed dsOMOP and dsBase on its R server. You work only on the client side: you send requests and receive aggregate results, never patient rows. The data are synthetic, so the results teach methods; they are not clinical findings.</p>
-<p>You need R 4.1 or newer. Install the client packages once:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remotes"</span>, <span class="st">"DSI"</span>, <span class="st">"DSOpal"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"datashield/dsBaseClient@6.3.5"</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"isglobal-brge/dsOMOPClient@2.10.5"</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span></code></pre></div>
+<p>The client packages are already available on your computer. The remaining chapters assume this login has been completed and the named resource is attached.</p>
 </div>
 <div class="section level2">
 <h2 id="connect-to-the-opal-server">Connect to the Opal server<a class="anchor" aria-label="anchor" href="#connect-to-the-opal-server"></a>
 </h2>
 <p><code><a href="../reference/ds.omop.login.html">ds.omop.login()</a></code> logs in to the server and attaches one OMOP CDM resource:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
 <span>  password <span class="op">=</span> <span class="st">"password"</span>, resource <span class="op">=</span> <span class="st">"omop.gibleed"</span>, server <span class="op">=</span> <span class="st">"site"</span><span class="op">)</span><span class="op">$</span><span class="va">conns</span></span></code></pre></div>
 <p>Use the user name and password your administrator gave you, and keep them out of shared scripts; with a personal access token, pass <code>token = "&lt;token&gt;"</code> instead. <code>omop.gibleed</code> is the resource: project <code>omop</code>, resource <code>gibleed</code>. <code>site</code> is the name this book gives the connection. <code>conns</code> holds the connection, not patient rows; every later call sends its request through it.</p>
 </div>
 <div class="section level2">
-<h2 id="check-the-client-and-the-server">Check the client and the server<a class="anchor" aria-label="anchor" href="#check-the-client-and-the-server"></a>
+<h2 id="check-the-connection">Check the connection<a class="anchor" aria-label="anchor" href="#check-the-connection"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.client.version.html">ds.omop.client.version</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; [1] "2.10.9"</span></span></code></pre>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.server.version.html">ds.omop.server.version</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"server"</span>, <span class="st">"published"</span>, <span class="st">"running"</span>, <span class="st">"ready"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">server</th>
-<th align="left">published</th>
-<th align="left">running</th>
-<th align="left">ready</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">site</td>
-<td align="left">2.10.9</td>
-<td align="left">2.10.9</td>
-<td align="left">TRUE</td>
-</tr></tbody>
-</table>
-<p>The first line is the client package on your computer. <code>ready</code> confirms that the server’s installed dsOMOP and its available methods agree.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.status.html">ds.omop.status</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">ping</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">alive</span></span></code></pre></div>
+<pre><code><span><span class="co">#&gt; [1] TRUE</span></span></code></pre>
+<p><code>TRUE</code> confirms that the DataSHIELD server answers. The next table request checks the attached resource.</p>
 </div>
 <div class="section level2">
 <h2 id="the-resources-on-the-server">The resources on the server<a class="anchor" aria-label="anchor" href="#the-resources-on-the-server"></a>
@@ -176,6 +165,22 @@
 <tr class="even">
 <td align="left"><code>omop.questionnaire_formulas</code></td>
 <td align="left">The questionnaire plus serum creatinine and repeated same-day weights</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>omop.questionnaire_clinical</code></td>
+<td align="left">The questionnaire with lipid, creatinine and adjudicated score inputs</td>
+</tr>
+<tr class="even">
+<td align="left"><code>omop.questionnaire_growth</code></td>
+<td align="left">A synthetic child assessment with recorded length and implausibility examples</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>omop.questionnaire_medicines</code></td>
+<td align="left">The questionnaire with strengths, quantities and pregnancy evidence</td>
+</tr>
+<tr class="even">
+<td align="left"><code>omop.questionnaire_ohdsi</code></td>
+<td align="left">The questionnaire with teaching OHDSI results and twelve missing recorded-sex values</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>omop.questionnaire_site2</code></td>
@@ -280,22 +285,22 @@
 </h2>
 <p>Attach <code>omop.synthea</code> instead of GiBleed and request its person count. How can you tell that you are no longer querying GiBleed?</p>
 <details><p><summary>Solution</summary></p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.connect.html">ds.omop.connect</a></span><span class="op">(</span>resource <span class="op">=</span> <span class="st">"omop.synthea"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
 <span><span class="co">#&gt; Servers: site</span></span>
 <span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $rows</span></span>
 <span><span class="co">#&gt; [1] 25</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $persons</span></span>
 <span><span class="co">#&gt; [1] 25</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
 <p>The person count is 25, meaning 25–29 people. That band contains Synthea27Nj’s 28 people and is far below GiBleed’s 2,694. Chapter 1 explains these bands. <code><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect()</a></code> releases the attached resource; the login stays open.</p>
 </details>
@@ -305,25 +310,25 @@
 </h2>
 <p>End the session, then log in again with GiBleed. Confirm the database with a person count, rather than checking only that a connection has a name.</p>
 <details><p><summary>Solution</summary></p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">DSI</span><span class="fu">::</span><span class="fu"><a href="https://datashield.github.io/DSI/reference/datashield.logout.html" class="external-link">datashield.logout</a></span><span class="op">(</span><span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
 <span>  password <span class="op">=</span> <span class="st">"password"</span>, resource <span class="op">=</span> <span class="st">"omop.gibleed"</span>, server <span class="op">=</span> <span class="st">"site"</span><span class="op">)</span><span class="op">$</span><span class="va">conns</span></span></code></pre></div>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
 <span><span class="co">#&gt; Servers: site</span></span>
 <span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $rows</span></span>
 <span><span class="co">#&gt; [1] 2690</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $persons</span></span>
 <span><span class="co">#&gt; [1] 2690</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
 <p>The count is back to the 2,690–2,694 band. Disconnect releases the resource; logout closes the DataSHIELD session. A new login starts a new session.</p>
 </details>
@@ -331,7 +336,7 @@
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>The client packages are installed, <code><a href="../reference/ds.omop.login.html">ds.omop.login()</a></code> opens a resource on the server, and <code>conns</code> carries your requests.</p>
+<p><code><a href="../reference/ds.omop.login.html">ds.omop.login()</a></code> opens a resource on the server, and <code>conns</code> carries your requests.</p>
 <p><strong>Next:</strong> <a href="book-01-mental-model.html">1. What DataSHIELD and OMOP mean</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

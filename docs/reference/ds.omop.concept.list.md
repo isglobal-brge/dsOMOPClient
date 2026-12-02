@@ -107,7 +107,10 @@ total_count, offset, limit)`; `pooled` is a list with `rows` (the
 de-duplicated union of the page rows), `total_count` (the sum of the
 per-site totals, an upper bound of the distinct concepts),
 `total_count_max` (the largest per-site total, a lower bound),
-`total_count_basis` (that label), `offset` and `limit`.
+`total_count_basis` (that label), `offset` and `limit`. Page rows retain
+all released metadata columns, with `NA` for fields absent on a server.
+Missing page rows or totals prevent pooling: `"both"` records
+`meta$pooling_reason` and `"combine"` stops.
 
 ## Examples
 

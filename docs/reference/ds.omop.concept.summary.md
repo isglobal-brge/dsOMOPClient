@@ -96,11 +96,13 @@ ds.omop.concept.summary(
 
 ## Value
 
-A named list with `table`, `concept_id`, `numeric` (named-by-column list
-where each element is a list with `stats` and `quantiles`
-`dsomop_result` objects, or NULL when no numeric value column applies),
-and `categorical` (named-by-column list of `dsomop_result` objects from
-value counts, or NULL when no categorical value column applies).
+A named `dsomop_summary` list with `table`, `concept_id`, `numeric`
+(named-by-column list where each element is a list with `stats` and
+`quantiles` `dsomop_result` objects, or NULL when no numeric value
+column applies), and `categorical` (named-by-column list of
+`dsomop_result` objects from value counts, or NULL when no categorical
+value column applies). `as.data.frame()` returns one row with the nested
+summaries in list columns and `NA` for an inapplicable component.
 
 ## Examples
 

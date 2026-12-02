@@ -99,7 +99,9 @@ ds.omop.date.counts(
 A `dsomop_result`. Each `$per_site` entry is a data frame with `period`,
 `n_records` and `n_persons` (banded; periods below the threshold are
 left out). `$pooled` sums the counts per period; a period missing on a
-server is not treated as zero.
+server is not treated as zero. An optional count column unavailable on a
+server is retained as `NA`; the released record counts can still be
+summed.
 
 ## Examples
 

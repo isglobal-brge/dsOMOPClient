@@ -2,7 +2,7 @@
 
 **What you will learn**
 
-Install the client packages, connect to the Opal server and choose a
+Use the client packages to connect to the Opal server and choose a
 resource.
 
 ## Before you start
@@ -14,13 +14,9 @@ side: you send requests and receive aggregate results, never patient
 rows. The data are synthetic, so the results teach methods; they are not
 clinical findings.
 
-You need R 4.1 or newer. Install the client packages once:
-
-``` r
-install.packages(c("remotes", "DSI", "DSOpal"))
-remotes::install_github("datashield/dsBaseClient@6.3.5", upgrade = "never")
-remotes::install_github("isglobal-brge/dsOMOPClient@2.10.5", upgrade = "never")
-```
+The client packages are already available on your computer. The
+remaining chapters assume this login has been completed and the named
+resource is attached.
 
 ## Connect to the Opal server
 
@@ -40,24 +36,16 @@ resource `gibleed`. `site` is the name this book gives the connection.
 `conns` holds the connection, not patient rows; every later call sends
 its request through it.
 
-## Check the client and the server
+## Check the connection
 
 ``` r
-ds.omop.client.version()
+ds.omop.status(datasources = conns)$ping[[1]]$alive
 ```
 
-    #> [1] "2.10.9"
+    #> [1] TRUE
 
-``` r
-ds.omop.server.version(datasources = conns)[c("server", "published", "running", "ready")]
-```
-
-| server | published | running | ready |
-| :----- | :-------- | :------ | :---- |
-| site   | 2.10.9    | 2.10.9  | TRUE  |
-
-The first line is the client package on your computer. `ready` confirms
-that the server’s installed dsOMOP and its available methods agree.
+`TRUE` confirms that the DataSHIELD server answers. The next table
+request checks the attached resource.
 
 ## The resources on the server
 
@@ -72,6 +60,10 @@ Each chapter names the resource it uses. All of them are in the project
 | `omop.questionnaire_vocab`                 | The questionnaire with a richer teaching vocabulary: codes, synonyms and hierarchies         |
 | `omop.questionnaire_drugs`                 | The questionnaire vocabulary plus medicine supply histories                                  |
 | `omop.questionnaire_formulas`              | The questionnaire plus serum creatinine and repeated same-day weights                        |
+| `omop.questionnaire_clinical`              | The questionnaire with lipid, creatinine and adjudicated score inputs                        |
+| `omop.questionnaire_growth`                | A synthetic child assessment with recorded length and implausibility examples                |
+| `omop.questionnaire_medicines`             | The questionnaire with strengths, quantities and pregnancy evidence                          |
+| `omop.questionnaire_ohdsi`                 | The questionnaire with teaching OHDSI results and twelve missing recorded-sex values         |
 | `omop.questionnaire_site2`                 | A second site’s questionnaire, with different answers and wording                            |
 | `omop.synthea_north`, `omop.synthea_south` | Synthea27Nj split into two sites with different people                                       |
 | `omop.gibleed_north`, `omop.gibleed_south` | GiBleed split into two sites with different people                                           |
@@ -175,8 +167,8 @@ session.
 
 ## Recap
 
-The client packages are installed, `ds.omop.login()` opens a resource on
-the server, and `conns` carries your requests.
+`ds.omop.login()` opens a resource on the server, and `conns` carries
+your requests.
 
 **Next:** [1. What DataSHIELD and OMOP
 mean](https://isglobal-brge.github.io/dsOMOPClient/articles/book-01-mental-model.md).

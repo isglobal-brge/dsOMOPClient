@@ -77,7 +77,9 @@ A `dsomop_result`. Each `$per_site` entry is a list with the banded
 `rows` and `persons` counts (a count the server suppressed is absent)
 and, when requested, `date_range` (`column`, `min_month`, `max_month`).
 `$pooled` has the same fields: counts summed over the servers and the
-date range spanning them.
+date range spanning them. A field released by only some sites remains
+`NA` under strict pooling. Scalar summaries convert to one-row data
+frames; nested date ranges are retained in list columns.
 
 ## Examples
 

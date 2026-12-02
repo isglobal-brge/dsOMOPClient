@@ -236,6 +236,14 @@ owner date permission is required on assignment. Existing publication,
 metadata support and aggregate gates still apply. Only symbols and
 disclosure-checked aggregates reach analysts.
 
+Day precision and the start/end date representations publish ordinary R
+`Date` columns. These can be used by generic date tools, including
+`dsDatesClient::ds.dateDiff()` and `dsDatesClient::ds.subsetByDate()`,
+when those packages are available on the federation. Coarse period
+labels are factors: keep a day-precision date column alongside them for
+date arithmetic. Relative-day outputs are numeric offsets, not calendar
+dates.
+
 ## Examples
 
 ``` r

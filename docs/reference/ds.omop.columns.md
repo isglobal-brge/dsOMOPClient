@@ -52,7 +52,9 @@ A `dsomop_result`. `$per_site` is the named list (one data frame per
 server, with `column_name`, `data_type`, `is_nullable`, `is_concept`,
 `is_date`, ...) returned by earlier versions, and `res$<server>` still
 reaches one server's frame. `$pooled` holds the rows of the columns
-present on every server.
+present on every server, retaining all released metadata fields. Fields
+whose values differ between servers, or are absent on one server, are
+`NA`.
 
 ## Examples
 

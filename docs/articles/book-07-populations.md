@@ -330,7 +330,8 @@ first_recipe <- omop_recipe(populations = list(first_only),
 recipe_execute(first_recipe, out = c(members = "D_first_only"), datasources = conns)
 ```
 
-    #> Error: Plan publication refused: site:members [insufficient_support]. Execution-owned artifacts were revoked and removed.
+    #> Error:
+    #> ! Plan publication refused: site:members [insufficient_support]. Execution-owned artifacts were revoked and removed.
 
 Every first visit in the teaching data is outpatient, so nobody meets
 the inpatient criterion at that visit. The empty result is refused; the

@@ -23,6 +23,11 @@ A table’s schema describes its fields, even when the table is empty. The
 metadata returned by `ds.omop.columns()` help you decide which field to
 use. We display only the rows and columns needed for each decision.
 
+In a federation, `columns$pooled` lists the columns present on every
+server. Metadata that differs between servers, or is missing from one,
+is `NA` in that view. Inspect `columns$per_site` for the individual
+definitions.
+
 | Metadata                    | How to read it                                                                                           |
 | :-------------------------- | :------------------------------------------------------------------------------------------------------- |
 | `cdm_datatype`, `is_date`   | The field’s expected type and whether it represents a date.                                              |
@@ -41,8 +46,8 @@ result.
 ## Separate what was observed from its value
 
 ``` r
-columns <- ds.omop.columns("observation", datasources = conns)$site
-subset(columns, column_name %in% c("observation_concept_id", "value_as_concept_id",
+columns <- ds.omop.columns("observation", datasources = conns)
+subset(columns$site, column_name %in% c("observation_concept_id", "value_as_concept_id",
   "value_as_number", "value_as_string", "observation_date"),
   select = c(column_name, cdm_datatype, is_date, is_blocked))
 ```
@@ -88,8 +93,8 @@ those answers.
 ## Find the visit date and setting
 
 ``` r
-columns <- ds.omop.columns("visit_occurrence", datasources = conns)$site
-subset(columns, column_name %in% c("visit_start_date", "visit_end_date",
+columns <- ds.omop.columns("visit_occurrence", datasources = conns)
+subset(columns$site, column_name %in% c("visit_start_date", "visit_end_date",
   "visit_concept_id", "visit_type_concept_id"),
   select = c(column_name, cdm_datatype, is_date, is_blocked))
 ```
@@ -136,8 +141,8 @@ release a count of deaths.
 Solution
 
 ``` r
-columns <- ds.omop.columns("death", datasources = conns)$site
-subset(columns, column_name %in% c("death_date", "cause_concept_id", "cause_source_value"),
+columns <- ds.omop.columns("death", datasources = conns)
+subset(columns$site, column_name %in% c("death_date", "cause_concept_id", "cause_source_value"),
   select = c(column_name, cdm_datatype, is_date, is_blocked))
 ```
 
@@ -176,8 +181,8 @@ establish that somebody took the medicine every day?
 Solution
 
 ``` r
-columns <- ds.omop.columns("drug_exposure", datasources = conns)$site
-subset(columns, column_name %in% c("drug_exposure_start_date",
+columns <- ds.omop.columns("drug_exposure", datasources = conns)
+subset(columns$site, column_name %in% c("drug_exposure_start_date",
   "drug_exposure_end_date", "days_supply"),
   select = c(column_name, cdm_datatype, is_date, is_blocked))
 ```
@@ -253,6 +258,29 @@ same response reports `n_distinct = 0`: no distinct numeric values are
 available. The public GiBleed data contain no numeric lab values. Use
 Synthea27Nj for the lab lessons, and check the chosen lab and unit there
 before fitting a model.
+
+For a combined view, use `type = "both"` and convert the result with
+`as.data.frame()`. Column summaries retain their released count fields
+for numeric and categorical columns. The exact cross-site `n_distinct`
+is `NA`: `n_distinct_max` is a lower bound and `n_distinct_sum` an upper
+bound, because the sites’ distinct counts do not reveal their overlap. A
+suppressed site cardinality makes both bounds unavailable. Value-count
+frames retain `n_persons` wherever a site releases it; an unavailable
+contributing count stays `NA` in the pooled result.
+
+``` r
+counts <- ds.omop.value.counts("person", "gender_concept_id",
+  type = "both", datasources = conns)
+as.data.frame(counts)
+```
+
+| value  |    n | n\_persons | concept\_name   |
+| :----- | ---: | ---------: | :-------------- |
+| 8532.0 | 1370 |       1370 | concept\_8532.0 |
+| 8507.0 | 1320 |       1320 | concept\_8507.0 |
+
+The combined frame keeps both record and person counts. This resource
+has one row per person, so those two bands agree.
 
 ## Recap
 

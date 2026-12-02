@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,15 @@
     <li><a class="dropdown-item" href="../articles/book-21-case-glucose.html">21. Case study: glucose trajectories</a></li>
     <li><a class="dropdown-item" href="../articles/book-22-case-drug.html">22. Case study: drug utilisation</a></li>
     <li><a class="dropdown-item" href="../articles/book-23-case-table1.html">23. Case study: describing the same population across two sites</a></li>
+    <li><a class="dropdown-item" href="../articles/book-24-library.html">24. Starting from the recipe library</a></li>
+    <li><a class="dropdown-item" href="../articles/book-25-analyses.html">25. Finding and running catalogue analyses</a></li>
+    <li><a class="dropdown-item" href="../articles/book-26-ohdsi.html">26. OHDSI results, quality checks and cohort exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/book-27-clinical.html">27. Scores and clinical formulas</a></li>
+    <li><a class="dropdown-item" href="../articles/book-28-timed-clinical.html">28. Timed kidney injury and growth scores</a></li>
+    <li><a class="dropdown-item" href="../articles/book-29-derived-studies.html">29. Medicines, pregnancy episodes and attrition</a></li>
+    <li><a class="dropdown-item" href="../articles/book-30-study.html">30. A complete study record</a></li>
+    <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
+    <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -85,7 +94,7 @@
                         <h4 data-toc-skip class="author">David Sarrat González</h4>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/candidate-2.10.9/vignettes/book-showcase.Rmd" class="external-link"><code>vignettes/book-showcase.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-showcase.Rmd" class="external-link"><code>vignettes/book-showcase.Rmd</code></a></small>
       <div class="d-none name"><code>book-showcase.Rmd</code></div>
     </div>
 
@@ -93,7 +102,7 @@
     
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>See six useful results, then choose the chapter that teaches your next step.</p>
+<p>See six useful results, then choose a workflow for your study.</p>
 </div>
 <p>Read the cards as a tour, or run them in order after the Opal login in <a href="book-00-start.html">Getting started</a>. The first four cards use the 48-person synthetic questionnaire study on two sites; the last two use Synthea27Nj labs.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -154,7 +163,7 @@
 <code class="sourceCode R"><span><span class="va">dates</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="../reference/omop_date_spec.html">omop_age_at</a></span><span class="op">(</span><span class="st">"death"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">dates</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>output <span class="op">=</span> <span class="st">"D_tour_dates"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.quantileMean</span><span class="op">(</span><span class="st">"D_tour_dates$age"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt;    5%   10%   25%   50%   75%   90%   95%  Mean </span></span>
+<pre><code><span><span class="co">#&gt;    5%   10%   25%   50%   75%   90%   95%  Mean</span></span>
 <span><span class="co">#&gt; 32.00 32.00 32.75 37.50 42.25 43.00 43.00 37.50</span></span></code></pre>
 <p>The 24 complete ages are 32, 33, 42 and 43, with mean and median 37.5 years. The median is the midpoint of the middle two ages, 33 and 42; it is not an observed age. The other 24 people lack a complete birth date or a death record. Missing age at death is not an age of zero. Dates can also be grouped by month, quarter or year. <a href="book-09-dates.html">Learn dates and ages →</a></p>
 </div>
@@ -223,7 +232,7 @@
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_tour_causes$cause"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; D_tour_causes$cause</span></span>
-<span><span class="co">#&gt; Myocardial_infarction             Pneumonia                    NA </span></span>
+<span><span class="co">#&gt; Myocardial_infarction             Pneumonia                    NA</span></span>
 <span><span class="co">#&gt;                    24                    12                    12</span></span></code></pre>
 <p>There are 24 myocardial infarction deaths, 12 pneumonia deaths and 12 people without a death record. The person key and individual answers stay private. <a href="book-18-capstone.html">Build and analyse this table →</a></p>
 </div>
@@ -326,6 +335,58 @@
 </h2>
 <p>Choose meanings, time, units and table shape; compute at the server and interpret the released summaries. Each linked chapter develops one of these decisions.</p>
 <p><strong>Next:</strong> <a href="book-00-start.html">0. Getting started</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="continue-from-a-result-to-a-study">Continue from a result to a study<a class="anchor" aria-label="anchor" href="#continue-from-a-result-to-a-study"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Your next task</th>
+<th>Chapter</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Start from an editable study template</td>
+<td><a href="book-24-library.html">24. Recipe library</a></td>
+</tr>
+<tr class="even">
+<td>Find a registered analysis and its protection</td>
+<td><a href="book-25-analyses.html">25. Analysis catalogues</a></td>
+</tr>
+<tr class="odd">
+<td>Read OHDSI results, check quality or exchange cohorts</td>
+<td><a href="book-26-ohdsi.html">26. OHDSI tools</a></td>
+</tr>
+<tr class="even">
+<td>Derive scores and unit-explicit formulas</td>
+<td><a href="book-27-clinical.html">27. Clinical formulas</a></td>
+</tr>
+<tr class="odd">
+<td>Stage timed creatinine or calculate growth scores</td>
+<td><a href="book-28-timed-clinical.html">28. Timed clinical variables</a></td>
+</tr>
+<tr class="even">
+<td>Derive medication use, pregnancy episodes and attrition</td>
+<td><a href="book-29-derived-studies.html">29. Derived study variables</a></td>
+</tr>
+<tr class="odd">
+<td>Compare baseline with follow-up and save the definitions</td>
+<td><a href="book-30-study.html">30. Study tools</a></td>
+</tr>
+<tr class="even">
+<td>Retain covariate IDs, risk conventions and result keys</td>
+<td><a href="book-31-interoperability.html">31. Interoperability</a></td>
+</tr>
+<tr class="odd">
+<td>Use the graphical interface on the same connections</td>
+<td><a href="book-32-studio.html">32. OMOP Studio</a></td>
+</tr>
+</tbody>
+</table>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

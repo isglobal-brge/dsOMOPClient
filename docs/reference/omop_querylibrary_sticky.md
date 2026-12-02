@@ -12,10 +12,10 @@ recipe or plan as `preparation` and
 person-local table from a community-tool loader (an assign-mode
 analysis-catalog entry) also works. Questions with an
 `automatic_equivalent` in `omop_querylibrary_sticky_catalog` are
-answered by the analysis catalog with no preparation at all. All levels,
-breaks, bounds, positive values, reference dates and record caps are
-public analysis choices fixed before data access; the data custodian
-owns every privacy setting.
+answered by the analysis catalog as documented protected variants with
+no preparation. All levels, breaks, bounds, positive values, reference
+dates and record caps are public analysis choices fixed before data
+access; the data custodian owns every privacy setting.
 
 ## Usage
 
@@ -48,7 +48,8 @@ omop_querylibrary_sticky(
 
   - levels:
     
-    Complete fixed public domain for a categorical histogram.
+    Public categories selected from a complete domain sealed by the
+    producer. Supplying labels does not itself authorize a domain.
 
   - breaks:
     
@@ -99,3 +100,13 @@ therefore target capped redesign estimands rather than the unbounded
 upstream estimands. The resulting object delegates release to the one
 server-owned fixed per-release sticky service, whose status and result
 metadata state the implemented guarantee.
+
+Public source-label alternatives require a complete public domain sealed
+by the producer; `levels` selects a view of that registered domain. The
+released labels come only from that domain, never from observed source
+values. PE08 bins numeric three-digit ZIP prefixes using fixed breaks
+`seq(0, 1000, 100)`; prepare the prefix privately. Alternatives for
+private person/event rows return a bounded count or histogram, never
+those rows. The complete catalogue, including automatic protected
+variants and their exact semantics, is available through
+`ds.omop.analysis.get("dsomop:querylibrary.ID")`.

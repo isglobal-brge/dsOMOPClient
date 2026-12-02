@@ -55,7 +55,9 @@ server, with `table_name`, `schema_category`, `has_person_id`, ...)
 returned by earlier versions, and `res$<server>` still reaches one
 server's frame. `$pooled` holds the rows of the tables present on every
 server (`NULL`, with `meta$pooling_reason`, when a server did not
-answer).
+answer). All released metadata columns are retained; a field that
+differs between servers or is absent on one server is `NA` in the pooled
+row.
 
 ## Examples
 

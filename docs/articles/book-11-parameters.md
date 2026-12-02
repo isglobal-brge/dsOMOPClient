@@ -60,7 +60,8 @@ concept set. Compilation refuses an unbound template:
 recipe_to_plan(template)
 ```
 
-    #> Error: Unbound parameter 'setting' in the recipe; bind it with recipe_bind() before recipe_to_plan().
+    #> Error:
+    #> ! Unbound parameter 'setting' in the recipe; bind it with recipe_bind() before recipe_to_plan().
 
 The error names `setting` and asks you to bind it. The template defines
 how to select people, but has not yet chosen which visit setting starts
@@ -113,16 +114,31 @@ all 28 people contribute.
 ## Read the simple-layer defaults
 
 ``` r
-explanation <- recipe_explain(outpatient)$text
-writeLines(grep("^Population|^Output|^  (prior_visits|age):", explanation, value = TRUE))
+recipe_explain(outpatient, detail = "summary", offline = TRUE)
 ```
 
+    #> Recipe plan
     #> Population 'study' (index): index = event 'visit_occurrence_9202', select = "first", end = observation_end
+    #> Variables:
     #>   prior_visits: count of event 'visit_occurrence' over days [-365, -1] relative to index
     #>   age: age_at
     #> Output 'baseline' [wide] rows 'study', grain episode
+    #> Published: baseline
+    #> Defaults relied on:
+    #>   - study 'study': index selection "first" (default): the first candidate per person, selected before the requirements
+    #>   - study 'study': observation coverage unique/drop/drop (default)
+    #>   - study 'study': every output has episode grain; survival ties follow the priority rule; dates are relative to the index date (simple-layer choices)
+    #> Concept presentation: factors; identity is the declared concept class, preserved through aliases and value-preserving reducers.
+    #> Label precedence: variable recode, recipe recode, vocabulary name, decimal ID fallback. Explicit equal recodes merge categories.
+    #> Federation: permitted ID union, including declared unused levels; newest comparable vocabulary version, then bytewise name tie. Unresolved versions never establish recency.
+    #> Generated names: ASCII snake_case vocabulary tokens; colliding automatic names gain concept-ID suffixes. Vocabulary-dependent names are unresolved until permitted federation reconciliation.
+    #> variables.prior_visits: concept origin follows reducer count over the declared source value; explicit variable name is retained.
+    #> Date variable 'age': age_at; partial=none; invalid=na; future=allow; precedence variable > recipe > design; class 2 quasi_identifier; Gregorian 0001..9999 (outside domain -> typed NA).
+    #> Sources: index; selected in existing total event order; missing anchors retain the roster.
+    #> Partial policy none; no imputation; invalid values -> NA; future policy allow.
+    #> Unit years; completed calendar anniversaries; Feb 29 -> March 1; months clamp from original day; decimal years divide by anniversary interval; absolute=FALSE; rounding=none; date.elapsed required.
 
-The short explanation identifies the population, prior-visit count,
+The detailed overview identifies the population, prior-visit count,
 completed age and baseline output. The study’s default index selection
 is `first`. The population uses the default coverage policy; all
 requirements are combined with AND. Baseline has episode rows. For
@@ -449,7 +465,8 @@ The following failures are intentional. First try an unknown function:
 ds.omop.mutate("D_bmi", bmi = sqrt(bmi), newobj = "D_bmi", datasources = conns)
 ```
 
-    #> Error: ds.omop.mutate(): 'sqrt' is not part of the mutation grammar (+ - * /, conditions, ifelse, case_when, coalesce, cut, as.Date).
+    #> Error:
+    #> ! ds.omop.mutate(): 'sqrt' is not part of the mutation grammar (+ - * /, conditions, ifelse, case_when, coalesce, cut, as.Date).
 
 `sqrt` is outside the closed grammar and is refused by the client before
 a request can alter the table. Use supported arithmetic or a documented
@@ -463,7 +480,8 @@ ds.omop.mutate("D_bmi", copied = person_id,
   newobj = "D_key_copy", datasources = conns)
 ```
 
-    #> Error: OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().
+    #> Error:
+    #> ! OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().
 
 The message refuses the protected person key. Next, a class-1 source
 name is refused even as the name of a new column:
@@ -473,7 +491,8 @@ ds.omop.mutate("D_bmi", person_source_value = "label",
   newobj = "D_blocked_copy", datasources = conns)
 ```
 
-    #> Error: OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: 'person_source_value' is a blocked (class-1) column name; choose another name; There are some DataSHIELD errors, list them with datashield.errors().
+    #> Error:
+    #> ! OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: 'person_source_value' is a blocked (class-1) column name; choose another name; There are some DataSHIELD errors, list them with datashield.errors().
 
 This is a blocked source/assignment name, not a request to alter its
 protection. Use descriptive study-variable names for allowed derived
@@ -487,7 +506,8 @@ ds.omop.mutate("D_bmi", bmi = bmi + 1, person_id = "replacement",
   newobj = "D_bmi", datasources = conns)
 ```
 
-    #> Error: OMOP mutate failed and 'D_bmi' was left unchanged: site: validation_error: omopMutateDS: 'person_id' is a protected identifier and cannot be written; There are some DataSHIELD errors, list them with datashield.errors()
+    #> Error:
+    #> ! OMOP mutate failed and 'D_bmi' was left unchanged: site: validation_error: omopMutateDS: 'person_id' is a protected identifier and cannot be written; There are some DataSHIELD errors, list them with datashield.errors()
 
 The protected-identifier message applies to person, episode and set keys
 and any columns marked protected by the server. It prohibits both reads

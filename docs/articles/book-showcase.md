@@ -2,8 +2,7 @@
 
 **What you will learn**
 
-See six useful results, then choose the chapter that teaches your next
-step.
+See six useful results, then choose a workflow for your study.
 
 Read the cards as a tour, or run them in order after the Opal login in
 [Getting
@@ -246,3 +245,17 @@ these decisions.
 
 **Next:** [0. Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md).
+
+## Continue from a result to a study
+
+| Your next task                                           | Chapter                                                                                                         |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Start from an editable study template                    | [24. Recipe library](https://isglobal-brge.github.io/dsOMOPClient/articles/book-24-library.md)                  |
+| Find a registered analysis and its protection            | [25. Analysis catalogues](https://isglobal-brge.github.io/dsOMOPClient/articles/book-25-analyses.md)            |
+| Read OHDSI results, check quality or exchange cohorts    | [26. OHDSI tools](https://isglobal-brge.github.io/dsOMOPClient/articles/book-26-ohdsi.md)                       |
+| Derive scores and unit-explicit formulas                 | [27. Clinical formulas](https://isglobal-brge.github.io/dsOMOPClient/articles/book-27-clinical.md)              |
+| Stage timed creatinine or calculate growth scores        | [28. Timed clinical variables](https://isglobal-brge.github.io/dsOMOPClient/articles/book-28-timed-clinical.md) |
+| Derive medication use, pregnancy episodes and attrition  | [29. Derived study variables](https://isglobal-brge.github.io/dsOMOPClient/articles/book-29-derived-studies.md) |
+| Compare baseline with follow-up and save the definitions | [30. Study tools](https://isglobal-brge.github.io/dsOMOPClient/articles/book-30-study.md)                       |
+| Retain covariate IDs, risk conventions and result keys   | [31. Interoperability](https://isglobal-brge.github.io/dsOMOPClient/articles/book-31-interoperability.md)       |
+| Use the graphical interface on the same connections      | [32. OMOP Studio](https://isglobal-brge.github.io/dsOMOPClient/articles/book-32-studio.md)                      |

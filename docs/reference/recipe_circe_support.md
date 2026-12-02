@@ -1,9 +1,10 @@
-# Inspect the supported Circe exchange subset
+# Inspect Circe exchange coverage
 
 The matrix distinguishes import, legacy export and native export.
-Conditional support requires the stated subset; native expressibility
-does not imply an export adapter. Inspection never executes a recipe or
-queries a server.
+Conditional support requires protected typed equivalents for every
+clause. Native export handles Circe-compatible operators; other native
+estimands are refused. Inspection never executes a recipe or queries a
+server.
 
 ## Usage
 

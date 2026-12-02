@@ -7,8 +7,9 @@ longitudinal reducer for a protected table prepared from an
 `omop_recipe` or `ds.omop.plan` with `ds.omop.dp.prepare` (or
 automatically by `ds.omop.querylibrary.sticky.release`). With
 `include_unavailable = TRUE`, the returned 201-ID partition also records
-vocabulary/reference questions and blocked result shapes. Those rows are
-not sticky-DP mappings and never authorize literal upstream SQL.
+vocabulary/reference questions and private single-person result shapes.
+Those rows are not sticky-DP mappings and never authorize literal
+upstream SQL.
 
 ## Usage
 
@@ -27,8 +28,8 @@ omop_querylibrary_sticky_catalog(include_unavailable = FALSE)
 
 A data frame with mapping status, primitive family, statistic, reducer,
 contribution contract, pinned source commit and `automatic_equivalent`:
-the dsOMOP analysis-catalog entry (server 2.9.0 or later) that answers
-the question with no preparation, or `NA`.
+the dsOMOP analysis-catalog entry whose metadata describes a protected
+variant with no preparation, or `NA`.
 
 ## Details
 

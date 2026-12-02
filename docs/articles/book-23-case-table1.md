@@ -219,6 +219,5 @@ Describe the population at a shared entry point, keep future information
 out of baseline variables, and show each site beside the total. Report
 missingness and use pooled variance for the total SD.
 
-**Next:** revisit the [capability
-tour](https://isglobal-brge.github.io/dsOMOPClient/articles/book-showcase.md)
-to choose the next analysis for your study.
+**Next:** [24. Starting from the recipe
+library](https://isglobal-brge.github.io/dsOMOPClient/articles/book-24-library.md).

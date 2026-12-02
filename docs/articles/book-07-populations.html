@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,15 @@
     <li><a class="dropdown-item" href="../articles/book-21-case-glucose.html">21. Case study: glucose trajectories</a></li>
     <li><a class="dropdown-item" href="../articles/book-22-case-drug.html">22. Case study: drug utilisation</a></li>
     <li><a class="dropdown-item" href="../articles/book-23-case-table1.html">23. Case study: describing the same population across two sites</a></li>
+    <li><a class="dropdown-item" href="../articles/book-24-library.html">24. Starting from the recipe library</a></li>
+    <li><a class="dropdown-item" href="../articles/book-25-analyses.html">25. Finding and running catalogue analyses</a></li>
+    <li><a class="dropdown-item" href="../articles/book-26-ohdsi.html">26. OHDSI results, quality checks and cohort exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/book-27-clinical.html">27. Scores and clinical formulas</a></li>
+    <li><a class="dropdown-item" href="../articles/book-28-timed-clinical.html">28. Timed kidney injury and growth scores</a></li>
+    <li><a class="dropdown-item" href="../articles/book-29-derived-studies.html">29. Medicines, pregnancy episodes and attrition</a></li>
+    <li><a class="dropdown-item" href="../articles/book-30-study.html">30. A complete study record</a></li>
+    <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
+    <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -85,7 +94,7 @@
                         <h4 data-toc-skip class="author">David Sarrat González</h4>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/candidate-2.10.9/vignettes/book-07-populations.Rmd" class="external-link"><code>vignettes/book-07-populations.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-07-populations.Rmd" class="external-link"><code>vignettes/book-07-populations.Rmd</code></a></small>
       <div class="d-none name"><code>book-07-populations.Rmd</code></div>
     </div>
 
@@ -163,7 +172,7 @@
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.dim</span><span class="op">(</span><span class="st">"D_members"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; $`dimensions of D_members in site`</span></span>
 <span><span class="co">#&gt; [1] 36  6</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $`dimensions of D_members in combined studies`</span></span>
 <span><span class="co">#&gt; [1] 36  6</span></span></code></pre>
 <p>There are 36 rows: one first-visit episode for each visitor. The 12 people without visits do not enter. Later, selecting every visit will make a row count different from a person count.</p>
@@ -189,14 +198,14 @@
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.dim</span><span class="op">(</span><span class="st">"D_eligible"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; $`dimensions of D_eligible in site`</span></span>
 <span><span class="co">#&gt; [1] 24  4</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $`dimensions of D_eligible in combined studies`</span></span>
 <span><span class="co">#&gt; [1] 24  4</span></span></code></pre>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_eligible$visits"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"no"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; D_eligible$visits</span></span>
-<span><span class="co">#&gt;  2 </span></span>
+<span><span class="co">#&gt;  2</span></span>
 <span><span class="co">#&gt; 24</span></span></code></pre>
 <p>There are 24 eligible people, each with two visits through entry. Their first visit was outpatient; their second visit is the first eligible inpatient visit. All have sufficient prior observation. The other 12 visitors never have an inpatient visit, so they do not qualify.</p>
 </div>
@@ -219,7 +228,7 @@
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.dim</span><span class="op">(</span><span class="st">"D_cohort"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; $`dimensions of D_cohort in site`</span></span>
 <span><span class="co">#&gt; [1] 24  6</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $`dimensions of D_cohort in combined studies`</span></span>
 <span><span class="co">#&gt; [1] 24  6</span></span></code></pre>
 <p>The 24 rows are the saved cohort episodes. This reads existing membership without writing a cohort to the database. Use <code>omop_in_cohort(1L)</code> as a criterion when you want membership alone while retaining a different index. Do not invent a cohort ID on a real resource.</p>
@@ -254,7 +263,7 @@
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_new_users$prior_fills"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"no"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; D_new_users$prior_fills</span></span>
-<span><span class="co">#&gt;  0 </span></span>
+<span><span class="co">#&gt;  0</span></span>
 <span><span class="co">#&gt; 36</span></span></code></pre>
 <p>All 36 new users have zero prior fills in days −365 to −1. That is an eligibility requirement, not a result to discover after admitting people.</p>
 </div>
@@ -324,7 +333,7 @@
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.dim</span><span class="op">(</span><span class="st">"D_all_visitors"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; $`dimensions of D_all_visitors in site`</span></span>
 <span><span class="co">#&gt; [1] 60  6</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $`dimensions of D_all_visitors in combined studies`</span></span>
 <span><span class="co">#&gt; [1] 60  6</span></span></code></pre>
 <p>There are 60 episodes from 36 visitors: 24 people have two visits and 12 have one. With the default end at observation end, episodes for the same person overlap; summing their durations would count time repeatedly. Choose an appropriate <code>omop_end("event_end")</code> or <code>omop_end("fixed", ...)</code> and resolve overlaps before using episodes to measure person-time.</p>
@@ -343,7 +352,8 @@
 <span><span class="va">first_recipe</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>populations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">first_only</span><span class="op">)</span>,</span>
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span><span class="st">"members"</span>, rows <span class="op">=</span> <span class="st">"first_only"</span>, format <span class="op">=</span> <span class="st">"membership"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">first_recipe</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>members <span class="op">=</span> <span class="st">"D_first_only"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error: Plan publication refused: site:members [insufficient_support]. Execution-owned artifacts were revoked and removed.</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Error:</span></span>
+<span><span class="co">#&gt; ! Plan publication refused: site:members [insufficient_support]. Execution-owned artifacts were revoked and removed.</span></span></code></pre>
 <p>Every first visit in the teaching data is outpatient, so nobody meets the inpatient criterion at that visit. The empty result is refused; the message itself does not disclose a count. <code>first_eligible</code> searches later visits and admits the 24 people shown earlier. This is a different study definition, not a way to weaken the release rule.</p>
 </details>
 </div>

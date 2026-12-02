@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,15 @@
     <li><a class="dropdown-item" href="../articles/book-21-case-glucose.html">21. Case study: glucose trajectories</a></li>
     <li><a class="dropdown-item" href="../articles/book-22-case-drug.html">22. Case study: drug utilisation</a></li>
     <li><a class="dropdown-item" href="../articles/book-23-case-table1.html">23. Case study: describing the same population across two sites</a></li>
+    <li><a class="dropdown-item" href="../articles/book-24-library.html">24. Starting from the recipe library</a></li>
+    <li><a class="dropdown-item" href="../articles/book-25-analyses.html">25. Finding and running catalogue analyses</a></li>
+    <li><a class="dropdown-item" href="../articles/book-26-ohdsi.html">26. OHDSI results, quality checks and cohort exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/book-27-clinical.html">27. Scores and clinical formulas</a></li>
+    <li><a class="dropdown-item" href="../articles/book-28-timed-clinical.html">28. Timed kidney injury and growth scores</a></li>
+    <li><a class="dropdown-item" href="../articles/book-29-derived-studies.html">29. Medicines, pregnancy episodes and attrition</a></li>
+    <li><a class="dropdown-item" href="../articles/book-30-study.html">30. A complete study record</a></li>
+    <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
+    <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -85,7 +94,7 @@
                         <h4 data-toc-skip class="author">David Sarrat González</h4>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/candidate-2.10.9/vignettes/book-03-explore.Rmd" class="external-link"><code>vignettes/book-03-explore.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-03-explore.Rmd" class="external-link"><code>vignettes/book-03-explore.Rmd</code></a></small>
       <div class="d-none name"><code>book-03-explore.Rmd</code></div>
     </div>
 
@@ -108,6 +117,7 @@
 <h2 id="read-metadata-before-selecting-records">Read metadata before selecting records<a class="anchor" aria-label="anchor" href="#read-metadata-before-selecting-records"></a>
 </h2>
 <p>A table’s schema describes its fields, even when the table is empty. The metadata returned by <code><a href="../reference/ds.omop.columns.html">ds.omop.columns()</a></code> help you decide which field to use. We display only the rows and columns needed for each decision.</p>
+<p>In a federation, <code>columns$pooled</code> lists the columns present on every server. Metadata that differs between servers, or is missing from one, is <code>NA</code> in that view. Inspect <code>columns$per_site</code> for the individual definitions.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -162,8 +172,8 @@
 <h2 id="separate-what-was-observed-from-its-value">Separate what was observed from its value<a class="anchor" aria-label="anchor" href="#separate-what-was-observed-from-its-value"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.columns.html">ds.omop.columns</a></span><span class="op">(</span><span class="st">"observation"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">site</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">columns</span>, <span class="va">column_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observation_concept_id"</span>, <span class="st">"value_as_concept_id"</span>,</span>
+<code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.columns.html">ds.omop.columns</a></span><span class="op">(</span><span class="st">"observation"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">columns</span><span class="op">$</span><span class="va">site</span>, <span class="va">column_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observation_concept_id"</span>, <span class="st">"value_as_concept_id"</span>,</span>
 <span>  <span class="st">"value_as_number"</span>, <span class="st">"value_as_string"</span>, <span class="st">"observation_date"</span><span class="op">)</span>,</span>
 <span>  select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">column_name</span>, <span class="va">cdm_datatype</span>, <span class="va">is_date</span>, <span class="va">is_blocked</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -212,15 +222,15 @@
 <pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
 <span><span class="co">#&gt; Servers: site</span></span>
 <span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $rows</span></span>
 <span><span class="co">#&gt; [1] 1475</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $persons</span></span>
 <span><span class="co">#&gt; [1] 670</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
 <p>The bands begin at 1,475 rows and 670 people: one person can contribute several observations. These represent 1,475–1,479 rows and 670–674 people. GiBleed’s observations describe allergies and histories, not education answers. The questionnaire chapters use a separate dataset for those answers.</p>
 </div>
@@ -228,8 +238,8 @@
 <h2 id="find-the-visit-date-and-setting">Find the visit date and setting<a class="anchor" aria-label="anchor" href="#find-the-visit-date-and-setting"></a>
 </h2>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.columns.html">ds.omop.columns</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">site</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">columns</span>, <span class="va">column_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"visit_start_date"</span>, <span class="st">"visit_end_date"</span>,</span>
+<code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.columns.html">ds.omop.columns</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">columns</span><span class="op">$</span><span class="va">site</span>, <span class="va">column_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"visit_start_date"</span>, <span class="st">"visit_end_date"</span>,</span>
 <span>  <span class="st">"visit_concept_id"</span>, <span class="st">"visit_type_concept_id"</span><span class="op">)</span>,</span>
 <span>  select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">column_name</span>, <span class="va">cdm_datatype</span>, <span class="va">is_date</span>, <span class="va">is_blocked</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -272,15 +282,15 @@
 <pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
 <span><span class="co">#&gt; Servers: site</span></span>
 <span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $rows</span></span>
 <span><span class="co">#&gt; [1] 1035</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $persons</span></span>
 <span><span class="co">#&gt; [1] 890</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
 <p>The bands are 1,035–1,039 visits and 890–894 people. Repeated visits explain why rows exceed people; a visit count is not a study sample size.</p>
 </div>
@@ -290,8 +300,8 @@
 <p>Find the coded cause and death date. Then check whether the server can release a count of deaths.</p>
 <details><p><summary>Solution</summary></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.columns.html">ds.omop.columns</a></span><span class="op">(</span><span class="st">"death"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">site</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">columns</span>, <span class="va">column_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"death_date"</span>, <span class="st">"cause_concept_id"</span>, <span class="st">"cause_source_value"</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.columns.html">ds.omop.columns</a></span><span class="op">(</span><span class="st">"death"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">columns</span><span class="op">$</span><span class="va">site</span>, <span class="va">column_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"death_date"</span>, <span class="st">"cause_concept_id"</span>, <span class="st">"cause_source_value"</span><span class="op">)</span>,</span>
 <span>  select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">column_name</span>, <span class="va">cdm_datatype</span>, <span class="va">is_date</span>, <span class="va">is_blocked</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -329,7 +339,7 @@
 <span><span class="co">#&gt; Servers: site</span></span>
 <span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
 <span><span class="co">#&gt; Not pooled: No complete disclosure-safe pooled table statistics were available.</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; list()</span></span></code></pre>
 <!-- expected-refusal:end -->
@@ -342,8 +352,8 @@
 <p>Find the drug exposure dates and supply duration. Does supply duration establish that somebody took the medicine every day?</p>
 <details><p><summary>Solution</summary></p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.columns.html">ds.omop.columns</a></span><span class="op">(</span><span class="st">"drug_exposure"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">site</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">columns</span>, <span class="va">column_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"drug_exposure_start_date"</span>,</span>
+<code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.columns.html">ds.omop.columns</a></span><span class="op">(</span><span class="st">"drug_exposure"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">columns</span><span class="op">$</span><span class="va">site</span>, <span class="va">column_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"drug_exposure_start_date"</span>,</span>
 <span>  <span class="st">"drug_exposure_end_date"</span>, <span class="st">"days_supply"</span><span class="op">)</span>,</span>
 <span>  select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">column_name</span>, <span class="va">cdm_datatype</span>, <span class="va">is_date</span>, <span class="va">is_blocked</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -387,15 +397,15 @@
 <pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
 <span><span class="co">#&gt; Servers: site</span></span>
 <span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $rows</span></span>
 <span><span class="co">#&gt; [1] 44050</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $persons</span></span>
 <span><span class="co">#&gt; [1] 2685</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
 <p>The row band begins at 44,050. The public GiBleed data have exactly 44,053 measurement rows; this analyst call rounds down to its band.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
@@ -403,27 +413,54 @@
 <pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
 <span><span class="co">#&gt; Servers: site</span></span>
 <span><span class="co">#&gt; Type: split (per-server results)</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $n_total</span></span>
 <span><span class="co">#&gt; [1] 44050</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $n_missing</span></span>
 <span><span class="co">#&gt; [1] 2685</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $n_distinct</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $n_persons</span></span>
 <span><span class="co">#&gt; [1] 2685</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $mean</span></span>
 <span><span class="co">#&gt; [1] NA</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $sd</span></span>
 <span><span class="co">#&gt; [1] NA</span></span></code></pre>
 <p><code>n_missing</code> equals <code>n_persons</code>, both 2,685 (the band 2,685–2,689). The same response reports <code>n_distinct = 0</code>: no distinct numeric values are available. The public GiBleed data contain no numeric lab values. Use Synthea27Nj for the lab lessons, and check the chosen lab and unit there before fitting a model.</p>
-</details>
+</details><p>For a combined view, use <code>type = "both"</code> and convert the result with <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code>. Column summaries retain their released count fields for numeric and categorical columns. The exact cross-site <code>n_distinct</code> is <code>NA</code>: <code>n_distinct_max</code> is a lower bound and <code>n_distinct_sum</code> an upper bound, because the sites’ distinct counts do not reveal their overlap. A suppressed site cardinality makes both bounds unavailable. Value-count frames retain <code>n_persons</code> wherever a site releases it; an unavailable contributing count stays <code>NA</code> in the pooled result.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.value.counts.html">ds.omop.value.counts</a></span><span class="op">(</span><span class="st">"person"</span>, <span class="st">"gender_concept_id"</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">value</th>
+<th align="right">n</th>
+<th align="right">n_persons</th>
+<th align="left">concept_name</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">8532.0</td>
+<td align="right">1370</td>
+<td align="right">1370</td>
+<td align="left">concept_8532.0</td>
+</tr>
+<tr class="even">
+<td align="left">8507.0</td>
+<td align="right">1320</td>
+<td align="right">1320</td>
+<td align="left">concept_8507.0</td>
+</tr>
+</tbody>
+</table>
+<p>The combined frame keeps both record and person counts. This resource has one row per person, so those two bands agree.</p>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>

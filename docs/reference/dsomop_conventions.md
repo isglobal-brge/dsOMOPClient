@@ -36,6 +36,15 @@ and `"both"`.
 Every pooled result records how it was pooled in `meta$pooling`
 (`method` and `estimand`). Pooled counts are sums of the servers' banded
 counts: a person present in several databases counts once per database.
+A present pooled result keeps released fields with typed `NA` when no
+complete statistic or pooling rule is available. Such fields are never
+implicitly summed. The metadata warnings explain unavailable fields;
+individual readers document non-additive statistics and bounds.
+`as.data.frame()` converts scalar summaries to one row, named vectors to
+one-row summaries and matrices to frames. Nested components are
+preserved in list columns. Split views stack these conversions with a
+`server` column. The same conversion works directly on pooled list
+summaries.
 
 ## Pooling policy
 

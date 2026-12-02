@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,15 @@
     <li><a class="dropdown-item" href="../articles/book-21-case-glucose.html">21. Case study: glucose trajectories</a></li>
     <li><a class="dropdown-item" href="../articles/book-22-case-drug.html">22. Case study: drug utilisation</a></li>
     <li><a class="dropdown-item" href="../articles/book-23-case-table1.html">23. Case study: describing the same population across two sites</a></li>
+    <li><a class="dropdown-item" href="../articles/book-24-library.html">24. Starting from the recipe library</a></li>
+    <li><a class="dropdown-item" href="../articles/book-25-analyses.html">25. Finding and running catalogue analyses</a></li>
+    <li><a class="dropdown-item" href="../articles/book-26-ohdsi.html">26. OHDSI results, quality checks and cohort exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/book-27-clinical.html">27. Scores and clinical formulas</a></li>
+    <li><a class="dropdown-item" href="../articles/book-28-timed-clinical.html">28. Timed kidney injury and growth scores</a></li>
+    <li><a class="dropdown-item" href="../articles/book-29-derived-studies.html">29. Medicines, pregnancy episodes and attrition</a></li>
+    <li><a class="dropdown-item" href="../articles/book-30-study.html">30. A complete study record</a></li>
+    <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
+    <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -85,7 +94,7 @@
                         <h4 data-toc-skip class="author">David Sarrat González</h4>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/candidate-2.10.9/vignettes/book-11-parameters.Rmd" class="external-link"><code>vignettes/book-11-parameters.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-11-parameters.Rmd" class="external-link"><code>vignettes/book-11-parameters.Rmd</code></a></small>
       <div class="d-none name"><code>book-11-parameters.Rmd</code></div>
     </div>
 
@@ -130,7 +139,8 @@
 <p><code><a href="../reference/omop_study.html">omop_study()</a></code> returns an ordinary recipe. It creates an indexed population and baseline output. We explicitly exclude day zero from the prior-visit count. The parameter list shows that <code>setting</code> still needs a concept set. Compilation refuses an unbound template:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/recipe_to_plan.html">recipe_to_plan</a></span><span class="op">(</span><span class="va">template</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error: Unbound parameter 'setting' in the recipe; bind it with recipe_bind() before recipe_to_plan().</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Error:</span></span>
+<span><span class="co">#&gt; ! Unbound parameter 'setting' in the recipe; bind it with recipe_bind() before recipe_to_plan().</span></span></code></pre>
 <p>The error names <code>setting</code> and asks you to bind it. The template defines how to select people, but has not yet chosen which visit setting starts the study.</p>
 </div>
 <div class="section level2">
@@ -147,12 +157,12 @@
 <pre><code><span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $site$class</span></span>
 <span><span class="co">#&gt; [1] "integer"</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$length</span></span>
 <span><span class="co">#&gt; [1] 28</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;    5%   10%   25%   50%   75%   90%   95%  Mean </span></span>
+<span><span class="co">#&gt;    5%   10%   25%   50%   75%   90%   95%  Mean</span></span>
 <span><span class="co">#&gt;  0.00  0.00  0.00  2.50 17.00 18.00 18.00  7.75</span></span></code></pre>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_param_outpatient$age"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
@@ -164,13 +174,28 @@
 <h2 id="read-the-simple-layer-defaults">Read the simple-layer defaults<a class="anchor" aria-label="anchor" href="#read-the-simple-layer-defaults"></a>
 </h2>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">explanation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_explain.html">recipe_explain</a></span><span class="op">(</span><span class="va">outpatient</span><span class="op">)</span><span class="op">$</span><span class="va">text</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"^Population|^Output|^  (prior_visits|age):"</span>, <span class="va">explanation</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Population 'study' (index): index = event 'visit_occurrence_9202', select = "first", end = observation_end</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/recipe_explain.html">recipe_explain</a></span><span class="op">(</span><span class="va">outpatient</span>, detail <span class="op">=</span> <span class="st">"summary"</span>, offline <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">#&gt; Recipe plan</span></span>
+<span><span class="co">#&gt; Population 'study' (index): index = event 'visit_occurrence_9202', select = "first", end = observation_end</span></span>
+<span><span class="co">#&gt; Variables:</span></span>
 <span><span class="co">#&gt;   prior_visits: count of event 'visit_occurrence' over days [-365, -1] relative to index</span></span>
 <span><span class="co">#&gt;   age: age_at</span></span>
-<span><span class="co">#&gt; Output 'baseline' [wide] rows 'study', grain episode</span></span></code></pre>
-<p>The short explanation identifies the population, prior-visit count, completed age and baseline output. The study’s default index selection is <code>first</code>. The population uses the default coverage policy; all requirements are combined with AND. Baseline has episode rows. For survival, supply outcomes and an explicit follow-up definition. For example, <code>follow_up = list(start = 1, end = 365, censor = c("observation_end", "death"))</code> describes a year after entry, ending sooner at a listed censor. The <a href="book-08-outputs.html">output chapter</a> executes the corresponding native survival format.</p>
+<span><span class="co">#&gt; Output 'baseline' [wide] rows 'study', grain episode</span></span>
+<span><span class="co">#&gt; Published: baseline</span></span>
+<span><span class="co">#&gt; Defaults relied on:</span></span>
+<span><span class="co">#&gt;   - study 'study': index selection "first" (default): the first candidate per person, selected before the requirements</span></span>
+<span><span class="co">#&gt;   - study 'study': observation coverage unique/drop/drop (default)</span></span>
+<span><span class="co">#&gt;   - study 'study': every output has episode grain; survival ties follow the priority rule; dates are relative to the index date (simple-layer choices)</span></span>
+<span><span class="co">#&gt; Concept presentation: factors; identity is the declared concept class, preserved through aliases and value-preserving reducers.</span></span>
+<span><span class="co">#&gt; Label precedence: variable recode, recipe recode, vocabulary name, decimal ID fallback. Explicit equal recodes merge categories.</span></span>
+<span><span class="co">#&gt; Federation: permitted ID union, including declared unused levels; newest comparable vocabulary version, then bytewise name tie. Unresolved versions never establish recency.</span></span>
+<span><span class="co">#&gt; Generated names: ASCII snake_case vocabulary tokens; colliding automatic names gain concept-ID suffixes. Vocabulary-dependent names are unresolved until permitted federation reconciliation.</span></span>
+<span><span class="co">#&gt; variables.prior_visits: concept origin follows reducer count over the declared source value; explicit variable name is retained.</span></span>
+<span><span class="co">#&gt; Date variable 'age': age_at; partial=none; invalid=na; future=allow; precedence variable &gt; recipe &gt; design; class 2 quasi_identifier; Gregorian 0001..9999 (outside domain -&gt; typed NA).</span></span>
+<span><span class="co">#&gt; Sources: index; selected in existing total event order; missing anchors retain the roster.</span></span>
+<span><span class="co">#&gt; Partial policy none; no imputation; invalid values -&gt; NA; future policy allow.</span></span>
+<span><span class="co">#&gt; Unit years; completed calendar anniversaries; Feb 29 -&gt; March 1; months clamp from original day; decimal years divide by anniversary interval; absolute=FALSE; rounding=none; date.elapsed required.</span></span></code></pre>
+<p>The detailed overview identifies the population, prior-visit count, completed age and baseline output. The study’s default index selection is <code>first</code>. The population uses the default coverage policy; all requirements are combined with AND. Baseline has episode rows. For survival, supply outcomes and an explicit follow-up definition. For example, <code>follow_up = list(start = 1, end = 365, censor = c("observation_end", "death"))</code> describes a year after entry, ending sooner at a listed censor. The <a href="book-08-outputs.html">output chapter</a> executes the corresponding native survival format.</p>
 </div>
 <div class="section level2">
 <h2 id="shortcuts-expand-into-ordinary-variables">Shortcuts expand into ordinary variables<a class="anchor" aria-label="anchor" href="#shortcuts-expand-into-ordinary-variables"></a>
@@ -188,7 +213,7 @@
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_shortcuts$ever"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"no"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; D_shortcuts$ever</span></span>
-<span><span class="co">#&gt;  1 </span></span>
+<span><span class="co">#&gt;  1</span></span>
 <span><span class="co">#&gt; 28</span></span></code></pre>
 <p>All 28 people have ever = 1 because the index hemoglobin measurement itself is included. To ask about measurements strictly before entry use <code>window = omop_window(-365, -1)</code> instead. First/last/mean/min/max-value shortcuts use the same event and window model. <code><a href="../reference/omop_history.html">omop_history()</a></code> bundles named ever variables; it does not define a new language.</p>
 </div>
@@ -255,12 +280,12 @@
 <pre><code><span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $site$class</span></span>
 <span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$length</span></span>
 <span><span class="co">#&gt; [1] 28</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean </span></span>
+<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean</span></span>
 <span><span class="co">#&gt; 11.53374 13.62216 15.88957 23.86380 27.93787 30.20849 30.36386 22.11315</span></span></code></pre>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_bmi$bmi"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
@@ -286,7 +311,7 @@
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">age_counts</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; D_grouped$age_group</span></span>
-<span><span class="co">#&gt; 18 to 120  under 18        NA </span></span>
+<span><span class="co">#&gt; 18 to 120  under 18        NA</span></span>
 <span><span class="co">#&gt;        14        14         0</span></span></code></pre>
 <p>There are 14 people under 18 and 14 aged 18–120 at their first weight. <code>cut</code> produces text labels in this grammar, not an ordered R factor. The table may display them alphabetically. <a href="book-14-labs.html">Chapter 14</a> shows how to assign an explicit factor level sequence for modelling and display.</p>
 <p><strong>Exercise:</strong> create an adult flag using the same lower boundary of 18.</p>
@@ -298,7 +323,7 @@
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">adult_counts</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; D_adults$adult</span></span>
-<span><span class="co">#&gt;  no yes  NA </span></span>
+<span><span class="co">#&gt;  no yes  NA</span></span>
 <span><span class="co">#&gt;  14  14   0</span></span></code></pre>
 <p>A missing age stays missing rather than becoming “no”. The 14 adults match the 18-to-120 band; the 14 under-18s become “no”.</p>
 </details>
@@ -313,12 +338,12 @@
 <pre><code><span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $site$class</span></span>
 <span><span class="co">#&gt; [1] "integer"</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$length</span></span>
 <span><span class="co">#&gt; [1] 28</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean </span></span>
+<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean</span></span>
 <span><span class="co">#&gt;  952.700 1845.200 6142.500 6678.000 6996.500 7049.000 7053.550 5679.607</span></span></code></pre>
 <p>The mean span is 5,679.61 days and the median is 6,678 days across 28 people. This is elapsed time between first and last recorded weights, in days. It is not age or duration under continuous observation. Exact dates stay private.</p>
 <p><strong>Exercise:</strong> express that duration in 365-day years, retaining the days column.</p>
@@ -330,12 +355,12 @@
 <pre><code><span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $site$class</span></span>
 <span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$length</span></span>
 <span><span class="co">#&gt; [1] 28</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;        5%       10%       25%       50%       75%       90%       95%      Mean </span></span>
+<span><span class="co">#&gt;        5%       10%       25%       50%       75%       90%       95%      Mean</span></span>
 <span><span class="co">#&gt;  2.610137  5.055342 16.828767 18.295890 19.168493 19.312329 19.324795 15.560568</span></span></code></pre>
 <p>The mean is 15.56 years and the median is 18.30 years. Each summary is the day summary divided by 365. These are fixed-length units, not completed birthdays; use <code>omop_age_at</code> for completed age.</p>
 </details>
@@ -353,7 +378,7 @@
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">stage_counts</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; D_stage$life_stage</span></span>
-<span><span class="co">#&gt;       adult older child young child          NA </span></span>
+<span><span class="co">#&gt;       adult older child young child          NA</span></span>
 <span><span class="co">#&gt;          14           5           9           0</span></span></code></pre>
 <p>There are 9 young children, 5 older children and 14 adults. The declared default applies only after the preceding conditions are false. This recode distinguishes unknown age from a known age; it does not impute age.</p>
 <p>To recode a derived text category, combine both child labels as follows:</p>
@@ -366,7 +391,7 @@
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">recode_counts</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; D_recoded$adult</span></span>
-<span><span class="co">#&gt;  no yes  NA </span></span>
+<span><span class="co">#&gt;  no yes  NA</span></span>
 <span><span class="co">#&gt;  14  14   0</span></span></code></pre>
 <p>These counts agree with the earlier adult flag. Here the synthetic source has complete ages, so the missingness branch introduces no extra category count.</p>
 </div>
@@ -391,7 +416,8 @@
 <!-- expected-refusal:start -->
 <div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.mutate.html">ds.omop.mutate</a></span><span class="op">(</span><span class="st">"D_bmi"</span>, bmi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">bmi</span><span class="op">)</span>, newobj <span class="op">=</span> <span class="st">"D_bmi"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error: ds.omop.mutate(): 'sqrt' is not part of the mutation grammar (+ - * /, conditions, ifelse, case_when, coalesce, cut, as.Date).</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Error:</span></span>
+<span><span class="co">#&gt; ! ds.omop.mutate(): 'sqrt' is not part of the mutation grammar (+ - * /, conditions, ifelse, case_when, coalesce, cut, as.Date).</span></span></code></pre>
 <!-- expected-refusal:end -->
 <p><code>sqrt</code> is outside the closed grammar and is refused by the client before a request can alter the table. Use supported arithmetic or a documented analysis function; arbitrary R functions cannot be sent through mutate.</p>
 <p>Next try to copy a protected key. The server refuses this column reference:</p>
@@ -399,14 +425,16 @@
 <div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.mutate.html">ds.omop.mutate</a></span><span class="op">(</span><span class="st">"D_bmi"</span>, copied <span class="op">=</span> <span class="va">person_id</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_key_copy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error: OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Error:</span></span>
+<span><span class="co">#&gt; ! OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().</span></span></code></pre>
 <!-- expected-refusal:end -->
 <p>The message refuses the protected person key. Next, a class-1 source name is refused even as the name of a new column:</p>
 <!-- expected-refusal:start -->
 <div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.mutate.html">ds.omop.mutate</a></span><span class="op">(</span><span class="st">"D_bmi"</span>, person_source_value <span class="op">=</span> <span class="st">"label"</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_blocked_copy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error: OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: 'person_source_value' is a blocked (class-1) column name; choose another name; There are some DataSHIELD errors, list them with datashield.errors().</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Error:</span></span>
+<span><span class="co">#&gt; ! OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: 'person_source_value' is a blocked (class-1) column name; choose another name; There are some DataSHIELD errors, list them with datashield.errors().</span></span></code></pre>
 <!-- expected-refusal:end -->
 <p>This is a blocked source/assignment name, not a request to alter its protection. Use descriptive study-variable names for allowed derived values.</p>
 <p>Finally request an ordinary BMI change followed by a protected-key overwrite in the same in-place call. The whole request must fail:</p>
@@ -414,7 +442,8 @@
 <div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.mutate.html">ds.omop.mutate</a></span><span class="op">(</span><span class="st">"D_bmi"</span>, bmi <span class="op">=</span> <span class="va">bmi</span> <span class="op">+</span> <span class="fl">1</span>, person_id <span class="op">=</span> <span class="st">"replacement"</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_bmi"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error: OMOP mutate failed and 'D_bmi' was left unchanged: site: validation_error: omopMutateDS: 'person_id' is a protected identifier and cannot be written; There are some DataSHIELD errors, list them with datashield.errors()</span></span></code></pre>
+<pre><code><span><span class="co">#&gt; Error:</span></span>
+<span><span class="co">#&gt; ! OMOP mutate failed and 'D_bmi' was left unchanged: site: validation_error: omopMutateDS: 'person_id' is a protected identifier and cannot be written; There are some DataSHIELD errors, list them with datashield.errors()</span></span></code></pre>
 <!-- expected-refusal:end -->
 <p>The protected-identifier message applies to person, episode and set keys and any columns marked protected by the server. It prohibits both reads and writes. Renaming a key is not an allowed transformation.</p>
 <div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
@@ -452,12 +481,12 @@
 <pre><code><span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $site$class</span></span>
 <span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$length</span></span>
 <span><span class="co">#&gt; [1] 14</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean </span></span>
+<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean</span></span>
 <span><span class="co">#&gt; 22.75976 23.69819 25.78897 28.03959 29.79277 30.36457 30.45801 27.34679</span></span></code></pre>
 <div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_adult_bmi$bmi"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
@@ -472,12 +501,12 @@
 <pre><code><span><span class="co">#&gt; $site</span></span>
 <span><span class="co">#&gt; $site$class</span></span>
 <span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$length</span></span>
 <span><span class="co">#&gt; [1] 14</span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean </span></span>
+<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean</span></span>
 <span><span class="co">#&gt; 22.75976 23.69819 25.78897 28.03959 29.79277 30.36457 30.45801 27.34679</span></span></code></pre>
 <p>This category means ages 18 and over, so its summary agrees with the preceding filter. The earlier missingness case ensures an unknown age is not called adult.</p>
 </div>

@@ -8,7 +8,7 @@ Aggregate admission is a separate server policy.
 ## Usage
 
 ``` r
-.is_blocked_column(col)
+.is_blocked_column(col, table = NULL)
 ```
 
 ## Arguments
@@ -16,6 +16,10 @@ Aggregate admission is a separate server policy.
   - col:
     
     Character; a column name (case-insensitive).
+
+  - table:
+    
+    Optional source CDM table, for reviewed standard concept fields.
 
 ## Value
 

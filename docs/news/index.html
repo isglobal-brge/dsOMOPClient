@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,15 @@
     <li><a class="dropdown-item" href="../articles/book-21-case-glucose.html">21. Case study: glucose trajectories</a></li>
     <li><a class="dropdown-item" href="../articles/book-22-case-drug.html">22. Case study: drug utilisation</a></li>
     <li><a class="dropdown-item" href="../articles/book-23-case-table1.html">23. Case study: describing the same population across two sites</a></li>
+    <li><a class="dropdown-item" href="../articles/book-24-library.html">24. Starting from the recipe library</a></li>
+    <li><a class="dropdown-item" href="../articles/book-25-analyses.html">25. Finding and running catalogue analyses</a></li>
+    <li><a class="dropdown-item" href="../articles/book-26-ohdsi.html">26. OHDSI results, quality checks and cohort exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/book-27-clinical.html">27. Scores and clinical formulas</a></li>
+    <li><a class="dropdown-item" href="../articles/book-28-timed-clinical.html">28. Timed kidney injury and growth scores</a></li>
+    <li><a class="dropdown-item" href="../articles/book-29-derived-studies.html">29. Medicines, pregnancy episodes and attrition</a></li>
+    <li><a class="dropdown-item" href="../articles/book-30-study.html">30. A complete study record</a></li>
+    <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
+    <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
@@ -58,9 +67,22 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/candidate-2.10.9/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.10.11" id="dsomopclient-21011">dsOMOPClient 2.10.11<a class="anchor" aria-label="anchor" href="#dsomopclient-21011"></a></h2>
+<p>Use matching dsOMOP and dsOMOPClient 2.10.11 packages. No new server methods need publishing.</p>
+<p>OMOP Studio is back as an optional point-and-click interface (<code><a href="../reference/ds.omop.studio.html">ds.omop.studio()</a></code>), and the book has new chapters for everything added in this release: a library of 24 ready-made study templates; complete OHDSI analysis catalogues (QueryLibrary, Achilles, HADES, FeatureExtraction) with the protection each answer carries; data-quality checks; derived clinical variables (scores, clinical formulas, kidney injury stages, growth z-scores, doses, polypharmacy, treatment pathways, pregnancy episodes, attrition tables); study bundles and <code><a href="../reference/ds.omop.routes.html">ds.omop.routes()</a></code>; and OHDSI interoperability (covariate settings, time-at-risk conventions, negative controls, ATLAS definitions, PhenotypeLibrary and Strategus specifications). <code><a href="../reference/recipe_explain.html">recipe_explain()</a></code> now opens with a short overview.</p>
+<ul><li>Aggregate attrition snaps nested numeric and date boundaries to public grids regardless of recipe names, while preserving concept IDs and valid date inputs. Fixed-date window anchors and offsets are added before snapping the effective lower/upper date to the first/last day of its month; relative recipe windows use the nearest signed day-grid point. Requested and effective parameters show any changes.</li>
+<li>Aggregate recipe attrition now refuses nonzero <code>index.offset</code>, shifted Circe event dates or index ends, Circe collapse padding or <code>censor_start</code>, interval persistence, and nonzero offsets from computed <code>index_end</code> anchors. These compositions can change coverage, selection, grouping or clipped ends and cannot be faithfully flattened to one public bound. Use unshifted sources and express the complete boundary in one window, or use fixed-date bounds. Private recipe execution keeps its exact inputs.</li>
+<li>Outcome/exposure concept IDs absent from the site’s <code>concept</code> table now match no events instead of falling back to raw IDs, including in incidence, interaction, SCCS, time-to-event, characterization, PLP and CohortMethod. Sites using local concepts must include them in their vocabulary. An explicit treatment-pattern filter that resolves to an empty set now matches nothing instead of the whole domain; omitting the filter still selects all.</li>
+<li>CohortMethod and negative-control estimates reuse noise for definitions equivalent after vocabulary resolution; absent concept IDs and exclusions that remove nothing cannot create fresh draws. Different resolved definitions receive separate draws even when their realised outcomes are identical. Under unlimited queries those draws can be averaged; multi-concept definitions broaden this residual risk beyond 2.10.10. See the server’s DISCLOSURE_CONTROL.md. Outcome definitions accept at most 10,000 supplied concept and exclusion IDs and at most 10,000 expanded IDs per set.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.10.10" id="dsomopclient-21010">dsOMOPClient 2.10.10<a class="anchor" aria-label="anchor" href="#dsomopclient-21010"></a></h2>
+<p>Pooled summaries keep a stable shape across sites: non-numeric column statistics report distinct-count bounds instead of a missing mean, and value counts keep their person counts.</p>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.10.9" id="dsomopclient-2109">dsOMOPClient 2.10.9<a class="anchor" aria-label="anchor" href="#dsomopclient-2109"></a></h2>
 <p>Use matching dsOMOP and dsOMOPClient packages for the study examples in this book. Publish the installed server methods and options in the selected Opal profile, then check its published and running versions from the client.</p>
@@ -69,7 +91,8 @@
 <p>The package also provides numeric units, rounding, bins, thresholds, transformations, change over time and clinical formulas. Categories support declared ordering, labels, hierarchy groups and missing-value policies. Each output has a codebook that records its column types and presentation rules.</p>
 <p>Start with <a href="../articles/book-00-start.html">Getting started</a>, explore the <a href="../articles/book-showcase.html">worked examples</a>, or read the <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/NEWS.md" class="external-link">complete package release history</a>.</p>
 </div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

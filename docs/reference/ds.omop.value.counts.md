@@ -97,7 +97,9 @@ A `dsomop_result`. Each `$per_site` entry is a data frame with `value`,
 `n` (banded records), `n_persons` (banded distinct persons, person
 tables) and `concept_name` (concept columns). `$pooled` sums `n` and
 `n_persons` per value over the servers; a value must be released by
-every server.
+every server. A count column returned by only some servers is retained
+with `NA` pooled cells, under either policy: missing contributions are
+unknown.
 
 ## Examples
 
