@@ -1,3 +1,11 @@
+# dsOMOPClient 2.10.14
+
+- Category schema tests run in bounded, default-discovered files with every
+  original matrix case retained. Optional dsBaseClient and PostgreSQL tests
+  skip with a clear reason when their dependencies are unavailable.
+
+Use with dsOMOP 2.10.14. No client behavior change.
+
 # dsOMOPClient 2.10.13
 
 No functional change. Version matches dsOMOP 2.10.13, which extends SQLite
