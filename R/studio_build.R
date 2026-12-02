@@ -35,6 +35,94 @@
   value
 }
 
+# These are local recipe declarations, never data inferred from a site.
+.studio_parameter_choices <- function(recipe, type) {
+  switch(type,
+    event = unique(c(names(recipe$events), names(recipe$intervals))),
+    concept_set = names(recipe_concept_sets(recipe)), character()) %||% character()
+}
+
+.studio_unbound_message <- function(recipe) {
+  params <- recipe_params(recipe)
+  required <- Filter(function(p) is.null(p$default), params)
+  if (!length(required)) return(NULL)
+  labels <- vapply(required, function(p) paste0(p$name, " (", gsub("_", " ", p$type), ")"), "")
+  references <- vapply(required, function(p) p$type %in% c("event", "concept_set"), logical(1))
+  paste0("Unbound parameters: ", paste(labels, collapse = ", "), ". ",
+    if (any(references)) paste0("Declare the required event or concept set in Compose. ",
+      "Then open Full recipe, select each definition under Template parameters, ",
+      "and choose Bind selected definitions. ") else "Open Full recipe and enter the required values under Template parameters. ",
+    if (any(!references) && any(references)) "Enter the other required parameter values in the same card. ",
+    "Bind all required parameters before preparing a plan or executing.")
+}
+
+.studio_parameter_table <- function(params) {
+  data.frame(Parameter = vapply(params, `[[`, "", "name"),
+    Type = vapply(params, function(p) gsub("_", " ", p$type), ""),
+    Status = vapply(params, function(p) if (is.null(p$default)) "Unbound — required" else
+      paste0("Default: ", if (is.atomic(p$default)) paste(p$default, collapse = ", ") else
+        "declared in recipe"), ""),
+    Description = vapply(params, function(p) p$description %||% "", ""),
+    stringsAsFactors = FALSE)
+}
+
+.studio_parameters_ui <- function(recipe, ns) {
+  params <- recipe_params(recipe)
+  if (!length(params)) return(.studio_blank("This recipe has no remaining template parameters."))
+  refs <- Filter(function(p) p$type %in% c("event", "concept_set"), params)
+  shiny::tagList(
+    if (!is.null(.studio_unbound_message(recipe))) .studio_blank(.studio_unbound_message(recipe)) else
+      .studio_blank("All required parameters are bound. The remaining parameters use the defaults below unless you replace them."),
+    .studio_table_ui(.studio_parameter_table(params)),
+    if (length(refs)) shiny::div(class = "studio-controls", lapply(refs, function(p) {
+      choices <- .studio_parameter_choices(recipe, p$type)
+      shiny::div(shiny::selectInput(ns(paste0("binding_", p$name)),
+        paste0(p$name, " — declared ", gsub("_", " ", p$type)),
+        choices = c("Choose a definition" = "", stats::setNames(choices, choices))),
+        if (!length(choices)) .studio_blank(paste0("No ", gsub("_", " ", p$type),
+          " is declared yet. Add one in Compose, then return here.")))
+    })),
+    if (length(refs)) shiny::actionButton(ns("bind_selected"), "Bind selected definitions"))
+}
+
+# Keep the public validator's full reason available, while presenting a Studio
+# action outside the R-call disclosure. The underlying error is never ignored.
+.studio_recipe_capture <- function(expr, code = NULL) {
+  result <- .studio_capture(force(expr), code = code)
+  if (is.null(result$error)) return(result)
+  raw <- result$error
+  message <- gsub("(?:dsOMOPClient::)?[[:alnum:]_.]+\\([^()]*\\):[[:space:]]*", "", raw, perl = TRUE)
+  replacements <- c("recipe_bind()" = "parameter binding", "recipe_to_plan()" = "plan preparation",
+    "omop_event()" = "a declared event", "omop_era()" = "a declared interval",
+    "omop_concept_set()" = "a declared concept set", "omop_window()" = "a time window",
+    "omop_unit()" = "an explicit unit conversion", "omop_where()" = "an event condition",
+    "omop_param()" = "a parameter declaration")
+  for (name in names(replacements)) message <- gsub(name, replacements[[name]], message, fixed = TRUE)
+  message <- gsub("\\b(?:an|a) (a|an) ", "\\1 ", message, perl = TRUE)
+  if (grepl("\\b(v1|v2|IR)\\b|language-2|[[:alnum:]_.]+\\(", message, perl = TRUE)) {
+    message <- "This recipe could not be prepared. Check its definitions and parameters in Compose or Full recipe. Technical details are available under R call."
+  }
+  result$error <- message
+  result$code <- paste(c(code, paste0("# ", strsplit(raw, "\n", fixed = TRUE)[[1L]])), collapse = "\n")
+  result
+}
+
+.studio_recipe_explain_ui <- function(recipe) {
+  pending <- .studio_unbound_message(recipe)
+  if (!is.null(pending)) return(shiny::div(class = "alert alert-info", role = "status", pending))
+  result <- .studio_recipe_capture(recipe_explain(recipe, offline = TRUE),
+    "dsOMOPClient::recipe_explain(recipe, offline = TRUE)")
+  if (!is.null(result$error)) return(.studio_result_ui(result))
+  lines <- result$value$text
+  lines[grepl('^Use detail = "semantics"', lines)] <-
+    "Open Full recipe to inspect variables, time windows and all rules."
+  shiny::tagList(
+    lapply(result$warnings, function(w) shiny::div(class = "alert alert-warning", w)),
+    shiny::h4("Recipe overview"),
+    lapply(lines[lines != "Recipe overview"], shiny::p),
+    .studio_code_ui(result$code))
+}
+
 .studio_build_ui <- function(id) {
   ns <- shiny::NS(id)
   shiny::tagList(shiny::uiOutput(ns("feedback")),
@@ -107,6 +195,12 @@
             shiny::actionButton(ns("remove"), "Remove definition")),
           .studio_blank("Use the full recipe editor to change existing definitions, nested conditions, intervals, blocks, dates, numeric or categorical declarations."))),
       bslib::nav_panel("Full recipe",
+        .studio_card("Template parameters",
+          shiny::uiOutput(ns("parameters")),
+          shiny::tags$details(shiny::tags$summary("Enter parameter values as JSON"),
+            .studio_blank('Use a JSON object with parameter names, for example {"lookback":180}. Event and concept set names can be selected above.'),
+            shiny::textAreaInput(ns("bindings"), "Parameter values (JSON object)", "{}"),
+            shiny::actionButton(ns("bind"), "Bind parameter values"))),
         shiny::div(class = "studio-controls",
           shiny::selectInput(ns("format"), "Format", c("JSON" = "json", "YAML" = "yaml")),
           shiny::fileInput(ns("upload"), "Import recipe", accept = c(".json", ".yaml", ".yml")),
@@ -114,10 +208,7 @@
         .studio_blank("Apply the text before previewing or executing. Imports and form edits update the entire document. R code is generated for use in your own R session."),
         shiny::textAreaInput(ns("document"), "Recipe document", "", rows = 24, width = "100%"),
         shiny::actionButton(ns("apply"), "Apply document", class = "btn-primary"),
-        shiny::tags$details(shiny::tags$summary("Template parameters and scope"),
-          shiny::uiOutput(ns("parameters")),
-          shiny::textAreaInput(ns("bindings"), "Parameter values (JSON object)", "{}"),
-          shiny::actionButton(ns("bind"), "Bind parameters"),
+        shiny::tags$details(shiny::tags$summary("Recipe scope"),
           shiny::textInput(ns("scope_cohort"), "Scope cohort (optional)", ""),
           shiny::textInput(ns("scope_tables"), "Scope published tables (comma-separated)", ""),
           shiny::selectInput(ns("scope_combine"), "Combine scopes", c("union", "intersect")),
@@ -125,10 +216,10 @@
       bslib::nav_panel("Plan and code",
         shiny::uiOutput(ns("explain")),
         shiny::uiOutput(ns("graph")),
-        shiny::downloadButton(ns("plan_download"), "Save plan JSON"),
+        shiny::uiOutput(ns("plan_download_control")),
         shiny::uiOutput(ns("plan")),
         shiny::uiOutput(ns("lint")),
-        shiny::verbatimTextOutput(ns("code")),
+        shiny::tags$details(shiny::tags$summary("R call"), shiny::verbatimTextOutput(ns("code"))),
         shiny::downloadButton(ns("code_download"), "Save R script")),
       if (.studio_library_available()) bslib::nav_panel("Recipe library", .studio_library_ui(ns("library"))),
       bslib::nav_panel("ATLAS exchange",
@@ -149,10 +240,11 @@
     feedback <- shiny::reactiveVal(NULL)
     atlas <- shiny::reactiveVal(NULL)
     edit <- function(expr) {
-      attempt <- .studio_capture(force(expr))
+      attempt <- .studio_recipe_capture(force(expr))
       if (is.null(attempt$error)) {
         state$recipe <- attempt$value
-        feedback(list(value = "Recipe updated. Preview before execution.", warnings = attempt$warnings))
+        feedback(list(value = paste("Recipe updated.", .studio_unbound_message(state$recipe) %||%
+          "Preview before execution."), warnings = attempt$warnings))
       } else feedback(attempt)
     }
     shiny::observeEvent(input$add_variable, edit({
@@ -213,6 +305,21 @@
       .studio_import_recipe(paste(readLines(input$upload$datapath, warn = FALSE), collapse = "\n"), format)
     }))
     shiny::observeEvent(input$bind, edit(do.call(recipe_bind, c(list(state$recipe), .studio_json(input$bindings)))))
+    shiny::observeEvent(input$bind_selected, edit({
+      params <- Filter(function(p) p$type %in% c("event", "concept_set"), recipe_params(state$recipe))
+      bindings <- list()
+      for (p in params) {
+        value <- .studio_text(input[[paste0("binding_", p$name)]])
+        if (is.null(value)) next
+        if (!value %in% .studio_parameter_choices(state$recipe, p$type)) {
+          stop("Choose a declared ", gsub("_", " ", p$type), " for parameter '", p$name,
+            "'. Add the definition in Compose if it is missing.", call. = FALSE)
+        }
+        bindings[[p$name]] <- value
+      }
+      if (!length(bindings)) stop("Select at least one declared definition under Template parameters.", call. = FALSE)
+      do.call(recipe_bind, c(list(state$recipe), bindings))
+    }))
     shiny::observeEvent(input$scope, edit(recipe_set_scope(state$recipe,
       cohort = .studio_text(input$scope_cohort), tables = .studio_csv(input$scope_tables), combine = input$scope_combine)))
     shiny::observeEvent(input$atlas_import, edit({
@@ -229,19 +336,40 @@
     shiny::observeEvent(input$atlas_check, {
       atlas(.studio_capture(.studio_document(input$atlas_text, "json", recipe_circe_check)))
     })
-    output$feedback <- shiny::renderUI(.studio_result_ui(feedback()))
-    output$atlas_result <- shiny::renderUI(.studio_result_ui(atlas()))
-    output$parameters <- shiny::renderUI(.studio_result_ui(.studio_capture(recipe_params(state$recipe))))
-    output$explain <- shiny::renderUI(.studio_result_ui(.studio_capture(recipe_explain(state$recipe, offline = TRUE))))
-    output$plan <- shiny::renderUI(.studio_result_ui(.studio_capture({
-      plan <- recipe_to_plan(state$recipe, version = 2L)
-      unclass(plan)
-    })))
+    output$feedback <- shiny::renderUI(if (is.null(feedback()))
+      .studio_blank("Compose a recipe or load a template from Recipe library.") else .studio_result_ui(feedback()))
+    output$atlas_result <- shiny::renderUI(if (is.null(atlas()))
+      .studio_blank("Import, export or check an ATLAS document to see its result.") else .studio_result_ui(atlas()))
+    output$parameters <- shiny::renderUI(.studio_parameters_ui(state$recipe, session$ns))
+    output$explain <- shiny::renderUI(.studio_recipe_explain_ui(state$recipe))
+    prepared <- shiny::reactive({
+      if (!is.null(.studio_unbound_message(state$recipe))) return(NULL)
+      .studio_recipe_capture(recipe_to_plan(state$recipe, version = 2L),
+        "dsOMOPClient::recipe_to_plan(recipe, version = 2L)")
+    })
+    output$plan <- shiny::renderUI({
+      result <- prepared()
+      if (is.null(result) || !is.null(result$error)) return(NULL)
+      result$value <- unclass(result$value)
+      shiny::tags$details(shiny::tags$summary("Full plan"), .studio_result_ui(result))
+    })
     output$graph <- shiny::renderUI({
-      plan <- .studio_capture(recipe_to_plan(state$recipe, version = 2L))
+      plan <- prepared()
+      if (is.null(plan)) return(NULL)
       if (!is.null(plan$error)) .studio_result_ui(plan) else .studio_plan_graph_ui(plan$value)
     })
-    output$lint <- shiny::renderUI(.studio_result_ui(.studio_capture(recipe_lint(state$recipe))))
+    output$plan_download_control <- shiny::renderUI({
+      plan <- prepared()
+      if (is.null(plan) || !is.null(plan$error)) return(shiny::tags$button(
+        type = "button", class = "btn btn-default", disabled = TRUE,
+        title = "Complete the required parameters and check the recipe first.", "Save plan JSON"))
+      shiny::downloadButton(session$ns("plan_download"), "Save plan JSON")
+    })
+    output$lint <- shiny::renderUI({
+      if (!is.null(.studio_unbound_message(state$recipe))) return(NULL)
+      shiny::tags$details(shiny::tags$summary("Checks and defaults"),
+        .studio_result_ui(.studio_recipe_capture(recipe_lint(state$recipe), "dsOMOPClient::recipe_lint(recipe)")))
+    })
     output$code <- shiny::renderText(recipe_to_code(state$recipe))
     output$download <- shiny::downloadHandler(
       filename = function() paste0("recipe.", input$format),
