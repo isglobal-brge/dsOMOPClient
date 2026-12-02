@@ -30,11 +30,13 @@
   }, ignoreInit = TRUE, priority = 100)
 }
 
-.studio_read <- function(state, name, args = list()) {
+.studio_read <- function(state, name, args = list(), dsbase = NULL) {
   fn <- .studio_public(name)
   supported <- names(formals(fn))
   if ("symbol" %in% supported) args$symbol <- state$symbol
   if ("datasources" %in% supported) args["datasources"] <- list(.studio_sources(state))
+  if (name %in% c("ds.omop.status", "ds.omop.table"))
+    dsbase <- dsbase %||% .studio_dsbase_status(.studio_sources(state), state$symbol)
   metadata <- name %in% c("ds.omop.analysis.list", "ds.omop.analysis.get",
     "ds.omop.concept.search", "ds.omop.concept.lookup", "ds.omop.concept.ancestors",
     "ds.omop.concept.descendants", "ds.omop.concept.synonyms", "ds.omop.concept.relationships",
@@ -52,7 +54,11 @@
   code <- paste(deparse(as.call(c(list(call("::", as.name("dsOMOPClient"),
     as.name(name))), code_args)), width.cutoff = 90L), collapse = "\n")
   if ("recipe" %in% names(args)) code <- paste(recipe_to_code(args$recipe), code, sep = "\n\n")
-  result <- .studio_capture(do.call(fn, args), code, state$sites)
+  result <- .studio_capture({
+    if (name == "ds.omop.table") .studio_require_dsbase(dsbase)
+    do.call(fn, args)
+  }, code, state$sites)
+  result$dsbase <- dsbase
   result$metadata <- metadata
   if (name %in% c("ds.omop.ohdsi.summary", "ds.omop.ohdsi.status"))
     result$rows_empty <- "No result tables were reported for this tool."
@@ -300,6 +306,7 @@
     data.frame(Site = site, Status = if (isTRUE(ping$alive)) "Connected" else
       .studio_cell(ping$error %||% "Unavailable"), DBMS = .studio_cell(cap$dbms),
       CDM = .studio_cell(cap$cdm_info$cdm_version), People = .studio_cell(cap$total_persons),
+      dsBase = .studio_dsbase_label(result$dsbase[[site]]),
       check.names = FALSE)
   })
   shiny::tagList(if (length(rows)) .studio_table_ui(do.call(rbind, rows)),

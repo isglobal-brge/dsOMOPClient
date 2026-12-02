@@ -41,9 +41,11 @@ their per-site and pooled views, protection metadata and refusal messages.
 Missing or suppressed releases are never replaced with zero. Executed data
 stay on the servers; Studio displays the returned output handles and previews.
 
-Shiny and bslib are optional dependencies. Install them with
-\code{install.packages(c("shiny", "bslib"))} to use Studio. Closing Studio leaves
-the supplied connections open. No credentials are stored by the app.
+Studio requires shiny, bslib and dsBaseClient (>= 6.3.0); install them with
+\code{install.packages(c("shiny", "bslib", "dsBaseClient"))}. Published factor
+tables also require dsBase methods on every selected server; Settings and
+Overview report their availability. Closing Studio leaves the supplied
+connections open. No credentials are stored by the app.
 }
 \examples{
 \dontrun{

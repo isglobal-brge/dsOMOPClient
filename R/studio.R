@@ -1,5 +1,5 @@
-# Studio is a client of the exported API. Nothing here inspects a DSI session,
-# evaluates uploaded R, or calls an AggregateMethod/AssignMethod directly.
+# Studio uses public client APIs and read-only DSI method listings. Nothing here
+# inspects server objects, evaluates uploaded R, or calls server methods directly.
 
 #' Launch OMOP Studio
 #'
@@ -12,9 +12,11 @@
 #' Missing or suppressed releases are never replaced with zero. Executed data
 #' stay on the servers; Studio displays the returned output handles and previews.
 #'
-#' Shiny and bslib are optional dependencies. Install them with
-#' `install.packages(c("shiny", "bslib"))` to use Studio. Closing Studio leaves
-#' the supplied connections open. No credentials are stored by the app.
+#' Studio requires shiny, bslib and dsBaseClient (>= 6.3.0); install them with
+#' `install.packages(c("shiny", "bslib", "dsBaseClient"))`. Published factor
+#' tables also require dsBase methods on every selected server; Settings and
+#' Overview report their availability. Closing Studio leaves the supplied
+#' connections open. No credentials are stored by the app.
 #'
 #' @param conns Existing named DSI connections. `NULL` uses the connections of
 #'   the OMOP session through the public readers. Explicit connections also
@@ -62,14 +64,16 @@ ds.omop.studio <- function(conns = NULL, symbol = "omop",
 }
 
 .studio_dependencies <- function() {
-  required <- c(shiny = "1.8.0", bslib = "0.7.0")
+  required <- c(shiny = "1.8.0", bslib = "0.7.0", dsBaseClient = "6.3.0")
   missing <- names(required)[!vapply(names(required), function(pkg) {
     .studio_has_package(pkg, required[[pkg]])
   }, logical(1))]
   if (length(missing)) {
-    stop("OMOP Studio needs optional packages: ", paste(missing, collapse = ", "),
-         ". Install or update them with install.packages(c(",
-         paste(sprintf('"%s"', missing), collapse = ", "), ")).",
+    packages <- paste(sprintf('"%s"', missing), collapse = ", ")
+    if (length(missing) > 1L) packages <- paste0("c(", packages, ")")
+    stop("OMOP Studio needs optional packages: ",
+         paste(sprintf("%s (>= %s)", missing, required[missing]), collapse = ", "),
+         ". Install or update them with install.packages(", packages, ").",
          call. = FALSE)
   }
 }

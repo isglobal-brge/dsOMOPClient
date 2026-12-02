@@ -28,6 +28,7 @@
           shiny::numericInput(ns("offset"), "Prevalence offset", 0, min = 0, step = 1),
           shiny::numericInput(ns("bins"), "Histogram bins", 10, min = 2, step = 1),
           shiny::selectInput(ns("granularity"), "Time interval", c("year", "month", "quarter")))),
+      shiny::uiOutput(ns("dsbase")),
       shiny::actionButton(ns("run"), "Load results", class = "btn-primary"),
       .studio_blank("Concept columns are categorical. Numeric profilers may refuse them. Omitted categories and blank cells are not zeros.")),
     .studio_card("Results", shiny::uiOutput(ns("result"))),
@@ -82,6 +83,14 @@
     result <- shiny::reactiveVal(NULL)
     tables <- shiny::reactiveVal(NULL)
     columns <- shiny::reactiveVal(NULL)
+    dsbase <- shiny::reactive({
+      if (!identical(input$view, "published")) return(NULL)
+      input$run # Refresh the read-only listing when results are requested.
+      .studio_dsbase_status(.studio_sources(state), state$symbol)
+    })
+    output$dsbase <- shiny::renderUI({
+      if (identical(input$view, "published")) .studio_dsbase_ui(dsbase())
+    })
     shiny::observeEvent(input$catalog, {
       tables(.studio_try(.studio_read(state, "ds.omop.tables")))
       columns(.studio_try(.studio_read(state, "ds.omop.columns", list(table = input$table))))
@@ -94,7 +103,7 @@
     shiny::observeEvent(input$run, {
       result(.studio_try({
         request <- .studio_explore_request(input)
-        .studio_read(state, request$name, request$args)
+        .studio_read(state, request$name, request$args, dsbase = dsbase())
       }))
     })
     output$result <- shiny::renderUI(.studio_result_ui(result(), "Choose a view and load its results."))

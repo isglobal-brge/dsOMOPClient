@@ -1,6 +1,7 @@
 test_that("the app server starts without making an automatic remote call", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
+  skip_if_not_installed("dsBaseClient", "6.3.0")
   local_mocked_bindings(.studio_read = function(...) stop("unexpected automatic call"), .package = "dsOMOPClient")
   shiny::testServer(ds.omop.studio(list(a = "fake"), run = FALSE), {
     session$flushReact()

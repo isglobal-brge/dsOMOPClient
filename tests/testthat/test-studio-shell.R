@@ -1,6 +1,7 @@
 test_that("Studio builds without contacting connections and reports missing Suggests", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
+  skip_if_not_installed("dsBaseClient", "6.3.0")
   app <- ds.omop.studio(list(a = "fake"), run = FALSE)
   expect_s3_class(app, "shiny.appobj")
   ui <- .st_html(.studio_ui())

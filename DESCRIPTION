@@ -34,7 +34,7 @@ Suggests:
     bit64,
     DSLite,
     DSOpal,
-    dsBaseClient,
+    dsBaseClient (>= 6.3.0),
     testthat (>= 3.0.0),
     withr,
     clipr,

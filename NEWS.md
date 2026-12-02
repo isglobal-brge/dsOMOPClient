@@ -3,6 +3,7 @@
 Use with dsOMOP 2.10.12.
 
 ## Corrected
+- Studio requires dsBaseClient >= 6.3.0 (`install.packages("dsBaseClient")`) at startup and reports per-site dsBase method availability; published factor tables wait for missing methods, while unreadable listings show Unknown.
 - Concept categories use canonical integral keys before pooling, so `8532` and
   `8532.0` form one category. Cross-tab rows, columns and strata pool by concept
   identity while retaining vocabulary labels. Missing vocabulary entries retain
