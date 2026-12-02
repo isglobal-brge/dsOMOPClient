@@ -1,5 +1,15 @@
 # Changelog
 
+## dsOMOPClient 2.10.14
+
+Use matching dsOMOP and dsOMOPClient 2.10.14 packages. No new server
+methods need publishing, and no behaviour changes for analysts. On
+SQLite, a refusal for incompatible storage now names the expression (for
+example `CASE` or `COALESCE`) and its source columns. The test suites
+run in shorter files with every original case kept, and optional
+integration tests skip with a clear reason when their dependencies are
+missing.
+
 ## dsOMOPClient 2.10.13
 
 Use matching dsOMOP and dsOMOPClient 2.10.13 packages. No new server
