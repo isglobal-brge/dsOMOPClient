@@ -1,3 +1,29 @@
+# dsOMOPClient 2.10.12
+
+Use with dsOMOP 2.10.12.
+
+## Corrected
+- Concept categories use canonical integral keys before pooling, so `8532` and
+  `8532.0` form one category. Cross-tab rows, columns and strata pool by concept
+  identity while retaining vocabulary labels. Missing vocabulary entries retain
+  their concept ID; no label is invented.
+- Studio shows pooled releases at full width and collapses per-site results,
+  without duplicating an identical single-site result. Nested details collapse
+  by default; scalar properties, record counts and connection status use compact
+  tables. Public catalogs and vocabulary metadata show shared entries once and
+  retain site differences, without attempting statistical pooling.
+- Studio templates identify unbound parameters and offer declared events and
+  concept sets in Full recipe. Declare them in Compose, then bind the selected
+  definitions before preparing a plan or executing. Technical recipe errors and
+  R hints are kept in the R call disclosure.
+- OHDSI tool summaries offer choices from public tool status and validate the
+  selection before calling. Empty cards explain their next action, vocabulary
+  searches distinguish no matches from suppressed results, and long analysis
+  names wrap inside the selector.
+
+All privacy gates, suppression, count banding and noise rules are unchanged.
+The book's affected outputs are regenerated from the public synthetic resources.
+
 # dsOMOPClient 2.10.11
 
 Use with dsOMOP 2.10.11.
