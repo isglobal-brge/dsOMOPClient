@@ -62,3 +62,25 @@ test_that("value-count reader canonicalizes concept IDs in every public view", {
   expect_identical(result$pooled$value, "8532")
   expect_equal(result$pooled$n, 50)
 })
+
+
+test_that("public vocabulary readers canonicalize IDs before metadata comparison and union", {
+  raw <- list(a = data.frame(concept_id = 8532, concept_name = "FEMALE"),
+    b = data.frame(concept_id = "8532.0", concept_name = "FEMALE"))
+  for (pool in list(.pool_concept_metadata, .pool_vocab_union)) {
+    result <- pool(raw)
+    expect_equal(nrow(result), 1L)
+    expect_identical(result$concept_id, 8532L)
+  }
+  conns <- list(a = 1L, b = 2L)
+  testthat::local_mocked_bindings(.get_session = function(symbol) list(conns = conns, res_symbol = "omop"),
+    .ds_safe_aggregate = function(conns, expr) raw, .package = "dsOMOPClient")
+  result <- ds.omop.concept.lookup(8532L, datasources = conns)
+  expect_identical(result$per_site$a, result$per_site$b)
+  expect_identical(result$pooled$concept_id, 8532L)
+  nested <- .canonical_vocab_result(list(site = list(rows = data.frame(
+    ancestor_concept_id = "8507.0", concept_id_2 = "8532.0", concept_name = "001"))))
+  expect_identical(nested$site$rows$ancestor_concept_id, 8507L)
+  expect_identical(nested$site$rows$concept_id_2, 8532L)
+  expect_identical(nested$site$rows$concept_name, "001")
+})

@@ -2,6 +2,29 @@
 # Client-side wrappers for OMOP CDM vocabulary search, concept lookup,
 # descendant retrieval, and concept set expansion.
 
+# Vocabulary identities have one scalar type across database drivers. Only
+# declared concept-ID fields are normalized; labels and other metadata retain
+# their original values. Pages carry their frame under $rows.
+.canonical_vocab_result <- function(x) {
+  if (is.data.frame(x)) {
+    for (column in grep("(^|_)concept_id(_[0-9]+)?$", names(x), value = TRUE)) {
+      key <- .conceptIdKey(x[[column]])
+      valid <- is.na(key) | grepl("^(0|[1-9][0-9]*)$", key)
+      value <- suppressWarnings(as.integer(key))
+      x[[column]] <- if (all(valid) && all(is.na(key) | !is.na(value))) value else key
+    }
+  } else if (is.list(x)) {
+    attrs <- attributes(x)
+    x <- lapply(x, .canonical_vocab_result)
+    attributes(x) <- attrs
+  }
+  x
+}
+
+.vocab_aggregate <- function(conns, expr) {
+  .canonical_vocab_result(.ds_safe_aggregate(conns, expr))
+}
+
 #' Search for OMOP concepts by name
 #'
 #' Searches the vocabulary tables across all connected DataSHIELD servers for
@@ -101,7 +124,7 @@ ds.omop.concept.search <- function(pattern = NULL, domain = NULL,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopSearchConceptsDS", session$res_symbol,
                 if (!is.null(pattern)) .ds_encode_scalar(pattern) else NULL,
@@ -175,7 +198,7 @@ ds.omop.concept.lookup <- function(concept_ids,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopLookupConceptsDS", session$res_symbol,
                 .ds_encode(as.integer(concept_ids)))
@@ -249,7 +272,7 @@ ds.omop.concept.descendants <- function(ancestor_ids,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopGetDescendantsDS", session$res_symbol,
                 .ds_encode(as.integer(ancestor_ids)), include_self)
@@ -359,7 +382,7 @@ ds.omop.concept.expand <- function(concept_set,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopExpandConceptSetDS", session$res_symbol,
                 .ds_encode(concept_set))
@@ -393,7 +416,7 @@ ds.omop.concept.expand <- function(concept_set,
   if (length(attr(per_site, "ds_errors")) > 0L) return(NULL)
   if (length(per_site) == 0L ||
       !all(vapply(per_site, is.data.frame, logical(1)))) return(NULL)
-  combined <- .bind_result_frames(per_site)
+  combined <- .bind_result_frames(.canonical_vocab_result(per_site))
   combined <- unique(combined)
   rownames(combined) <- NULL
   combined
@@ -455,7 +478,7 @@ ds.omop.concept.ancestors <- function(concept_ids,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopConceptAncestorsDS", session$res_symbol,
                 .ds_encode(as.integer(concept_ids)))
@@ -520,7 +543,7 @@ ds.omop.concept.synonyms <- function(concept_ids,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopConceptSynonymsDS", session$res_symbol,
                 .ds_encode(as.integer(concept_ids)))
@@ -596,7 +619,7 @@ ds.omop.concept.relationships <- function(concept_ids,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopConceptRelationshipsDS", session$res_symbol,
                 .ds_encode(as.integer(concept_ids)),
@@ -699,7 +722,7 @@ ds.omop.concept.list <- function(domain = NULL, vocabulary = NULL,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopListConceptsDS", session$res_symbol,
                 domain = domain, vocabulary = vocabulary,
@@ -792,7 +815,7 @@ ds.omop.vocab.vocabularies <- function(symbol = "omop", conns = NULL,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopVocabulariesDS", session$res_symbol)
   )
@@ -852,7 +875,7 @@ ds.omop.vocab.domains <- function(symbol = "omop", conns = NULL,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopDomainsDS", session$res_symbol)
   )
@@ -912,7 +935,7 @@ ds.omop.vocab.classes <- function(symbol = "omop", conns = NULL,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopConceptClassesDS", session$res_symbol)
   )
@@ -975,7 +998,7 @@ ds.omop.cdm.source <- function(symbol = "omop", conns = NULL,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopCdmSourceDS", session$res_symbol)
   )
@@ -1032,7 +1055,7 @@ ds.omop.cdm.version <- function(symbol = "omop", conns = NULL,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
+  raw <- .vocab_aggregate(
     conns,
     expr = call("omopCdmVersionDS", session$res_symbol)
   )

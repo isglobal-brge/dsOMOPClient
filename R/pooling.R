@@ -2399,7 +2399,7 @@
   if (!all(vapply(per_site, is.data.frame, logical(1)))) return(NULL)
   dfs <- Filter(function(d) is.data.frame(d) && nrow(d) > 0, per_site)
   if (length(dfs) == 0) return(.empty_metadata_union(per_site))
-  combined <- .bind_result_frames(Filter(is.data.frame, per_site))
+  combined <- .bind_result_frames(.canonical_vocab_result(Filter(is.data.frame, per_site)))
   combined <- unique(combined)
   rownames(combined) <- NULL
   combined
