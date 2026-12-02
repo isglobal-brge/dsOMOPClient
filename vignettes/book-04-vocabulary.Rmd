@@ -143,9 +143,9 @@ mappings[c("concept_id", "related_concept_id", "related_concept_name",
 
 
 
-|concept_id |related_concept_id |related_concept_name                     |relationship_id |direction |
-|:----------|:------------------|:----------------------------------------|:---------------|:---------|
-|192671     |35208414           |Gastrointestinal hemorrhage, unspecified |Maps to         |reverse   |
+| concept_id| related_concept_id|related_concept_name                     |relationship_id |direction |
+|----------:|------------------:|:----------------------------------------|:---------------|:---------|
+|     192671|           35208414|Gastrointestinal hemorrhage, unspecified |Maps to         |reverse   |
 
 `reverse` means the related concept **35208414** is the source of the mapping
 into the requested target **192671**. Inspect that source code explicitly:
@@ -268,7 +268,7 @@ asthma
 ```
 
 ```
-#> omop_concept_set : 317009 
+#> omop_concept_set : 317009
 #>   includes: descendants
 ```
 
@@ -293,7 +293,7 @@ saved_sets$children_only
 ```
 
 ```
-#> omop_concept_set : 317009 
+#> omop_concept_set : 317009
 #>   includes: descendants, exclusions
 ```
 
