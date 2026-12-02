@@ -27,8 +27,14 @@
       disclosure(.studio_try(.studio_read(state, "ds.omop.disclosure.settings")))
     })
     output$status <- shiny::renderUI(.studio_status_ui(status(), "Inspect the connection to see site status."))
-    output$disclosure <- shiny::renderUI(.studio_result_ui(disclosure(), "Inspect disclosure settings to see the active protection rules."))
-    output$history <- shiny::renderUI(.studio_value_ui(state$history))
+    output$disclosure <- shiny::renderUI(shiny::tags$details(
+      shiny::tags$summary("Disclosure settings and cross-site compatibility"),
+      .studio_result_ui(disclosure(), "Inspect disclosure settings to see the active protection rules.")))
+    output$history <- shiny::renderUI({
+      if (!length(state$history)) return(.studio_blank("No calls recorded yet."))
+      shiny::tags$details(shiny::tags$summary(paste("Show", length(state$history), "recorded calls")),
+        .studio_value_ui(state$history))
+    })
     output$download <- shiny::downloadHandler(filename = "studio-calls.R", content = function(file) {
       lines <- unlist(lapply(state$history, function(entry) c(paste0("# ", entry$time), entry$code, "")), use.names = FALSE)
       writeLines(c("# Use the existing conns object and OMOP session.", lines), file)

@@ -96,10 +96,11 @@
       .studio_table_ui(x, uncertain_zero, empty, compact = FALSE))))
   long <- nrow(x) > 30L || (nrow(x) > 10L && any(c("summary", "description") %in% names(x)))
   kv <- identical(names(x), c("Field", "Value"))
+  catalog <- identical(names(x), c("name", "description", "domain", "availability"))
   shiny::tagList(
     if (long) .studio_blank(paste(nrow(x), "rows. Scroll within the table to inspect all rows.")),
     shiny::div(class = paste("studio-scroll", if (long) "studio-scroll-long"), shiny::tags$table(
-      class = paste("table table-sm table-hover studio-table", if (kv) "studio-kv"),
+      class = paste("table table-sm table-hover studio-table", if (kv) "studio-kv", if (catalog) "studio-catalog"),
       shiny::tags$thead(shiny::tags$tr(lapply(names(x), shiny::tags$th))),
       shiny::tags$tbody(lapply(seq_len(nrow(x)), function(i) {
         suppressed <- "suppressed" %in% names(x) && isTRUE(x$suppressed[[i]])
