@@ -35,7 +35,18 @@ Use with dsOMOP 2.10.11.
 - Negative-control results print their protection per outcome and per server, including missing estimates.
 - Recipe attrition requires recipe language 2.
 - Aggregate attrition snaps nested numeric and date boundaries to public grids regardless of recipe names, while
-  preserving concept IDs and valid date inputs. Requested and effective parameters show any changes.
+  preserving concept IDs and valid date inputs. Fixed-date window anchors and offsets are added before snapping the
+  effective lower/upper date to the first/last day of its month; relative recipe windows use the nearest signed
+  day-grid point. Requested and effective parameters show any changes.
+- Aggregate recipe attrition now refuses nonzero `index.offset`, shifted Circe event dates or index ends, Circe
+  collapse padding, interval persistence, and nonzero offsets from computed `index_end` anchors. These compositions
+  can change coverage, selection, grouping or clipped ends and cannot be faithfully flattened to one public bound.
+  Use unshifted sources and express the complete boundary in one window, or use fixed-date bounds. Private recipe
+  execution keeps its exact inputs.
+- Outcome/exposure concept IDs absent from the site's `concept` table now match no events instead of falling back
+  to raw IDs, including in incidence, interaction, SCCS, time-to-event, characterization, PLP and CohortMethod.
+  Sites using local concepts must include them in their vocabulary. An explicit treatment-pattern filter that
+  resolves to an empty set now matches nothing instead of the whole domain; omitting the filter still selects all.
 - CohortMethod and negative-control estimates reuse noise for definitions equivalent after vocabulary resolution;
   absent concept IDs and exclusions that remove nothing cannot create fresh draws. Different resolved definitions
   receive separate draws even when their realised outcomes are identical. Under unlimited queries those draws can
