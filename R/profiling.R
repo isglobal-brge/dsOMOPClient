@@ -372,8 +372,11 @@ ds.omop.value.counts <- function(table, column, top_n = 20,
                 concept_id = concept_id, cohort = cohort_scope)
   )
 
+  concept_values <- grepl("(^|_)concept_id$", column)
+  if (concept_values) raw <- .canonical_concept_frames(raw, "value")
   .reader_result(raw, "value_counts", result_type, pooling_policy, code,
-    "No complete disclosure-safe pooled value counts were available.")
+    "No complete disclosure-safe pooled value counts were available.",
+    options = list(concept_values = concept_values))
 }
 
 #' Disclosure-safe two-way cross-tabulation

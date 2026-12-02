@@ -401,6 +401,22 @@
   list(result = pooled, warnings = warnings)
 }
 
+# Public concept counts retain decimal ID identity across database encodings.
+# Other categories (for example text code "01") must retain their exact keys.
+.canonical_concept_frames <- function(frames, columns) {
+  attrs <- attributes(frames)
+  out <- lapply(frames, function(frame) {
+    if (!is.data.frame(frame)) return(frame)
+    for (column in intersect(columns, names(frame))) {
+      if (column == "value" || is.character(frame[[column]]) || is.factor(frame[[column]]))
+        frame[[column]] <- .conceptIdKey(frame[[column]])
+    }
+    frame
+  })
+  attributes(out) <- attrs
+  out
+}
+
 #' Pool top-K concept results using two-pass merge
 #'
 #' Rows are matched by \code{key_cols}. The ranking metric and every other
@@ -424,6 +440,8 @@
                         key_cols = "concept_id", sum_cols = character(0)) {
   policy <- match.arg(policy, c("strict", "pooled_only_ok"))
   warnings <- character(0)
+  per_site_dfs <- .canonical_concept_frames(per_site_dfs,
+    grep("(^|_)concept_id$", key_cols, value = TRUE))
 
   valid <- list()
   for (srv in names(per_site_dfs)) {
@@ -791,8 +809,9 @@
 .analysis_pooling_key <- function(frame, key_columns) {
   if (nrow(frame) == 0L) return(character(0))
   if (length(key_columns) == 0L) return(rep("__all__", nrow(frame)))
-  encoded <- lapply(frame[key_columns], function(value) {
-    value <- as.character(value)
+  encoded <- lapply(key_columns, function(column) {
+    value <- if (grepl("(^|_)concept_id$", column)) .conceptIdKey(frame[[column]]) else
+      as.character(frame[[column]])
     missing <- is.na(value)
     value[missing] <- ""
     paste0(ifelse(missing, "N", "V"), nchar(value, type = "bytes"),
@@ -1615,6 +1634,9 @@
     "value_counts" = {
       # Top values (data frames with value, n, n_persons, concept_name). Every
       # count column is summed per value.
+      if (isTRUE(options$concept_values) || any(vapply(per_site, function(df) {
+        is.data.frame(df) && "concept_name" %in% names(df)
+      }, logical(1)))) per_site <- .canonical_concept_frames(per_site, "value")
       metric <- if (any(vapply(per_site, function(df) {
         is.data.frame(df) && "n" %in% names(df)
       }, logical(1)))) "n" else "count"
@@ -2207,17 +2229,32 @@
       )
     }
     stratify_by <- strat_sites[[1]]$stratify_by
-    all_levels <- unique(unlist(lapply(strat_sites, function(s) names(s$strata))))
+    site_keys <- lapply(strat_sites, function(s) {
+      keys <- s$strata_keys %||% names(s$strata)
+      if (grepl("(^|_)concept_id$", s$stratify_by %||% ""))
+        .conceptIdKey(keys) else as.character(keys)
+    })
+    all_levels <- unique(unlist(site_keys, use.names = FALSE))
     pooled_strata <- list()
+    labels <- character()
     for (lv in all_levels) {
-      slices <- lapply(strat_sites, function(s) s$strata[[lv]])
+      slices <- lapply(seq_along(strat_sites), function(i) {
+        at <- match(lv, site_keys[[i]])
+        if (is.na(at)) NULL else strat_sites[[i]]$strata[[at]]
+      })
+      names(slices) <- names(strat_sites)
       po <- .pool_crosstab_slice(slices, policy)
-      pooled_strata[[lv]] <- po$result
+      pooled_strata[lv] <- list(po$result)
+      first <- which(vapply(site_keys, function(keys) lv %in% keys, logical(1)))[[1L]]
+      labels <- c(labels, names(strat_sites[[first]]$strata)[match(lv, site_keys[[first]])])
       warnings <- c(warnings, po$warnings)
     }
+    duplicate <- duplicated(labels) | duplicated(labels, fromLast = TRUE)
+    labels[duplicate] <- paste0(labels[duplicate], " [", all_levels[duplicate], "]")
+    names(pooled_strata) <- labels
     return(list(
       result = list(stratified = TRUE, stratify_by = stratify_by,
-                    strata = pooled_strata),
+                    strata_keys = all_levels, strata = pooled_strata),
       warnings = warnings))
   }
   .pool_crosstab_slice(per_site, policy)
@@ -2251,9 +2288,41 @@
                 warnings = c(warnings, "No valid cross-tab data to pool")))
   }
 
-  # Union of row/col labels across the contributing sites.
-  row_keys <- unique(unlist(lapply(valid, function(s) rownames(s$counts))))
-  col_keys <- unique(unlist(lapply(valid, function(s) colnames(s$counts))))
+  # Match identities independently of vocabulary wording. Legacy replies lack
+  # explicit keys and retain their labelled-axis matching behaviour.
+  keys_for <- function(s, axis) {
+    keys <- s[[paste0(axis, "_keys")]] %||%
+      if (axis == "row") rownames(s$counts) else colnames(s$counts)
+    if (grepl("(^|_)concept_id$", s[[paste0(axis, "_col")]] %||% ""))
+      .conceptIdKey(keys) else as.character(keys)
+  }
+  site_rows <- lapply(valid, keys_for, axis = "row")
+  site_cols <- lapply(valid, keys_for, axis = "col")
+  if (any(vapply(seq_along(valid), function(i) {
+    length(site_rows[[i]]) != nrow(valid[[i]]$counts) || anyDuplicated(site_rows[[i]]) > 0L ||
+      length(site_cols[[i]]) != ncol(valid[[i]]$counts) || anyDuplicated(site_cols[[i]]) > 0L
+  }, logical(1)))) return(list(result = NULL,
+    warnings = "Cross-tab axis identities are incomplete or duplicated."))
+  row_keys <- unique(unlist(site_rows, use.names = FALSE))
+  col_keys <- unique(unlist(site_cols, use.names = FALSE))
+  labels_for <- function(keys, site_keys, axis) {
+    labels <- vapply(keys, function(key) {
+      candidates <- unlist(lapply(seq_along(valid), function(i) {
+        at <- match(key, site_keys[[i]])
+        if (is.na(at)) return(NULL)
+        labels <- if (axis == "row") rownames(valid[[i]]$counts) else colnames(valid[[i]]$counts)
+        label <- labels[[at]]
+        if (.conceptIdKey(label) == key) key else label
+      }), use.names = FALSE)
+      named <- candidates[!is.na(candidates) & nzchar(candidates) & candidates != key]
+      if (length(named)) named[[1L]] else key
+    }, "")
+    duplicate <- duplicated(labels) | duplicated(labels, fromLast = TRUE)
+    labels[duplicate] <- paste0(labels[duplicate], " [", keys[duplicate], "]")
+    unname(labels)
+  }
+  row_labels <- labels_for(row_keys, site_rows, "row")
+  col_labels <- labels_for(col_keys, site_cols, "col")
 
   n_sites <- length(valid)
   pooled <- matrix(0, nrow = length(row_keys), ncol = length(col_keys),
@@ -2262,10 +2331,10 @@
   present <- matrix(0L, nrow = length(row_keys), ncol = length(col_keys),
                     dimnames = list(row_keys, col_keys))
 
-  for (s in valid) {
-    M <- s$counts
-    ri <- match(rownames(M), row_keys)
-    ci <- match(colnames(M), col_keys)
+  for (index in seq_along(valid)) {
+    M <- valid[[index]]$counts
+    ri <- match(site_rows[[index]], row_keys)
+    ci <- match(site_cols[[index]], col_keys)
     for (i in seq_along(ri)) {
       for (j in seq_along(ci)) {
         v <- M[i, j]
@@ -2294,8 +2363,10 @@
     }
   }
 
+  dimnames(pooled) <- list(row_labels, col_labels)
   list(
-    result = c(axis, list(row_levels = row_keys, col_levels = col_keys,
+    result = c(axis, list(row_levels = row_labels, col_levels = col_labels,
+                          row_keys = row_keys, col_keys = col_keys,
                           counts = pooled, suppressed = any(suppressed))),
     warnings = warnings)
 }
