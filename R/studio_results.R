@@ -113,23 +113,45 @@
 }
 
 .studio_factor_table_ui <- function(x) {
-  # Earlier publication may already have masked categories, even when this
-  # reader used small = "refuse". Its public result has no per-cell marker.
+  # Publication can already have masked categories; the public reader cannot
+  # distinguish suppressed zeros from unused levels. Preserve that ambiguity.
   body <- unclass(x)
   tables <- body$output.list
   body$output.list <- NULL
+  counts <- grep("counts$", names(tables), value = TRUE)
+  combined <- grep("COMBINED.*counts$", counts, value = TRUE)
+  primary <- if (length(combined)) combined[[1L]] else if (length(counts)) counts[[1L]] else if (length(tables)) names(tables)[[1L]] else character()
+  per_site <- tables[["TABLE_rvar.by.study_counts"]]
+  single <- !is.null(per_site) && length(dim(per_site)) == 2L && ncol(per_site) == 1L
+  labels <- c(TABLE_rvar.by.study_counts = "Counts by site",
+    TABLE_rvar.by.study_row.props = "Share of each category by site",
+    TABLE_rvar.by.study_col.props = "Category proportions within each site",
+    TABLES.COMBINED_all.sources_counts = if (single) "Counts" else "Pooled counts",
+    TABLES.COMBINED_all.sources_proportions = if (single) "Proportions" else "Pooled proportions")
+  extra <- setdiff(names(tables), primary)
+  # Remove only verified redundant single-site tables from the main display.
+  # The untouched original reply remains available under Reader details.
+  if (single && primary %in% combined && .studio_equal(as.vector(per_site), as.vector(tables[[primary]])))
+    extra <- setdiff(extra, c("TABLE_rvar.by.study_counts", "TABLE_rvar.by.study_row.props"))
+  if (single && .studio_equal(as.vector(tables[["TABLE_rvar.by.study_col.props"]]),
+      as.vector(tables[["TABLES.COMBINED_all.sources_proportions"]])))
+    extra <- setdiff(extra, "TABLE_rvar.by.study_col.props")
+  title <- function(name) if (name %in% names(labels)) labels[[name]] else gsub("_", " ", name, fixed = TRUE)
   shiny::tagList(
-    .studio_blank(paste("Published factor counts and proportions come directly from ds.omop.table().",
+    .studio_blank(paste("Published factor counts and proportions come directly from the public table reader.",
       "A zero may represent an unused level or a previously suppressed category.",
       "Studio labels these cells 'Zero / possibly suppressed' because the reader cannot distinguish them.")),
     if (identical(attr(x, "small"), "missing")) .studio_blank(
       "This reader also made small categories or cells missing before tabulation, with secondary suppression."),
-    if (length(body)) .studio_value_ui(body),
-    lapply(seq_along(tables), function(i) {
-      name <- names(tables)[[i]]
-      shiny::tags$details(open = if (i == 1L) TRUE else NULL, shiny::tags$summary(name),
-        .studio_value_ui(tables[[i]], uncertain_zero = grepl("counts|props", name)))
-    }))
+    if (length(body$validity.message)) .studio_blank(.studio_cell(body$validity.message)),
+    if (length(primary)) shiny::tagList(shiny::h5(title(primary)),
+      .studio_value_ui(tables[[primary]], uncertain_zero = TRUE)),
+    lapply(extra, function(name) shiny::tags$details(shiny::tags$summary(title(name)),
+      .studio_value_ui(tables[[name]], uncertain_zero = grepl("counts|props|proportions", name)))),
+    shiny::tags$details(shiny::tags$summary("Reader details"),
+      .studio_value_ui(body), lapply(names(tables), function(name)
+        shiny::tags$details(shiny::tags$summary(name), .studio_value_ui(tables[[name]],
+          uncertain_zero = grepl("counts|props|proportions", name))))))
 }
 
 .studio_value_ui <- function(x, uncertain_zero = FALSE,
@@ -139,7 +161,9 @@
   if (inherits(x, "dsomop_table")) return(.studio_factor_table_ui(x))
   if (is.data.frame(x)) return(.studio_table_ui(x, uncertain_zero, empty))
   if (is.array(x)) {
-    if (length(dim(x)) == 2L) {
+    if (length(dim(x)) == 1L) {
+      frame <- data.frame(level = dimnames(x)[[1L]] %||% seq_along(x), value = as.vector(x))
+    } else if (length(dim(x)) == 2L) {
       frame <- as.data.frame.matrix(x)
       frame <- cbind(level = rownames(frame), frame, stringsAsFactors = FALSE)
     } else frame <- as.data.frame.table(x, responseName = "value", stringsAsFactors = FALSE)

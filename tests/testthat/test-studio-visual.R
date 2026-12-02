@@ -105,3 +105,20 @@ test_that("compact metadata tables preserve suppression markers", {
   expect_match(html, "Suppressed", fixed = TRUE)
   expect_match(html, "All returned columns", fixed = TRUE)
 })
+
+
+test_that("published factor views lead with public counts rather than row proportions", {
+  skip_if_not_installed("shiny")
+  counts <- as.table(matrix(c(10, 15, 20, 25), ncol = 2,
+    dimnames = list(category = c("F", "M"), site = c("a", "b"))))
+  x <- structure(list(output.list = list(TABLE_rvar.by.study_row.props = counts / 70,
+    TABLE_rvar.by.study_counts = counts,
+    TABLES.COMBINED_all.sources_counts = as.table(c(F = 30, M = 40))),
+    validity.message = "Data in all studies were valid"), class = c("dsomop_table", "list"))
+  before <- x
+  html <- .st_html(.studio_value_ui(x))
+  expect_lt(regexpr("Pooled counts", html)[[1L]], regexpr("Share of each category", html)[[1L]])
+  expect_match(html, ">30<", fixed = TRUE)
+  expect_false(grepl("<details open", html, fixed = TRUE))
+  expect_identical(x, before)
+})
