@@ -436,11 +436,9 @@ Extensions that consume `omop.table` objects or staged descriptors become part
 of the disclosure boundary. They should be separately reviewed and allowlisted;
 the class name alone does not make a downstream method safe.
 
-An example is **[`dsOMOPHelper`](https://github.com/isglobal-brge/dsOMOPHelper)**,
-which combines calls from `dsOMOPClient` and `dsBaseClient` for common workflows.
-It is a separate package and must be reviewed against the same server allowlist
-and disclosure policy; this README does not assert compatibility with every
-dsOMOP output or deployment.
+The earlier `dsOMOPHelper` package is deprecated: its workflows are now covered by
+dsOMOPClient's recipes (`omop_recipe()`, `recipe_execute()`), `ds.omop.tables()` and
+the analysis catalogue.
 
 ## Support
 
