@@ -436,10 +436,6 @@ Extensions that consume `omop.table` objects or staged descriptors become part
 of the disclosure boundary. They should be separately reviewed and allowlisted;
 the class name alone does not make a downstream method safe.
 
-The earlier `dsOMOPHelper` package is deprecated: its workflows are now covered by
-dsOMOPClient's recipes (`omop_recipe()`, `recipe_execute()`), `ds.omop.tables()` and
-the analysis catalogue.
-
 ## Support
 
 Report issues through the package repository. For DataSHIELD information, visit
