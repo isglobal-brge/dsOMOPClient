@@ -13,13 +13,28 @@ template:
     font-size-base: 1.05rem
     border-radius: 0.3rem
 home:
-  title: Learn dsOMOPClient
-  description: A practical DataSHIELD and OMOP book with executed examples.
+  title: OMOP analyses with DataSHIELD
+  description: Install the client, connect to OMOP resources and learn with the tutorial book.
+  sidebar:
+    structure: [links, license, citation]
 navbar:
   structure:
-    left: [intro, book, reference, news]
+    left: [intro, book, guides, reference, news]
     right: [search, github]
   components:
+    guides:
+      text: Guides
+      menu:
+        - text: Workflow contracts and result views
+          href: articles/v01_workflows.html
+        - text: Protected releases and pooling
+          href: articles/v08_protected_releases.html
+        - text: Server administration
+          href: https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md
+        - text: Disclosure-control contract
+          href: https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md
+        - text: GitHub releases
+          href: https://github.com/isglobal-brge/dsOMOPClient/releases
     news:
       text: News
       href: news/index.html
@@ -151,17 +166,7 @@ articles:
       - study-patterns
 footer:
   structure:
-    left: book_author
+    left: package
     right: built_with
   components:
-    book_author: 'Book by <a href="https://github.com/davidsarratgonzalez">David Sarrat González</a>.'
-authors:
-  before: 'Tutorial book by **David Sarrat González**. Package contributors are listed below.'
-  sidebar:
-    before: 'Book author: **David Sarrat González**.'
-  David Sarrat González:
-    href: https://github.com/davidsarratgonzalez
-  Xavier Escribà-Montagut:
-    href: https://github.com/ESCRI11
-  Juan R González:
-    href: https://github.com/isglobal-brge
+    package: 'dsOMOPClient documentation.'

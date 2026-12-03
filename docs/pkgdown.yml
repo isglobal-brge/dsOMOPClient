@@ -1,4 +1,4 @@
-pandoc: 2.9.2.1
+pandoc: 2.17.1.1
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
@@ -37,12 +37,14 @@ articles:
   book-32-studio: book-32-studio.html
   book-showcase: book-showcase.html
   study-patterns: study-patterns.html
+  v01_workflows: v01_workflows.html
   v02_exploration: v02_exploration.html
   v03_cohorts: v03_cohorts.html
   v04_extraction: v04_extraction.html
   v06_security: v06_security.html
   v07_querylibrary_sticky: v07_querylibrary_sticky.html
-last_built: 2026-12-02T19:18Z
+  v08_protected_releases: v08_protected_releases.html
+last_built: 2026-12-03T11:33Z
 urls:
   reference: https://isglobal-brge.github.io/dsOMOPClient/reference
   article: https://isglobal-brge.github.io/dsOMOPClient/articles
