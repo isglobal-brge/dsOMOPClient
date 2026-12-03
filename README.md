@@ -15,7 +15,7 @@ metadata about assigned objects.
 | Analyst | dsOMOPClient on your computer | dsOMOPClient **2.10.14** |
 | DataSHIELD administrator | dsOMOP in the server's R environment | dsOMOP **2.10.14** |
 
-Use R 4.1 or later and matching client/server versions at every site. Install
+Use R 4.3 or later (the current DSI and DSOpal require it) and matching client/server versions at every site. Install
 the released client by tag; DSOpal supplies the driver for the Opal quick start.
 
 ```r
