@@ -13,7 +13,7 @@ metadata about assigned objects.
 | Role | Install | Release pair |
 | --- | --- | --- |
 | Analyst | dsOMOPClient on your computer | dsOMOPClient **2.10.14** |
-| DataSHIELD administrator | dsOMOP in the server's R environment | dsOMOP **2.10.14** |
+| DataSHIELD administrator | dsOMOP in the server's R environment | dsOMOP **2.10.15** |
 
 Use R 4.3 or later (the current DSI and DSOpal require it) and matching client/server versions at every site. Install
 the released client by tag; DSOpal supplies the driver for the Opal quick start.
@@ -23,7 +23,7 @@ install.packages(c("remotes", "DSOpal"))
 remotes::install_github("isglobal-brge/dsOMOPClient", ref = "2.10.14")
 ```
 
-Administrators install the **server** package from tag `2.10.14` through Opal's
+Administrators install the **server** package from tag `2.10.15` through Opal's
 DataSHIELD package UI or `opalr::dsadmin.install_github_package()`, then publish
 its methods and options into the selected profile after installation or upgrade.
 See the [server installation instructions](https://github.com/isglobal-brge/dsOMOP#datashield-administrators)
