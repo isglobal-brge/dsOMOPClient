@@ -60,6 +60,12 @@ the specified analysis IDs. These are pre-computed count-based statistics
 servers with suppression propagation, and a stratum suppressed or absent on
 any server is left out of the pooled table.
 }
+\details{
+Each analysis is a separate server request (dsOMOP 2.11.3 servers read one
+analysis per request, so nested analyses are never released in one result);
+the per-server frames are then stacked. A server is reported unavailable
+when any of its requests fails.
+}
 \examples{
 \dontrun{
 # Total person count (analysis 1) per server and pooled

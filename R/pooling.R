@@ -2104,18 +2104,20 @@
       combined <- .bind_result_frames(all_dfs)
       rownames(combined) <- NULL
 
+      # Native distribution analyses key their strata by the concept, gender
+      # or age decile they describe rather than by stratum_* columns.
       key_cols <- c("analysis_id", "stratum_1", "stratum_2", "stratum_3",
-                     "stratum_4", "stratum_5")
+                     "stratum_4", "stratum_5", "concept_id",
+                     "gender_concept_id", "age_decile")
       key_cols <- intersect(key_cols, names(combined))
+      label_cols <- intersect(c("concept_name", "gender_name"), names(combined))
 
-      for (kc in key_cols[-1]) {
-        combined[[kc]][is.na(combined[[kc]])] <- "__NA__"
-      }
-
-      groups <- split(combined, combined[key_cols], drop = TRUE)
+      group_key <- do.call(paste, c(lapply(combined[key_cols], function(x)
+        ifelse(is.na(x), "\r", as.character(x))), sep = "\t"))
+      groups <- split(combined, group_key, drop = TRUE)
       incomplete <- FALSE
       pooled_rows <- lapply(groups, function(sub) {
-        row <- sub[1, key_cols, drop = FALSE]
+        row <- sub[1, c(key_cols, label_cols), drop = FALSE]
         counts <- sub$count_value
         complete <- length(unique(sub$.server)) == length(per_site) &&
           !anyDuplicated(sub$.server)
@@ -2181,10 +2183,6 @@
 
       # Drop suppressed rows from pooled output (no hints)
       result <- result[!is.na(result$count_value), , drop = FALSE]
-
-      for (kc in key_cols[-1]) {
-        result[[kc]][result[[kc]] == "__NA__"] <- NA_character_
-      }
 
       warnings <- c(warnings,
         "Pooled quantiles use the ds.quantileMean weighted approximation.")

@@ -250,3 +250,21 @@ test_that("ds.omop.achilles.catalog has expected signature", {
   expect_equal(args$symbol, "omop")
   expect_null(args$conns)
 })
+
+test_that("restored stratified Achilles distributions pool by their own strata keys", {
+  site <- function(n) data.frame(analysis_id = 406L, concept_id = c(201820, 255573),
+    concept_name = c("A", "B"), count_value = n, avg_value = c(20, 30), stdev_value = 2,
+    median_value = c(20, 30), p10_value = 1, p25_value = 2, p75_value = 3, p90_value = 4)
+  pooled <- .pool_result(list(a = site(c(10, 20)), b = site(c(30, 40))),
+    "achilles_distribution", "strict")$result
+  expect_identical(pooled$concept_id, c(201820, 255573))
+  expect_identical(pooled$concept_name, c("A", "B"))
+  expect_equal(pooled$count_value, c(40, 60))
+  expect_equal(pooled$avg_value, c(20, 30))
+  by_gender <- function(n) data.frame(analysis_id = 104L, gender_concept_id = c(8507, 8532),
+    count_value = n, avg_value = 1, stdev_value = 1, median_value = 1, p10_value = 1,
+    p25_value = 1, p75_value = 1, p90_value = 1)
+  pooled <- .pool_result(list(a = by_gender(c(5, 6)), b = by_gender(c(7, 8))),
+    "achilles_distribution", "strict")$result
+  expect_equal(pooled$count_value[order(pooled$gender_concept_id)], c(12, 14))
+})

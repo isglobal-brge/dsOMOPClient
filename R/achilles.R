@@ -179,6 +179,38 @@ ds.omop.achilles.analyses <- function(domain = NULL, symbol = "omop",
     pooling = .pooling_meta("metadata_consensus"))
 }
 
+# dsOMOP 2.11.3 servers read one Achilles analysis per request: two nested
+# analyses in one result would release their difference. Each analysis is a
+# separate request; differences between separate requests are the ordinary
+# DataSHIELD residual. A server's frames are stacked only when every request
+# succeeded there; otherwise its first error is reported for it.
+.achilles_read_each <- function(conns, method, res_symbol, analysis_ids) {
+  ids <- unique(as.integer(analysis_ids))
+  if (!length(ids) || anyNA(ids)) {
+    stop("At least one Achilles analysis ID is required.", call. = FALSE)
+  }
+  parts <- lapply(ids, function(id) .ds_safe_aggregate(conns,
+    expr = call(method, res_symbol, .ds_encode(id))))
+  results <- list()
+  errors <- list()
+  for (srv in names(conns)) {
+    frames <- list()
+    for (part in parts) {
+      error <- (attr(part, "ds_errors") %||% list())[[srv]]
+      if (!is.null(error) || is.null(part[[srv]])) {
+        errors[[srv]] <- error %||% "server returned no verifiable aggregate result"
+        break
+      }
+      frames[[length(frames) + 1L]] <- part[[srv]]
+    }
+    if (is.null(errors[[srv]])) {
+      results[[srv]] <- if (length(frames) == 1L) frames[[1L]] else .bind_result_frames(frames)
+    }
+  }
+  if (length(errors)) attr(results, "ds_errors") <- errors
+  results
+}
+
 #' Get Achilles count results
 #'
 #' Queries the \code{achilles_results} table on each connected server for
@@ -187,6 +219,11 @@ ds.omop.achilles.analyses <- function(domain = NULL, symbol = "omop",
 #' \code{ds.table} does) the result has both views: counts are summed across
 #' servers with suppression propagation, and a stratum suppressed or absent on
 #' any server is left out of the pooled table.
+#'
+#' Each analysis is a separate server request (dsOMOP 2.11.3 servers read one
+#' analysis per request, so nested analyses are never released in one result);
+#' the per-server frames are then stacked. A server is reported unavailable
+#' when any of its requests fails.
 #'
 #' @param analysis_ids Integer vector; the Achilles analysis IDs to retrieve
 #'   (e.g., \code{c(1, 2, 400)} for total persons, gender breakdown, and
@@ -252,11 +289,8 @@ ds.omop.achilles.results <- function(analysis_ids,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
-    conns,
-    expr = call("omopAchillesResultsDS", session$res_symbol,
-                .ds_encode(as.integer(analysis_ids)))
-  )
+  raw <- .achilles_read_each(conns, "omopAchillesResultsDS",
+    session$res_symbol, analysis_ids)
 
   .reader_result(raw, "achilles_results", result_type, pooling_policy, code,
     "No complete disclosure-safe pooled Achilles count result was available.")
@@ -275,6 +309,11 @@ ds.omop.achilles.results <- function(analysis_ids,
 #' pooled SDs; percentile values cannot be combined from pre-computed
 #' summaries, so all percentile columns in the pooled result are \code{NA}.
 #' Use per-site data for percentile display.
+#'
+#' Each analysis is a separate server request, as in
+#' \code{\link{ds.omop.achilles.results}}. Stratified analyses keep their own
+#' strata keys (for example \code{concept_id}, \code{gender_concept_id} or
+#' \code{age_decile}); pooling combines rows with equal keys.
 #'
 #' @param analysis_ids Integer vector; distribution analysis IDs to retrieve
 #'   (e.g., \code{c(103, 105)} for age and observation length distributions).
@@ -337,11 +376,8 @@ ds.omop.achilles.distribution <- function(analysis_ids,
   session <- .get_session(symbol)
   conns <- .resolve_datasources(conns, symbol, session)
 
-  raw <- .ds_safe_aggregate(
-    conns,
-    expr = call("omopAchillesDistributionDS", session$res_symbol,
-                .ds_encode(as.integer(analysis_ids)))
-  )
+  raw <- .achilles_read_each(conns, "omopAchillesDistributionDS",
+    session$res_symbol, analysis_ids)
 
   .reader_result(raw, "achilles_distribution", result_type, pooling_policy,
     code,

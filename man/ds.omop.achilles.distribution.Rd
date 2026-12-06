@@ -63,6 +63,11 @@ Like \code{ds.mean}, the default view is per server. A pooled view
 pooled SDs; percentile values cannot be combined from pre-computed
 summaries, so all percentile columns in the pooled result are \code{NA}.
 Use per-site data for percentile display.
+
+Each analysis is a separate server request, as in
+\code{\link{ds.omop.achilles.results}}. Stratified analyses keep their own
+strata keys (for example \code{concept_id}, \code{gender_concept_id} or
+\code{age_decile}); pooling combines rows with equal keys.
 }
 \examples{
 \dontrun{
