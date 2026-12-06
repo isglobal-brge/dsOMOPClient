@@ -4,6 +4,28 @@
 
 <div class="section level2">
 
+## dsOMOPClient 2.11.3
+
+-   Requires dsOMOP 2.11.3 for its tests and warns when a server runs an
+    older release. Upgrade both packages together.
+-   `ds.omop.achilles.results()` and `ds.omop.achilles.distribution()`
+    send one request per analysis ID and stack each server’s results; a
+    server is reported unavailable when any of its requests fails.
+    dsOMOP 2.11.3 servers read one Achilles analysis per request, so
+    nested analyses never share a result.
+-   Pooled Achilles distributions keep the strata of stratified analyses
+    (`concept_id`, `gender_concept_id`, `age_decile`) instead of merging
+    them.
+-   Documents the 2.11.3 server controls: date grain is never coarsened
+    by table verbs, concept drilldowns and plan previews check their
+    nested counts, and external analysis-pack refusals omit column
+    names.
+-   Adds disclosure regression tests for per-analysis Achilles requests.
+
+</div>
+
+<div class="section level2">
+
 ## dsOMOPClient 2.11.2
 
 -   Completes the 2.11.1 disclosure fixes with a structural check found

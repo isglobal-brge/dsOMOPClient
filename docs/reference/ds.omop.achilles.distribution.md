@@ -104,6 +104,11 @@ pooled SDs; percentile values cannot be combined from pre-computed
 summaries, so all percentile columns in the pooled result are `NA`. Use
 per-site data for percentile display.
 
+Each analysis is a separate server request, as in
+`ds.omop.achilles.results`. Stratified analyses keep their own strata
+keys (for example `concept_id`, `gender_concept_id` or `age_decile`);
+pooling combines rows with equal keys.
+
 </div>
 
 <div class="section level2">

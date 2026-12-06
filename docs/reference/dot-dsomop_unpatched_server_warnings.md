@@ -1,10 +1,10 @@
 <div id="main" class="col-md-9" role="main">
 
-# Plain warnings for servers older than dsOMOP 2.11.2
+# Plain warnings for servers older than dsOMOP 2.11.3
 
 <div class="ref-description section level2">
 
-Such a server lacks the complete dsOMOP 2.11.2 count, model and calendar
+Such a server lacks the complete dsOMOP 2.11.3 count, model and calendar
 disclosure fixes (catalogue, core methods and physical result readers);
 a newer client cannot repair a server, and never claims to.
 
@@ -38,7 +38,7 @@ a newer client cannot repair a server, and never claims to.
 
 ## Value
 
-Character vector of warnings, one per server older than 2.11.2.
+Character vector of warnings, one per server older than 2.11.3.
 
 </div>
 

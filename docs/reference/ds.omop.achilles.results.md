@@ -100,6 +100,17 @@ aggregated data frame.
 
 <div class="section level2">
 
+## Details
+
+Each analysis is a separate server request (dsOMOP 2.11.3 servers read
+one analysis per request, so nested analyses are never released in one
+result); the per-server frames are then stacked. A server is reported
+unavailable when any of its requests fails.
+
+</div>
+
+<div class="section level2">
+
 ## Examples
 
 <div class="sourceCode">

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,6 +78,15 @@
       <small>Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.11.3" id="dsomopclient-2113">dsOMOPClient 2.11.3<a class="anchor" aria-label="anchor" href="#dsomopclient-2113"></a></h2>
+<ul><li>Requires dsOMOP 2.11.3 for its tests and warns when a server runs an older release. Upgrade both packages together.</li>
+<li>
+<code><a href="../reference/ds.omop.achilles.results.html">ds.omop.achilles.results()</a></code> and <code><a href="../reference/ds.omop.achilles.distribution.html">ds.omop.achilles.distribution()</a></code> send one request per analysis ID and stack each server’s results; a server is reported unavailable when any of its requests fails. dsOMOP 2.11.3 servers read one Achilles analysis per request, so nested analyses never share a result.</li>
+<li>Pooled Achilles distributions keep the strata of stratified analyses (<code>concept_id</code>, <code>gender_concept_id</code>, <code>age_decile</code>) instead of merging them.</li>
+<li>Documents the 2.11.3 server controls: date grain is never coarsened by table verbs, concept drilldowns and plan previews check their nested counts, and external analysis-pack refusals omit column names.</li>
+<li>Adds disclosure regression tests for per-analysis Achilles requests.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.11.2" id="dsomopclient-2112">dsOMOPClient 2.11.2<a class="anchor" aria-label="anchor" href="#dsomopclient-2112"></a></h2>
 <ul><li>Completes the 2.11.1 disclosure fixes with a structural check found by an independent verification. Upgrade from 2.11.0 or 2.11.1.</li>

@@ -17,7 +17,7 @@ any server is left out of the pooled table."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -168,6 +168,13 @@ no session exists. See <a href="dsomop_conventions.html">dsomop_conventions</a>.
   per-server data frames with columns <code>analysis_id</code>, <code>stratum_1</code>
   through <code>stratum_5</code>, and <code>count_value</code>. The <code>pooled</code>
   element (if requested) contains the aggregated data frame.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Each analysis is a separate server request (dsOMOP 2.11.3 servers read one
+analysis per request, so nested analyses are never released in one result);
+the per-server frames are then stacked. A server is reported unavailable
+when any of its requests fails.</p>
     </div>
 
     <div class="section level2">

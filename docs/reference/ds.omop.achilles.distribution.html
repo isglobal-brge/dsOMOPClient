@@ -15,7 +15,7 @@ observation period length). Distribution analyses store percentile values
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -171,6 +171,10 @@ no session exists. See <a href="dsomop_conventions.html">dsomop_conventions</a>.
 pooled SDs; percentile values cannot be combined from pre-computed
 summaries, so all percentile columns in the pooled result are <code>NA</code>.
 Use per-site data for percentile display.</p>
+<p>Each analysis is a separate server request, as in
+<code><a href="ds.omop.achilles.results.html">ds.omop.achilles.results</a></code>. Stratified analyses keep their own
+strata keys (for example <code>concept_id</code>, <code>gender_concept_id</code> or
+<code>age_decile</code>); pooling combines rows with equal keys.</p>
     </div>
 
     <div class="section level2">
