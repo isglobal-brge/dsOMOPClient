@@ -119,7 +119,7 @@ ds.omop.polypharmacy <- function(start_date = NULL, end_date = NULL,
 #' form sorted combinations (\code{11+12}); uncovered internal intervals become
 #' \code{gap}; consecutive identical states collapse. The complete sequence is
 #' counted once per distinct person. People without mapped exposure contribute
-#' no path. Counts pass the existing minimum-person and count-banding gate.
+#' no path. Counts pass the existing minimum-person and count-small-cell suppression gate.
 #' Rare complete sequences pool into \code{other}, which must also pass the gate.
 #' No individual sequence or rare sequence label is released or assigned.
 #'
@@ -234,7 +234,7 @@ omop_pregnancy_source <- function(start_date = NULL, end_date = NULL,
 #' Each later row applies one more criterion. Counts are distinct persons,
 #' never episode counts. No output table is published while counting.
 #'
-#' Every count passes the existing minimum-person and banding rule. Publicly
+#' Every count passes the existing minimum-person and small-cell suppression rule. Publicly
 #' specified steps that fail the gate remain present with an NA count and
 #' \code{status = "suppressed"}; zero and small steps are indistinguishable.
 #' Per-site and pooled displays retain suppressed steps. A pooled count requires
@@ -255,7 +255,7 @@ omop_pregnancy_source <- function(start_date = NULL, end_date = NULL,
 #' spec <- list(type = "drug", concept_set = 1124300,
 #'   inclusion_criteria = list(list(table = "condition_occurrence", concept_set = 201826)))
 #' ds.omop.cohort.attrition(spec)
-#' # A 20-person initial cohort narrowed to 12 then 2 persons returns banded
+#' # A 20-person initial cohort narrowed to 12 then 2 persons returns released
 #' # supported counts and a final suppressed row, never the number 2.
 #' recipe <- recipe_library_instantiate("cohort.new_users", drug = 1124300L)
 #' recipe_attrition(recipe, population = "new_users")

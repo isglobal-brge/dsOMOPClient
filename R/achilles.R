@@ -231,6 +231,7 @@ ds.omop.achilles.results <- function(analysis_ids,
                                       symbol = "omop", conns = NULL,
                                       execute = TRUE, type = "both",
                                       datasources = NULL) {
+  for (id in analysis_ids) .omopRefuseClosedAnalysis(paste0("dsomop:achilles.", id))
   conns <- .datasources_arg(datasources, conns, "ds.omop.achilles.results")
   scope_missing <- missing(scope)
   scope <- match.arg(scope)
@@ -315,6 +316,7 @@ ds.omop.achilles.distribution <- function(analysis_ids,
                                             symbol = "omop", conns = NULL,
                                             execute = TRUE, type = "split",
                                             datasources = NULL) {
+  for (id in analysis_ids) .omopRefuseClosedAnalysis(paste0("dsomop:achilles.", id))
   conns <- .datasources_arg(datasources, conns, "ds.omop.achilles.distribution")
   scope_missing <- missing(scope)
   scope <- match.arg(scope)
@@ -424,6 +426,6 @@ ds.omop.achilles.catalog <- function(symbol = "omop", conns = NULL,
 #' @export
 ds.omop.achilles.heel <- function(symbol = "omop", conns = NULL,
                                   datasources = NULL) {
-  stop("Achilles Heel is controller-only: its record counts have no reviewed ",
+  stop("Closed: Achilles Heel. Its record counts have no reviewed ",
        "distinct-person contribution contract.", call. = FALSE)
 }

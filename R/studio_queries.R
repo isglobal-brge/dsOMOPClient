@@ -1,7 +1,7 @@
 .studio_queries_ui <- function(id) {
   ns <- shiny::NS(id)
   shiny::tagList(.studio_card("Query library and analysis catalog",
-    .studio_blank("The current public analysis catalog includes the query library, Achilles analyses and OHDSI results. Each entry declares its inputs and protected execution route."),
+    .studio_blank("The current public analysis catalog includes the query library, Achilles analyses and OHDSI results. Each entry declares its inputs and reviewed execution route."),
     shiny::div(class = "studio-controls",
       shiny::textInput(ns("domain"), "Domain filter (optional)", ""),
       shiny::actionButton(ns("catalog"), "Load catalog"),
@@ -28,11 +28,11 @@
     output$run_control <- shiny::renderUI({
       status <- .studio_catalogue_availability(catalog(), input$name)
       blocked <- length(status) && all(status %in%
-        c("preparation_required", "private_only", "interoperability_required"))
+        c("closed", "preparation_required", "private_only", "interoperability_required"))
       shiny::tagList(
         if (length(status)) .studio_blank(paste("Availability:",
           paste(gsub("_", " ", status), collapse = "; "),
-          if (blocked) "— choose Show definition for the protected route.")),
+          if (blocked) "\u2014 choose Show definition for the reason.")),
         shiny::actionButton(session$ns("run"), "Run analysis", class = "btn-primary",
           disabled = isTRUE(blocked)))
     })

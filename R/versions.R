@@ -22,7 +22,7 @@
     "omopConceptClassesDS", "omopCdmSourceDS", "omopCdmVersionDS",
     "omopPlanPreviewDS", "omopPlanStatusDS", "omopStagedRevokeDS",
     "omopCohortListDS",
-    "omopCohortGetDefinitionDS", "omopConceptPrevalenceDS",
+    "omopConceptPrevalenceDS",
     "omopCrossTabDS", "omopNumericRangeDS", "omopNumericHistogramDS",
     "omopNumericQuantilesDS", "omopDateCountsDS",
     "omopConceptDrilldownDS", "omopLocateConceptDS",
@@ -32,15 +32,13 @@
     "omopOhdsiStatusDS", "omopOhdsiTablesDS", "omopOhdsiResultsDS",
     "omopOhdsiResultContractDS", "omopOhdsiSummaryDS",
     "omopAnalysisListDS", "omopAnalysisGetDS", "omopAnalysisRunDS",
-    "omopQueryLibraryStickyCatalogDS", "omopDpStatusDS",
-    "omopDpReleaseDS", "omopFactorLevelsDS"
+    "omopQueryLibrarySummaryCatalogDS", "omopTableSummaryDS", "omopFactorLevelsDS"
   ),
   assign = c(
     "omopInitDS", "omopPlanExecuteDS", "omopCohortCreateDS",
     "omopCohortCombineDS", "omopCohortFromTableDS", "omopCleanupDS",
     "omopAsFactorColumnsDS", "omopMergeDS", "omopFilterDS",
-    "omopSelectDS", "omopBindRowsDS", "omopMutateDS", "omopAnalysisRunAssignDS",
-    "omopDpPlanExecuteDS"
+    "omopSelectDS", "omopBindRowsDS", "omopMutateDS", "omopAnalysisRunAssignDS"
   ),
   optional = c("omopPlanExplainDS")
 )
@@ -58,13 +56,13 @@
 )
 
 # The first dsOMOP release with the security fixes of the OHDSI community
-# tools (protected releases, support and window fixes).
+# tools (aggregate results, support and window fixes).
 .DSOMOP_PATCHED_SERVER_VERSION <- "2.10.3"
 
 #' Plain warnings for servers older than dsOMOP 2.10.3
 #'
 #' Such a server lacks the dsOMOP 2.10.3 security fixes of its OHDSI community
-#' tools (analysis catalogue, Achilles and OHDSI readers, DP releases); a
+#' tools (analysis catalogue, Achilles and OHDSI readers, statistical releases); a
 #' newer client cannot repair a server, and never claims to.
 #'
 #' @param versions Named character vector of server dsOMOP versions (NA when
@@ -81,7 +79,7 @@
     paste0(
       "Server '", server, "' runs dsOMOP ", versions[[server]], ", older than ",
       .DSOMOP_PATCHED_SERVER_VERSION, ": its OHDSI community-tool results ",
-      "(analysis catalogue, Achilles and OHDSI readers, DP releases) lack the ",
+      "(analysis catalogue, Achilles and OHDSI readers, statistical releases) lack the ",
       "dsOMOP ", .DSOMOP_PATCHED_SERVER_VERSION, " security fixes, and this ",
       "dsOMOPClient cannot repair them. They are reported under that server's ",
       "own legacy contract; upgrade the server to dsOMOP ",

@@ -247,31 +247,12 @@
   invisible(output_symbol)
 }
 
-#' List available cohort definitions
-#'
-#' Queries each connected server for existing cohort definitions. Returns a
-#' named list (one entry per server) of data frames describing the cohorts that
-#' are usable for analysis. This is useful for discovering cohorts that have
-#' already been created in persistent storage.
-#'
+#' Release counts under the DataSHIELD small-cell rule
 #' @section Disclosure control:
-#' Listing is gated server-side and is intentionally a partial, approximate view
-#' so that discovery is itself disclosure-safe:
-#' \itemize{
-#'   \item Only cohorts whose distinct-subject count reaches the server's
-#'     per-subset threshold (\code{nfilter_subset}) appear. A cohort below that
-#'     threshold is OMITTED entirely -- it never shows up in the listing, exactly
-#'     as if it did not exist. You therefore cannot use the listing to learn that
-#'     a small cohort exists.
-#'   \item Each surviving cohort's size is BANDED (rounded down to a multiple of
-#'     \code{nfilter_band}), never the exact subject count, so the listing cannot
-#'     be differenced to recover an individual's membership.
-#' }
-#' The net effect: you can discover the cohorts you can actually use and their
-#' approximate size, but never tiny cohorts and never an exact count. The gating
-#' and banding happen on the server through the shared disclosure helpers; the
-#' client surfaces the server's response unchanged.
-#'
+#' Each cohort is a separate stratum. Its exact distinct-subject count is
+#' released only when it reaches both \code{nfilter.subset} and
+#' \code{nfilter.tab}. Smaller cohorts are absent from discovery. The listing
+#' contains only the cohort identifier, capped name and supported size.
 #' @param symbol Character; the session symbol used when the OMOP connection
 #'   was initialised (default: \code{"omop"}).
 #' @param conns Deprecated alias of \code{datasources}, kept for backward
@@ -288,8 +269,7 @@
 #'   entry per server) of data frames with cohort metadata returned by
 #'   earlier versions, and \code{res$<server>} or \code{res[["<server>"]]}
 #'   still reaches one server's frame. Each row is a cohort at or above the
-#'   server's \code{nfilter_subset} threshold; its reported size is BANDED to
-#'   a multiple of \code{nfilter_band} (never the exact subject count).
+#'   server's support thresholds; its reported size is exact.
 #'   Sub-threshold cohorts are intentionally absent; a server with no cohort
 #'   above the threshold returns an empty data frame.
 #' @examples
@@ -321,62 +301,20 @@ ds.omop.cohort.list <- function(symbol = "omop",
     result_type, reason))
 }
 
-#' Get a cohort definition by ID
+#' Refuse stored cohort definition text
 #'
-#' Retrieves the full definition of a specific cohort from each connected
-#' server, including the inclusion criteria and any metadata stored with
-#' the cohort definition.
-#'
-#' @section Disclosure control:
-#' An id that is not available -- whether because no such cohort exists OR
-#' because the cohort exists but is below the server's per-subset threshold
-#' (\code{nfilter_subset}) -- yields the SAME "not available" result. The two
-#' cases are deliberately indistinguishable: a sub-threshold cohort is treated as
-#' nonexistent, and the server's response for it is identical to that for a
-#' genuinely unknown id (it never says "too small" or otherwise hints that a
-#' small cohort exists, which would itself confirm its existence). The client
-#' surfaces the server's response as-is and adds no distinction of its own, so a
-#' caller cannot tell small-but-present from absent from either side. Only
-#' definitions of cohorts at or above the threshold (the ones that appear in
-#' \code{\link{ds.omop.cohort.list}}) are readable.
-#'
-#' @param id Integer; the cohort definition ID to retrieve. An id that is unknown
-#'   or below the disclosure threshold returns the same not-available result (see
-#'   Disclosure control), so a usable definition requires a cohort that appears in
-#'   \code{\link{ds.omop.cohort.list}}.
-#' @param symbol Character; the session symbol used when the OMOP connection
-#'   was initialised (default: \code{"omop"}).
-#' @param conns Deprecated alias of \code{datasources}, kept for backward
-#'   compatibility (a one-time message names the new argument).
-#' @param datasources DataSHIELD connections (a named list of
-#'   \code{DSConnection} objects). \code{NULL} (the default) uses the OMOP
-#'   session's connections, or \code{DSI::datashield.connections_find()} when
-#'   no session exists. See \link{dsomop_conventions}.
-#' @return Named list (one entry per server) with definition details for an
-#'   available (at- or above-threshold) cohort. For an unavailable id -- absent
-#'   OR sub-threshold -- the server returns its uniform not-available response
-#'   (identical for both cases), surfaced unchanged by the client.
-#' @examples
-#' \dontrun{
-#' defn <- ds.omop.cohort.definition(id = 1)
-#' defn[["server_a"]]
-#' }
-#' @seealso \code{\link{ds.omop.cohort.list}}
+#' Stored definition text and SQL are closed. Use ds.omop.cohort.list() for
+#' supported cohort IDs, names and counts, or supply analyst-authored criteria.
+#' @param id Cohort definition ID.
+#' @param symbol OMOP handle symbol.
+#' @param conns,datasources DataSHIELD connections.
+#' @return Always raises a clear refusal.
 #' @export
 ds.omop.cohort.definition <- function(id,
                                       symbol = "omop",
                                       conns = NULL,
                                       datasources = NULL) {
-  conns <- .datasources_arg(datasources, conns, "ds.omop.cohort.definition")
-  session <- .get_session(symbol)
-  conns <- .resolve_datasources(conns, symbol, session)
-
-  .ds_safe_aggregate(
-    conns,
-    expr = call("omopCohortGetDefinitionDS",
-                session$res_symbol,
-                as.integer(id))
-  )
+  stop("Closed: cohort definition text and SQL have no dsBase-equivalent release contract. Use the supported cohort listing or an analyst-authored definition.", call. = FALSE)
 }
 
 #' Create a cohort from a structured specification

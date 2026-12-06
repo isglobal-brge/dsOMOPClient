@@ -146,7 +146,8 @@ ds.omop.ohdsi.status <- function(symbol = "omop", conns = NULL,
 #' List discovered OHDSI result tables
 #'
 #' Returns a catalog of all OHDSI result tables found across connected servers,
-#' including tool identification and row counts.
+#' including tool identification and reviewed schema metadata. Physical row
+#' counts and closed tables are not released.
 #'
 #' @param symbol Character; the session symbol (default: \code{"omop"}).
 #' @param conns Deprecated alias of \code{datasources}, kept for backward
@@ -274,6 +275,7 @@ ds.omop.ohdsi.results <- function(table_name, columns = NULL,
                                     symbol = "omop", conns = NULL,
                                     type = "split",
                                     datasources = NULL) {
+  .omopRefuseClosedPhysical(table_name)
   conns <- .datasources_arg(datasources, conns, "ds.omop.ohdsi.results")
   scope_missing <- missing(scope)
   scope <- match.arg(scope)
