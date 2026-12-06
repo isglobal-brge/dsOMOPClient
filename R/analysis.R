@@ -170,6 +170,7 @@ utils::globalVariables(".data")
 #' @keywords internal
 .analysis_run_call <- function(fn, res_symbol, name, params, scope_args,
                                combine, date_handling = NULL) {
+  .omopRefuseClosedAnalysis(name, assign = identical(fn, "omopAnalysisRunAssignDS"))
   params <- .auditEffectiveSettings(name, params)
   args <- list(as.name(fn), res_symbol, name, .ds_encode(params))
   if (!is.null(scope_args)) {
@@ -224,18 +225,7 @@ utils::globalVariables(".data")
   different <- expected_servers[!vapply(raw[expected_servers], identical,
                                         logical(1), reference)]
   if (length(different) > 0L) {
-    modes <- vapply(raw[expected_servers], function(x) {
-      mode <- if (is.list(x) && is.list(x$tools)) x$tools$mode
-      if (is.character(mode) && length(mode) == 1L) mode else NA_character_
-    }, character(1))
-    hint <- if (length(unique(modes[!is.na(modes)])) > 1L) {
-      paste0(" The servers protect this question differently ",
-             "(dsomop.tools.mode: ",
-             paste(names(modes), modes, sep = " = ", collapse = ", "),
-             "); the data custodians should align dsomop.tools.mode.")
-    } else {
-      " Align dsOMOP and analysis-pack versions before execution."
-    }
+    hint <- " Align dsOMOP and analysis-pack versions before execution."
     stop("Federated ", context, " differs across servers: ",
          paste(different, collapse = ", "), ".", hint,
          call. = FALSE)
@@ -253,45 +243,22 @@ utils::globalVariables(".data")
   )
 }
 
-# Public protection labels of per-server analysis results (attribute
-# dsomop_protection set by dsOMOP >= 2.9.0; absent from older servers). The
-# labels of dsOMOP 2.10.3 routes must make coherent claims (the same check as
-# typed payloads, B14): a fixed synopsis declares its scope, finite vector
-# epsilon and delta 0; a heuristic realised-contribution release its scope
-# and no epsilon or delta; a mixed frame exactly one protected block route
-# with that route's scope; standard, standard-fallback and unavailable labels
-# no protected scope, epsilon or delta.
-.analysis_protection_labels <- function(raw) {
-  labels <- lapply(raw, function(x) {
-    label <- if (is.data.frame(x)) attr(x, "dsomop_protection", exact = TRUE)
-    if (is.list(label) && is.character(label$protection)) label else NULL
-  })
-  labels <- labels[!vapply(labels, is.null, logical(1))]
-  for (server in names(labels)) {
-    if (labels[[server]]$protection[[1L]] %in%
-        c(.DP_PROTECTED_ROUTES, "mixed", "standard", "standard_fallback",
-          "unavailable")) {
-      .dp_check_protected_claims(labels[[server]], server, "protection label")
-    }
-  }
-  labels
-}
 
-.analysis_complete_results <- function(raw, expected_servers, context) {
+.analysis_complete_results <- function(raw, expected_servers, context, contract = NULL) {
   errors <- attr(raw, "ds_errors") %||% list()
+  if (any(grepl("Closed:", unlist(errors), fixed = TRUE)))
+    stop("Closed: the requested analysis is unavailable at a centre.", call. = FALSE)
   missing <- setdiff(expected_servers, names(raw))
   failed <- unique(c(names(errors), missing))
-  if (length(failed) > 0L) {
-    reasons <- if (length(errors) > 0L) {
-      paste0(" (", paste(names(errors), unlist(errors), sep = ": ",
-                         collapse = "; "), ")")
-    } else ""
-    stop("Federated ", context, " failed or returned no verifiable result on: ",
-         paste(failed, collapse = ", "), reasons,
-         ". Partial-site analysis results are not published or pooled.",
-         call. = FALSE)
-  }
-  raw[expected_servers]
+  if (!length(failed)) return(raw[expected_servers])
+  template <- Filter(is.data.frame, raw)
+  empty <- if (length(template)) template[[1L]][FALSE, , drop = FALSE] else
+    as.data.frame(stats::setNames(rep(list(numeric()), length(contract$columns)), names(contract$columns)))
+  out <- stats::setNames(lapply(expected_servers, function(site) {
+    if (site %in% failed) empty else raw[[site]]
+  }), expected_servers)
+  attr(out, "unavailable_sites") <- failed
+  out
 }
 
 #' Render an entry's client-side plot over already-gated pooled data
@@ -307,8 +274,8 @@ utils::globalVariables(".data")
 #' \itemize{
 #'   \item Server metadata cannot execute code in the analyst's R process.
 #'   \item Only a local, allowlisted renderer sees \code{df} — the pooled data
-#'     frame that already cleared the gate (small-cell suppressed, banded and
-#'     distribution-protected). Remote source text is ignored.
+#'     frame that already cleared the gate (checked for small cells and
+#'     anonymised by dsBase methods). Remote source text is ignored.
 #'   \item Rendering is wrapped in \code{\link[base]{tryCatch}} so incompatible
 #'     declarative metadata never costs the analyst the already-returned data;
 #'     it degrades to a warning and \code{NULL} plot.
@@ -686,24 +653,8 @@ ds.omop.analysis.get <- function(name, symbol = "omop", conns = NULL,
 #'   server-side symbol name is recorded in the result metadata. When
 #'   \code{plot = TRUE} and the entry ships a plot recipe, the built \code{ggplot}
 #'   is attached as the \code{"plot"} attribute (and \code{meta$plot}).
-#'   \code{meta$protection} holds each server's protection label and estimand.
-#'   \code{meta$pooling} names how the pooled result was formed;
-#'   \code{meta$pooling_contract} is the contract that governed it (for
-#'   protected releases, the one their \code{meta$release_pooling} selected).
-#'   On dsOMOP 2.10.3, \code{"fixed_synopsis"} declares a bounded-vector
-#'   epsilon and delta zero before exact support gates; \code{"realised_sticky"}
-#'   is heuristic and declares neither. A \code{"mixed"} frame identifies its
-#'   standard and protected blocks without a frame-level epsilon or delta.
-#'   No route claims an API-transcript guarantee. \code{"standard"},
-#'   \code{"standard_fallback"} and \code{"unavailable"} carry no protected
-#'   guarantee. Older servers may return the legacy \code{"dp"} label under
-#'   their own contract, with an upgrade warning. The server's
-#'   \code{dsomop.tools.mode} (default \code{"auto"}) decides it per question.
-#'
-#' @section Safety (client-side plotting): The server may advertise only an
-#'   allowlisted plot type and declarative column mappings. The client dispatches
-#'   to installed local renderers over already-gated pooled data; it never parses
-#'   or evaluates source code received from a server.
+#'   \code{meta$pooling} names the pooling rule;
+#'   \code{meta$pooling_contract} contains its typed column contract.
 #' @examples
 #' \dontrun{
 #' # Discover, inspect, then run an entry scoped to a cohort.
@@ -741,6 +692,7 @@ ds.omop.analysis.run <- function(name, params = list(), cohort = NULL,
                                  type = "both", newobj = NULL,
                                  scope_combine = NULL, datasources = NULL) {
   conns <- .datasources_arg(datasources, conns, "ds.omop.analysis.run")
+  .omopRefuseClosedAnalysis(name, assign = !is.null(newobj))
   params <- .auditEffectiveSettings(name, params)
   combine <- .alias_value(scope_combine, combine,
                           new_given = !is.null(scope_combine),
@@ -823,8 +775,8 @@ ds.omop.analysis.run <- function(name, params = list(), cohort = NULL,
       if (length(conns) > 1L &&
           .analysis_pooling_contract_uses_counts(entry_meta$pooling_contract) &&
           !is.null(contract) && !isTRUE(contract$poolable_counts)) {
-        stop("Federated count pooling blocked: server count-band settings are ",
-             "not identical. Align dsomop.nfilter.band across servers.",
+        stop("Federated count pooling blocked: server count contracts are ",
+             "not identical. Check federation metadata.",
              call. = FALSE)
       }
       NULL
@@ -925,11 +877,8 @@ ds.omop.analysis.run <- function(name, params = list(), cohort = NULL,
     scope_args, combine)
   raw <- .ds_safe_aggregate(conns, expr = run_expr)
   raw <- .analysis_complete_results(
-    raw, names(conns), paste0("analysis '", name, "'")
+    raw, names(conns), paste0("analysis '", name, "'"), entry_meta$pooling_contract
   )
-  # Each server labels how its result is protected (standard controls, DP,
-  # or the standard fallback when its DP service is unavailable).
-  protection <- .analysis_protection_labels(raw)
   # Servers older than dsOMOP 2.10.3 answer under their legacy contract,
   # without its security fixes; the client says so with every result.
   unpatched <- .dsomop_unpatched_server_warnings(
@@ -937,32 +886,18 @@ ds.omop.analysis.run <- function(name, params = list(), cohort = NULL,
       intersect(names(conns), names(session$server_versions %||% list()))])
   for (message in unpatched) warning(message, call. = FALSE)
 
-  protected_path <- identical(entry_meta$release_pooling$strategy,
-                              "protected_components")
   pool_out <- if (.result_type_wants_combine(type) && !is.null(pooling_blocked)) {
     list(result = NULL, warnings = pooling_blocked, harmonization = contract)
   } else if (.result_type_wants_combine(type)) tryCatch({
-    if (protected_path) {
-      # dsOMOP 2.10.3 protected releases: pool the signed components of
-      # compatible sites, never the projected per-site values (effects: the
-      # meta-analysis of the per-site protected estimates).
-      .pool_protected_analysis(raw, entry_meta$release_pooling,
-                               policy = pooling_policy, harmonization = contract)
-    } else {
       out <- .pool_analysis_contract(
         raw, entry_meta$pooling_contract, policy = pooling_policy,
         harmonization = contract
       )
       if (identical(entry_meta$name, "dsomop:derived.attrition"))
         out$result <- .derivedAttritionPooledDisplay(raw, out$result)
-      if (!is.null(out$result)) {
-        out$warnings <- unique(c(out$warnings,
-                                 .analysis_mixed_pool_warnings(raw)))
-      }
       out
-    }
   }, error = function(e) {
-    # Pooling refused (incompatible protected releases, duplicate logical
+    # Pooling refused (incompatible aggregate results, duplicate logical
     # sources, an invalid contract): the per-site results stay available.
     list(result = NULL, warnings = conditionMessage(e),
          harmonization = contract)
@@ -970,23 +905,8 @@ ds.omop.analysis.run <- function(name, params = list(), cohort = NULL,
     list(result = NULL, warnings = character(0), harmonization = contract)
   }
   # The contract that governed the pooling actually performed.
-  used_contract <- if (protected_path) {
-    release <- entry_meta$release_pooling
-    any_protected <- any(vapply(raw, function(df) {
-      p <- attr(df, "dsomop_release", exact = TRUE)
-      is.list(p) && identical(p$protocol, .DP_PROTECTED_RELEASE_PROTOCOL)
-    }, logical(1L)))
-    if (!any_protected && is.list(release$standard_contract)) {
-      release$standard_contract
-    } else if (is.list(release$effect_estimate)) {
-      release$effect_estimate
-    } else NULL
-  } else entry_meta$pooling_contract
-  pooling_descriptor <- if (protected_path &&
-                            !identical(used_contract,
-                                       entry_meta$release_pooling$standard_contract)) {
-    .pooling_meta("protected_components")
-  } else .pooling_meta_for_contract(used_contract)
+  used_contract <- entry_meta$pooling_contract
+  pooling_descriptor <- .pooling_meta_for_contract(used_contract)
 
   # Optional client-side plot over the pooled, gate-passed data. The data is
   # already in hand; .analysis_render_plot degrades to NULL (with a warning) on
@@ -1008,18 +928,18 @@ ds.omop.analysis.run <- function(name, params = list(), cohort = NULL,
                   "per_site",
                 type = type, servers = names(raw),
                 pooling_policy = pooling_policy,
-                warnings = c(unpatched, pool_out$warnings)))
+                warnings = c(unpatched, pool_out$warnings,
+                  if (length(attr(raw, "unavailable_sites"))) paste0("No release from centre(s): ",
+                    paste(attr(raw, "unavailable_sites"), collapse = ", "), "."))))
   # The dsomop_result constructor keeps only its known meta fields, so attach the
   # built plot explicitly (as documented: available via both the "plot"
   # attribute and meta$plot). NULL when plot = FALSE or no recipe was built.
   attr(result, "plot") <- gg
   result$meta$plot <- gg
   result$meta$pooling_contract <- used_contract
-  if (protected_path) result$meta$release_pooling <- entry_meta$release_pooling
   result$meta$harmonization <- pool_out$harmonization
-  result$meta$protection <- protection
   reason <- if (identical(entry_meta$pooling_contract$strategy,
-                          "not_poolable") && !protected_path) {
+                          "not_poolable")) {
     entry_meta$pooling_contract$reason
   } else {
     if (length(pool_out$warnings) > 0L) pool_out$warnings[[1L]] else

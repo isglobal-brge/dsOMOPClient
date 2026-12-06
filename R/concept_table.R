@@ -12,8 +12,9 @@
 #'
 #' DataSHIELD's rules apply as in \code{ds.table()}: a site whose table has a
 #' non-empty cell below \code{nfilter.tab}, or more categories in use than the
-#' level rule allows, is reported in the validity message and left out (never
-#' filled with zeros). With \code{small = "missing"}, categories (or, with
+#' level rule allows, is reported in the validity message. Combined results
+#' are unavailable if any site is invalid; released per-site tables remain
+#' available. With \code{small = "missing"}, categories (or, with
 #' \code{by}, cells) held by fewer than \code{nfilter.tab} people at a site are
 #' made missing in the temporary copy first, with secondary suppression so that
 #' a total minus the table never gives a small count; a zero can then mean
@@ -90,6 +91,7 @@ ds.omop.table <- function(data, column, conns = NULL, by = NULL, useNA = c("no",
                                      cvar = if (!is.null(by)) paste0(data, "$", by),
                                      useNA = useNA, report.chisq.tests = report.chisq.tests,
                                      datasources = conns)
+    result <- .conceptTableCentreGate(result)
     attr(result, "variables") <- columns
     class(result) <- c("dsomop_table", "list")
     return(result)
@@ -155,12 +157,29 @@ ds.omop.table <- function(data, column, conns = NULL, by = NULL, useNA = c("no",
     error = function(e) list(validity.message = paste0("ds.table() could not tabulate at every site",
       if (identical(small, "missing")) " (a site may have no category left once small ones are missing)", ": ",
       conditionMessage(e)), error.messages = conditionMessage(e)))
+  result <- .conceptTableCentreGate(result)
   out <- .conceptTableComplete(result, setNames(levels, c("C", "D")[seq_along(levels)]),
                                rename = setNames(paste0(data, "$"), paste0(temporary, "$")))
   attr(out, "variables") <- columns
   if (identical(small, "missing")) attr(out, "small") <- "missing"
   class(out) <- c("dsomop_table", "list")
   out
+}
+
+# ds.table() may combine only the valid centres. Keep its split releases, but
+# never expose that subtotal under an all-sources name or through as.table().
+.conceptTableCentreGate <- function(result) {
+  if (identical(result$validity.message, "Data in all studies were valid")) return(result)
+  remove_combined <- function(value) {
+    if (!is.list(value) || is.data.frame(value)) return(value)
+    if (!is.null(names(value))) value <- value[!grepl("COMBINED", names(value), fixed = TRUE)]
+    lapply(value, remove_combined)
+  }
+  if (!is.null(result$output.list)) result$output.list <- remove_combined(result$output.list)
+  result$chisq.tests <- NULL
+  result$validity.message <- c(result$validity.message,
+    "Combined result unavailable: at least one centre did not release a valid table.")
+  result
 }
 
 # ds.table()'s object with the tokens of the temporary copy (C1.. for the first
@@ -244,8 +263,12 @@ print.dsomop_table <- function(x, ...) {
     }
     return(invisible(x))
   }
-  cat("Combined (all valid sites):", paste(variables, collapse = " by "), "\n")
-  print(ol$TABLES.COMBINED_all.sources_counts)
+  if (is.null(ol$TABLES.COMBINED_all.sources_counts)) {
+    cat("Combined result unavailable.\n")
+  } else {
+    cat("Combined (all sites):", paste(variables, collapse = " by "), "\n")
+    print(ol$TABLES.COMBINED_all.sources_counts)
+  }
   by_site <- if (length(variables) == 1L) ol$TABLE_rvar.by.study_counts else
     ol[grepl("^TABLE[._]STUDY.*_counts$", names(ol))]
   if (!is.null(by_site) && length(by_site)) {

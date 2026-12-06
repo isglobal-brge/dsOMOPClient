@@ -35,7 +35,7 @@
 #'   with \code{meta$pooling_reason}, and \code{"combine"} stops before
 #'   contacting the servers. See \link{dsomop_conventions}.
 #' @return A \code{dsomop_result} object with \code{$per_site} (named list
-#'   where each element contains public \code{breaks}, banded \code{counts}, a
+#'   where each element contains public \code{breaks}, released \code{counts}, a
 #'   session \code{contract}, and clipping/grid metadata),
 #'   \code{$pooled} (always NULL for cutpoints), and \code{$meta}.
 #' @examples
@@ -258,7 +258,7 @@ ds.omop.safe.filter.measurement <- function(concept_id, min_value, max_value,
 #' @inheritParams ds.omop.column.stats
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is a data
 #'   frame with \code{concept_id}, \code{concept_name}, \code{n_persons} and
-#'   \code{n_records} (banded), plus \code{source_table} for a global
+#'   \code{n_records} (released), plus \code{source_table} for a global
 #'   ranking. \code{$pooled} sums \code{n_persons} and \code{n_records} per
 #'   concept (and source table) over the servers, ranks by \code{metric}
 #'   and keeps the first \code{top_n}; a concept must be released by every
@@ -374,7 +374,7 @@ ds.omop.concept.prevalence <- function(table = NULL, concept_col = NULL,
 #'   \code{"combine"}. A pooled plot requires \code{"combine"} or
 #'   \code{"both"}. See \link{dsomop_conventions}.
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is a data
-#'   frame with \code{bin_start}, \code{bin_end} and \code{count} (banded
+#'   frame with \code{bin_start}, \code{bin_end} and \code{count} (released
 #'   persons; bins below the threshold are left out). \code{$pooled} sums
 #'   \code{count} per bin on the shared edges, matching bins by
 #'   \code{bin_start} and \code{bin_end}; a bin missing on a server is not
@@ -387,8 +387,12 @@ ds.omop.concept.prevalence <- function(table = NULL, concept_col = NULL,
 #'                                         bins = 30, scope = "pooled")
 #' hist_result$pooled
 #' }
+#' @param method dsBase histogram method: smallCellsRule (default), deterministic,
+#'   or probabilistic.
+#' @param k Neighbour count for deterministic anonymisation (default 3).
+#' @param noise Noise variance multiplier for probabilistic anonymisation (default 0.25).
 #' @export
-ds.omop.value.histogram <- function(table, value_col, bins = 20L,
+ds.omop.value.histogram <- function(table, value_col, bins = 10L,
                                      concept_id = NULL,
                                      cohort_table = NULL, window = NULL,
                                      cohort = NULL,
@@ -399,7 +403,8 @@ ds.omop.value.histogram <- function(table, value_col, bins = 20L,
                                      plot = FALSE, nbins = 9L, xlab = NULL,
                                      main = NULL, col = "#4C72B0",
                                      type = "split",
-                                     datasources = NULL) {
+                                     datasources = NULL, method = "smallCellsRule", k = 3L, noise = 0.25) {
+  method <- match.arg(method, c("smallCellsRule", "deterministic", "probabilistic"))
   conns <- .datasources_arg(datasources, conns, "ds.omop.value.histogram")
   scope_missing <- missing(scope)
   type_missing <- missing(type)
@@ -427,7 +432,7 @@ ds.omop.value.histogram <- function(table, value_col, bins = 20L,
   code <- .build_code("ds.omop.value.histogram",
     table = table, value_col = value_col, bins = bins,
     concept_id = concept_id, cohort_table = cohort_scope, window = window,
-    pooling_policy = .code_policy(pooling_policy),
+    pooling_policy = .code_policy(pooling_policy), method = method, k = k, noise = noise,
     type = result_type, symbol = symbol)
 
   if (!execute) return(.reader_dry_run(code, result_type))
@@ -446,18 +451,20 @@ ds.omop.value.histogram <- function(table, value_col, bins = 20L,
     args <- list("omopNumericHistogramDS", session$res_symbol,
                  table, value_col, as.integer(bins), cohort_scope, window, ...)
     if (!is.null(concept_id)) args$concept_id <- concept_id
+    args$method <- method; args$k <- k; args$noise <- noise
     do.call(call, args)
   }
   .range_call <- function() {
     args <- list("omopNumericRangeDS", session$res_symbol,
                  table, value_col, cohort_scope, window)
     if (!is.null(concept_id)) args$concept_id <- concept_id
+    args$histogram <- TRUE; args$method <- method; args$k <- k; args$noise <- noise
     do.call(call, args)
   }
 
   if (.result_type_wants_combine(result_type)) {
     # Two-pass pooling: compute shared bin edges across servers
-    # Pass 1: Get p05/p95 ranges from each server
+    # Pass 1: Get lower/upper ranges from each server
     range_raw <- .ds_safe_aggregate(conns, expr = .range_call())
     range_errors <- attr(range_raw, "ds_errors") %||% list()
     missing_ranges <- setdiff(names(conns), names(range_raw))
@@ -467,13 +474,13 @@ ds.omop.value.histogram <- function(table, value_col, bins = 20L,
       }
     }
     usable_range <- vapply(range_raw, function(value) {
-      if (!is.list(value) || is.null(value$p05) || is.null(value$p95)) {
+      if (!is.list(value) || is.null(value$lower) || is.null(value$upper)) {
         return(FALSE)
       }
-      p05 <- suppressWarnings(as.numeric(value$p05))
-      p95 <- suppressWarnings(as.numeric(value$p95))
-      length(p05) == 1L && length(p95) == 1L &&
-        is.finite(p05) && is.finite(p95) && p05 <= p95
+      lower <- suppressWarnings(as.numeric(value$lower))
+      upper <- suppressWarnings(as.numeric(value$upper))
+      length(lower) == 1L && length(upper) == 1L &&
+        is.finite(lower) && is.finite(upper) && lower <= upper
     }, logical(1L))
     invalid_ranges <- names(range_raw)[!usable_range]
     for (server in invalid_ranges) {
@@ -481,7 +488,7 @@ ds.omop.value.histogram <- function(table, value_col, bins = 20L,
     }
     eligible_servers <- names(range_raw)[usable_range]
 
-    if ((pooling_policy == "strict" && length(range_errors) > 0L) ||
+    if ((length(range_errors) > 0L) ||
         length(eligible_servers) == 0L) {
       # The shared range cannot be formed, so nothing is pooled. The servers
       # still answer their own per-site histograms (each on its own edges);
@@ -506,22 +513,20 @@ ds.omop.value.histogram <- function(table, value_col, bins = 20L,
       # range. Otherwise a recovered node could be counted against edges it did
       # not help define, silently truncating its distribution.
       histogram_conns <- conns[eligible_servers]
-      p05s <- vapply(range_raw[eligible_servers], function(s) {
-        as.numeric(s$p05)
+      lowers <- vapply(range_raw[eligible_servers], function(s) {
+        as.numeric(s$lower)
       }, numeric(1L))
-      p95s <- vapply(range_raw[eligible_servers], function(s) {
-        as.numeric(s$p95)
+      uppers <- vapply(range_raw[eligible_servers], function(s) {
+        as.numeric(s$upper)
       }, numeric(1L))
-      global_p05 <- min(p05s)
-      global_p95 <- max(p95s)
+      global_lower <- min(lowers)
+      global_upper <- max(uppers)
 
-      if (global_p05 < global_p95) {
-        shared_breaks <- seq(
-          global_p05, global_p95, length.out = as.integer(bins) + 1L
-        )
+      if (global_lower < global_upper) {
+        shared_range <- c(global_lower, global_upper)
         raw <- .ds_safe_aggregate(
           histogram_conns,
-          expr = .hist_call(.ds_encode(shared_breaks))
+          expr = .hist_call(shared_range = .ds_encode_lossless(shared_range))
         )
       } else {
         raw <- .ds_safe_aggregate(histogram_conns, expr = .hist_call())
@@ -534,16 +539,6 @@ ds.omop.value.histogram <- function(table, value_col, bins = 20L,
       histogram_errors <- attr(raw, "ds_errors") %||% list()
       all_errors <- c(range_errors, histogram_errors)
       if (length(all_errors) > 0L) attr(raw, "ds_errors") <- all_errors
-      if (pooling_policy == "pooled_only_ok" && length(range_errors) > 0L) {
-        warnings <- c(
-          warnings,
-          paste0(
-            "Pooled only servers with a usable shared-range contribution: ",
-            paste(eligible_servers, collapse = ", "), ". Excluded: ",
-            paste(names(range_errors), collapse = ", "), "."
-          )
-        )
-      }
       pool_out <- .pool_result(raw, "histogram", pooling_policy)
       pooled <- pool_out$result
       warnings <- c(warnings, pool_out$warnings)
@@ -614,10 +609,9 @@ ds.omop.value.histogram <- function(table, value_col, bins = 20L,
 #' @description
 #' Computes quantiles for a numeric column in an OMOP CDM table. Quantile
 #' computation happens entirely on the server side to avoid exposing
-#' individual-level data. Quantiles are not poolable from summary statistics:
-#' \code{type = "both"} returns the per-site quantiles with
-#' \code{pooled = NULL} and \code{meta$pooling_reason}, and
-#' \code{type = "combine"} stops before contacting the servers.
+#' individual-level data. Combined quantiles follow ds.quantileMean's
+#' count-weighted approximation. Any missing or suppressed centre makes the
+#' combined estimate unavailable.
 #'
 #' @param table Character; the CDM table name (e.g., \code{"measurement"}).
 #' @param value_col Character; the numeric column name (e.g.,
@@ -637,12 +631,11 @@ ds.omop.value.histogram <- function(table, value_col, bins = 20L,
 #' @param cohort Cohort reference (a \code{dsomop_cohort_handle}, a
 #'   \code{cohort_definition_id}, or a server-side cohort table name), or NULL.
 #'   Takes precedence over \code{cohort_table}.
-#' @param rounding Integer; number of decimal places to round quantile
-#'   values to (default: 2).
+#' @param rounding Retained for call compatibility; dsBase quantiles are unrounded.
 #' @param scope Deprecated alias of \code{type} (\code{"per_site"} or
 #'   \code{"pooled"}).
 #' @param pooling_policy Character; \code{"strict"} (default) or
-#'   \code{"pooled_only_ok"}; recorded only, as nothing is pooled.
+#'   \code{"pooled_only_ok"}; quantile pooling requires every centre in either mode.
 #' @param symbol Character; the session symbol (default: \code{"omop"}).
 #' @param conns Deprecated alias of \code{datasources}, kept for backward
 #'   compatibility (a one-time message names the new argument).
@@ -652,11 +645,11 @@ ds.omop.value.histogram <- function(table, value_col, bins = 20L,
 #'   no session exists. See \link{dsomop_conventions}.
 #' @param execute Logical; if \code{FALSE}, return a dry-run result
 #'   containing only the generated call code (default: \code{TRUE}).
-#' @param type Result view: \code{"split"} (default) or \code{"both"}; see
+#' @param type Result view: \code{"split"} (default), \code{"combine"} or \code{"both"}; see
 #'   Description and \link{dsomop_conventions}.
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is the
-#'   server's data frame of probabilities and rounded quantile values;
-#'   \code{$pooled} is always \code{NULL}.
+#'   server's data frame of probabilities, quantiles and person counts;
+#'   \code{$pooled} contains the weighted approximation when every centre releases it.
 #' @examples
 #' \dontrun{
 #' q <- ds.omop.value.quantiles("measurement", "value_as_number",
@@ -684,8 +677,7 @@ ds.omop.value.quantiles <- function(table, value_col,
     fn = "ds.omop.value.quantiles"
   )
   pooling_policy <- .pooling_policy_arg(pooling_policy)
-  reason <- "Quantiles cannot be safely pooled without individual-level data"
-  .combine_unavailable(result_type, paste0(reason, "."))
+  reason <- "No complete federation was available for the weighted quantile approximation."
   cohort_scope <- .cohort_scope_arg(cohort) %||% cohort_table
 
   code <- .build_code("ds.omop.value.quantiles",
@@ -706,10 +698,25 @@ ds.omop.value.quantiles <- function(table, value_col,
                 concept_id = concept_id)
   )
 
-  # Quantiles are NOT safely poolable without individual-level data.
+  pooled <- NULL
+  warnings <- character()
+  if (.result_type_wants_combine(result_type)) {
+    available <- !length(attr(raw, "ds_errors")) && setequal(names(raw), names(conns)) &&
+      length(raw) > 0L && all(vapply(raw, function(d) is.data.frame(d) && nrow(d) > 0L &&
+        all(c("probability", "value", "count") %in% names(d)) &&
+        all(is.finite(d$value) & is.finite(d$count) & d$count > 0), logical(1)))
+    if (available) available <- all(vapply(raw, function(d)
+      identical(d$probability, raw[[1L]]$probability), logical(1)))
+    if (available) {
+      pooled <- raw[[1L]]
+      pooled$count <- Reduce(`+`, lapply(raw, `[[`, "count"))
+      pooled$value <- Reduce(`+`, lapply(raw, function(d) d$value * d$count)) / pooled$count
+      warnings <- "Pooled quantiles use the ds.quantileMean count-weighted approximation."
+    } else warnings <- reason
+  }
   .result_type_view(dsomop_result(
-    per_site = raw, pooled = NULL,
-    meta = list(call_code = code, pooling_policy = pooling_policy)),
+    per_site = raw, pooled = pooled,
+    meta = list(call_code = code, pooling_policy = pooling_policy, warnings = warnings)),
     result_type, reason)
 }
 
@@ -753,7 +760,7 @@ ds.omop.value.quantiles <- function(table, value_col,
 #'   Takes precedence over \code{cohort_table}.
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is a data
 #'   frame with \code{period}, \code{n_records} and \code{n_persons}
-#'   (banded; periods below the threshold are left out). \code{$pooled} sums
+#'   (released; periods below the threshold are left out). \code{$pooled} sums
 #'   the counts per period; a period missing on a server is not treated as
 #'   zero. An optional count column unavailable on a server is retained as
 #'   \code{NA}; the released record counts can still be summed.
@@ -838,7 +845,7 @@ ds.omop.date.counts <- function(table, date_col = NULL,
 #' @param type Result view: \code{"split"} (default), \code{"both"}, or
 #'   \code{"combine"}. See \link{dsomop_conventions}.
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is a list
-#'   with \code{summary} (\code{concept_id}, \code{concept_name}, banded
+#'   with \code{summary} (\code{concept_id}, \code{concept_name}, released
 #'   \code{n_records} and \code{n_persons}, \code{records_per_person_mean},
 #'   \code{pct_persons_multi}), \code{numeric_summary} (\code{quantiles},
 #'   \code{histogram}), \code{categorical_values}
@@ -1071,7 +1078,7 @@ ds.omop.concept.summary <- function(table, concept_id, column = NULL,
 #'   \code{"combine"}. See \link{dsomop_conventions}.
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is a data
 #'   frame with \code{table_name}, \code{concept_column}, \code{concept_id},
-#'   \code{n_records} and \code{n_persons} (banded; tables below the
+#'   \code{n_records} and \code{n_persons} (released; tables below the
 #'   threshold are left out). \code{$pooled} sums the counts per concept,
 #'   table and column.
 #' @examples

@@ -7,7 +7,7 @@
 #' @description
 #' Returns row counts and person counts for the specified OMOP CDM table.
 #' Results are disclosure-controlled on the server side (counts below the
-#' minimum cell threshold are suppressed, surviving counts are banded) and
+#' minimum cell threshold are suppressed, surviving counts are released) and
 #' returned per server and, by default, pooled (summed) across servers, as
 #' \code{ds.dim} does.
 #'
@@ -33,7 +33,7 @@
 #'   session's connections, or \code{DSI::datashield.connections_find()} when
 #'   no session exists. See \link{dsomop_conventions}.
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is a list with
-#'   the banded \code{rows} and \code{persons} counts (a count the server
+#'   the released \code{rows} and \code{persons} counts (a count the server
 #'   suppressed is absent) and, when requested, \code{date_range}
 #'   (\code{column}, \code{min_month}, \code{max_month}). \code{$pooled} has
 #'   the same fields: counts summed over the servers and the date range
@@ -91,7 +91,7 @@ ds.omop.table.stats <- function(table,
 #' Get column-level statistics
 #'
 #' @description
-#' Returns statistics for a single column in an OMOP CDM table: banded row,
+#' Returns statistics for a single column in an OMOP CDM table: released row,
 #' person and missing counts, the number of distinct values, and (for numeric
 #' columns) the mean and standard deviation of one value per person. All
 #' counts are disclosure-controlled on the server side. Like \code{ds.mean},
@@ -113,9 +113,9 @@ ds.omop.table.stats <- function(table,
 #'   \code{"combine"}. See \link{dsomop_conventions}.
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is a list with
 #'   \code{n_total}, \code{n_missing}, \code{n_distinct} and, for person
-#'   tables, \code{n_persons} (counts banded; a suppressed value is
+#'   tables, \code{n_persons} (counts released; a suppressed value is
 #'   \code{NA}), plus \code{mean} and \code{sd} for numeric columns.
-#'   \code{$pooled} retains the fields for that column type, sums the banded
+#'   \code{$pooled} retains the fields for that column type, sums the released
 #'   counts, weights numeric means by contributing persons and pools the SD.
 #'   Unavailable statistics are typed \code{NA}. Cross-site overlap is unknown:
 #'   \code{n_distinct} is \code{NA}; \code{n_distinct_max} (maximum of site
@@ -175,12 +175,12 @@ ds.omop.column.stats <- function(table, column, concept_id = NULL,
 #'
 #' @description
 #' Provides a high-level overview of data coverage across the OMOP CDM
-#' clinical tables: for each table with persons, the banded number of
+#' clinical tables: for each table with persons, the released number of
 #' distinct persons. Tables below the disclosure threshold are omitted.
 #'
 #' @inheritParams ds.omop.table.stats
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is a data
-#'   frame with \code{table_name} and \code{n_persons} (banded).
+#'   frame with \code{table_name} and \code{n_persons} (released).
 #'   \code{$pooled} sums \code{n_persons} per table; a table absent on a
 #'   server is not treated as zero.
 #' @examples
@@ -242,7 +242,7 @@ ds.omop.domain.coverage <- function(scope = c("per_site", "pooled"),
 #' @inheritParams ds.omop.column.stats
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is a data
 #'   frame with \code{column_name} and \code{missing_rate}; dsOMOP 2.10.9
-#'   servers add the banded counts behind the rate, \code{n_total} and
+#'   servers add the released counts behind the rate, \code{n_total} and
 #'   \code{n_missing}. \code{$pooled} has \code{column_name}, \code{n_total},
 #'   \code{n_missing} and \code{missing_rate} = summed \code{n_missing} /
 #'   summed \code{n_total}. Older servers return rates only; their results
@@ -302,7 +302,7 @@ ds.omop.missingness <- function(table, columns = NULL, cohort = NULL,
 #' OMOP CDM table, along with their counts. This is useful for profiling
 #' categorical or low-cardinality columns such as \code{type_concept_id}
 #' or \code{unit_concept_id}. Values below the disclosure threshold are
-#' left out, surviving counts are banded, and concept names are resolved
+#' left out, surviving counts are released, and concept names are resolved
 #' for concept columns.
 #'
 #' @param table Character; the CDM table name (e.g.,
@@ -320,8 +320,8 @@ ds.omop.missingness <- function(table, columns = NULL, cohort = NULL,
 #'   \code{cohort_definition_id}, or a server-side cohort table name), or NULL.
 #' @inheritParams ds.omop.table.stats
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is a data
-#'   frame with \code{value}, \code{n} (banded records), \code{n_persons}
-#'   (banded distinct persons, person tables) and \code{concept_name}
+#'   frame with \code{value}, \code{n} (released records), \code{n_persons}
+#'   (released distinct persons, person tables) and \code{concept_name}
 #'   (concept columns). \code{$pooled} sums \code{n} and \code{n_persons} per
 #'   value over the servers; a value must be released by every server.
 #'   A count column returned by only some servers is retained with \code{NA}
@@ -429,7 +429,7 @@ ds.omop.value.counts <- function(table, column, top_n = 20,
 #' @inheritParams ds.omop.table.stats
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is the server's
 #'   cross-tab: \code{row_col}, \code{col_col}, \code{count_mode},
-#'   \code{row_levels}, \code{col_levels} and \code{counts} (banded matrix,
+#'   \code{row_levels}, \code{col_levels} and \code{counts} (released matrix,
 #'   \code{NA} = suppressed), or for a stratified call
 #'   \code{stratified = TRUE}, \code{stratify_by} and \code{strata} (one such
 #'   slice per level). \code{$pooled} has the same shape with cell-wise sums

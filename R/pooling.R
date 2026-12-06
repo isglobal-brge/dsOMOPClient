@@ -709,7 +709,7 @@
   }
   strategy <- contract$strategy
   strategies <- c("tabular", "effect_estimate", "kaplan_meier",
-                  "not_poolable")
+                  "not_poolable", "dqd_network")
   if (!is.character(strategy) || length(strategy) != 1L || is.na(strategy) ||
       !strategy %in% strategies) {
     .analysis_pooling_fail("'strategy' is unsupported.")
@@ -723,6 +723,7 @@
     kaplan_meier = c("version", "strategy", "columns", "strata", "order",
                      "at_risk", "events", "survival", "order_start",
                      "order_step"),
+    dqd_network = c("version", "strategy"),
     not_poolable = c("version", "strategy", "reason")
   )
   if (!setequal(names(contract), required)) {
@@ -730,6 +731,7 @@
                            "' has missing or unknown top-level fields.")
   }
 
+  if (identical(strategy, "dqd_network")) return(invisible(contract))
   if (identical(strategy, "not_poolable")) {
     if (!is.character(contract$reason) || length(contract$reason) != 1L ||
         is.na(contract$reason) || !nzchar(contract$reason)) {
@@ -907,6 +909,22 @@
     if (is.null(dim(values))) matrix(values, nrow = length(groups)) else values
   }
 
+  required <- names(roles)[roles %in% c("sum", "weighted_mean", "pooled_sd", "min", "max")]
+  contributors <- matrix(TRUE, nrow = length(groups), ncol = length(per_site),
+    dimnames = list(NULL, names(per_site)))
+  for (column in required) contributors <- contributors & is.finite(source_matrix(column))
+  original_source_matrix <- source_matrix
+  source_matrix <- function(column) {
+    values <- original_source_matrix(column)
+    values[!contributors] <- NA_real_
+    values
+  }
+  coverage <- data.frame(
+    pooled_sites = apply(contributors, 1L, function(x) paste(names(per_site)[x], collapse = ", ")),
+    suppressed_sites = apply(contributors, 1L, function(x) paste(names(per_site)[!x], collapse = ", ")),
+    pooling_status = ifelse(rowSums(contributors) == length(per_site), "complete", "partial"),
+    stringsAsFactors = FALSE)
+
   complete <- function(values, predicate = is.finite) {
     ok <- predicate(values)
     if (identical(policy, "strict")) rowSums(ok) == ncol(values) else
@@ -938,7 +956,7 @@
     value <- numerator / denominator * as.numeric(spec$scale)
     # The released ratio is derived afresh from the contracted, pooled
     # sufficient statistics. A site may deliberately suppress its own ratio
-    # while still releasing banded numerator/denominator components; requiring
+    # while still releasing released numerator/denominator components; requiring
     # that redundant site-local value would unnecessarily discard a safe pool.
     ok <- is.finite(numerator) & numerator >= 0 & is.finite(denominator) &
       denominator > 0 & is.finite(value)
@@ -1026,8 +1044,14 @@
   }
 
   pooled <- pooled[valid, names(contract$columns), drop = FALSE]
+  if (any(coverage$pooling_status == "partial")) {
+    pooled <- cbind(pooled, coverage[valid, , drop = FALSE])
+  }
   rownames(pooled) <- NULL
-  warnings <- character(0)
+  quantile_columns <- names(roles)[roles == "weighted_mean" &
+    grepl("^(p05|p10|p25|p50|p75|p90|p95|median)(_|$)", names(roles))]
+  warnings <- if (length(quantile_columns))
+    "Pooled quantiles use the ds.quantileMean weighted approximation." else character(0)
   if (incomplete) {
     warnings <- c(warnings, if (identical(policy, "strict")) {
       "Groups absent or suppressed on at least one server were omitted."
@@ -1062,6 +1086,9 @@
 .pool_analysis_effect <- function(per_site, contract,
                                   policy = c("strict", "pooled_only_ok")) {
   policy <- match.arg(policy)
+  # Counts and fitted effects must use the same centres. Without a shared
+  # per-stratum fit-admission certificate, an incomplete model stays unavailable.
+  policy <- "strict"
   substrate <- .pool_analysis_tabular(per_site, contract, policy = policy)
   if (is.null(substrate$result)) return(substrate)
 
@@ -1274,6 +1301,7 @@
   policy <- match.arg(policy)
   .validate_analysis_pooling_contract(contract, per_site)
   strategy <- contract$strategy
+  if (identical(strategy, "dqd_network")) return(.pool_dqd_network(per_site))
   if (identical(strategy, "not_poolable")) {
     return(list(result = NULL, warnings = contract$reason,
                 harmonization = harmonization))
@@ -1287,7 +1315,7 @@
       .analysis_pooling_contract_uses_counts(contract) &&
       !is.null(harmonization) && !isTRUE(harmonization$poolable_counts)) {
     .analysis_pooling_fail(
-      "server count-band settings are incompatible across the federation."
+      "server count contracts are incompatible across the federation."
     )
   }
 
@@ -1305,15 +1333,7 @@
       out$warnings %||% character(0),
       "Pooled counts are sums of site-level releases; a person represented in multiple databases contributes once per database."
     )
-    if (!is.null(harmonization) &&
-        is.finite(harmonization$count_band_width %||% NA_real_) &&
-        harmonization$count_band_width > 1L && !is.null(out$result)) {
-      out$warnings <- c(out$warnings, paste0(
-        "Counts are sums of per-site banded lower bounds (width ",
-        harmonization$count_band_width,
-        "); derived pooled statistics are therefore approximate."
-      ))
-    }
+
   }
   out$warnings <- unique(out$warnings %||% character(0))
   out$harmonization <- harmonization
@@ -1333,6 +1353,10 @@
 .pool_result <- function(per_site, result_type, policy = "strict",
                          harmonization = NULL, options = list()) {
   policy <- match.arg(policy, c("strict", "pooled_only_ok"))
+  # These heterogeneous readers do not carry a per-cell contributor contract.
+  # Incomplete statistics remain unavailable; contracted analyses and DQD can
+  # explicitly identify partial contributors.
+  policy <- "strict"
   aggregate_errors <- attr(per_site, "ds_errors") %||% list()
   if (policy == "strict" && length(aggregate_errors) > 0L) {
     unavailable <- names(aggregate_errors)
@@ -1353,17 +1377,9 @@
   }
   if (length(per_site) > 1L && !is.null(harmonization) &&
       !isTRUE(harmonization$poolable_counts)) {
-    widths <- harmonization$count_band_widths
-    detail <- if (length(widths) > 0L) {
-      paste(names(widths), widths, sep = "=", collapse = ", ")
-    } else "metadata unavailable"
-    return(list(
-      result = NULL,
-      warnings = paste0(
-        "Federated pooling failed closed: incompatible count-band contracts (",
-        detail, "). Align dsomop.nfilter.band across servers."),
-      harmonization = harmonization
-    ))
+    return(list(result = NULL,
+      warnings = "Federation metadata are incomplete or incompatible.",
+      harmonization = harmonization))
   }
 
   out <- switch(result_type,
@@ -1592,7 +1608,7 @@
       if (length(older) > 0L) {
         older_warning <- paste0(
           "Missingness from server(s) ", paste(older, collapse = ", "),
-          " has rates without the banded counts behind them (dsOMOP 2.10.8 ",
+          " has rates without the released counts behind them (dsOMOP 2.10.8 ",
           "or older), so it cannot be pooled; dsOMOP 2.10.9 servers return ",
           "the counts.")
         if (identical(policy, "strict") ||
@@ -2123,10 +2139,10 @@
         row$count_value <- N
 
         # Weighted mean. NON-DISCLOSURE INVARIANT: the server masks avg_value/
-        # stdev_value to NA for any site whose count_value < nfilter_dist
+        # stdev_value to NA for any site whose count_value < nfilter_tab
         # (small-sample suppression). The !any(is.na(avgs)) guard therefore
         # makes the pooled mean/SD computable ONLY when every contributing site
-        # was >= nfilter_dist, so the pooled N is itself >= nfilter_dist. Do not
+        # was >= nfilter_tab, so the pooled N is itself >= nfilter_tab. Do not
         # weaken this guard — it is what keeps pooled avg/stdev non-disclosive.
         avgs <- sub$avg_value
         row$avg_value <- if (N > 0 && !any(is.na(avgs))) {
@@ -2151,12 +2167,12 @@
           row$stdev_value <- NA_real_
         }
 
-        # Median and percentiles: NOT poolable from summary stats
-        row$median_value <- NA_real_
-        row$p10_value <- NA_real_
-        row$p25_value <- NA_real_
-        row$p75_value <- NA_real_
-        row$p90_value <- NA_real_
+        # ds.quantileMean combines site quantiles using released sample sizes.
+        for (column in intersect(c("p05_value", "p10_value", "p25_value", "median_value",
+            "p75_value", "p90_value", "p95_value"), names(sub))) {
+          row[[column]] <- if (N > 0 && all(is.finite(sub[[column]])))
+            sum(n * sub[[column]]) / N else NA_real_
+        }
 
         row
       })
@@ -2171,7 +2187,7 @@
       }
 
       warnings <- c(warnings,
-        "Median and percentiles cannot be pooled from summary statistics; set to NA")
+        "Pooled quantiles use the ds.quantileMean weighted approximation.")
       if (incomplete) {
         warnings <- c(
           warnings,
@@ -2196,19 +2212,7 @@
     out["result"] <- list(shaped$result)
     out$warnings <- unique(c(out$warnings, shaped$warnings))
     out$harmonization <- harmonization
-    if (length(per_site) > 1L && !is.null(harmonization) &&
-        is.finite(harmonization$count_band_width %||% NA_real_) &&
-        harmonization$count_band_width > 1L && !is.null(out$result)) {
-      out$warnings <- c(
-        out$warnings %||% character(0),
-        paste0(
-          "Federated counts are sums of per-site banded lower bounds (width ",
-          harmonization$count_band_width,
-          "); count-weighted means and variances are therefore approximate, ",
-          "not reconstructed exact pooled statistics."
-        )
-      )
-    }
+
   }
   out
 }
