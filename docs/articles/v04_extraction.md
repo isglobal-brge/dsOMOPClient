@@ -245,8 +245,8 @@ first/last-date reducer to select Date presentation.
 For a reproducible future-date policy, use
 `omop_date_spec(future = "na", as_of = "2026-01-01")`. The policy
 applies after row selection: a selected later date becomes NA; it does
-not substitute an earlier event. Invalid dates remain missing.
-Exact-date assignment needs no `dsomop.allow_absolute_dates` opt-in.
+not substitute an earlier event. Invalid dates remain missing. Exact
+dates stay in the server-side assigned table and are never released.
 Date-derived columns retain class-2 provenance, final person support and
 all downstream aggregate controls.
 
@@ -429,6 +429,13 @@ provenance and lossless character row keys. Execution resolves source
 availability and concrete storage types, so those fields need not equal
 unresolved prospective metadata. Keep the published codebook with the
 study and treat row keys as opaque strings.
+
+Calendar-derived aggregate cells and factor levels use calendar months
+or coarser precision. Exact dates remain private: typed summaries permit
+only monthly date histograms, categorical profilers refuse dates, and
+date-count windows must cover whole calendar periods. Day/week labels
+carry their date grain and cannot bypass these checks. No server setting
+reopens these releases.
 
 </div>
 

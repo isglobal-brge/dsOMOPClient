@@ -21,3 +21,15 @@ CDM_SOURCE fields only.
 See the server's `inst/disclosure-inventory.csv` for every item and its dsBase
 equivalent. The server alone can restrict availability further; it cannot reopen
 an item classified DISCLOSIVE.
+
+Calendar-derived cells and levels use calendar months or coarser precision.
+Exact-date typed summaries except monthly histograms, categorical date profilers,
+and partial-calendar-period date windows refuse independently of settings.
+The server centrally checks declared count partitions and attrition sequences;
+multiple-count or ratio outputs require reviewed relations or an independent-count
+reason. SCCS counts one exposure coefficient against case-period rows deliberately
+following dsSurvival's conditioned-strata precedent, an exception to counting
+fallback case indicators as glmDS1 parameters. Binary responses, predictors and
+offsets still require supported classes on every fitted design.
+The SCCS fallback also checks its explicitly fitted case-indicator columns;
+its parameter-count exception does not exempt binary-class checks.

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -132,7 +132,7 @@ cover January 6–15. These invented values let us predict the result:
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dose</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.dose.html">ds.omop.dose</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-01-15"</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_dose"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_dose$average_daily_dose"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dsBaseClient/man/ds.mean.html" class="external-link">ds.mean</a></span><span class="op">(</span><span class="st">"D_dose$average_daily_dose"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
 <p>The table stays on the server, with one row per person and
 ingredient. A catalogue warning about optional domains absent from this
@@ -176,7 +176,7 @@ molar unit.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ddd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.dose.html">ds.omop.dose</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-01-15"</span>,</span>
 <span>  ddd_reference <span class="op">=</span> <span class="va">reference</span>, newobj <span class="op">=</span> <span class="st">"D_ddd"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_ddd$cumulative_ddd"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dsBaseClient/man/ds.mean.html" class="external-link">ds.mean</a></span><span class="op">(</span><span class="st">"D_ddd$cumulative_ddd"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
 <p>15,000 mg / 750 mg gives 20 DDD. Daily DDD would be 20/15 per exposed
 day. An absent route match or dimension-incompatible reference produces
@@ -190,7 +190,7 @@ missing DDD, not zero or a guessed reference.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">polypharmacy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.polypharmacy.html">ds.omop.polypharmacy</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-01-31"</span>,</span>
 <span>  grouping <span class="op">=</span> <span class="st">"ingredient"</span>, newobj <span class="op">=</span> <span class="st">"D_polypharmacy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_polypharmacy$n_treatments"</span>,</span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dsBaseClient/man/ds.table.html" class="external-link">ds.table</a></span><span class="op">(</span><span class="st">"D_polypharmacy$n_treatments"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
 <p>Twenty-four people have one distinct ingredient and twenty-four have
 two. Repeated prescriptions do not increase that number. This is
@@ -241,7 +241,7 @@ condition, procedure, observation and measurement tables.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">episodes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.pregnancy_episodes.html">ds.omop.pregnancy_episodes</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-12-31"</span>,</span>
 <span>  outcome <span class="op">=</span> <span class="st">"LB"</span>, newobj <span class="op">=</span> <span class="st">"D_pregnancy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.dim</span><span class="op">(</span><span class="st">"D_pregnancy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dsBaseClient/man/ds.dim.html" class="external-link">ds.dim</a></span><span class="op">(</span><span class="st">"D_pregnancy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
 <p>The private table has 20 episodes. Default eligibility uses recorded
 female sex and ages 15–55. The evidence window is applied <strong>before
 inference</strong>, so an inferred start may precede its lower bound.
@@ -258,7 +258,7 @@ directly:</p>
 <span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>duration <span class="op">=</span> <span class="fu"><a href="../reference/omop_date_spec.html">omop_time_between</a></span><span class="op">(</span><span class="st">"index"</span>, <span class="st">"index_end"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span><span class="st">"pregnancies"</span>, rows <span class="op">=</span> <span class="st">"pregnancies"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">pregnancies</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>pregnancies <span class="op">=</span> <span class="st">"D_pregnancy_duration"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_pregnancy_duration$duration"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dsBaseClient/man/ds.mean.html" class="external-link">ds.mean</a></span><span class="op">(</span><span class="st">"D_pregnancy_duration$duration"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
 <p>The mean inferred duration is 280 elapsed days. No individual dates
 return. For membership scoping rather than episode indexing,
@@ -305,7 +305,7 @@ Solution
 </summary><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">overlap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.dose.html">ds.omop.dose</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-06"</span>, end_date <span class="op">=</span> <span class="st">"2020-01-10"</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_overlap_dose"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_overlap_dose$average_daily_dose"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dsBaseClient/man/ds.mean.html" class="external-link">ds.mean</a></span><span class="op">(</span><span class="st">"D_overlap_dose$average_daily_dose"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
 <p>Half of each ten-day prescription contributes: 5,000 + 2,500 mg over
 five days, giving 1,500 mg/day. The larger daily amount follows the

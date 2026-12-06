@@ -7,8 +7,7 @@ illustrative concept definitions and units with your study protocol.
 Building, explaining, saving and loading a recipe does not run it or
 retrieve patient rows.
 
-<div id="baseline-and-follow-up-on-the-same-roster"
-class="section level2">
+<div class="section level2">
 
 ## Baseline and follow-up on the same roster
 
@@ -114,7 +113,7 @@ connection versions, without another server call.
 
 </div>
 
-<div id="cohort-comparison-and-survival" class="section level2">
+<div class="section level2">
 
 ## Cohort comparison and survival
 
@@ -145,8 +144,7 @@ effect.
 
 </div>
 
-<div id="adherence-and-longitudinal-measurements"
-class="section level2">
+<div class="section level2">
 
 ## Adherence and longitudinal measurements
 
@@ -175,7 +173,7 @@ release.
 
 </div>
 
-<div id="add-a-derived-variable" class="section level2">
+<div class="section level2">
 
 ## Add a derived variable
 
@@ -208,8 +206,7 @@ are discoverable with `recipe_library_list(category = "comorbidity")`.
 
 </div>
 
-<div id="save-the-study-and-choose-a-release-route"
-class="section level2">
+<div class="section level2">
 
 ## Save the study and choose a release route
 

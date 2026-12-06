@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -495,6 +495,12 @@ membership provenance and lossless character row keys. Execution
 resolves source availability and concrete storage types, so those fields
 need not equal unresolved prospective metadata. Keep the published
 codebook with the study and treat row keys as opaque strings.</p>
+<p>Calendar-derived aggregate cells and factor levels use calendar
+months or coarser precision. Exact dates remain private: typed summaries
+permit only monthly date histograms, categorical profilers refuse dates,
+and date-count windows must cover whole calendar periods. Day/week
+labels carry their date grain and cannot bypass these checks. No server
+setting reopens these releases.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

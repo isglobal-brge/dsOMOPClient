@@ -338,3 +338,9 @@ category copies, membership provenance and lossless character row keys.
 Execution resolves source availability and concrete storage types, so those
 fields need not equal unresolved prospective metadata. Keep the published
 codebook with the study and treat row keys as opaque strings.
+
+Calendar-derived aggregate cells and factor levels use calendar months or coarser
+precision. Exact dates remain private: typed summaries permit only monthly date
+histograms, categorical profilers refuse dates, and date-count windows must cover
+whole calendar periods. Day/week labels carry their date grain and cannot bypass
+these checks. No server setting reopens these releases.

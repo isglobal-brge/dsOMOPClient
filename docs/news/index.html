@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,6 +78,16 @@
       <small>Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.11.1" id="dsomopclient-2111">dsOMOPClient 2.11.1<a class="anchor" aria-label="anchor" href="#dsomopclient-2111"></a></h2>
+<ul><li>Disclosure regression fixes declare person-count partitions, step sequences and reference totals centrally. Unsupported differences withhold the whole result, including ratios and observation durations. SAFE outputs with multiple counts or ratios require relations or a reviewed independent-count reason.</li>
+<li>Closes complementary-cell releases in CM, PLP and SCCS attrition, mortality, covariate balance, fitted effects, dechallenge/rechallenge, treatment layers, domain coverage and mixed binary/continuous covariates, including aliases.</li>
+<li>Every in-session model checks binary response, predictor and offset classes on its fitted design, alongside saturation. SCCS’s single exposure parameter deliberately follows dsSurvival’s conditioned-strata precedent.</li>
+<li>Calendar-derived cells and levels require calendar months or coarser precision. Exact Date/datetime summaries only support calendar-month histograms; derived day/week labels, categorical CDM dates and partial-period date windows refuse. Date provenance survives publication, table verbs and staged materialisation.</li>
+<li>
+<code>omopAnalysisReconcileRatio()</code> defaults to <code>complement = TRUE</code>; use FALSE only for reviewed rates whose numerator is not a subset of the denominator.</li>
+<li>Adds disclosure regression tests for boundary complements, every declared relation, caller complement choices, model designs and calendar release paths. All existing rigid closures remain in force.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.11.0" id="dsomopclient-2110">dsOMOPClient 2.11.0<a class="anchor" aria-label="anchor" href="#dsomopclient-2110"></a></h2>
 <ul><li>Aggregate releases use the dsBase/DataSHIELD contract: exact counts under <code>nfilter.tab</code>, whole-table or whole-stratum suppression for nonzero small cells, and distinct-person support for record counts. Zero cells pass.</li>
@@ -487,4 +497,3 @@
 
 
   </body></html>
-
