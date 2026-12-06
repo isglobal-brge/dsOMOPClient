@@ -1,6 +1,6 @@
 .numeric_definitions <- function(env = parent.frame()) {
-  path <- testthat::test_path("..", "..", "..", "dsOMOP", "tests", "fixtures", "numeric", "matrix.R")
-  if (!file.exists(path)) stop("Numeric tests need the matching dsOMOP sibling source")
+  path <- testthat::test_path("..", "fixtures", "numeric", "matrix.R")
+  if (!file.exists(path)) stop("Numeric tests need the bundled fixture")
   sys.source(path, env)
 }
 .numeric_sites <- function(n = 3L, env = parent.frame()) {

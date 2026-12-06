@@ -6,7 +6,7 @@
 
 .cvl_setup <- function(env = parent.frame(), levels_max = "40", auto_max = NULL, deaths = NULL) {
   for (pkg in c("DSLite", "DSI", "dsOMOP", "resourcer", "RSQLite")) testthat::skip_if_not_installed(pkg)
-  source <- testthat::test_path("..", "..", "..", "dsOMOP", "tests", "fixtures", "create_test_db.R")
+  source <- testthat::test_path("..", "fixtures", "create_test_db.R")
   testthat::skip_if_not(file.exists(source), "server test fixtures are not available")
   builders <- new.env(); sys.source(source, builders)
   base <- withr::local_tempdir(.local_envir = env)

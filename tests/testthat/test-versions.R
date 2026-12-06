@@ -89,11 +89,12 @@ test_that("server errors are reported by their own cause", {
 })
 
 test_that("ds.omop.server.version says when a server is ready", {
-  .mock_server("2.10.1")
+  version <- ds.omop.client.version()
+  .mock_server(version)
   v <- ds.omop.server.version(list(site = "FAKE"))
   expect_identical(v$server, "site")
-  expect_identical(v$published, "2.10.1")
-  expect_identical(v$running, "2.10.1")
+  expect_identical(v$published, version)
+  expect_identical(v$running, version)
   expect_identical(v$missing, "")
   expect_true(v$ready)
   expect_identical(attr(v, "client"), ds.omop.client.version())
@@ -115,14 +116,6 @@ test_that("ds.omop.server.version explains an upgrade that was not published", {
   expect_match(v$advice, "dsOMOP 2.10.1 is installed but the profile publishes the methods of 2.5.1")
 })
 
-test_that("ds.omop.server.version lists methods the profile lacks", {
-  .mock_server("2.10.1", drop = c("omopDpPlanExecuteDS", "omopFactorLevelsDS"))
-  v <- ds.omop.server.version(list(site = "FAKE"))
-  expect_false(v$ready)
-  expect_match(v$missing, "omopFactorLevelsDS")
-  expect_match(v$missing, "omopDpPlanExecuteDS")
-  expect_match(v$advice, "lacks 2 dsOMOP method")
-})
 
 test_that("protocol advice distinguishes a current partial profile from an old installation", {
   .mock_server("2.10.4", drop = dsOMOPClient:::.DSOMOP_PROTOCOL_METHODS)
@@ -210,4 +203,22 @@ test_that("2.10.3 upgrade with a stale 2.10.2 profile asks for publication", {
   expect_match(v$advice, "2.10.3 is installed but the profile publishes")
   expect_match(v$advice, "Publish")
   expect_false(grepl("predates|cannot add|2.10.4", v$advice))
+})
+
+
+test_that("the current server profile is ready without closed retrieval methods", {
+  for (pkg in c("dsOMOP", "DSLite", "DSI")) skip_if_not_installed(pkg)
+  config <- DSLite::defaultDSConfiguration(include = "dsOMOP")
+  server <- DSLite::newDSLiteServer(config = config)
+  name <- "current_profile_readiness"
+  assign(name, server, globalenv())
+  withr::defer(rm(list = name, envir = globalenv()))
+  login <- DSI::newDSLoginBuilder()
+  login$append(server = "current", url = name, driver = "DSLiteDriver")
+  conns <- DSI::datashield.login(login$build(), assign = FALSE)
+  withr::defer(DSI::datashield.logout(conns))
+  result <- ds.omop.server.version(datasources = conns)
+  expect_true(result$ready)
+  expect_identical(result$missing, "")
+  expect_identical(result$advice, "")
 })

@@ -305,7 +305,7 @@ test_that("ds.omop.query.exec fails closed for caller-selected assign mode", {
   "}",
   sep = "\n")
 
-# A small ALREADY-GATED pooled frame (banded counts), as the gate would emit.
+# A small ALREADY-GATED pooled frame (exact counts), as the gate would emit.
 .acat_gated_df <- function() {
   data.frame(gender_name = c("MALE", "FEMALE"),
              n_persons = c(45, 30), stringsAsFactors = FALSE)
@@ -322,8 +322,6 @@ test_that(".analysis_render_plot builds a ggplot from declarative metadata", {
   p <- dsOMOPClient:::.analysis_render_plot(meta, .acat_gated_df(),
                                             params = list())
   expect_s3_class(p, "ggplot")
-  # The recipe was evaluated over the GATED frame we passed (not some other data):
-  # the built plot's data is exactly that banded frame.
   expect_equal(p$data$n_persons, c(45, 30))
 })
 
@@ -465,9 +463,6 @@ test_that("ds.omop.analysis.run(plot=TRUE) renders declaratively on gated df", {
                                   plot = TRUE)
       gg <- attr(res, "plot")
       expect_s3_class(gg, "ggplot")
-      # The plot was drawn over the GATED, banded data — not raw counts. The
-      # plot's data IS the pooled gate-passed frame (key on the gender label,
-      # since pooling reorders rows).
       ggn <- stats::setNames(gg$data$n_persons, gg$data$gender_name)
       expect_equal(ggn[["MALE"]], 45)
       expect_equal(ggn[["FEMALE"]], 30)
@@ -525,8 +520,7 @@ test_that("ds.omop.analysis.run(plot=TRUE) on an entry with no recipe keeps the 
     date_semantics = "ISO8601_Gregorian_closed_interval",
     date_granularity = "calendar_day",
     datetime_timezone = "UTC", week_start = "Monday",
-    nfilter_age_range = 5, nfilter_date_range = 30, nfilter_band = 5,
-    max_feature_specs = 1000, max_pivot_concepts = 1000,
+    nfilter_age_range = 5, nfilter_date_range = 30, max_feature_specs = 1000, max_pivot_concepts = 1000,
     max_output_columns = 5000, max_temporal_bins = 10000,
     max_events_per_group = 100,
     max_filter_depth = 32, max_filter_nodes = 1024,
@@ -587,7 +581,7 @@ test_that("analysis execution rejects inconsistent cross-server metadata", {
                "differs across servers")
 })
 
-test_that("aggregate analysis never publishes a partial federation", {
+test_that("aggregate analysis withholds incomplete strict pools", {
   conns <- list(a = "A", b = "B")
   assign("omop", .acat_test_session(conns),
          envir = dsOMOPClient:::.dsomop_client_env)
@@ -615,10 +609,12 @@ test_that("aggregate analysis never publishes a partial federation", {
     .package = "DSI"
   )
 
-  expect_error(
-    ds.omop.analysis.run("dsomop:x"),
-    "Partial-site analysis results are not published"
-  )
+  result <- ds.omop.analysis.run("dsomop:x")
+  expect_null(result$pooled)
+  expect_equal(result$per_site$a$n_persons, 10)
+  expect_equal(nrow(result$per_site$b), 0L)
+  expect_error(ds.omop.analysis.run("dsomop:x", type = "combine"),
+               "safe|available|complete|empty|pool")
 })
 
 test_that("partial assign-mode analysis is removed from every server", {

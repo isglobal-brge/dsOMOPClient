@@ -131,6 +131,6 @@ test_that("strict profiling never publishes a partial federation", {
   permissive <- ds.omop.domain.coverage(
     scope = "pooled", pooling_policy = "pooled_only_ok", symbol = symbol
   )
-  expect_equal(permissive$pooled$n_records, 100)
-  expect_equal(permissive$pooled$n_persons, 80)
+  expect_null(permissive$pooled)
+  expect_true(any(grepl("incomplete federation", permissive$meta$warnings)))
 })

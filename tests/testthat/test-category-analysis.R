@@ -4,6 +4,7 @@ test_that("C08 C60 protected tables and GLMs honor nominal reference and ordinal
   for(path in ctx$paths) {
     con<-DBI::dbConnect(RSQLite::SQLite(),path)
     DBI::dbExecute(con,"UPDATE observation SET value_as_number=1+((person_id-1)%3) WHERE observation_concept_id=45000120")
+    DBI::dbExecute(con,"UPDATE person SET year_of_birth=1980+((person_id-1)%7)")
     DBI::dbDisconnect(con)
   }
   e<-omop_event("observation",45000120L)
@@ -33,7 +34,7 @@ test_that("C08 C60 protected tables and GLMs honor nominal reference and ordinal
       if(is.factor(combined[[column]]))contrasts(combined[[column]])<-contrasts(frames[[1L]][[column]])
       formula<-paste("age ~",column)
       expected_fit<-stats::glm(stats::as.formula(formula),data=combined,family="gaussian")
-      fit<-dsBaseClient::ds.glm(formula=formula,data="CategoriesModel",family="gaussian",datasources=conns)
+      fit<-.dsbase_test_glm(formula=formula,data="CategoriesModel",family="gaussian",datasources=conns)
       expect_equal(unname(fit$coefficients[,1L]),unname(coef(expected_fit)),tolerance=1e-6)
     }
   }

@@ -9,7 +9,7 @@
 
 .ws4e_fixtures <- function() {
   tp <- tryCatch(testthat::test_path(), error = function(e) ".")
-  Find(dir.exists, file.path(tp, "..", "..", "..", "dsOMOP", "tests", "fixtures"))
+  Find(dir.exists, file.path(tp, "..", "fixtures"))
 }
 
 .ws4e_pg <- function() {

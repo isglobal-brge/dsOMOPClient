@@ -101,7 +101,7 @@ test_that("call code records the pooling policy and the view", {
                "should be one of")
 })
 
-test_that("a site-specific output stops for combine and explains itself for both", {
+test_that("quantiles require every centre count for the weighted approximation", {
   sym <- .cons_session()
   quantiles <- list(omopNumericQuantilesDS = list(
     a = data.frame(probability = 0.5, value = 1),
@@ -112,15 +112,25 @@ test_that("a site-specific output stops for combine and explains itself for both
     .package = "dsOMOPClient")
   expect_error(ds.omop.value.quantiles("m", "v", symbol = sym,
                                        type = "combine"),
-               "cannot be safely pooled")
-  expect_null(seen$calls)
+               "No complete federation")
+  expect_length(seen$calls, 1L)
   both <- ds.omop.value.quantiles("m", "v", symbol = sym, type = "both")
   expect_named(both$per_site, c("a", "b"))
   expect_null(both$pooled)
-  expect_match(both$meta$pooling_reason, "cannot be safely pooled")
+  expect_match(both$meta$pooling_reason, "No complete federation")
+  quantiles$omopNumericQuantilesDS$a$count <- 10
+  quantiles$omopNumericQuantilesDS$b$count <- 30
+  testthat::local_mocked_bindings(
+    .ds_safe_aggregate = .cons_aggregate(quantiles, seen),
+    .package = "dsOMOPClient")
+  for (type in c("combine", "both")) {
+    out <- ds.omop.value.quantiles("m", "v", symbol = sym, type = type)
+    expect_equal(out$pooled$value, 1.75)
+    expect_equal(out$pooled$count, 40)
+  }
 })
 
-test_that("missingness pools banded counts and names older servers", {
+test_that("missingness pools exact counts and names older servers", {
   sym <- .cons_session()
   new_frames <- list(
     a = data.frame(column_name = c("x", "y"), missing_rate = c(0.1, NA),
@@ -137,7 +147,7 @@ test_that("missingness pools banded counts and names older servers", {
   expect_equal(x$missing_rate, 0.2)
   # A suppressed count stays unknown in the pool.
   expect_true(is.na(res$pooled$missing_rate[res$pooled$column_name == "y"]))
-  expect_identical(res$meta$pooling$method, "ratio of summed banded counts")
+  expect_identical(res$meta$pooling$method, "ratio of summed released counts")
 
   old <- lapply(new_frames, function(df) df[, c("column_name", "missing_rate")])
   out <- dsOMOPClient:::.pool_result(old, "missingness", "strict")
@@ -145,7 +155,7 @@ test_that("missingness pools banded counts and names older servers", {
   expect_match(out$warnings, "dsOMOP 2.10.8 or older")
   mixed <- list(a = old$a, b = new_frames$b)
   partial <- dsOMOPClient:::.pool_result(mixed, "missingness", "pooled_only_ok")
-  expect_equal(partial$result$n_total[partial$result$column_name == "x"], 200)
+  expect_null(partial$result)
   expect_true(any(grepl("server(s) a", partial$warnings, fixed = TRUE)))
 })
 

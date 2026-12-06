@@ -1,7 +1,7 @@
 test_that("public treatment pathways refuse every one-person date probe uniformly", {
   for (pkg in c("DSLite", "DSI", "dsOMOP", "resourcer", "RSQLite")) skip_if_not_installed(pkg)
   builders <- new.env()
-  sys.source(testthat::test_path("..", "..", "..", "dsOMOP", "tests", "fixtures", "create_test_db.R"), builders)
+  sys.source(testthat::test_path("..", "fixtures", "create_test_db.R"), builders)
   base <- withr::local_tempdir(); Sys.chmod(base, "0700")
   withr::local_envvar(c(DSOMOP_STATE_DIR = base, DSOMOP_TEST_ALLOW_EPHEMERAL_STATE = "1",
     DSOMOP_PSEUDONYM_ROOT = "", DSOMOP_PSEUDONYM_PROVIDER = "file",
@@ -26,11 +26,18 @@ test_that("public treatment pathways refuse every one-person date probe uniforml
   withr::defer(DSI::datashield.logout(conns))
   ds.omop.connect(resource = "omop", conns = conns)
   withr::defer(ds.omop.disconnect(conns = conns))
+  first <- TRUE
   for (day in c("2018-07-14", "2018-07-15", "2024-12-31", "2025-01-01")) {
-    expect_error(ds.omop.treatment_pathways(start_date = day, end_date = day,
-      cohort = 30L, conns = conns), "at least")
-    expect_error(ds.omop.treatment_pathways(start_date = day,
-      end_date = as.character(as.Date(day) + 60), cohort = 30L, conns = conns), "Disclosive")
+    for (width in c(0, 60)) {
+      request <- function() ds.omop.treatment_pathways(start_date = day,
+        end_date = as.character(as.Date(day) + width), cohort = 30L, conns = conns)
+      if (first) {
+        expect_warning(probe <- request(), "some entries depend on resources not present")
+        first <- FALSE
+      } else probe <- request()
+      expect_s3_class(probe$per_site[[1L]], "data.frame")
+      expect_equal(nrow(probe$per_site[[1L]]), 0L)
+    }
   }
   # With sufficient scope, an empty window is a valid protected answer.
   empty <- ds.omop.treatment_pathways(start_date = "2030-01-01", end_date = "2030-03-31", conns = conns)

@@ -36,7 +36,7 @@ test_that('A27 pooled ds.table and protected-object ds.glm use aligned categorie
   # intentionally merge that declaration into an observed category.
   p$options$labels <- list('45000123'='education','45000126'='education')
   ds.omop.plan.execute(p,out=c(output='Model'),symbol='labels',conns=ctx$conns)
-  fit <- dsBaseClient::ds.glm(formula='age ~ education',data='Model',family='gaussian',datasources=ctx$conns)
+  fit <- .dsbase_test_glm(formula='age ~ education',data='Model',family='gaussian',datasources=ctx$conns)
   expect_true(is.list(fit))
   expect_true(any(grepl('education',rownames(fit$coefficients))))
   model <- do.call(rbind,.clf_frames(ctx,'Model'))
@@ -139,7 +139,8 @@ test_that('A27 public pooled tables preserve free text and delimiter collisions'
   }, .package='dsBaseClient')
   # As ds.table(): a failed site is reported in the validity message, never zero-filled.
   refused <- ds.omop.table('DelimiterCollision', 'education', ctx$conns)
-  expect_identical(refused$validity.message, 'At least one study failed')
+  expect_identical(refused$validity.message[[1L]], 'At least one study failed')
+  expect_match(refused$validity.message[[2L]], 'Combined result unavailable')
   expect_null(refused$output.list)
   expect_error(as.table(refused), 'At least one study failed')
   expect_equal(DSI::datashield.symbols(ctx$conns), inventory)

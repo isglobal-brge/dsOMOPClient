@@ -301,10 +301,10 @@ test_that("baseline age advice follows selected age producers", {
     recipe <- omop_recipe(variables = list(value = v),
       outputs = omop_output("baseline", type = "baseline", grain = "person"))
     defaults <- recipe_explain(recipe)$defaults
-    banded <- isTRUE(v$derived$bands) || identical(v$format, "age")
-    expect_identical("age_group_default" %in% defaults$code, banded)
-    expect_identical("age_group_default" %in% recipe_lint(recipe)$code, banded)
-    if (identical(v$derived$kind, "age") && !banded)
+    released <- isTRUE(v$derived$bands) || identical(v$format, "age")
+    expect_identical("age_group_default" %in% defaults$code, released)
+    expect_identical("age_group_default" %in% recipe_lint(recipe)$code, released)
+    if (identical(v$derived$kind, "age") && !released)
       expect_match(defaults$statement[defaults$code == "age_exact"], "exact annual age")
   }
   recipe <- omop_recipe(variables = list(age = omop_variable_age(), sex = omop_sex()),

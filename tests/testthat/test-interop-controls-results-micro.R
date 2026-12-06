@@ -14,14 +14,13 @@ test_that("calibration input declarations keep study identities and missing esti
   expect_error(omop_calibration_inputs(dsomop_result(list(site = rbind(x, x))), a), "unique")
 })
 
-test_that("DSLite releases negative controls and physical CM identities through existing methods", {
+test_that("DSLite releases native negative controls and refuses physical model exports", {
   for (p in c("DSLite", "DSI", "dsOMOP", "resourcer", "RSQLite")) skip_if_not_installed(p)
   builders <- new.env()
-  sys.source(test_path("..", "..", "..", "dsOMOP", "tests", "fixtures", "create_test_db.R"), builders)
+  sys.source(test_path("..", "fixtures", "create_test_db.R"), builders)
   root <- withr::local_tempdir(); Sys.chmod(root, "0700")
   withr::local_envvar(c(DSOMOP_STATE_DIR = root, DSOMOP_TEST_ALLOW_EPHEMERAL_STATE = "1",
     DSOMOP_PSEUDONYM_PROVIDER = "file", DSOMOP_PSEUDONYM_ROOT = "", DSOMOP_PSEUDONYM_KEY = ""))
-  withr::local_options(list(dsomop.dp.noise_root = paste(rep("5a", 32), collapse = "")))
   db <- file.path(root, "nc.sqlite"); conn <- builders$create_test_omop_db(db, n_persons = 80L)
   DBI::dbExecute(conn, "DELETE FROM cohort")
   DBI::dbExecute(conn, "DELETE FROM condition_occurrence")
@@ -54,26 +53,16 @@ test_that("DSLite releases negative controls and physical CM identities through 
   withr::defer(ds.omop.disconnect("nc", datasources = conns))
   controls <- list(omop_negative_control(20, concepts = 201820L, descendants = FALSE),
     omop_negative_control(21, cohort_id = 9L))
-  x <- ds.omop.negative_controls(controls, 1L, 2L, params = list(model_type = "poisson"),
-    symbol = "nc", datasources = conns)
+  expect_warning(x <- ds.omop.negative_controls(controls, 1L, 2L, params = list(model_type = "poisson"),
+    symbol = "nc", datasources = conns), "some entries depend on resources not present")
   expect_equal(x$per_site$site$outcome_id, c(20L, 21L))
-  # Distinct concept/cohort definitions own independent sticky noise, even
-  # when their exact outcome rows coincide. Small protected estimates may be
-  # unavailable, and their uncertainty must remain unavailable with them.
   estimates <- x$per_site$site
   expect_identical(is.na(estimates$log_rr), is.na(estimates$se_log_rr))
   expect_true(all(is.finite(estimates$log_rr) | is.na(estimates$log_rr)))
   expect_true(all(is.finite(estimates$se_log_rr) & estimates$se_log_rr > 0 |
     is.na(estimates$se_log_rr)))
-  expect_true(length(x$meta$protection) == 2)
-  expect_identical(names(x$meta$protection), c("20", "21"))
-  expect_output(print(x), "Protection for outcome 20:")
   expect_null(x$pooled)
-  physical <- ds.omop.ohdsi.results("cm_result", symbol = "nc", datasources = conns)
-  selected <- omop_calibration_inputs(physical, controls)$site
-  expect_equal(selected$target_id, 1L)
-  expect_identical(selected$database_id, "source-a")
-  expect_equal(selected$log_rr, .1)
+  expect_error(ds.omop.ohdsi.results("cm_result", symbol = "nc", datasources = conns), "closed|Closed")
   counts <- ds.omop.analysis.run("hades.characterization.target_counts", type = "split",
     symbol = "nc", datasources = conns)$per_site$site
   expect_identical(counts$setting_id, "settings-a")
@@ -92,29 +81,13 @@ test_that("negative-control printing keeps outcomes and servers distinct with mi
     calls <<- calls + 1L
     dsomop_result(per_site = list(site_a = if (calls == 1L) estimate else hidden,
       site_b = if (calls == 1L) data.frame() else estimate),
-      meta = list(protection = list(site_a = list(protection = "realised_sticky",
-        noise_reference_epsilon = .1), site_b = if (calls == 1L) NULL else
-        list(protection = "standard"))))
+      meta = list())
   }, .package = "dsOMOPClient")
   x <- ds.omop.negative_controls(controls, 1L, 2L)
-  expect_identical(names(x$meta$protection), c("20", "21"))
-  expect_identical(names(x$meta$protection[[1L]]), c("site_a", "site_b"))
   expect_equal(x$per_site$site_a$log_rr, c(.1, NA_real_))
   expect_equal(x$per_site$site_b$log_rr, c(NA_real_, .1))
   out <- capture.output(print(x))
   expect_true(any(grepl("Servers: site_a, site_b", out, fixed = TRUE)))
-  expect_true(all(paste0("Protection for outcome ", c(20, 21), ":") %in% out))
-  expect_true(any(grepl("site_b: not reported", out, fixed = TRUE)))
   expect_false(any(grepl("Servers: 20|Servers: 21", out)))
   expect_null(x$pooled)
-})
-
-test_that("unnamed legacy negative-control protection also prints without treating controls as sites", {
-  x <- dsomop_result(per_site = list(site = data.frame(outcome_id = 20L, log_rr = .1)),
-    meta = list(protection = list(list(site = list(protection = "realised_sticky",
-      noise_reference_epsilon = .1)))))
-  out <- capture.output(print(x))
-  expect_true("Servers: site" %in% out)
-  expect_true("Protection for control 1:" %in% out)
-  expect_true(any(grepl("all servers: heuristic", out, fixed = TRUE)))
 })

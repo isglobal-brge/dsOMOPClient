@@ -6,7 +6,7 @@
 
 .v9e_fixtures <- function() {
   tp <- tryCatch(testthat::test_path(), error = function(e) ".")
-  Find(dir.exists, file.path(tp, "..", "..", "..", "dsOMOP", "tests", "fixtures"))
+  Find(dir.exists, file.path(tp, "..", "fixtures"))
 }
 
 .v9e_setup <- function(env = parent.frame()) {
@@ -61,7 +61,6 @@ test_that("ds.omop.mutate() and ds.omop.filter(expr) run through DSLite on the i
     expect_s3_class(f, "omop.table")
     expect_true(all(c("age10", "adult", "band") %in% names(f)))
     expect_equal(f$age10, f$age * 10L)
-    expect_null(attr(f, "dsomop_dp_provenance"))
   }
   # the closed predicate form of the filter
   kept <- ds.omop.filter("D_m", expr = omop_where(adult == 1, !is.na(sex)), newobj = "D_f",

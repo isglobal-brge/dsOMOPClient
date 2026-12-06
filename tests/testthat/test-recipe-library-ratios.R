@@ -16,7 +16,6 @@ test_that("documented adherence ratios preserve keys, missing denominators and p
     expect_equal(assigned[[site]]$pdc, rep(1, 24)) # 4/4
     expect_equal(assigned[[site]]$mpr, rep(2.5, 24)) # 10/4; never clamped to 1
     for (key in keys) expect_identical(assigned[[site]][[key]], original[[site]][[key]])
-    expect_null(attr(assigned[[site]], "dsomop_dp_provenance"))
   }
   ds.omop.mutate("D_adherence", observed_days = 0L, newobj = "D_zero",
     symbol = ctx$symbol, conns = ctx$conns)

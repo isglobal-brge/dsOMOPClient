@@ -26,10 +26,7 @@ test_that("column cardinalities are bounded, never treated as additive counts", 
     unknown <- sites[-3L]
     attr(unknown, "ds_errors") <- list(c = "unavailable")
     result <- .pool_result(unknown, "column_stats", policy)$result
-    if (policy == "strict") expect_null(result) else {
-      expect_true(is.na(result$n_distinct_max))
-      expect_true(is.na(result$n_distinct_sum))
-    }
+    expect_null(result)
   }
 })
 
@@ -89,8 +86,8 @@ test_that("empty value counts cannot silently become a two-site strict pool", {
   expect_null(strict$result)
   expect_match(paste(strict$warnings, collapse = " "), "server c")
   partial <- .pool_result(sites, "value_counts", "pooled_only_ok")
-  expect_equal(partial$result$n, 20)
-  expect_match(paste(partial$warnings, collapse = " "), "Dropped server")
+  expect_null(partial$result)
+  expect_match(paste(partial$warnings, collapse = " "), "server c")
 })
 
 test_that("strict scalar helpers do not align away missing contributors", {
@@ -200,8 +197,8 @@ test_that("every core pooling strategy preserves shape and converts all views", 
     if (kind == "missingness") expect_equal(pool$result$missing_rate, .25)
     if (kind == "achilles_distribution") {
       expect_equal(pool$result$avg_value, 2)
-      expect_true(all(is.na(unlist(pool$result[c("median_value", "p10_value", "p25_value",
-                                                "p75_value", "p90_value")]))))
+      for (column in c("median_value", "p10_value", "p25_value", "p75_value", "p90_value"))
+        expect_equal(pool$result[[column]], fixtures[[kind]][[column]])
     }
   }
 })

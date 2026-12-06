@@ -359,20 +359,6 @@ test_that("concept-set registries exchange OHDSI concept-set JSON", {
   expect_output(print(r), "Concept sets \\(2\\): t2dm, statins")
 })
 
-test_that("DP preparation of a language-2 recipe sends the negotiated v2 plan", {
-  state <- .publication_backend(list(srv1 = .publication_status(c(w = "D_w"))))
-  .with_caps(list(srv1 = .caps(c("output.codebook_metadata", "output.concept_labels", "concept_set", "event", "variable.reducer", "variable.derived",
-                                 "output.wide", "population.criteria"), reducers = "binary")))
-  log <- .capture_exec()
-  r <- omop_recipe(variables = list(x = omop_variable(event = omop_event("drug_exposure", 1),
-                                                      reducer = omop_reduce("binary"))),
-                   outputs = omop_output("w", format = "wide"))
-  out <- ds.omop.dp.prepare(r)
-  expect_identical(as.character(log$exec[[1L]]), "omopDpPlanExecuteDS")
-  expect_identical(.decode(log$exec[[3L]])$version, 2L)
-  expect_identical(as.list(log$exec)$commit_policy, "server")
-  expect_identical(out, c(w = "D_w"))
-})
 
 test_that("an index-relative age criterion needs an index; explicit names are reserved", {
   r <- omop_recipe(populations = omop_population("adults", filters = list(omop_age_is(18, NULL))),

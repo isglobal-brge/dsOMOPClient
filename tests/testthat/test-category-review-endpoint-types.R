@@ -179,9 +179,16 @@ test_that("R9 existing date domains apply public order recode and inactive defau
     recipe <- omop_recipe(events=list(e),populations=omop_population("p",index=omop_index(e,end=omop_end("fixed",days=20))),
       outputs=omop_output("panel",format=fmt,rows="p",sources=if(fmt=="long")list(e),columns=character()),
       date_spec=omop_date_spec(precision="month",level_range=c("2020-01-01","2020-03-31")),category_spec=specs[[i]])
-    # Period order/recode defaults describe dates. Keep long's concept IDs
-    # numeric so those declarations do not apply to a second, unrelated domain.
-    if (fmt=="long") recipe$options$translate_concepts <- FALSE
+    # Long outputs also contain mandatory concept factors. A period-only
+    # global order/recode, or a many-target rollup, is incompatible with that
+    # second domain; translating labels cannot turn those IDs into quantities.
+    if (fmt=="long") {
+      recipe$options$translate_concepts <- FALSE
+      expect_error(.endpoint_books(recipe,ctx,paste0("PublicExisting_",fmt,"_",mode,"_",i),
+        mode,i==3L,public_domain=TRUE,whole_schema=FALSE,schema_types=FALSE),
+        "category_domain_incompatible|category_spec_invalid|category_type_unsupported")
+      next
+    }
     book <- .endpoint_books(recipe,ctx,paste0("PublicExisting_",fmt,"_",mode,"_",i),mode,i==3L,
       public_domain=TRUE,whole_schema=fmt=="membership",schema_types=fmt=="membership")
     dates <- book[[1L]]$columns

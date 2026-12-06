@@ -81,8 +81,9 @@ test_that("ds.omop.achilles.distribution has expected signature", {
 # --- execute=FALSE dry-run tests ----------------------------------------------
 
 test_that("ds.omop.achilles.results execute=FALSE returns dsomop_result", {
+  expect_error(ds.omop.achilles.results(0L, execute = FALSE), "Closed:")
   result <- ds.omop.achilles.results(
-    analysis_ids = c(0, 1, 400),
+    analysis_ids = c(1, 2, 400),
     execute = FALSE
   )
   expect_s3_class(result, "dsomop_result")
@@ -213,7 +214,7 @@ test_that("pooling achilles_distribution weighted mean calculation", {
   expect_true(df$stdev_value > 0)
 })
 
-test_that("pooling achilles_distribution sets median/percentiles to NA", {
+test_that("pooling achilles_distribution preserves one-site quantiles", {
   per_site <- list(
     server_a = data.frame(
       analysis_id = 103L,
@@ -231,15 +232,12 @@ test_that("pooling achilles_distribution sets median/percentiles to NA", {
   result <- .pool_result(per_site, "achilles_distribution", "strict")
   df <- result$result
 
-  # Median and percentiles should be NA (not poolable)
-  expect_true(is.na(df$median_value))
-  expect_true(is.na(df$p10_value))
-  expect_true(is.na(df$p25_value))
-  expect_true(is.na(df$p75_value))
-  expect_true(is.na(df$p90_value))
-
-  # Warnings should mention percentiles
-  expect_true(any(grepl("percentiles", result$warnings)))
+  expect_equal(df$median_value, 50)
+  expect_equal(df$p10_value, 30)
+  expect_equal(df$p25_value, 40)
+  expect_equal(df$p75_value, 60)
+  expect_equal(df$p90_value, 70)
+  expect_true(any(grepl("weighted approximation", result$warnings)))
 })
 
 # --- Catalog client function ---------------------------------------------------

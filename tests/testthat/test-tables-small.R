@@ -16,8 +16,13 @@ test_that("ds.omop.table returns ds.table's object with the published labels", {
   recipe_execute(.cvl_wide(.cvl_event, options = list(translate_concepts = FALSE)), out = c(study = "T"),
                  symbol = "cvl", conns = ctx$conns)
   # One site has two causes held by one person each: refused as in ds.table().
-  refused <- ds.omop.table("T", "cause_of_death_first_value", conns = ctx$conns)
-  expect_false(identical(refused$validity.message, "Data in all studies were valid"))
+  for (n in 2:3) {
+    refused <- ds.omop.table("T", "cause_of_death_first_value", conns = ctx$conns[seq_len(n)])
+    expect_false(identical(refused$validity.message, "Data in all studies were valid"))
+    expect_null(refused$output.list$TABLES.COMBINED_all.sources_counts)
+    expect_error(as.table(refused), "Combined result unavailable")
+    expect_output(print(refused), "Combined result unavailable")
+  }
   tab <- ds.omop.table("T", "cause_of_death_first_value", small = "missing", conns = ctx$conns)
   expect_s3_class(tab, "dsomop_table")
   expect_identical(tab$validity.message, "Data in all studies were valid")

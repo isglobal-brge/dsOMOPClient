@@ -64,7 +64,7 @@ test_that("private risk arithmetic keeps upstream ordering and disabled minima",
 .interop_tar_site <- function(env = parent.frame()) {
   for (p in c("DSLite", "DSI", "dsOMOP", "resourcer", "RSQLite")) skip_if_not_installed(p)
   builders <- new.env()
-  sys.source(test_path("..", "..", "..", "dsOMOP", "tests", "fixtures", "create_test_db.R"), builders)
+  sys.source(test_path("..", "fixtures", "create_test_db.R"), builders)
   root <- withr::local_tempdir(.local_envir = env); Sys.chmod(root, "0700")
   withr::local_envvar(c(DSOMOP_STATE_DIR = root, DSOMOP_TEST_ALLOW_EPHEMERAL_STATE = "1",
     DSOMOP_PSEUDONYM_PROVIDER = "file", DSOMOP_PSEUDONYM_ROOT = "", DSOMOP_PSEUDONYM_KEY = "",

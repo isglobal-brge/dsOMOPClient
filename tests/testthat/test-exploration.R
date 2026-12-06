@@ -135,7 +135,7 @@ test_that("two-pass histogram uses the same verified servers in both passes", {
         if (identical(server, "b")) {
           stop("range unavailable", call. = FALSE)
         }
-        return(stats::setNames(list(list(p05 = 0, p95 = 10)), server))
+        return(stats::setNames(list(list(lower = 0, upper = 10)), server))
       }
       if (identical(server, "b")) {
         stop("histogram pass must not include b", call. = FALSE)
@@ -167,12 +167,12 @@ test_that("two-pass histogram uses the same verified servers in both passes", {
     scope = "pooled", pooling_policy = "pooled_only_ok", symbol = symbol
   )
   expect_named(permissive$per_site, "a")
-  expect_equal(permissive$pooled$count, c(40, 60))
+  expect_null(permissive$pooled)
   expect_true("b" %in% names(attr(permissive$per_site, "ds_errors")))
-  expect_true(any(grepl("Excluded: b", permissive$meta$warnings,
+  expect_true(any(grepl("incomplete range federation", permissive$meta$warnings,
                         fixed = TRUE)))
   expect_true("omopNumericHistogramDS:a" %in% calls$values)
-  expect_false("omopNumericHistogramDS:b" %in% calls$values)
+  expect_true("omopNumericHistogramDS:b" %in% calls$values)
 
   calls$values <- character(0)
   expect_warning(
@@ -360,4 +360,13 @@ test_that("ds.omop.concept.summary auto-picks value columns from ds.omop.columns
   expect_false(any(grepl("person_id|measurement_id", seen)))
   expect_true(!is.null(out$numeric$value_as_number))
   expect_true(!is.null(out$categorical$value_as_concept_id))
+})
+
+test_that("shared anonymised histogram bounds preserve every numeric digit", {
+  bounds <- c(0.234567891234, 44.123456789)
+  encoded <- .ds_encode_lossless(bounds)
+  base64 <- gsub("_", "/", gsub("-", "+", sub("^B64:", "", encoded)))
+  base64 <- paste0(base64, strrep("=", (4L - nchar(base64) %% 4L) %% 4L))
+  json <- rawToChar(jsonlite::base64_dec(base64))
+  expect_identical(as.numeric(jsonlite::fromJSON(json)), bounds)
 })

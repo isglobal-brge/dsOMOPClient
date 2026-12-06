@@ -43,7 +43,7 @@ test_that("published categorical values retain pooled domains over DSLite and st
       expect_true(all(vapply(lev, function(x) identical(x$Levels, c("F", "M")), TRUE)))
       tab <- dsBaseClient::ds.table("Categories$sex", datasources = ctx$conns)
       expect_match(tab$validity.message, "all studies were valid")
-      fit <- dsBaseClient::ds.glm("age ~ sex", data = "Categories", family = "gaussian", datasources = ctx$conns)
+      fit <- .dsbase_test_glm("age ~ sex", data = "Categories", family = "gaussian", datasources = ctx$conns)
       reference <- stats::glm(age ~ sex, data = do.call(rbind, frames), family = stats::gaussian())
       expect_equal(unname(fit$coefficients[,1L]), unname(stats::coef(reference)), tolerance = 1e-6)
     }

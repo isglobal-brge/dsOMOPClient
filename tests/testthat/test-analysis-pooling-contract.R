@@ -102,7 +102,7 @@ test_that("treatment-path distributions use weighted moments and retain shape", 
                   avg_value = c(4, 9), stdev_value = c(2, 1),
                   median_value = c(4, 9))
   out <- dsOMOPClient:::.pool_analysis_contract(list(a = a, b = b), contract)
-  expect_identical(names(out$result), names(contract$columns))
+  expect_identical(names(out$result), c(names(contract$columns), "pooled_sites", "suppressed_sites", "pooling_status"))
   expect_equal(out$result$covariate_id, 1L)
   expect_equal(out$result$count_value, 50)
   expect_equal(out$result$avg_value, 3.2)
@@ -155,9 +155,7 @@ test_that("effect estimates auto-pool by explicit strata and inverse variance", 
   permissive <- dsOMOPClient:::.pool_analysis_contract(
     frames, contract, policy = "pooled_only_ok"
   )
-  expect_setequal(permissive$result$subgroup, c("A", "B"))
-  expect_equal(permissive$result$n_databases[permissive$result$subgroup == "B"],
-               1L)
+  expect_equal(permissive$result, strict$result)
 
   incomplete_strata <- contract
   incomplete_strata$strata <- "subgroup"
@@ -184,8 +182,7 @@ test_that("effect estimates auto-pool by explicit strata and inverse variance", 
   permissive_mixed <- dsOMOPClient:::.pool_analysis_contract(
     mixed_models, contract, policy = "pooled_only_ok"
   )
-  expect_setequal(permissive_mixed$result$model_type, c("cox", "poisson"))
-  expect_true(all(permissive_mixed$result$n_databases == 1L))
+  expect_null(permissive_mixed$result)
 })
 
 test_that("Kaplan-Meier pooling recomputes survival and truncates at a gap", {
@@ -305,8 +302,7 @@ test_that("analysis.run exposes both/split/combine and preflights contracts", {
   runs <- 0L
   local_mocked_bindings(
     .session_harmonization_for_connections = function(...) list(
-      max_analysis_scope_tables = 8L, poolable_counts = TRUE,
-      count_band_width = 1L
+      max_analysis_scope_tables = 8L, poolable_counts = TRUE
     ),
     .package = "dsOMOPClient"
   )

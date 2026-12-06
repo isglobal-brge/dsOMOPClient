@@ -47,7 +47,7 @@ test_that("aggregate families expose split, combine, and both views", {
       list(result = pooled, warnings = character(0))
     },
     .session_harmonization_for_connections = function(...) {
-      list(poolable_counts = TRUE, count_band_width = 5L)
+      list(poolable_counts = TRUE)
     },
     .package = "dsOMOPClient"
   )

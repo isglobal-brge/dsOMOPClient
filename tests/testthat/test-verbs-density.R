@@ -120,4 +120,3 @@ test_that("a broadcast column published with its automatic list keeps levels in 
   occurring <- .dens_report(ctx$conns, "Long", .ds_encode(list(columns = list("*"))))
   expect_true("cause" %in% occurring$unsafe)
 })
-

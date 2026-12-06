@@ -13,7 +13,7 @@
     )
   )
   attr(out, "dsomop.harmonization") <- list(
-    poolable_counts = TRUE, count_band_width = 1L
+    poolable_counts = TRUE
   )
   attr(out, "dsomop.analysis_name") <- "dsomop:condition_prevalence"
   attr(out, "dsomop.expected_servers") <- c("a", "b")
@@ -43,7 +43,7 @@ test_that("query.exec carries the contract needed by its deprecated bridge", {
       )
       result$meta$pooling_contract <- contract
       result$meta$harmonization <- list(
-        poolable_counts = TRUE, count_band_width = 1L
+        poolable_counts = TRUE
       )
       result
     },

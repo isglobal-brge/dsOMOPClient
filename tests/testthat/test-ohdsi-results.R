@@ -124,7 +124,7 @@ test_that("combined OHDSI results use the physical contract before shaping", {
       stop("unexpected aggregate method", call. = FALSE)
     },
     .session_harmonization_for_connections = function(session, conns, ...) {
-      list(poolable_counts = TRUE, count_band_width = 5L)
+      list(poolable_counts = TRUE)
     },
     ds.omop.analysis.run = function(...) {
       stop("live analysis catalog must not be called")

@@ -83,7 +83,3 @@
 .omopPlanExecuteDS_2.10.2 <- function(omop_symbol, plan, out,
                                output_mode = "memory",
                                scope = NULL, combine = "union", ...) NULL
-
-.omopDpPlanExecuteDS_2.10.2 <- function(omop_symbol, plan, out,
-                                output_mode = "memory",
-                                scope = NULL, combine = "union", ...) NULL

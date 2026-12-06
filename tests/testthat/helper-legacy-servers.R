@@ -115,7 +115,7 @@
     datashield.symbols = function(conns, ...) state$symbols[names(conns)],
     datashield.assign.expr = function(conns, symbol, expr, success = NULL, error = NULL, ...) {
       fn <- as.character(expr[[1L]])
-      executes <- fn %in% c("omopPlanExecuteDS", "omopDpPlanExecuteDS")
+      executes <- fn %in% "omopPlanExecuteDS"
       for (s in names(conns)) {
         log(site = s, type = "assign", method = fn,
             commit_policy = as.list(expr)$commit_policy)

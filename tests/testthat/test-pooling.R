@@ -289,8 +289,8 @@ test_that(".pool_result strict fails closed on an incomplete federation", {
   expect_match(strict$warnings, "b, c", fixed = TRUE)
 
   permissive <- .pool_result(partial, "domain_coverage", "pooled_only_ok")
-  expect_equal(permissive$result$n_records, 100)
-  expect_equal(permissive$result$n_persons, 80)
+  expect_null(permissive$result)
+  expect_match(permissive$warnings, "incomplete federation")
 })
 
 test_that(".pool_concept_metadata dedupes shared vocab to one clean view", {

@@ -123,8 +123,8 @@ test_that(".pool_result crosstab pooled_only_ok drops empty site", {
   empty <- list(row_col = "r", col_col = "c", count_mode = "persons",
                 suppressed = TRUE, counts = matrix(numeric(0), 0, 0))
   out <- .pool_result(list(a = .mk_ct(M1), b = empty), "crosstab", "pooled_only_ok")
-  expect_equal(out$result$counts["F", "W"], 10)
-  expect_true(any(grepl("Dropped", out$warnings)))
+  expect_null(out$result)
+  expect_true(any(grepl("empty|incomplete", out$warnings)))
 })
 
 test_that(".pool_result crosstab pools stratified slices independently", {

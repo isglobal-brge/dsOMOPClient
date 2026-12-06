@@ -40,7 +40,7 @@ test_that("Studio Queries and OHDSI views use the merged catalogues through DSLi
   for (pkg in c("shiny", "DSLite", "DSI", "dsOMOP", "resourcer", "RSQLite"))
     skip_if_not_installed(pkg)
   builders <- new.env()
-  sys.source(test_path("..", "..", "..", "dsOMOP", "tests", "fixtures", "create_test_db.R"), builders)
+  sys.source(test_path("..", "fixtures", "create_test_db.R"), builders)
   root <- withr::local_tempdir(); Sys.chmod(root, "0700")
   withr::local_envvar(c(DSOMOP_STATE_DIR = root, DSOMOP_TEST_ALLOW_EPHEMERAL_STATE = "1",
                        DSOMOP_PSEUDONYM_PROVIDER = "file"))
@@ -77,7 +77,7 @@ test_that("Studio Queries and OHDSI views use the merged catalogues through DSLi
     expect_match(output$catalog_result$html, "dsomop:querylibrary.G15", fixed = TRUE)
     session$setInputs(name = "dsomop:querylibrary.CO06", details = 1)
     expect_null(definition()$error)
-    expect_match(output$run_control$html, "private only", fixed = TRUE)
+    expect_match(output$run_control$html, "closed", fixed = TRUE)
     expect_match(output$run_control$html, "disabled", fixed = TRUE)
     session$setInputs(name = "dsomop:querylibrary.G15", details = 2,
       params = "{}", cohort = "", tables = "", combine = "union", newobj = "", run = 1)
@@ -90,9 +90,8 @@ test_that("Studio Queries and OHDSI views use the merged catalogues through DSLi
     expect_null(definition()$error)
     expect_null(result()$error)
     counts <- result()$value$per_site[[1L]]
-    expect_equal(counts$characterization_target_id, 2L)
-    expect_equal(counts$n_people, 40)
-    expect_match(output$result$html, "n_people", fixed = TRUE)
+    expect_equal(nrow(counts), 0L)
+    expect_match(output$result$html, "No released rows", fixed = TRUE)
   })
 
   shiny::testServer(.studio_ohdsi_server, args = list(state = state), {
@@ -112,10 +111,10 @@ test_that("Studio Queries and OHDSI views use the merged catalogues through DSLi
     session$setInputs(view = "ohdsi.results", table = "cohort_count", tool = "cohort_diagnostics",
       columns = "", filters = "{}", order = "", limit = 100, run = 5)
     expect_null(result()$error)
-    expect_equal(result()$value$per_site[[1L]]$cohort_subjects, 85)
-    expect_match(output$result$html, "cohort_subjects", fixed = TRUE)
+    expect_equal(nrow(result()$value$per_site[[1L]]), 0L)
+    expect_match(output$result$html, "No released rows", fixed = TRUE)
     session$setInputs(view = "achilles.heel", run = 6)
-    expect_match(result()$error, "controller-only", fixed = TRUE)
+    expect_match(result()$error, "Closed: Achilles Heel", fixed = TRUE)
     expect_match(output$result$html, "Unavailable / refused", fixed = TRUE)
   })
 })

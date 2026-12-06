@@ -128,7 +128,7 @@ test_that("D40 protected ds.glm uses identical ordered date contrasts", {
   expect_true(all(vapply(frames,inherits,logical(1),"omop.table")))
   matrices<-lapply(frames,function(d)stats::model.matrix(~quarter,stats::model.frame(~quarter,d,drop.unused.levels=TRUE)))
   expect_identical(colnames(matrices[[1]]),colnames(matrices[[2]]))
-  fit<-dsBaseClient::ds.glm(formula="age ~ quarter",data="D_model",family="gaussian",datasources=conns)
+  fit<-.dsbase_test_glm(formula="age ~ quarter",data="D_model",family="gaussian",datasources=conns)
   reference<-stats::glm(age~quarter,data=do.call(rbind,lapply(frames,as.data.frame)))
   expect_equal(unname(fit$coefficients[,1L]),unname(stats::coef(reference)),tolerance=1e-6)
 })

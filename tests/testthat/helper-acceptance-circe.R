@@ -15,4 +15,3 @@
   plan$populations$t2dm_first$where <- NULL
   plan
 }
-

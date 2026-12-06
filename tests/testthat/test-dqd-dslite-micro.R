@@ -1,8 +1,8 @@
-# One tiny site per new protection family; no federation or full-suite run.
-test_that("DQD counts and decisions cross the existing protected DSLite route", {
+# Focused check-level results through a live DSLite connection.
+test_that("DQD counts and decisions follow the check-level DSLite contract", {
   for (pkg in c("DSLite", "DSI", "dsOMOP", "resourcer", "RSQLite")) skip_if_not_installed(pkg)
   builders <- new.env()
-  sys.source(test_path("..", "..", "..", "dsOMOP", "tests", "fixtures", "create_test_db.R"), builders)
+  sys.source(test_path("..", "fixtures", "create_test_db.R"), builders)
   root <- withr::local_tempdir(); Sys.chmod(root, "0700")
   withr::local_envvar(c(DSOMOP_STATE_DIR = root, DSOMOP_TEST_ALLOW_EPHEMERAL_STATE = "1",
                        DSOMOP_PSEUDONYM_PROVIDER = "file"))
@@ -33,10 +33,10 @@ test_that("DQD counts and decisions cross the existing protected DSLite route", 
   a <- suppressWarnings(ds.omop.dqd(check_id = "field_isrequired_person_gender_concept_id",
     symbol = "catmicro", conns = connections)$per_site[[1L]])
   expect_equal(a$status, "released")
-  expect_equal(a$violated, 10)
-  expect_equal(a$denominator, 35)
+  expect_equal(a$violated, 12)
+  expect_equal(a$denominator, 40)
   expect_equal(a$decision, "fail")
-  expect_true(a$percent_low <= 30 && a$percent_high >= 30)
+  expect_equal(a$percent, 30)
   b <- ds.omop.dqd(check_id = "field_isrequired_person_gender_concept_id",
     symbol = "catmicro", conns = connections)$per_site[[1L]]
   expect_identical(a, b)

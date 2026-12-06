@@ -31,62 +31,7 @@
   invisible(wire)
 }
 
-test_that("v1 singleton, multiple and subset mappings survive strict current transport", {
-  single <- .legacy_recipe_b1()
-  multiple <- omop_recipe(
-    variables = omop_variable_age(name = "age_at_2025", year = 2025),
-    outputs = list(omop_output("a", type = "wide"), omop_output("b", type = "wide")),
-    options = list(translate_concepts = FALSE))
-  cases <- list(
-    list(recipe = single, out = c(ages = "D_single")),
-    list(recipe = multiple, out = c(a = "D_first", b = "D_second")),
-    list(recipe = multiple, out = c(b = "D_subset")))
-  for (sites in list(list(new = "current"))) {
-    for (dp in c(FALSE, TRUE)) for (case in cases) {
-      state <- do.call(.legacy_federation, sites)
-      result <- suppressWarnings(if (dp) {
-        ds.omop.dp.prepare(case$recipe, out = case$out)
-      } else recipe_execute(case$recipe, out = case$out))
-      expect_identical(result, case$out)
-      for (site in names(state$sent)) {
-        wire <- .protocol_wire_mapping(state$sent[[site]], case$out)
-        expect_identical(as.character(wire[[1L]]),
-                         if (dp) "omopDpPlanExecuteDS" else "omopPlanExecuteDS")
-        if (length(sites$old)) {
-          expect_null(as.list(wire)$commit_policy)
-          expect_null(.check_2102_call(.contract_2102(), wire))
-        } else expect_identical(as.list(wire)$commit_policy, "server")
-      }
-      if (length(sites$old)) {
-        expect_false(any(c("omopPlanStatusDS", "omopStagedRevokeDS") %in% .called(state)))
-      }
-    }
-  }
-})
 
-test_that("native mappings preserve exact publication roots including the empty object", {
-  single <- recipe_to_plan(.v2_recipe_b1())
-  multiple <- recipe_to_plan(omop_recipe(variables = list(age = omop_age()),
-    outputs = list(omop_output("o", format = "wide"), omop_output("other", format = "wide"))))
-  empty <- multiple
-  empty$publish <- list()
-  cases <- list(
-    list(plan = single, out = c(o = "D_single")),
-    list(plan = multiple, out = c(o = "D_first", other = "D_second")),
-    list(plan = multiple, out = c(other = "D_subset")),
-    list(plan = empty, out = stats::setNames(character(0), character(0))))
-  for (dp in c(FALSE, TRUE)) for (case in cases) {
-    state <- .legacy_federation(new = "current")
-    result <- if (dp) ds.omop.dp.prepare(case$plan, out = case$out) else
-      ds.omop.plan.execute(case$plan, out = case$out)
-    expect_identical(result, case$out)
-    wire <- .protocol_wire_mapping(state$sent$current, case$out)
-    sent <- .decode_ds(wire[[3L]])
-    expect_identical(as.character(unlist(sent$publish, use.names = FALSE)), names(case$out))
-    expect_identical(as.list(wire)$commit_policy, "server")
-    expect_true("omopPlanStatusDS" %in% .called(state))
-  }
-})
 
 test_that("the fixture reproduces the 2.10.2 contract: commit_policy is refused", {
   contract <- .contract_2102()
@@ -147,14 +92,6 @@ test_that("a v1 skip request cannot bypass mandatory concept identity support", 
   expect_identical(state$assigns, c(old = 0L, new = 0L))
 })
 
-test_that("DP preparation follows the same rule", {
-  state <- .legacy_federation(old = "old")
-  expect_error(ds.omop.dp.prepare(.legacy_recipe_b1()), "output.concept_labels on: old")
-  expect_identical(state$assigns, c(old = 0L))
-  state <- .legacy_federation(old = "old", new = "new")
-  expect_error(ds.omop.dp.prepare(.v2_recipe_b1()), "output.concept_labels on: old")
-  expect_identical(sum(state$assigns), 0L)
-})
 
 test_that("a federation of current sites uses the publication protocol", {
   state <- .legacy_federation(new = c("a", "b"))
@@ -207,16 +144,6 @@ test_that("an unlistable site's profile stops all assignments", {
   expect_identical(state$assigns, c(first = 0L, last = 0L))
 })
 
-test_that("DP preflight requires the common factor reconciliation methods", {
-  state <- .legacy_federation(new = c("first", "last"),
-                              unpublished = "omopDpPlanExecuteDS")
-  expect_error(ds.omop.dp.prepare(.legacy_recipe_b1()), "lacks omopDpPlanExecuteDS")
-  expect_identical(state$assigns, c(first = 0L, last = 0L))
-  state <- .legacy_federation(new = c("first", "last"),
-                              unpublished = c("omopFactorLevelsDS", "omopAsFactorColumnsDS"))
-  expect_error(ds.omop.dp.prepare(.legacy_recipe_b1()), "lacks omopAsFactorColumnsDS|lacks omopFactorLevelsDS")
-  expect_identical(state$assigns, c(first = 0L, last = 0L))
-})
 
 test_that("the concept support refusal names every unsupported site", {
   state <- .legacy_federation(old = c("old_a", "old_b"), new = "new")

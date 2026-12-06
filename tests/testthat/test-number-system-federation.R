@@ -48,7 +48,7 @@ test_that("N41 N42 N43 N65 N66 numeric and complete public domains reconcile at 
       quantiles<-dsBaseClient::ds.quantileMean("Number_memory$value",type="combine",datasources=conns)
       oracle<-Reduce(`+`,lapply(frames[seq_len(n)],function(f)stats::quantile(f$value,c(.05,.10,.25,.5,.75,.90,.95))*nrow(f)))/nrow(f)
       expect_equal(unname(quantiles[1:7]),unname(oracle))
-      fit<-dsBaseClient::ds.glm(value~first,data="Number_memory",family="gaussian",datasources=conns)
+      fit<-.dsbase_test_glm(value~first,data="Number_memory",family="gaussian",datasources=conns)
       expect_equal(unname(fit$coefficients[,1]),unname(coef(stats::glm(value~first,data=f))),tolerance=1e-6)
     }
     previous<-frames

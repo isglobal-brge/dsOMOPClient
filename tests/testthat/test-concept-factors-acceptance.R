@@ -198,6 +198,8 @@ test_that("declared levels and label maps report their public domain independent
 
 test_that("partial declarations and unmatched keep still discover observed categories", {
   ctx <- .cf_setup()
+  # Test undeclared observations; the independent public vocabulary is disabled.
+  ctx$servers$site2$option("dsomop.auto_declared_levels_max", "0")
   ctx$servers$site2$option("nfilter.levels.max", "2")
   .cf_refusal(ctx, .cf_recipe(labels = c(`45000123` = "Declared")),
     "PartialLabels", "nfilter.levels.max")
@@ -387,13 +389,21 @@ test_that("catalog loaders keep concept IDs as text codes, whatever their number
       expect_true(all(is.na(frame[[column]]) | grepl("^[0-9]+$", frame[[column]])))
     }
   }
-  check(ds.omop.analysis.run("dsomop:observation.load", symbol = "labels",
-    conns = ctx$conns, date_handling = "remove"))
+  missing_resources <- character()
+  withCallingHandlers(check(ds.omop.analysis.run("dsomop:observation.load", symbol = "labels",
+    conns = ctx$conns, date_handling = "remove", newobj = "PrivateObservation")),
+    warning = function(w) {
+      if (grepl("analysis catalog: some entries depend on resources not present", conditionMessage(w), fixed = TRUE)) {
+        missing_resources <<- c(missing_resources, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    })
+  expect_length(missing_resources, length(ctx$conns))
   # A loader is not refused because its concepts outnumber nfilter.levels.max:
   # no level list leaves the server.
   ctx$servers$site2$option("nfilter.levels.max", "2")
   check(ds.omop.analysis.run("dsomop:observation.load", symbol = "labels",
-    conns = ctx$conns, date_handling = "remove"))
+    conns = ctx$conns, date_handling = "remove", newobj = "PrivateObservationLowCap"))
 })
 
 test_that("factor_concepts FALSE is rejected for both label policies", {

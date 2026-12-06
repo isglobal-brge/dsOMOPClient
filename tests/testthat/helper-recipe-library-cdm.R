@@ -58,7 +58,7 @@
 .library_cdm_setup <- function(backend = "sqlite", env = parent.frame(), two_sites = FALSE, second_site = "empty_observation", mutate = NULL) {
   for (pkg in c("dsOMOP", "DSLite", "DSI", "resourcer", "RSQLite")) testthat::skip_if_not_installed(pkg)
   builders <- new.env(parent = globalenv())
-  source <- testthat::test_path("..", "..", "..", "dsOMOP", "tests", "fixtures")
+  source <- testthat::test_path("..", "fixtures")
   sys.source(file.path(source, "create_test_db.R"), builders)
   base <- withr::local_tempdir(.local_envir = env)
   Sys.chmod(base, "0700")
@@ -91,23 +91,21 @@
       password = Sys.getenv("DSOMOP_TEST_POSTGRES_ADMIN_PASSWORD", "omop"), sslmode = "disable")
     schema <- paste0("library_", Sys.getpid(), "_", sample.int(1000000, 1))
     withr::defer({DBI::dbExecute(pg, paste("DROP SCHEMA IF EXISTS", schema, "CASCADE")); DBI::dbDisconnect(pg)}, envir = env)
-    sys.source(file.path(source, "load_reach_pg.R"), builders)
-    builders$load_reach_fixture_pg(pg, schema, handle = list(conn = conn, person_key = "person_id"))
+    DBI::dbExecute(pg, paste("CREATE SCHEMA", DBI::dbQuoteIdentifier(pg, schema)))
+    .library_copy_tables(conn, pg, schema)
     resource <- resourcer::newResource(name = "library", url = paste0("omop+dbi:postgresql://",
       Sys.getenv("DSOMOP_TEST_POSTGRES_HOST", "omopdb"), ":", Sys.getenv("DSOMOP_TEST_POSTGRES_PORT", "5432"), "/",
       Sys.getenv("DSOMOP_TEST_POSTGRES_DATABASE", "omop"), "?cdm_schema=", schema,
       "&vocabulary_schema=", schema, "&results_schema=", schema), format = "omop.dbi.db",
       identity = Sys.getenv("DSOMOP_TEST_POSTGRES_ADMIN_USER", "omop"), secret = Sys.getenv("DSOMOP_TEST_POSTGRES_ADMIN_PASSWORD", "omop"))
   } else if (backend %in% c("mysql", "mariadb")) {
-    sys.source(file.path(source, "..", "testthat", "helper-vendor-db.R"), builders)
-    sys.source(file.path(source, "..", "testthat", "helper-ws4.R"), builders)
-    cfg <- builders$.dsomopVendorTestConfig(backend)
+    cfg <- .library_vendor_config(backend)
     if (is.null(cfg)) testthat::skip(paste(backend, "not configured"))
-    dest <- builders$.dsomopVendorAdminConnection(cfg)
-    schema <- builders$.dsomopVendorNamespaceToken()
+    dest <- .library_vendor_connection(cfg)
+    schema <- .library_vendor_namespace()
     DBI::dbExecute(dest, paste0("CREATE DATABASE `",schema,"`"))
     withr::defer({DBI::dbExecute(dest,paste0("DROP DATABASE `",schema,"`"));DBI::dbDisconnect(dest)},envir=env)
-    builders$.ws4_copy_tables(conn,dest,schema)
+    .library_copy_tables(conn,dest,schema)
     resource <- resourcer::newResource(name="library",format="omop.dbi.db",
       url=paste0("omop+dbi:",backend,"://",cfg$host,":",cfg$port,"/",schema,
         "?cdm_schema=",schema,"&vocabulary_schema=",schema,"&results_schema=",schema),

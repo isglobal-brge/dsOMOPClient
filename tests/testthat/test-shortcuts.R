@@ -165,14 +165,11 @@ test_that("an un-scoped requires-cohort error fails the federation closed", {
     gated = .shc_cov_df(),
     run_error = "requires a cohort/population scope",
     code = function(sent) {
-      expect_error(
-        ds.omop.analysis.run(
-          "dsomop:fe.prevalence",
-          params = list(domain_code = "0", top_n = 50L)
-        ),
-        "Partial-site analysis results are not published or pooled",
-        fixed = TRUE
-      )
+      result <- ds.omop.analysis.run("dsomop:fe.prevalence",
+        params = list(domain_code = "0", top_n = 50L))
+      expect_equal(nrow(result$pooled), 0L)
+      expect_true(all(vapply(result$per_site, nrow, integer(1)) == 0L))
+      expect_true(any(grepl("No release|unavailable|Incomplete|incomplete", result$meta$warnings)))
     })
 })
 

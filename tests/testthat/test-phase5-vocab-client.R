@@ -1,15 +1,3 @@
-# ==============================================================================
-# Tests: Phase 5 client vocabulary / CDM-metadata wrappers (R/vocabulary.R)
-#
-# These run with no live DataSHIELD backend: a fake session (with a known
-# res_symbol) is registered and DSI::datashield.aggregate is mocked so the
-# omop*DS() aggregate expression each wrapper builds can be captured and
-# asserted. We verify each wrapper (a) targets the right server method with the
-# right args and (b) pools correctly (union for catalogs, summed total_count for
-# the pager, per-server for cdm.source / cdm.version). Vocabulary / CDM metadata
-# is reference data, so these wrappers are intentionally UNGATED (no person
-# filter, no banding).
-# ==============================================================================
 
 # Decode a B64: transport token exactly as the server's .ds_arg does.
 .ds_arg_decode <- function(x) {

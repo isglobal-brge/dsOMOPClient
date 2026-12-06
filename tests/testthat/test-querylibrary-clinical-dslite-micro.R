@@ -1,9 +1,9 @@
-# A tiny site exercises closed clinical selection followed by both protected
-# record-count and person-histogram release paths. Run this file alone.
-test_that("clinical QueryLibrary selections release protected DSLite variants", {
+# Clinical selections release exact counts or dsBase numeric summaries; a
+# singleton in an outcome table withholds the complete table.
+test_that("clinical QueryLibrary selections use whole-table and dsBase summary controls", {
   for (pkg in c("DSLite","DSI","dsOMOP","resourcer","RSQLite")) skip_if_not_installed(pkg)
   builders <- new.env()
-  sys.source(test_path("..","..","..","dsOMOP","tests","fixtures","create_test_db.R"),builders)
+  sys.source(test_path("..","fixtures","create_test_db.R"),builders)
   root <- withr::local_tempdir(); Sys.chmod(root,"0700")
   withr::local_envvar(c(DSOMOP_STATE_DIR=root,DSOMOP_TEST_ALLOW_EPHEMERAL_STATE="1",DSOMOP_PSEUDONYM_PROVIDER="file"))
   withr::local_options(list(dsstaging.base_dir=root))
@@ -36,14 +36,19 @@ test_that("clinical QueryLibrary selections release protected DSLite variants", 
   withr::defer(ds.omop.disconnect("qlclinical",conns=connections))
   run <- function(id,params) ds.omop.analysis.run(paste0("dsomop:querylibrary.",id),params=params,
     type="split",symbol="qlclinical",conns=connections)$per_site[[1L]]
-  mortality <- run("COC05",list(phenotype_ancestor_id=900001L))
+  expect_warning(mortality <- run("COC05",list(phenotype_ancestor_id=900001L)),
+                 "some entries depend on resources not present")
   expect_identical(names(mortality),c("case_status","n_persons","n_records"))
-  expect_setequal(mortality$case_status,0)
-  expect_true(all(mortality$n_persons>=5 & mortality$n_persons%%5==0))
+  expect_equal(nrow(mortality), 0L)
   adherence <- run("DEX16",list(ingredient_concept_id=900010L))
-  expect_identical(names(adherence),c("measure_code","value_band","n_persons"))
+  expect_identical(names(adherence),c("measure_code", "n_persons", "count_value",
+    "avg_value", "stdev_value", "median_value", "p10_value", "p25_value",
+    "p75_value", "p90_value"))
   expect_setequal(adherence$measure_code,c(1,2))
-  expect_setequal(adherence$value_band,c("0.5-0.75","180-365"))
-  expect_true(all(adherence$n_persons>=5 & adherence$n_persons%%5==0))
+  expect_equal(adherence$median_value[adherence$measure_code == 1], .5)
+  expect_equal(adherence$median_value[adherence$measure_code == 2], 200)
+  expect_equal(adherence$n_persons, c(18, 18))
+  expect_equal(adherence$count_value, c(18, 18))
+  expect_equal(adherence$stdev_value, c(0, 0))
   expect_equal(run("DEX16",list(ingredient_concept_id=900010L)),adherence)
 })

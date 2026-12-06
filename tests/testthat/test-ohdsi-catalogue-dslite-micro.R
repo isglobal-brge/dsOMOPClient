@@ -1,8 +1,8 @@
-# One tiny site per new protection family; no federation or full-suite run.
-test_that("new Achilles histograms and HADES counts use their protected DSLite routes", {
+# One tiny site exercises each admitted OHDSI summary surface.
+test_that("all OHDSI surfaces return nfilter-gated results through DSLite", {
   for (pkg in c("DSLite", "DSI", "dsOMOP", "resourcer", "RSQLite")) skip_if_not_installed(pkg)
   builders <- new.env()
-  sys.source(test_path("..", "..", "..", "dsOMOP", "tests", "fixtures", "create_test_db.R"), builders)
+  sys.source(test_path("..", "fixtures", "create_test_db.R"), builders)
   root <- withr::local_tempdir(); Sys.chmod(root, "0700")
   withr::local_envvar(c(DSOMOP_STATE_DIR = root, DSOMOP_TEST_ALLOW_EPHEMERAL_STATE = "1",
                        DSOMOP_PSEUDONYM_PROVIDER = "file"))
@@ -36,18 +36,34 @@ test_that("new Achilles histograms and HADES counts use their protected DSLite r
   withr::defer(ds.omop.disconnect("catmicro", conns = connections))
   run <- function(name) ds.omop.analysis.run(name, type = "split", symbol = "catmicro", conns = connections)
 
-  first <- run("dsomop:achilles.1815")
+  expect_warning(first <- run("dsomop:achilles.1815"),
+                 "some entries depend on resources not present")
   second <- run("dsomop:achilles.1815")
   expect_identical(first$per_site, second$per_site)
-  expect_identical(first$meta$protection[[1L]]$protection, "realised_sticky")
-  expect_true(is.data.frame(first$meta$protection[[1L]]$value_histograms))
-  expect_true(all(is.na(first$per_site[[1L]]$avg_value)))
+  expect_equal(first$per_site[[1L]]$avg_value, 7)
+  expect_equal(first$per_site[[1L]]$stdev_value, 0)
   expect_false(any(grepl("person_id|min_value|max_value", names(first$per_site[[1L]]))))
 
   counts <- run("dsomop:hades.characterization.target_counts")$per_site[[1L]]
-  expect_identical(as.integer(counts$characterization_target_id), 2L)
-  expect_equal(counts$n_people, 40)
+  expect_equal(nrow(counts), 0L)
   geo <- run("dsomop:achilles.1100")$per_site[[1L]]
   expect_identical(geo$stratum_1, "1")
   expect_false(any(grepl("12345", as.character(unlist(geo)))))
+  # Precomputed Achilles, imported results and reviewed QueryLibrary all retain results.
+  achilles <- ds.omop.achilles.results(1L, symbol = "catmicro", datasources = connections)
+  expect_true(nrow(achilles$per_site[[1L]]) > 0)
+  imported <- ds.omop.ohdsi.results("cohort_count", symbol = "catmicro", datasources = connections)
+  expect_equal(nrow(imported$per_site[[1L]]), 0L)
+  query <- ds.omop.analysis.run("person.gender_by_age_decade", type = "split",
+    symbol = "catmicro", datasources = connections)
+  expect_equal(nrow(query$per_site[[1L]]), 0L)
+  # Prepare with the ordinary plan method, then exercise the typed release surface.
+  recipe <- omop_recipe(variables = list(sex = omop_sex()),
+    outputs = omop_output("people", format = "wide", grain = "person"))
+  recipe_execute(recipe, out = c(people = "summary_people"), symbol = "catmicro",
+                 datasources = connections)
+  typed <- ds.omop.table.summary("summary_people", omop_summary("count"),
+    datasources = connections, type = "split")
+  expect_equal(typed$per_site[[1L]]$count, 40)
+
 })

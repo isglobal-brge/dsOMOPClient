@@ -1,4 +1,4 @@
-.harm_settings <- function(breaks = seq(0, 85, 5), band = 5,
+.harm_settings <- function(breaks = seq(0, 85, 5),
                            age_min = 5, date_min = 30,
                            version = "dsomop-harmonization-v3",
                            timezone = "UTC",
@@ -22,7 +22,6 @@
     week_start = "Monday",
     nfilter_age_range = age_min,
     nfilter_date_range = date_min,
-    nfilter_band = band,
     max_feature_specs = max_feature_specs,
     max_pivot_concepts = max_pivot_concepts,
     max_output_columns = max_output_columns,
@@ -227,47 +226,13 @@ test_that("plan validation enforces negotiated v3 caps recursively", {
     outputs = list()), complexity), "max_filter_values")
 })
 
-test_that("count pooling rejects different server band widths", {
-  settings <- list(a = .harm_settings(band = 5),
-                   b = .harm_settings(band = 10))
-  contract <- .federated_harmonization_contract(settings)
-  expect_false(contract$poolable_counts)
-  out <- .pool_result(
-    list(a = list(rows = 45, persons = 40),
-         b = list(rows = 40, persons = 40)),
+test_that("admitted counts pool exactly across the federation", {
+  contract <- .federated_harmonization_contract(list(a = .harm_settings(), b = .harm_settings()))
+  expect_true(contract$poolable_counts)
+  out <- .pool_result(list(a = list(rows = 47, persons = 43), b = list(rows = 41, persons = 37)),
     "table_stats", "strict", harmonization = contract)
-  expect_null(out$result)
-  expect_match(out$warnings, "incompatible count-band")
-})
-
-test_that("compatible banded pooling is labelled as approximate", {
-  contract <- .federated_harmonization_contract(list(
-    a = .harm_settings(band = 5), b = .harm_settings(band = 5)))
-  out <- .pool_result(
-    list(a = list(rows = 45, persons = 40),
-         b = list(rows = 40, persons = 35)),
-    "table_stats", "strict", harmonization = contract)
-  expect_equal(out$result$rows, 85)
-  expect_match(out$warnings, "banded lower bounds")
-})
-
-test_that("deprecated query pool cannot bypass the count-band contract", {
-  settings <- list(a = .harm_settings(band = 5),
-                   b = .harm_settings(band = 10))
-  results <- list(
-    a = data.frame(group = "x", n = 45),
-    b = data.frame(group = "x", n = 40))
-  attr(results, "dsomop.pooling_contract") <- list(
-    version = 1L, strategy = "tabular",
-    columns = list(group = list(role = "key"), n = list(role = "sum"))
-  )
-  attr(results, "dsomop.harmonization") <-
-    .federated_harmonization_contract(settings)
-  attr(results, "dsomop.analysis_name") <- "dsomop:test"
-  attr(results, "dsomop.expected_servers") <- c("a", "b")
-  expect_error(
-    suppressWarnings(ds.omop.query.pool(results)),
-    "count-band settings are incompatible")
+  expect_equal(out$result$rows, 88)
+  expect_equal(out$result$persons, 80)
 })
 
 test_that("date counts align by exact period, never row position", {
@@ -282,9 +247,8 @@ test_that("date counts align by exact period, never row position", {
 
   common <- .pool_result(list(a = a, b = b), "date_counts",
                          "pooled_only_ok")
-  expect_equal(common$result$period, "2023")
-  expect_equal(common$result$n_records, 50)
-  expect_equal(common$result$n_persons, 25)
+  expect_null(common$result)
+  expect_match(common$warnings, "different calendar periods")
 
   # Row order is irrelevant once the actual period key matches.
   c_site <- data.frame(period = c("2023", "2022"),
