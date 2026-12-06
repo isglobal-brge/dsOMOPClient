@@ -27,7 +27,7 @@ Imports:
     yaml,
     openssl
 Suggests:
-    dsOMOP (>= 2.11.0),
+    dsOMOP (>= 2.11.1),
     DBI,
     RSQLite,
     RPostgres,

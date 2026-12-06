@@ -55,19 +55,18 @@
   "publish the methods of an upgraded package by itself."
 )
 
-# The first dsOMOP release with the security fixes of the OHDSI community
-# tools (aggregate results, support and window fixes).
-.DSOMOP_PATCHED_SERVER_VERSION <- "2.10.3"
+# The minimum server release with the reviewed aggregate disclosure fixes.
+.DSOMOP_PATCHED_SERVER_VERSION <- "2.11.1"
 
-#' Plain warnings for servers older than dsOMOP 2.10.3
+#' Plain warnings for servers older than dsOMOP 2.11.1
 #'
-#' Such a server lacks the dsOMOP 2.10.3 security fixes of its OHDSI community
-#' tools (analysis catalogue, Achilles and OHDSI readers, statistical releases); a
+#' Such a server lacks the complete dsOMOP 2.11.1 count, model and calendar
+#' disclosure fixes (catalogue, core methods and physical result readers); a
 #' newer client cannot repair a server, and never claims to.
 #'
 #' @param versions Named character vector of server dsOMOP versions (NA when
 #'   unknown).
-#' @return Character vector of warnings, one per server older than 2.10.3.
+#' @return Character vector of warnings, one per server older than 2.11.1.
 #' @keywords internal
 .dsomop_unpatched_server_warnings <- function(versions) {
   old <- names(versions)[vapply(versions, function(v) {
@@ -78,8 +77,8 @@
   vapply(old, function(server) {
     paste0(
       "Server '", server, "' runs dsOMOP ", versions[[server]], ", older than ",
-      .DSOMOP_PATCHED_SERVER_VERSION, ": its OHDSI community-tool results ",
-      "(analysis catalogue, Achilles and OHDSI readers, statistical releases) lack the ",
+      .DSOMOP_PATCHED_SERVER_VERSION, ": its aggregate results ",
+      "(analysis catalogue, core methods and physical result readers) lack the ",
       "dsOMOP ", .DSOMOP_PATCHED_SERVER_VERSION, " security fixes, and this ",
       "dsOMOPClient cannot repair them. They are reported under that server's ",
       "own legacy contract; upgrade the server to dsOMOP ",

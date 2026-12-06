@@ -27,6 +27,8 @@
 -   `omopAnalysisReconcileRatio()` defaults to `complement = TRUE`; use
     FALSE only for reviewed rates whose numerator is not a subset of the
     denominator.
+-   Server compatibility guidance and the existing security notice now
+    require dsOMOP 2.11.1 for the complete disclosure fixes.
 -   Adds disclosure regression tests for boundary complements, every
     declared relation, caller complement choices, model designs and
     calendar release paths. All existing rigid closures remain in force.

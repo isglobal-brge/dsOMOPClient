@@ -2,7 +2,7 @@
 % Please edit documentation in R/versions.R
 \name{.dsomop_unpatched_server_warnings}
 \alias{.dsomop_unpatched_server_warnings}
-\title{Plain warnings for servers older than dsOMOP 2.10.3}
+\title{Plain warnings for servers older than dsOMOP 2.11.1}
 \usage{
 .dsomop_unpatched_server_warnings(versions)
 }
@@ -11,11 +11,11 @@
 unknown).}
 }
 \value{
-Character vector of warnings, one per server older than 2.10.3.
+Character vector of warnings, one per server older than 2.11.1.
 }
 \description{
-Such a server lacks the dsOMOP 2.10.3 security fixes of its OHDSI community
-tools (analysis catalogue, Achilles and OHDSI readers, statistical releases); a
+Such a server lacks the complete dsOMOP 2.11.1 count, model and calendar
+disclosure fixes (catalogue, core methods and physical result readers); a
 newer client cannot repair a server, and never claims to.
 }
 \keyword{internal}
