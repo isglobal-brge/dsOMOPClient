@@ -529,7 +529,8 @@ test_that("ds.omop.analysis.run(plot=TRUE) on an entry with no recipe keeps the 
   )
   list(
     conns = conns, res_symbol = "dsO.fake", outputs = outputs,
-    server_versions = .current_versions(names(conns)),
+    server_versions = stats::setNames(rep(as.character(utils::packageVersion("dsOMOPClient")),
+      length(conns)), names(conns)),
     capabilities = stats::setNames(
       rep(list(modifyList(.caps(), list(disclosure = disclosure))), length(conns)), names(conns)
     )
