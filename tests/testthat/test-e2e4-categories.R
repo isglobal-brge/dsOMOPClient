@@ -23,10 +23,16 @@ test_that("published categorical values retain pooled domains over DSLite and st
   for (part in c("month", "weekday", "season")) p$variables[[part]] <- list(derived = list(kind = "date_part", reference = list(date = "2020-01-01"), part = part))
   p$variables$period <- list(derived = list(kind = "calendar_date", reference = list(date = "2020-01-01")), date_spec = list(precision = "quarter", level_range = list("2020-01-01", "2020-12-31")))
   dsOMOP:::.irValidateWire(dsOMOP:::.irJsonForm(p))
+  fine <- p
+  p$variables$weekday <- NULL
   for (mode in c("memory", "staged")) {
+    # Disclosure regression: fine calendar labels cannot enter the pooled
+    # level report, including labels derived from a fixed calendar reference.
+    expect_error(ds.omop.plan.execute(fine, out = c(output = "FineCategories"),
+      symbol = "labels", conns = ctx$conns, output_mode = mode), "calendar month")
     ds.omop.plan.execute(p, out = c(output = "Categories"), symbol = "labels", conns = ctx$conns, output_mode = mode)
     frames <- .clf_frames(ctx, "Categories")
-    for (col in c("education", "cause", "sex", "band", "birth_band", "month", "weekday", "season", "period")) {
+    for (col in c("education", "cause", "sex", "band", "birth_band", "month", "season", "period")) {
       for (frame in frames) {
         expect_true(is.factor(frame[[col]]), info = paste(mode,col))
         expect_identical(is.ordered(frame[[col]]), !col %in% c("education","cause","sex"), info = paste(mode,col))
