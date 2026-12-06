@@ -54,11 +54,16 @@ test_that("calendars without level_range declare every period of their observed 
     DBI::dbExecute(con, "UPDATE death SET death_date = date('2010-01-01', '+' || ((person_id * 37) % 4300) || ' days')")
     DBI::dbDisconnect(con)
   }
-  expected <- c(month = 144L, quarter = 48L, iso_week = 626L)
-  for (precision in names(expected)) for (mode in c("memory", "staged")) {
+  expected <- c(month = 144L, quarter = 48L)
+  for (precision in c(names(expected), "iso_week")) for (mode in c("memory", "staged")) {
     target <- paste0("Dates_", precision, "_", mode)
     recipe <- omop_recipe(variables = list(died = omop_date("death", omop_date_spec(precision = precision))),
       outputs = omop_output(name = "study", type = "wide"))
+    if (precision == "iso_week") {
+      expect_error(recipe_execute(recipe, out = c(study = target), symbol = "cvl",
+        conns = ctx$conns, output_mode = mode), "calendar month")
+      next
+    }
     recipe_execute(recipe, out = c(study = target), symbol = "cvl", conns = ctx$conns, output_mode = mode)
     levels <- .cvl_shared(ctx, target, "died")
     expect_length(levels, expected[[precision]])
@@ -67,16 +72,16 @@ test_that("calendars without level_range declare every period of their observed 
 })
 
 test_that("longer calendars stay refused, and level_range declares exactly its periods", {
-  # Twelve years of weeks are longer than this server declares by itself.
+  # Twelve years of months are longer than this server declares by itself.
   ctx <- .cvl_setup(auto_max = "100")
   for (path in ctx$paths) {
     con <- DBI::dbConnect(RSQLite::SQLite(), path)
     DBI::dbExecute(con, "UPDATE death SET death_date = date('2010-01-01', '+' || ((person_id * 37) % 4300) || ' days')")
     DBI::dbDisconnect(con)
   }
-  recipe <- omop_recipe(variables = list(died = omop_date("death", omop_date_spec(precision = "iso_week"))),
+  recipe <- omop_recipe(variables = list(died = omop_date("death", omop_date_spec(precision = "month"))),
     outputs = omop_output(name = "study", type = "wide"))
-  expect_error(recipe_execute(recipe, out = c(study = "Weeks"), symbol = "cvl", conns = ctx$conns),
+  expect_error(recipe_execute(recipe, out = c(study = "Months"), symbol = "cvl", conns = ctx$conns),
     "dsomop.auto_declared_levels_max", fixed = TRUE)
   # level_range keeps declaring exactly its own periods.
   recipe <- omop_recipe(variables = list(died = omop_date("death",
