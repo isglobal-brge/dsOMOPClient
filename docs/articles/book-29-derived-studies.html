@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,159 +97,160 @@
 
 
 
-<script src="book-29-derived-studies_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>29. Medicines, pregnancy episodes and attrition</h1>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-29-derived-studies.Rmd" class="external-link"><code>vignettes/book-29-derived-studies.Rmd</code></a></small>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-29-derived-studies.Rmd" class="external-link"><code>vignettes/book-29-derived-studies.Rmd</code></a></small>
       <div class="d-none name"><code>book-29-derived-studies.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Derive dose and polypharmacy privately, supply a DDD reference, read protected treatment pathways, index pregnancy episodes and interpret attrition counts.</p>
+<p>Derive dose and polypharmacy privately, supply a DDD reference, read
+protected treatment pathways, index pregnancy episodes and interpret
+attrition counts.</p>
 </div>
-<p><strong>You need:</strong> an existing localhost Opal login, <code>omop.questionnaire_medicines</code> attached, and <code>conns</code>. This teaching resource has 48 people, synthetic strengths and quantities, and pregnancy evidence for its 20 recorded female participants.</p>
+<p><strong>You need:</strong> an existing localhost Opal login,
+<code>omop.questionnaire_medicines</code> attached, and
+<code>conns</code>. This teaching resource has 48 people, synthetic
+strengths and quantities, and pregnancy evidence for its 20 recorded
+female participants.</p>
 <div class="section level2">
 <h2 id="derive-dose-from-strength-quantity-and-time">Derive dose from strength, quantity and time<a class="anchor" aria-label="anchor" href="#derive-dose-from-strength-quantity-and-time"></a>
 </h2>
-<p>All 48 people have two prescriptions of medicine <strong>950001</strong>, containing ingredient <strong>984001</strong> at 500 mg per tablet. Twenty tablets cover January 1–10; ten tablets cover January 6–15. These invented values let us predict the result: 15,000 mg over 15 exposed days, or 1,000 mg per exposed day.</p>
+<p>All 48 people have two prescriptions of medicine
+<strong>950001</strong>, containing ingredient <strong>984001</strong>
+at 500 mg per tablet. Twenty tablets cover January 1–10; ten tablets
+cover January 6–15. These invented values let us predict the result:
+15,000 mg over 15 exposed days, or 1,000 mg per exposed day.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dose</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.dose.html">ds.omop.dose</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-01-15"</span>,</span>
-<span>  newobj <span class="op">=</span> <span class="st">"D_dose"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Warning: analysis catalog: some entries depend on resources not present: tables</span></span>
-<span><span class="co">#&gt; {care_site, provider, condition_era, device_exposure, cost, drug_era, payer_plan_period,</span></span>
-<span><span class="co">#&gt; location}</span></span></code></pre>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_dose$average_daily_dose"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
+<span>  newobj <span class="op">=</span> <span class="st">"D_dose"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_dose$average_daily_dose"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">1000</td>
-<td align="right">0</td>
-<td align="right">48</td>
-<td align="right">48</td>
-</tr></tbody>
-</table>
-<p>The table stays on the server, with one row per person and ingredient. A catalogue warning about optional domains absent from this teaching resource does not mean that this dose computation failed; read the released result. Overlapping prescriptions add their dose; their days are counted as a union. This calculation does not stockpile supplies. The adherence example in <a href="book-22-case-drug.html">chapter 22</a> asks a different question.</p>
-<p>Recorded ends are inclusive. Positive whole <code>days_supply</code> can supply a missing end. Clipping a window prorates dose uniformly over recorded duration, including carry-in exposures. This is a declared exposure assumption, not evidence of when tablets were taken. Missing quantity, conflicting strengths or incompatible dimensions leave totals missing; missing duration leaves daily values missing.</p>
-<p>For fixed-strength products, quantity multiplies amount. For quantified packs it multiplies the pack numerator. Unquantified concentrations follow OMOP’s quantity convention; <code>quantity_unit</code> can instead declare an appropriate physical amount. Inspect those conventions before analysing mixtures of product types.</p>
+<p>The table stays on the server, with one row per person and
+ingredient. A catalogue warning about optional domains absent from this
+teaching resource does not mean that this dose computation failed; read
+the released result. Overlapping prescriptions add their dose; their
+days are counted as a union. This calculation does not stockpile
+supplies. The adherence example in <a href="book-22-case-drug.html">chapter 22</a> asks a different
+question.</p>
+<p>Recorded ends are inclusive. Positive whole <code>days_supply</code>
+can supply a missing end. Clipping a window prorates dose uniformly over
+recorded duration, including carry-in exposures. This is a declared
+exposure assumption, not evidence of when tablets were taken. Missing
+quantity, conflicting strengths or incompatible dimensions leave totals
+missing; missing duration leaves daily values missing.</p>
+<p>For fixed-strength products, quantity multiplies amount. For
+quantified packs it multiplies the pack numerator. Unquantified
+concentrations follow OMOP’s quantity convention;
+<code>quantity_unit</code> can instead declare an appropriate physical
+amount. Inspect those conventions before analysing mixtures of product
+types.</p>
 </div>
 <div class="section level2">
 <h2 id="supply-the-ddd-reference-explicitly">Supply the DDD reference explicitly<a class="anchor" aria-label="anchor" href="#supply-the-ddd-reference-explicitly"></a>
 </h2>
-<p>A defined daily dose is a reference amount, not the prescribed dose. The package ships no DDD index. Supply a reference you are entitled to use and document its reference year, indication and mapping decisions in the protocol.</p>
-<p>The following <strong>invented teaching value</strong> is 0.75 g for ingredient 984001 and recorded route 0. It is not a WHO DDD value. Route 0 matches only route 0; it is not a wildcard for any route.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>A defined daily dose is a reference amount, not the prescribed dose.
+The package ships no DDD index. Supply a reference you are entitled to
+use and document its reference year, indication and mapping decisions in
+the protocol.</p>
+<p>The following <strong>invented teaching value</strong> is 0.75 g for
+ingredient 984001 and recorded route 0. It is not a WHO DDD value. Route
+0 matches only route 0; it is not a wildcard for any route.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_ddd_reference.html">omop_ddd_reference</a></span><span class="op">(</span>ingredient_concept_id <span class="op">=</span> <span class="fl">984001L</span>,</span>
 <span>  route_concept_id <span class="op">=</span> <span class="fl">0L</span>, ddd <span class="op">=</span> <span class="fl">0.75</span>, unit <span class="op">=</span> <span class="st">"g"</span><span class="op">)</span></span>
 <span><span class="va">reference</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">ingredient_concept_id</th>
-<th align="right">route_concept_id</th>
-<th align="right">ddd</th>
-<th align="left">unit</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">984001</td>
-<td align="right">0</td>
-<td align="right">0.75</td>
-<td align="left">g</td>
-</tr></tbody>
-</table>
-<p>One row is allowed per ingredient/route pair. An equivalent data frame has columns <code>ingredient_concept_id</code>, <code>route_concept_id</code>, <code>ddd</code> and <code>unit</code>. Amounts must be positive, with an accepted mass, volume, activity or molar unit.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p>One row is allowed per ingredient/route pair. An equivalent data
+frame has columns <code>ingredient_concept_id</code>,
+<code>route_concept_id</code>, <code>ddd</code> and <code>unit</code>.
+Amounts must be positive, with an accepted mass, volume, activity or
+molar unit.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ddd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.dose.html">ds.omop.dose</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-01-15"</span>,</span>
 <span>  ddd_reference <span class="op">=</span> <span class="va">reference</span>, newobj <span class="op">=</span> <span class="st">"D_ddd"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_ddd$cumulative_ddd"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">20</td>
-<td align="right">0</td>
-<td align="right">48</td>
-<td align="right">48</td>
-</tr></tbody>
-</table>
-<p>15,000 mg / 750 mg gives 20 DDD. Daily DDD would be 20/15 per exposed day. An absent route match or dimension-incompatible reference produces missing DDD, not zero or a guessed reference.</p>
+<p>15,000 mg / 750 mg gives 20 DDD. Daily DDD would be 20/15 per exposed
+day. An absent route match or dimension-incompatible reference produces
+missing DDD, not zero or a guessed reference.</p>
 </div>
 <div class="section level2">
 <h2 id="count-treatments-over-a-window">Count treatments over a window<a class="anchor" aria-label="anchor" href="#count-treatments-over-a-window"></a>
 </h2>
-<p>Half the people also receive medicine B, ingredient <strong>984002</strong>, on January 20–21.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>Half the people also receive medicine B, ingredient
+<strong>984002</strong>, on January 20–21.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">polypharmacy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.polypharmacy.html">ds.omop.polypharmacy</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-01-31"</span>,</span>
 <span>  grouping <span class="op">=</span> <span class="st">"ingredient"</span>, newobj <span class="op">=</span> <span class="st">"D_polypharmacy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_polypharmacy$n_treatments"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_polypharmacy$n_treatments</span></span>
-<span><span class="co">#&gt;  1  2 NA</span></span>
-<span><span class="co">#&gt; 24 24  0</span></span></code></pre>
-<p>Twenty-four people have one distinct ingredient and twenty-four have two. Repeated prescriptions do not increase that number. This is <strong>any use during the window</strong>, not maximum concurrent treatment. Combination products contribute all mapped ingredients; unmapped drugs are excluded. People without mapped exposure receive zero. The assigned categories are <code>0-4</code>, <code>5-9</code> and <code>10+</code>.</p>
-<p><code>grouping = "atc"</code> and <code>atc_level = 4L</code> count distinct mapped ATC ancestors instead. Vocabulary coverage therefore matters to the interpretation of zero.</p>
+<p>Twenty-four people have one distinct ingredient and twenty-four have
+two. Repeated prescriptions do not increase that number. This is
+<strong>any use during the window</strong>, not maximum concurrent
+treatment. Combination products contribute all mapped ingredients;
+unmapped drugs are excluded. People without mapped exposure receive
+zero. The assigned categories are <code>0-4</code>, <code>5-9</code> and
+<code>10+</code>.</p>
+<p><code>grouping = "atc"</code> and <code>atc_level = 4L</code> count
+distinct mapped ATC ancestors instead. Vocabulary coverage therefore
+matters to the interpretation of zero.</p>
 </div>
 <div class="section level2">
 <h2 id="read-treatment-pathways-as-protected-aggregates">Read treatment pathways as protected aggregates<a class="anchor" aria-label="anchor" href="#read-treatment-pathways-as-protected-aggregates"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.treatment_pathways.html">ds.omop.treatment_pathways</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-01-31"</span>,</span>
 <span>  gap_days <span class="op">=</span> <span class="fl">0L</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">paths</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;                 pathway person_count</span></span>
-<span><span class="co">#&gt; 1                984001           20</span></span>
-<span><span class="co">#&gt; 2 984001 &gt; gap &gt; 984002           20</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; Protection:</span></span>
-<span><span class="co">#&gt;   all servers: standard DataSHIELD controls</span></span>
-<span><span class="co">#&gt;   Standard DataSHIELD disclosure controls: small cells are removed, counts are banded and statistics need enough persons.</span></span></code></pre>
-<p>The pathway labels use treatment IDs. One group has ingredient 984001 alone; the other has <code>984001 &gt; gap &gt; 984002</code>. Both groups contain 24 people, so their five-person count bands begin at 20. Unlike dose and polypharmacy, this API returns only pathway counts; it has no individual-path assignment route.</p>
-<p>Aggregate pathway windows must span at least 30 days. Start and end dates are expanded to calendar-month boundaries, and the gap uses the public day grid. A cohort scope must meet the minimum person count before analysis. An empty protected result is valid and does not distinguish zero contributors from a group below the release threshold.</p>
-<p>Same-treatment intervals can merge across at most <code>gap_days</code> uncovered days. Overlapping treatments form sorted combinations; internal uncovered intervals are <code>gap</code>, and adjacent identical states collapse. People without mapped exposure contribute no pathway. Rare complete pathways are grouped into <code>other</code>, which must itself meet the support threshold. An omitted path is not a known zero. This implements the stated era/gap/combination rules, not every option of an external treatment-patterns workflow.</p>
+<p>The pathway labels use treatment IDs. One group has ingredient 984001
+alone; the other has <code>984001 &gt; gap &gt; 984002</code>. Both
+groups contain 24 people, and their released counts are exactly 24.
+Unlike dose and polypharmacy, this API returns only pathway counts; it
+has no individual-path assignment route.</p>
+<p>Aggregate pathway windows must span at least 30 days. Start and end
+dates are expanded to calendar-month boundaries, and the gap uses the
+public day grid. A cohort scope must meet the minimum person count
+before analysis. An empty protected result is valid and does not
+distinguish zero contributors from a group below the release
+threshold.</p>
+<p>Same-treatment intervals can merge across at most
+<code>gap_days</code> uncovered days. Overlapping treatments form sorted
+combinations; internal uncovered intervals are <code>gap</code>, and
+adjacent identical states collapse. People without mapped exposure
+contribute no pathway. Rare complete pathways are grouped into
+<code>other</code>, which must itself meet the support threshold. An
+omitted path is not a known zero. This implements the stated
+era/gap/combination rules, not every option of an external
+treatment-patterns workflow.</p>
 </div>
 <div class="section level2">
 <h2 id="infer-pregnancy-episodes-then-choose-the-index">Infer pregnancy episodes, then choose the index<a class="anchor" aria-label="anchor" href="#infer-pregnancy-episodes-then-choose-the-index"></a>
 </h2>
-<p>The resource has 30-week evidence at day 210 and a live-birth outcome at day 280 for each of its 20 recorded female participants. The HIP route infers episodes from coded outcome and gestation evidence across condition, procedure, observation and measurement tables.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<p>The resource has 30-week evidence at day 210 and a live-birth outcome
+at day 280 for each of its 20 recorded female participants. The HIP
+route infers episodes from coded outcome and gestation evidence across
+condition, procedure, observation and measurement tables.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">episodes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.pregnancy_episodes.html">ds.omop.pregnancy_episodes</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-12-31"</span>,</span>
 <span>  outcome <span class="op">=</span> <span class="st">"LB"</span>, newobj <span class="op">=</span> <span class="st">"D_pregnancy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.dim</span><span class="op">(</span><span class="st">"D_pregnancy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $`dimensions of D_pregnancy in site`</span></span>
-<span><span class="co">#&gt; [1] 20  2</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $`dimensions of D_pregnancy in combined studies`</span></span>
-<span><span class="co">#&gt; [1] 20  2</span></span></code></pre>
-<p>The private table has 20 episodes. Default eligibility uses recorded female sex and ages 15–55. The evidence window is applied <strong>before inference</strong>, so an inferred start may precede its lower bound. The public route is outcome-anchored; gestation-only episodes are excluded. Outcome selection occurs after inference. An inferred episode is an algorithmic construct, not an observed conception date.</p>
-<p>For an indexed recipe, retain the private inferred start and end directly:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>The private table has 20 episodes. Default eligibility uses recorded
+female sex and ages 15–55. The evidence window is applied <strong>before
+inference</strong>, so an inferred start may precede its lower bound.
+The public route is outcome-anchored; gestation-only episodes are
+excluded. Outcome selection occurs after inference. An inferred episode
+is an algorithmic construct, not an observed conception date.</p>
+<p>For an indexed recipe, retain the private inferred start and end
+directly:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pregnancies</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span></span>
 <span>  populations <span class="op">=</span> <span class="fu"><a href="../reference/omop_population.html">omop_population</a></span><span class="op">(</span><span class="st">"pregnancies"</span>, index <span class="op">=</span> <span class="fu"><a href="../reference/omop_index.html">omop_index</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/ds.omop.pregnancy_episodes.html">omop_pregnancy_source</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-01"</span>, end_date <span class="op">=</span> <span class="st">"2020-12-31"</span>,</span>
@@ -249,29 +260,19 @@
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">pregnancies</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>pregnancies <span class="op">=</span> <span class="st">"D_pregnancy_duration"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_pregnancy_duration$duration"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">280</td>
-<td align="right">0</td>
-<td align="right">20</td>
-<td align="right">20</td>
-</tr></tbody>
-</table>
-<p>The mean inferred duration is 280 elapsed days. No individual dates return. For membership scoping rather than episode indexing, <code>ds.omop.pregnancy_episodes(as_cohort = TRUE, ...)</code> returns a reusable temporary cohort handle. The assigned covariate table uses the ordinary date policy; changing its date presentation does not change the private index computation.</p>
+<p>The mean inferred duration is 280 elapsed days. No individual dates
+return. For membership scoping rather than episode indexing,
+<code>ds.omop.pregnancy_episodes(as_cohort = TRUE, ...)</code> returns a
+reusable temporary cohort handle. The assigned covariate table uses the
+ordinary date policy; changing its date presentation does not change the
+private index computation.</p>
 </div>
 <div class="section level2">
 <h2 id="count-people-through-eligibility-steps">Count people through eligibility steps<a class="anchor" aria-label="anchor" href="#count-people-through-eligibility-steps"></a>
 </h2>
-<p>Attrition counts people, even when a population has multiple episodes per person. Build the criteria in the intended order.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<p>Attrition counts people, even when a population has multiple episodes
+per person. Build the criteria in the intended order.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eligible</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span></span>
 <span>  populations <span class="op">=</span> <span class="fu"><a href="../reference/omop_population.html">omop_population</a></span><span class="op">(</span><span class="st">"eligible"</span>, filters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/omop_has.html">omop_has</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"observation"</span>, <span class="fl">900001L</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -280,53 +281,38 @@
 <span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="../reference/omop_age.html">omop_age</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span><span class="st">"people"</span>, rows <span class="op">=</span> <span class="st">"eligible"</span>, grain <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.cohort.attrition.html">recipe_attrition</a></span><span class="op">(</span><span class="va">eligible</span>, population <span class="op">=</span> <span class="st">"eligible"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;   step   inclusion person_count   status</span></span>
-<span><span class="co">#&gt; 1    0     initial           45 released</span></span>
-<span><span class="co">#&gt; 2    1 inclusion_1           20 released</span></span>
-<span><span class="co">#&gt; 3    2 inclusion_2           10 released</span></span>
-<span><span class="co">#&gt; 4    3 inclusion_3            0 released</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; Protection:</span></span>
-<span><span class="co">#&gt;   all servers: standard DataSHIELD controls</span></span>
-<span><span class="co">#&gt;   Standard DataSHIELD disclosure controls: small cells are removed, counts are banded and statistics need enough persons.</span></span></code></pre>
-<p>The initial row starts before these eligibility criteria, while retaining any index, parent and coverage rules. The education criterion retains 24 people; recorded female sex retains ten; the final public teaching group contains four. This resource’s tabulation threshold is three, so four passes and is released as the <strong>0–4 band</strong>, displayed as <code>0</code> with status <code>released</code>. That zero does not mean an empty group. A step below the threshold instead retains its public label with a missing count and <code>suppressed</code> status. Do not subtract neighboring bands to reconstruct withheld counts or exact losses.</p>
-<p>Recipe attrition uses the selected population’s top-level AND children as steps; an OR or NOT tree is one step. For a cohort specification, the parallel API is <code>ds.omop.cohort.attrition(spec, datasources = conns)</code>, using its ordered <code>inclusion_criteria</code>. Intermediate populations stay private. A pooled step is missing if any contributing site’s required count is unavailable.</p>
+<p>The initial row starts before these eligibility criteria, while
+retaining any index, parent and coverage rules. The education criterion
+retains 24 people; recorded female sex retains ten; the final public
+teaching group contains four. This resource’s tabulation threshold is
+three, so four passes and is released exactly. A small nonzero step or
+loss between steps withholds the whole sequence, keeping the public step
+labels and marking the counts unavailable.</p>
+<p>Recipe attrition uses the selected population’s top-level AND
+children as steps; an OR or NOT tree is one step. For a cohort
+specification, the parallel API is
+<code>ds.omop.cohort.attrition(spec, datasources = conns)</code>, using
+its ordered <code>inclusion_criteria</code>. Intermediate populations
+stay private. A pooled step is missing if any contributing site’s
+required count is unavailable.</p>
 </div>
 <div class="section level2">
 <h2 id="exercise-shorten-the-dose-window">Exercise: shorten the dose window<a class="anchor" aria-label="anchor" href="#exercise-shorten-the-dose-window"></a>
 </h2>
 <p>Predict the dose per exposed day for January 6–10, then run it.</p>
-<details><p><summary>Solution</summary></p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<details><summary>
+Solution
+</summary><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">overlap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.dose.html">ds.omop.dose</a></span><span class="op">(</span>start_date <span class="op">=</span> <span class="st">"2020-01-06"</span>, end_date <span class="op">=</span> <span class="st">"2020-01-10"</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_overlap_dose"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_overlap_dose$average_daily_dose"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">1500</td>
-<td align="right">0</td>
-<td align="right">48</td>
-<td align="right">48</td>
-</tr></tbody>
-</table>
-<p>Half of each ten-day prescription contributes: 5,000 + 2,500 mg over five days, giving 1,500 mg/day. The larger daily amount follows the declared overlap and proration model; it does not demonstrate actual ingestion.</p>
-</details><p><strong>Next:</strong> <a href="book-30-study.html">30. A complete study record</a>.</p>
+<p>Half of each ten-day prescription contributes: 5,000 + 2,500 mg over
+five days, giving 1,500 mg/day. The larger daily amount follows the
+declared overlap and proration model; it does not demonstrate actual
+ingestion.</p>
+</details><p><strong>Next:</strong> <a href="book-30-study.html">30. A complete
+study record</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -335,7 +321,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

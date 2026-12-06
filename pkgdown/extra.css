@@ -43,7 +43,7 @@ a { text-underline-offset: .2em; }
   .book-page .template-article aside { width: 100%; min-width: 0; margin-inline: 0; padding: 0; overflow-wrap: anywhere; }
   .book-page .template-article > .row > * { min-width: 0; }
   .book-page #toc { width: 100%; max-width: 100%; }
-  .chapter-sidebar { display: block; align-self: start; position: sticky; top: 90px;
+  .chapter-sidebar { display: block; align-self: start; position: relative; top: 90px;
     max-height: calc(100vh - 120px); overflow-y: auto; padding-right: .6rem; }
   .chapter-sidebar h2 { font-size: .82rem; letter-spacing: .04em; text-transform: uppercase; color: #627b86; margin: 1rem 0; }
   .chapter-sidebar ol { list-style: none; padding: 0; }

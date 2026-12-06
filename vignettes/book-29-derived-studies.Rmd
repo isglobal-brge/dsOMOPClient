@@ -31,24 +31,9 @@ ten tablets cover January 6–15. These invented values let us predict the resul
 ``` r
 dose <- ds.omop.dose(start_date = "2020-01-01", end_date = "2020-01-15",
   newobj = "D_dose", datasources = conns)
-```
-
-```
-#> Warning: analysis catalog: some entries depend on resources not present: tables
-#> {care_site, provider, condition_era, device_exposure, cost, drug_era, payer_plan_period,
-#> location}
-```
-
-``` r
 dsBaseClient::ds.mean("D_dose$average_daily_dose", type = "combine",
   datasources = conns)$Global.Mean
 ```
-
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |          1000|        0|     48|     48|
 
 The table stays on the server, with one row per person and ingredient.
 A catalogue warning about optional domains absent from this teaching resource
@@ -85,12 +70,6 @@ reference <- omop_ddd_reference(ingredient_concept_id = 984001L,
 reference
 ```
 
-
-
-| ingredient_concept_id| route_concept_id|  ddd|unit |
-|---------------------:|----------------:|----:|:----|
-|                984001|                0| 0.75|g    |
-
 One row is allowed per ingredient/route pair. An equivalent data frame has
 columns `ingredient_concept_id`, `route_concept_id`, `ddd` and `unit`.
 Amounts must be positive, with an accepted mass, volume, activity or molar unit.
@@ -102,12 +81,6 @@ ddd <- ds.omop.dose(start_date = "2020-01-01", end_date = "2020-01-15",
 dsBaseClient::ds.mean("D_ddd$cumulative_ddd", type = "combine",
   datasources = conns)$Global.Mean
 ```
-
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |            20|        0|     48|     48|
 
 15,000 mg / 750 mg gives 20 DDD. Daily DDD would be 20/15 per exposed day.
 An absent route match or dimension-incompatible reference produces missing DDD,
@@ -123,12 +96,6 @@ polypharmacy <- ds.omop.polypharmacy(start_date = "2020-01-01", end_date = "2020
   grouping = "ingredient", newobj = "D_polypharmacy", datasources = conns)
 dsBaseClient::ds.table("D_polypharmacy$n_treatments",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_polypharmacy$n_treatments
-#>  1  2 NA
-#> 24 24  0
 ```
 
 Twenty-four people have one distinct ingredient and twenty-four have two.
@@ -149,26 +116,8 @@ paths <- ds.omop.treatment_pathways(start_date = "2020-01-01", end_date = "2020-
 paths
 ```
 
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: both (per-server and pooled results)
-#>
-#> $site
-#>                 pathway person_count
-#> 1                984001           20
-#> 2 984001 > gap > 984002           20
-#>
-#> $pooled: the same as $site (one server)
-#>
-#> Protection:
-#>   all servers: standard DataSHIELD controls
-#>   Standard DataSHIELD disclosure controls: small cells are removed, counts are banded and statistics need enough persons.
-```
-
 The pathway labels use treatment IDs. One group has ingredient 984001 alone;
-the other has `984001 > gap > 984002`. Both groups contain 24 people, so their
-five-person count bands begin at 20. Unlike dose and polypharmacy, this API
+the other has `984001 > gap > 984002`. Both groups contain 24 people, and their released counts are exactly 24. Unlike dose and polypharmacy, this API
 returns only pathway counts; it has no individual-path assignment route.
 
 Aggregate pathway windows must span at least 30 days. Start and end dates are
@@ -199,14 +148,6 @@ episodes <- ds.omop.pregnancy_episodes(start_date = "2020-01-01", end_date = "20
 dsBaseClient::ds.dim("D_pregnancy", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_pregnancy in site`
-#> [1] 20  2
-#>
-#> $`dimensions of D_pregnancy in combined studies`
-#> [1] 20  2
-```
-
 The private table has 20 episodes. Default eligibility uses recorded female sex
 and ages 15–55. The evidence window is applied **before inference**, so an
 inferred start may precede its lower bound. The public route is outcome-anchored;
@@ -227,12 +168,6 @@ recipe_execute(pregnancies, out = c(pregnancies = "D_pregnancy_duration"), datas
 dsBaseClient::ds.mean("D_pregnancy_duration$duration", type = "combine",
   datasources = conns)$Global.Mean
 ```
-
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |           280|        0|     20|     20|
 
 The mean inferred duration is 280 elapsed days. No individual dates return.
 For membership scoping rather than episode indexing,
@@ -257,33 +192,12 @@ eligible <- omop_recipe(
 recipe_attrition(eligible, population = "eligible", datasources = conns)
 ```
 
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: both (per-server and pooled results)
-#>
-#> $site
-#>   step   inclusion person_count   status
-#> 1    0     initial           45 released
-#> 2    1 inclusion_1           20 released
-#> 3    2 inclusion_2           10 released
-#> 4    3 inclusion_3            0 released
-#>
-#> $pooled: the same as $site (one server)
-#>
-#> Protection:
-#>   all servers: standard DataSHIELD controls
-#>   Standard DataSHIELD disclosure controls: small cells are removed, counts are banded and statistics need enough persons.
-```
-
 The initial row starts before these eligibility criteria, while retaining any
 index, parent and coverage rules. The education criterion retains 24 people;
 recorded female sex retains ten; the final public teaching group contains four.
 This resource's tabulation threshold is three, so four passes and is released
-as the **0–4 band**, displayed as `0` with status `released`. That zero does not
-mean an empty group. A step below the threshold instead retains its public label
-with a missing count and `suppressed` status. Do not subtract neighboring bands
-to reconstruct withheld counts or exact losses.
+exactly. A small nonzero step or loss between steps withholds the whole
+sequence, keeping the public step labels and marking the counts unavailable.
 
 Recipe attrition uses the selected population's top-level AND children as steps;
 an OR or NOT tree is one step. For a cohort specification, the parallel API is
@@ -304,12 +218,6 @@ overlap <- ds.omop.dose(start_date = "2020-01-06", end_date = "2020-01-10",
 dsBaseClient::ds.mean("D_overlap_dose$average_daily_dose", type = "combine",
   datasources = conns)$Global.Mean
 ```
-
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |          1500|        0|     48|     48|
 
 Half of each ten-day prescription contributes: 5,000 + 2,500 mg over five days,
 giving 1,500 mg/day. The larger daily amount follows the declared overlap and

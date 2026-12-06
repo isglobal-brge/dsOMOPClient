@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,27 +97,39 @@
 
 
 
-<script src="book-27-clinical_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>27. Scores and clinical formulas</h1>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-27-clinical.Rmd" class="external-link"><code>vignettes/book-27-clinical.Rmd</code></a></small>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-27-clinical.Rmd" class="external-link"><code>vignettes/book-27-clinical.Rmd</code></a></small>
       <div class="d-none name"><code>book-27-clinical.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Align formula inputs, declare physical units, preserve invalid or missing results, and distinguish a condition-history score from an adjudicated score.</p>
+<p>Align formula inputs, declare physical units, preserve invalid or
+missing results, and distinguish a condition-history score from an
+adjudicated score.</p>
 </div>
-<p><strong>You need:</strong> an existing localhost Opal login, <code>omop.questionnaire_clinical</code> attached, and <code>conns</code>. This teaching resource extends the questionnaire with same-day lipid measurements, coded conditions and adjudicated score components. The following IDs are local teaching concepts, not portable clinical definitions.</p>
+<p><strong>You need:</strong> an existing localhost Opal login,
+<code>omop.questionnaire_clinical</code> attached, and
+<code>conns</code>. This teaching resource extends the questionnaire
+with same-day lipid measurements, coded conditions and adjudicated score
+components. The following IDs are local teaching concepts, not portable
+clinical definitions.</p>
 <div class="section level2">
 <h2 id="define-the-assessment-and-align-its-inputs">Define the assessment and align its inputs<a class="anchor" aria-label="anchor" href="#define-the-assessment-and-align-its-inputs"></a>
 </h2>
-<p>The assessment is the first total-cholesterol measurement, concept <strong>980001</strong>. HDL is <strong>980002</strong> and triglycerides are <strong>980003</strong>. All three are recorded in mg/dL, unit <strong>8840</strong>, on the same day. Choose a day-zero window so that a remote measurement cannot silently supply an input.</p>
+<p>The assessment is the first total-cholesterol measurement, concept
+<strong>980001</strong>. HDL is <strong>980002</strong> and
+triglycerides are <strong>980003</strong>. All three are recorded in
+mg/dL, unit <strong>8840</strong>, on the same day. Choose a day-zero
+window so that a remote measurement cannot silently supply an input.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">assessment</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">980001L</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8840L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">total</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_ever.html">omop_value_at_index</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">980001L</span>,</span>
@@ -116,7 +138,9 @@
 <span>  tolerance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8840L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">triglycerides</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_ever.html">omop_value_at_index</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">980003L</span>,</span>
 <span>  tolerance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8840L</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The constructor needs physical coordinates, as in <a href="book-15-formulas.html">chapter 15</a>. A conversion factor of one declares that the selected OMOP unit already matches the formula’s mg/dL coordinate.</p>
+<p>The constructor needs physical coordinates, as in <a href="book-15-formulas.html">chapter 15</a>. A conversion factor of one
+declares that the selected OMOP unit already matches the formula’s mg/dL
+coordinate.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lipid_units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_spec</a></span><span class="op">(</span>unit <span class="op">=</span></span>
 <span>  <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_unit</a></span><span class="op">(</span><span class="st">"unit:8840"</span>, <span class="st">"coordinate:mg_dl"</span>, factor <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
@@ -124,42 +148,37 @@
 <span><span class="va">hdl_mg_dl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number</a></span><span class="op">(</span><span class="va">hdl</span>, <span class="va">lipid_units</span><span class="op">)</span></span>
 <span><span class="va">tg_mg_dl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number</a></span><span class="op">(</span><span class="va">triglycerides</span>, <span class="va">lipid_units</span><span class="op">)</span></span>
 <span><span class="va">ldl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_formula_ldl_friedewald.html">omop_formula_ldl_friedewald</a></span><span class="op">(</span><span class="va">total_mg_dl</span>, <span class="va">hdl_mg_dl</span>, <span class="va">tg_mg_dl</span><span class="op">)</span></span></code></pre></div>
-<p>This estimate is total cholesterol minus HDL minus triglycerides/5 in mg/dL. The mmol/L form uses triglycerides/2.2. The constructor requires matching coordinates; writing a unit label cannot convert a measurement.</p>
+<p>This estimate is total cholesterol minus HDL minus triglycerides/5 in
+mg/dL. The mmol/L form uses triglycerides/2.2. The constructor requires
+matching coordinates; writing a unit label cannot convert a
+measurement.</p>
 </div>
 <div class="section level2">
 <h2 id="predict-valid-and-missing-results">Predict valid and missing results<a class="anchor" aria-label="anchor" href="#predict-valid-and-missing-results"></a>
 </h2>
-<p>All 48 people have total cholesterol 200 and HDL 50. Four groups of twelve have triglycerides 150, 200, 400 or missing. Expect LDL 120, 110, missing and missing: the equation excludes triglycerides at or above 400 mg/dL. A missing input is not zero. Negative estimates also become missing.</p>
+<p>All 48 people have total cholesterol 200 and HDL 50. Four groups of
+twelve have triglycerides 150, 200, 400 or missing. Expect LDL 120, 110,
+missing and missing: the equation excludes triglycerides at or above 400
+mg/dL. A missing input is not zero. Negative estimates also become
+missing.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lipids</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_study.html">omop_study</a></span><span class="op">(</span><span class="va">assessment</span>, outputs <span class="op">=</span> <span class="st">"baseline"</span>, baseline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ldl <span class="op">=</span> <span class="va">ldl</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">lipids</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>baseline <span class="op">=</span> <span class="st">"D_lipids"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_lipids$ldl"</span>, type <span class="op">=</span> <span class="st">"combine"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">115</td>
-<td align="right">24</td>
-<td align="right">24</td>
-<td align="right">48</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_lipids$ldl"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] 24</span></span></code></pre>
-<p>The mean is 115 mg/dL among the 24 valid estimates; 24 are missing. Averaging after replacing missing estimates by zero would answer a different question. The study must establish assay comparability and the clinical suitability of the equation. Passing its arithmetic checks alone does not establish those.</p>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_lipids$ldl"</span>, type <span class="op">=</span> <span class="st">"combine"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_lipids$ldl"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<p>The mean is 115 mg/dL among the 24 valid estimates; 24 are missing.
+Averaging after replacing missing estimates by zero would answer a
+different question. The study must establish assay comparability and the
+clinical suitability of the equation. Passing its arithmetic checks
+alone does not establish those.</p>
 </div>
 <div class="section level2">
 <h2 id="choose-the-formula-and-its-assumptions">Choose the formula and its assumptions<a class="anchor" aria-label="anchor" href="#choose-the-formula-and-its-assumptions"></a>
 </h2>
-<p>The same selection → coordinate → formula → private output pattern applies to the other clinical constructors. This table names their required inputs so you can choose the appropriate definition before building a recipe.</p>
+<p>The same selection → coordinate → formula → private output pattern
+applies to the other clinical constructors. This table names their
+required inputs so you can choose the appropriate definition before
+building a recipe.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -174,81 +193,101 @@
 <tbody>
 <tr class="odd">
 <td><code>omop_formula_qtc(qt, rr, method)</code></td>
-<td>QT and RR in <code>coordinate:seconds</code> or <code>coordinate:milliseconds</code>; <code>bazett</code> or <code>fridericia</code>
+<td>QT and RR in <code>coordinate:seconds</code> or
+<code>coordinate:milliseconds</code>; <code>bazett</code> or
+<code>fridericia</code>
 </td>
-<td>Output keeps QT’s unit; nonpositive RR is missing. Both intervals must describe the same assessment.</td>
+<td>Output keeps QT’s unit; nonpositive RR is missing. Both intervals
+must describe the same assessment.</td>
 </tr>
 <tr class="even">
 <td><code>omop_formula_bsa(weight, height, method)</code></td>
 <td>
-<code>coordinate:kg</code> and <code>coordinate:cm</code> or <code>coordinate:metres</code>; <code>mosteller</code> or <code>dubois</code>
+<code>coordinate:kg</code> and <code>coordinate:cm</code> or
+<code>coordinate:metres</code>; <code>mosteller</code> or
+<code>dubois</code>
 </td>
 <td>Output is m²; nonpositive inputs are missing.</td>
 </tr>
 <tr class="odd">
 <td><code>omop_formula_corrected_calcium(calcium, albumin)</code></td>
 <td>mg/dL with g/dL, or mmol/L with g/L coordinates</td>
-<td>Conventional albumin-adjusted estimate, not measured ionized calcium.</td>
+<td>Conventional albumin-adjusted estimate, not measured ionized
+calcium.</td>
 </tr>
 <tr class="even">
 <td><code>omop_formula_anion_gap(sodium, chloride, bicarbonate, potassium)</code></td>
 <td>Matching mmol/L or mEq/L coordinates; potassium is optional</td>
-<td>Omitting potassium changes the equation. Negative gaps remain valid values.</td>
+<td>Omitting potassium changes the equation. Negative gaps remain valid
+values.</td>
 </tr>
 <tr class="odd">
 <td><code>omop_formula_hba1c_category(hba1c)</code></td>
 <td>
-<code>coordinate:hba1c_percent</code> or <code>coordinate:hba1c_mmol_mol</code>
+<code>coordinate:hba1c_percent</code> or
+<code>coordinate:hba1c_mmol_mol</code>
 </td>
-<td>Ordered nonpregnant reference ranges; exact boundaries enter the higher category. A range alone does not establish diagnosis.</td>
+<td>Ordered nonpregnant reference ranges; exact boundaries enter the
+higher category. A range alone does not establish diagnosis.</td>
 </tr>
 <tr class="even">
 <td><code>omop_formula_anaemia_who(haemoglobin, age, sex, sex_map, pregnancy)</code></td>
-<td>Hb in g/L or g/dL; completed months at that Hb measurement; explicit sex map and pregnancy status</td>
-<td>Category, threshold or difference from threshold; unsupported ages or required unknown inputs give missing.</td>
+<td>Hb in g/L or g/dL; completed months at that Hb measurement; explicit
+sex map and pregnancy status</td>
+<td>Category, threshold or difference from threshold; unsupported ages
+or required unknown inputs give missing.</td>
 </tr>
 </tbody>
 </table>
-<p>For anaemia, select Hb with <code>missing = "keep"</code> and align age to that same first/last/nth record, or select Hb on index day and use age at index. <code>pregnancy = "not_pregnant"</code> asserts that the study excludes pregnancy; it is not a way to fill unknown status. Numeric pregnancy inputs are 0 for known nonpregnancy and 1/2/3 for known trimester. Smoking or altitude adjustments are not inferred. See the <a href="../reference/omop_formula_ldl_friedewald.html">formula reference</a> for the exact equations, reference boundaries and supported age domains.</p>
+<p>For anaemia, select Hb with <code>missing = "keep"</code> and align
+age to that same first/last/nth record, or select Hb on index day and
+use age at index. <code>pregnancy = "not_pregnant"</code> asserts that
+the study excludes pregnancy; it is not a way to fill unknown status.
+Numeric pregnancy inputs are 0 for known nonpregnancy and 1/2/3 for
+known trimester. Smoking or altitude adjustments are not inferred. See
+the <a href="../reference/omop_formula_ldl_friedewald.html">formula
+reference</a> for the exact equations, reference boundaries and
+supported age domains.</p>
 </div>
 <div class="section level2">
 <h2 id="a-score-from-condition-history">A score from condition history<a class="anchor" aria-label="anchor" href="#a-score-from-condition-history"></a>
 </h2>
-<p>An Elixhauser score can be declared directly. The teaching vocabulary maps three condition categories, giving four groups scores −4, 11, −3 and 0 at the assessment date.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>An Elixhauser score can be declared directly. The teaching vocabulary
+maps three condition categories, giving four groups scores −4, 11, −3
+and 0 at the assessment date.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">comorbidity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_study.html">omop_study</a></span><span class="op">(</span><span class="va">assessment</span>, outputs <span class="op">=</span> <span class="st">"baseline"</span>,</span>
 <span>  baseline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>elixhauser <span class="op">=</span> <span class="fu"><a href="../reference/omop_age.html">omop_score</a></span><span class="op">(</span><span class="st">"elixhauser"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">comorbidity</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>baseline <span class="op">=</span> <span class="st">"D_comorbidity"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_comorbidity$elixhauser"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">1</td>
-<td align="right">0</td>
-<td align="right">48</td>
-<td align="right">48</td>
-</tr></tbody>
-</table>
-<p>The mean is 1. Negative weights are retained. The score uses condition history on or before the index, with mapped ICD10/ICD10CM categories and descendants. An available empty history scores zero. No mapping vocabulary refuses; an incomplete mapping can miss categories. This condition-history adaptation does not implement inpatient present-on-admission or diagnosis-related-group exclusions. Other <code><a href="../reference/omop_age.html">omop_score()</a></code> choices include <code>charlson</code>, <code>chads2</code>, <code>chadsvasc</code>, <code>dcsi</code> and <code>hfrs</code>; inspect each definition before substituting it.</p>
+<p>The mean is 1. Negative weights are retained. The score uses
+condition history on or before the index, with mapped ICD10/ICD10CM
+categories and descendants. An available empty history scores zero. No
+mapping vocabulary refuses; an incomplete mapping can miss categories.
+This condition-history adaptation does not implement inpatient
+present-on-admission or diagnosis-related-group exclusions. Other
+<code><a href="../reference/omop_age.html">omop_score()</a></code> choices include <code>charlson</code>,
+<code>chads2</code>, <code>chadsvasc</code>, <code>dcsi</code> and
+<code>hfrs</code>; inspect each definition before substituting it.</p>
 </div>
 <div class="section level2">
 <h2 id="a-score-from-explicit-clinical-components">A score from explicit clinical components<a class="anchor" aria-label="anchor" href="#a-score-from-explicit-clinical-components"></a>
 </h2>
-<p>HAS-BLED needs nine assessed binary components. Diagnosis presence alone cannot establish uncontrolled pressure, labile INR, current drug use or alcohol use. Here the resource already holds adjudicated 0/1/missing numeric observations <strong>981001–981009</strong>, in the order shown below, on the assessment day. Their declared dimensionless unit is the local teaching unit <strong>989001</strong>.</p>
-<p>Use the same reducer for each component. <code>missing = "keep"</code> prevents a missing selected answer from being replaced by an earlier one. The unit is dimensionless.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>HAS-BLED needs nine assessed binary components. Diagnosis presence
+alone cannot establish uncontrolled pressure, labile INR, current drug
+use or alcohol use. Here the resource already holds adjudicated
+0/1/missing numeric observations <strong>981001–981009</strong>, in the
+order shown below, on the assessment day. Their declared dimensionless
+unit is the local teaching unit <strong>989001</strong>.</p>
+<p>Use the same reducer for each component.
+<code>missing = "keep"</code> prevents a missing selected answer from
+being replaced by an earlier one. The unit is dimensionless.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">at_assessment</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span>, value <span class="op">=</span> <span class="st">"value_as_number"</span>,</span>
 <span>  missing <span class="op">=</span> <span class="st">"keep"</span>, window <span class="op">=</span> <span class="fu"><a href="../reference/omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">binary_units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_spec</a></span><span class="op">(</span>unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_unit</a></span><span class="op">(</span><span class="st">"unit:989001"</span>, <span class="st">"1"</span>, factor <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">components</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  hypertension <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"observation"</span>, <span class="fl">981001L</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">989001L</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    reducer <span class="op">=</span> <span class="va">at_assessment</span><span class="op">)</span>, <span class="va">binary_units</span><span class="op">)</span>,</span>
@@ -269,74 +308,38 @@
 <span>  alcohol <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"observation"</span>, <span class="fl">981009L</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">989001L</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    reducer <span class="op">=</span> <span class="va">at_assessment</span><span class="op">)</span>, <span class="va">binary_units</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">bled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_has_bled.html">omop_has_bled</a></span><span class="op">(</span><span class="va">components</span><span class="op">)</span></span></code></pre></div>
-<p>All nine names are required. During execution, the server checks private component values: missing or nonbinary inputs produce a missing total, not a smaller score. The source’s adjudication criteria and assessment date belong in the protocol.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p>All nine names are required. During execution, the server checks
+private component values: missing or nonbinary inputs produce a missing
+total, not a smaller score. The source’s adjudication criteria and
+assessment date belong in the protocol.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bleeding</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_study.html">omop_study</a></span><span class="op">(</span><span class="va">assessment</span>, outputs <span class="op">=</span> <span class="st">"baseline"</span>, baseline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>has_bled <span class="op">=</span> <span class="va">bled</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">bleeding</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>baseline <span class="op">=</span> <span class="st">"D_bleeding"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_bleeding$has_bled"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
-<span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">2.666667</td>
-<td align="right">12</td>
-<td align="right">36</td>
-<td align="right">48</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_bleeding$has_bled"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] 12</span></span></code></pre>
-<p>Two components are present for everyone; renal status is 1, 0, missing and 1 in the four groups. The valid totals are 3, 2 and 3, with mean 8/3, and twelve totals remain missing. <code>omop_score("has_bled", components = components)</code> is an equivalent declaration.</p>
+<span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_bleeding$has_bled"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<p>Two components are present for everyone; renal status is 1, 0,
+missing and 1 in the four groups. The valid totals are 3, 2 and 3, with
+mean 8/3, and twelve totals remain missing.
+<code>omop_score("has_bled", components = components)</code> is an
+equivalent declaration.</p>
 </div>
 <div class="section level2">
 <h2 id="exercise-retain-the-equations-provenance">Exercise: retain the equation’s provenance<a class="anchor" aria-label="anchor" href="#exercise-retain-the-equations-provenance"></a>
 </h2>
 <p>Which record should accompany the assigned LDL column?</p>
-<details><p><summary>Solution</summary></p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/recipe_codebook.html">recipe_codebook</a></span><span class="op">(</span><span class="va">lipids</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">columns</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"semantic_type"</span>, <span class="st">"r_type"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">name</th>
-<th align="left">semantic_type</th>
-<th align="left">r_type</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">row_id</td>
-<td align="left">key</td>
-<td align="left">character</td>
-</tr>
-<tr class="even">
-<td align="left">cohort_row_id</td>
-<td align="left">key</td>
-<td align="left">character</td>
-</tr>
-<tr class="odd">
-<td align="left">person_id</td>
-<td align="left">key</td>
-<td align="left">character</td>
-</tr>
-<tr class="even">
-<td align="left">ldl</td>
-<td align="left">numeric</td>
-<td align="left">double</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/recipe_save.html">recipe_save</a></span><span class="op">(</span><span class="va">lipids</span>, <span class="st">"lipid-definition.json"</span><span class="op">)</span></span></code></pre></div>
-<p>The codebook describes the output types. The saved recipe retains the formula, unit conversions, selections and provenance; the full codebook also contains its method declaration. Neither artifact proves contemporaneous source data: that meaning comes from the explicit day-zero selections.</p>
-</details><p><strong>Next:</strong> <a href="book-28-timed-clinical.html">28. Timed kidney injury and growth scores</a>.</p>
+<details><summary>
+Solution
+</summary><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/recipe_codebook.html">recipe_codebook</a></span><span class="op">(</span><span class="va">lipids</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">columns</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"semantic_type"</span>, <span class="st">"r_type"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/recipe_save.html">recipe_save</a></span><span class="op">(</span><span class="va">lipids</span>, <span class="st">"lipid-definition.json"</span><span class="op">)</span></span></code></pre></div>
+<p>The codebook describes the output types. The saved recipe retains the
+formula, unit conversions, selections and provenance; the full codebook
+also contains its method declaration. Neither artifact proves
+contemporaneous source data: that meaning comes from the explicit
+day-zero selections.</p>
+</details><p><strong>Next:</strong> <a href="book-28-timed-clinical.html">28.
+Timed kidney injury and growth scores</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -345,7 +348,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

@@ -51,12 +51,6 @@ question <- ds.omop.concept.lookup(900001L, datasources = conns)
 question$pooled[c("concept_id", "concept_name")]
 ```
 
-
-
-| concept_id|concept_name       |
-|----------:|:------------------|
-|     900001|Education question |
-
 Education question is concept **900001**, found in [chapter 4](book-04-vocabulary.html).
 Use that ID to select observations:
 
@@ -78,11 +72,6 @@ education <- omop_variable(
   event = education_event,
   reducer = omop_reduce("last_value", value = "value_as_concept_id"))
 education
-```
-
-```
-#> omop_variable: <unnamed>
-#>    last_value of observation
 ```
 
 This makes one categorical column. It does not create a separate binary column
@@ -129,18 +118,6 @@ Both variables read all recorded history because no time window restricts them.
 recipe_explain(people, datasources = conns)
 ```
 
-```
-#> Recipe overview
-#> Produces: 'people': a table of variables per person.
-#> Data: observation; death.
-#> Population: 'base': people meeting the declared criteria.
-#> Privacy: patient rows stay on each server. Final outputs must pass its minimum-person rule; small results may be refused or suppressed. Further summaries keep their own disclosure checks.
-#> Use detail = "semantics" for variables, time windows and all rules.
-#> Execution would use the publication protocol on every site.
-#>
-#> [server explain attached for: site ]
-```
-
 The default overview names the output, source tables, population and final
 minimum-person rule. It describes the definition; it does not estimate patient
 counts. For the selected values, windows and missing-value rules, ask for the
@@ -149,25 +126,6 @@ complete explanation:
 
 ``` r
 recipe_explain(people, detail = "semantics", offline = TRUE)
-```
-
-```
-#> Recipe plan
-#> Population 'base' (criteria): none
-#> Variables:
-#>   education: last_value of event 'obs_900001' (value 'value_as_concept_id') over any time; missing = "skip"
-#>   cause_of_death: first_value of event 'death' (value 'cause_concept_id') over any time; missing = "skip"
-#> Output 'people' [wide] rows 'base', grain person
-#> Published: people
-#> Defaults relied on:
-#>   - variable 'education': rows with a NULL value are skipped before the row is selected (missing = "skip")
-#>   - variable 'cause_of_death': rows with a NULL value are skipped before the row is selected (missing = "skip")
-#> Concept presentation: factors; identity is the declared concept class, preserved through aliases and value-preserving reducers.
-#> Label precedence: variable recode, recipe recode, vocabulary name, decimal ID fallback. Explicit equal recodes merge categories.
-#> Federation: permitted ID union, including declared unused levels; newest comparable vocabulary version, then bytewise name tie. Unresolved versions never establish recency.
-#> Generated names: ASCII snake_case vocabulary tokens; colliding automatic names gain concept-ID suffixes. Vocabulary-dependent names are unresolved until permitted federation reconciliation.
-#> variables.education: concept origin follows reducer last_value over value_as_concept_id; explicit variable name is retained.
-#> variables.cause_of_death: concept origin follows reducer first_value over cause_concept_id; explicit variable name is retained.
 ```
 
 `offline = TRUE` reads the recipe without contacting a server. It cannot confirm
@@ -195,25 +153,12 @@ aggregates; they never retrieve patient rows.
 DSI::datashield.symbols(conns)
 ```
 
-```
-#> $site
-#> [1] "D_people" "omop"
-```
-
 `D_people` is present alongside the `omop` resource handle: the extraction has
 created a private analysis table.
 
 
 ``` r
 dsBaseClient::ds.dim("D_people", datasources = conns)
-```
-
-```
-#> $`dimensions of D_people in site`
-#> [1] 48  3
-#>
-#> $`dimensions of D_people in combined studies`
-#> [1] 48  3
 ```
 
 The 48 rows correspond to all 48 people, including people with missing answers.
@@ -224,11 +169,6 @@ The three columns match the prediction.
 dsBaseClient::ds.colnames("D_people", datasources = conns)
 ```
 
-```
-#> $site
-#> [1] "person_id"      "education"      "cause_of_death"
-```
-
 `person_id` is the automatic protected key; the other two columns are the variables
 we requested.
 
@@ -237,22 +177,12 @@ we requested.
 dsBaseClient::ds.class("D_people$education", datasources = conns)
 ```
 
-```
-#> $site
-#> [1] "dsomop_concept_factor" "factor"
-```
-
 Education is a factor, which stores categories. `dsomop_concept_factor` records
 that these categories come from OMOP concepts.
 
 
 ``` r
 dsBaseClient::ds.numNA("D_people$education", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 24
 ```
 
 The 24 missing values are people with no education answer. The next category
@@ -267,12 +197,6 @@ education_table_result <- dsBaseClient::ds.table("D_people$education", useNA = "
 education_table_result$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-```
-#> D_people$education
-#>  Secondary_education University_education
-#>                   12                   12
-```
-
 There are 12 people whose **latest** answer is Secondary education and 12 whose
 latest answer is University education. Every respondent gave both answers at
 different times; these are counts of the selected latest answer, not everyone
@@ -283,19 +207,6 @@ who ever gave each answer. `useNA = "no"` leaves out the 24 missing values.
 
 ``` r
 ds.omop.table("D_people", "cause_of_death", datasources = conns)
-```
-
-```
-#> Combined (all valid sites): cause_of_death
-#> D_people$cause_of_death
-#> Myocardial_infarction             Pneumonia
-#>                    24                    12
-#>
-#> By site:
-#>                        study
-#> D_people$cause_of_death site
-#>   Myocardial_infarction   24
-#>   Pneumonia               12
 ```
 
 The table shows 24 myocardial infarctions and 12 pneumonias. `ds.omop.table()`
@@ -334,12 +245,6 @@ yes_no_result <- dsBaseClient::ds.table("D_answers$fever", useNA = "no", datasou
 yes_no_result$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-```
-#> D_answers$fever
-#> yes  no
-#>  12  12
-```
-
 The table contains 12 “yes” and 12 “no” answers, using your lower-case labels.
 The other 24 people did not answer; they are excluded by `useNA = "no"`. See [chapter 10](book-10-harmonise.html)
 for the same operation across two different vocabularies.
@@ -363,13 +268,6 @@ dsBaseClient::ds.table(
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-
-
-|                     | Secondary_education| University_education|
-|:--------------------|-------------------:|--------------------:|
-|Secondary_education  |                   0|                   12|
-|University_education |                  12|                    0|
-
 Rows show first answers and columns show last answers. The off-diagonal cells
 show 12 people changing from Secondary to University and
 12 changing in the opposite direction. The first and last category totals are
@@ -387,12 +285,6 @@ Count causes with dsBase and include people without a coded cause.
 ``` r
 dsBaseClient::ds.table("D_people$cause_of_death",
   useNA = "always", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_people$cause_of_death
-#> Myocardial_infarction             Pneumonia                    NA
-#>                    24                    12                    12
 ```
 
 The 24 myocardial infarctions, 12 pneumonias and 12 missing causes account for
@@ -413,11 +305,6 @@ source_cause <- omop_recipe(variables = list(cause = omop_variable(
   event = omop_event("death"),
   reducer = omop_reduce("first_value", value = "cause_source_value"))))
 recipe_to_plan(source_cause)
-```
-
-```
-#> Error:
-#> ! Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: cause_source_value (variable 'cause' reducer value).
 ```
 
 The source-value field is blocked before execution. A new variable name does

@@ -1,25 +1,49 @@
+<div id="main" class="col-md-9" role="main">
+
 # HAS-BLED and Elixhauser clinical scores
+
+<div class="ref-description section level2">
 
 HAS-BLED and Elixhauser clinical scores
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_has_bled(components)
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - components:
-    
+-   components:
+
     Named list of nine aligned unit-1 numeric variables: hypertension,
-    renal, liver, stroke, bleeding, labile\_inr, elderly, drugs,
-    alcohol. Each must contain 0 (absent), 1 (present) or missing.
+    renal, liver, stroke, bleeding, labile_inr, elderly, drugs, alcohol.
+    Each must contain 0 (absent), 1 (present) or missing.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 An ordinary numeric variable containing HAS-BLED, range 0–9. Unknown or
 nonbinary components produce private NA, not zero.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -35,14 +59,14 @@ Both renal/liver and drugs/alcohol contribute separately. Bind these to
 the study's assessment time and observation policy. Diagnosis presence
 alone cannot establish control, labile INR, drug exposure or alcohol
 use, so all components are explicit. Equivalent construction:
-omop\_score("has\_bled", components=components).
+omop_score("has_bled", components=components).
 
-omop\_score("elixhauser") computes the van Walraven weighted Elixhauser
-index from condition\_occurrence on/before the index (or
-reference\_date). Uses Quan ICD-10 categories mapped to standard SNOMED
-through valid local Maps-to relationships, with descendants; CHF and
-chronic pulmonary disease additionally reuse OHDSI FeatureExtraction
-Charlson concept roots. Negative weights are retained. Uncomplicated
+omop_score("elixhauser") computes the van Walraven weighted Elixhauser
+index from condition_occurrence on/before the index (or reference_date).
+Uses Quan ICD-10 categories mapped to standard SNOMED through valid
+local Maps-to relationships, with descendants; CHF and chronic pulmonary
+disease additionally reuse OHDSI FeatureExtraction Charlson concept
+roots. Negative weights are retained. Uncomplicated
 diabetes/hypertension and nonmetastatic solid tumour are suppressed when
 the corresponding complicated/metastatic category is present. This is a
 condition-history adaptation: no inpatient DRG or present-on-admission
@@ -59,6 +83,10 @@ Both scores use existing numeric presentation and the existing final
 release gate; no person-level component or score is returned to the
 client.
 
+</div>
+
+<div class="section level2">
+
 ## References
 
 Pisters et al. (2010), Chest 138:1093–1100, doi:10.1378/chest.10-0134.
@@ -70,7 +98,13 @@ doi:10.1097/MLR.0b013e31819432e5. Quan et al. (2005), Medical Care
 FeatureExtraction CharlsonIndex.sql, commit
 53266f0233c2ee7cae127e8669ad35b0d60406ae.
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 # Illustrative local observation concepts storing the nine binary components;
@@ -93,3 +127,9 @@ has_bled <- omop_score("has_bled", components = components)
 elix <- omop_score("elixhauser", reference_date = "2020-01-01")
 # CHF (7), obesity (-4), depression (-3): index 0.
 ```
+
+</div>
+
+</div>
+
+</div>

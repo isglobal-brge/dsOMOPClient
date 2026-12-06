@@ -2,7 +2,7 @@
 % Please edit documentation in R/cohort.R
 \name{ds.omop.cohort.list}
 \alias{ds.omop.cohort.list}
-\title{List available cohort definitions}
+\title{Release counts under the DataSHIELD small-cell rule}
 \usage{
 ds.omop.cohort.list(
   symbol = "omop",
@@ -33,35 +33,19 @@ A \code{dsomop_result}. \code{$per_site} is the named list (one
   entry per server) of data frames with cohort metadata returned by
   earlier versions, and \code{res$<server>} or \code{res[["<server>"]]}
   still reaches one server's frame. Each row is a cohort at or above the
-  server's \code{nfilter_subset} threshold; its reported size is BANDED to
-  a multiple of \code{nfilter_band} (never the exact subject count).
+  server's support thresholds; its reported size is exact.
   Sub-threshold cohorts are intentionally absent; a server with no cohort
   above the threshold returns an empty data frame.
 }
 \description{
-Queries each connected server for existing cohort definitions. Returns a
-named list (one entry per server) of data frames describing the cohorts that
-are usable for analysis. This is useful for discovering cohorts that have
-already been created in persistent storage.
+Release counts under the DataSHIELD small-cell rule
 }
 \section{Disclosure control}{
 
-Listing is gated server-side and is intentionally a partial, approximate view
-so that discovery is itself disclosure-safe:
-\itemize{
-  \item Only cohorts whose distinct-subject count reaches the server's
-    per-subset threshold (\code{nfilter_subset}) appear. A cohort below that
-    threshold is OMITTED entirely -- it never shows up in the listing, exactly
-    as if it did not exist. You therefore cannot use the listing to learn that
-    a small cohort exists.
-  \item Each surviving cohort's size is BANDED (rounded down to a multiple of
-    \code{nfilter_band}), never the exact subject count, so the listing cannot
-    be differenced to recover an individual's membership.
-}
-The net effect: you can discover the cohorts you can actually use and their
-approximate size, but never tiny cohorts and never an exact count. The gating
-and banding happen on the server through the shared disclosure helpers; the
-client surfaces the server's response unchanged.
+Each cohort is a separate stratum. Its exact distinct-subject count is
+released only when it reaches both \code{nfilter.subset} and
+\code{nfilter.tab}. Smaller cohorts are absent from discovery. The listing
+contains only the cohort identifier, capped name and supported size.
 }
 
 \examples{

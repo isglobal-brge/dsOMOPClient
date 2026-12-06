@@ -33,8 +33,8 @@ Safety model:
 \itemize{
   \item Server metadata cannot execute code in the analyst's R process.
   \item Only a local, allowlisted renderer sees \code{df} — the pooled data
-    frame that already cleared the gate (small-cell suppressed, banded and
-    distribution-protected). Remote source text is ignored.
+    frame that already cleared the gate (checked for small cells and
+    anonymised by dsBase methods). Remote source text is ignored.
   \item Rendering is wrapped in \code{\link[base]{tryCatch}} so incompatible
     declarative metadata never costs the analyst the already-returned data;
     it degrades to a warning and \code{NULL} plot.

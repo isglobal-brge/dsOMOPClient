@@ -58,11 +58,6 @@ recipe_execute(exact, out = c(people = "D_date_exact"), datasources = conns)
 dsBaseClient::ds.colnames("D_date_exact", datasources = conns)
 ```
 
-```
-#> $site
-#> [1] "person_id"  "visit_date"
-```
-
 The schema contains the protected person key and `visit_date`. The 12 people
 without visits keep a missing date. Native `omop_date()` and ordinary
 `first_date`/`last_date` reducers differ: those reducers without a date specification
@@ -93,22 +88,6 @@ recipe_execute(months, out = c(people = "D_date_months"), datasources = conns)
 ds.omop.table("D_date_months", "month", datasources = conns)
 ```
 
-```
-#> Combined (all valid sites): month
-#> D_date_months$month
-#> 2020-03 2020-04 2020-05 2020-06 2020-07
-#>      12       0       0      12      12
-#>
-#> By site:
-#>                    study
-#> D_date_months$month site
-#>             2020-03   12
-#>             2020-04    0
-#>             2020-05    0
-#>             2020-06   12
-#>             2020-07   12
-```
-
 March, June and July each contain 12 first visits; another 12 people have
 no visit and are omitted from this table. `ds.omop.table()` excludes missing
 values while retaining declared zero categories such as April and May. Ordered factors have ordered-factor
@@ -127,28 +106,7 @@ recipe_execute(numbers, out = c(people = "D_date_numbers"), datasources = conns)
 
 ``` r
 dsBaseClient::ds.summary("D_date_numbers$month_index", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#>
-#> $site$length
-#> [1] 48
-#>
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean
-#> 2.000000 2.000000 2.000000 5.000000 6.000000 6.000000 6.000000 4.333333
-```
-
-``` r
 dsBaseClient::ds.numNA("D_date_numbers$month_index", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 12
 ```
 
 January 2020 is zero, February one and March two. The mean 4.33 averages
@@ -180,28 +138,7 @@ ds.omop.mutate("D_date_bounds", days = end - start + 1L,
 
 ``` r
 dsBaseClient::ds.summary("D_month_lengths$days", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#>
-#> $site$length
-#> [1] 48
-#>
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean
-#> 30.00000 30.00000 30.00000 31.00000 31.00000 31.00000 31.00000 30.66667
-```
-
-``` r
 dsBaseClient::ds.numNA("D_month_lengths$days", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 12
 ```
 
 The mean inclusive month length is 30.67 days across 36 visitors: March and
@@ -224,24 +161,6 @@ recipe_execute(parts, out = c(people = "D_date_parts"), datasources = conns)
 
 ``` r
 ds.omop.table("D_date_parts", "weekday", datasources = conns)
-```
-
-```
-#> Combined (all valid sites): weekday
-#> D_date_parts$weekday
-#>    Monday   Tuesday Wednesday  Thursday    Friday  Saturday    Sunday
-#>        24         0         0         0         0        12         0
-#>
-#> By site:
-#>                     study
-#> D_date_parts$weekday site
-#>            Monday      24
-#>            Tuesday      0
-#>            Wednesday    0
-#>            Thursday     0
-#>            Friday       0
-#>            Saturday    12
-#>            Sunday       0
 ```
 
 The first visits fall on Saturday for 12 people and Monday for 24; another 12
@@ -276,12 +195,6 @@ dsBaseClient::ds.table("D_date_ages$at_death",
   useNA = "always", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-```
-#> D_date_ages$at_death
-#> 32 33 42 43 NA
-#>  6  6  6  6 24
-```
-
 Six people each died at completed ages 32, 33, 42 and 43. The 24 missing ages
 come from 12 people with no death and 12 with an incomplete birth date.
 A table makes these few ages clearer than interpolated summary quantiles. A February 29 birthday
@@ -291,12 +204,6 @@ completes on March 1 in a non-leap year. Exact age does not equal year subtracti
 ``` r
 dsBaseClient::ds.table("D_date_ages$at_question",
   useNA = "always", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_date_ages$at_question
-#> 29 39 NA
-#> 12 12 24
 ```
 
 At the first education question, 12 people were 29 and 12 were 39; the
@@ -321,21 +228,6 @@ recipe_execute(partial, out = c(people = "D_date_partial"), datasources = conns)
 ds.omop.table("D_date_partial", "birth_year", datasources = conns)
 ```
 
-```
-#> Combined (all valid sites): birth_year
-#> D_date_partial$birth_year
-#> 1975 1980 1990 2000
-#>   12   12   12   12
-#>
-#> By site:
-#>                          study
-#> D_date_partial$birth_year site
-#>                      1975   12
-#>                      1980   12
-#>                      1990   12
-#>                      2000   12
-```
-
 Each birth-year category contains 12 people: 1975, 1980, 1990 and 2000.
 All 48 birth years are known even though 12 exact birthdays are not. If the study permits an estimate, declare
 imputation instead of letting an implicit convention choose it.
@@ -351,12 +243,6 @@ recipe_execute(estimated, out = c(people = "D_date_estimated"), datasources = co
 ``` r
 dsBaseClient::ds.table("D_date_estimated$age",
   useNA = "always", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_date_estimated$age
-#> 23 24 32 33 42 43 NA
-#>  6  6  6  6  6  6 12
 ```
 
 The estimate adds six people aged 23 and six aged 24. Missing age at death
@@ -379,20 +265,6 @@ recipe_execute(custom, out = c(people = "D_date_custom"), datasources = conns)
 
 ``` r
 ds.omop.table("D_date_custom", "month", datasources = conns)
-```
-
-```
-#> Combined (all valid sites): month
-#> D_date_custom$month
-#> Mar_2020 Jun_2020 Jul_2020
-#>       12       12       12
-#>
-#> By site:
-#>                    study
-#> D_date_custom$month site
-#>            Mar_2020   12
-#>            Jun_2020   12
-#>            Jul_2020   12
 ```
 
 The counts are again 12 each for Mar 2020, Jun 2020 and Jul 2020; the 12
@@ -431,20 +303,6 @@ recipe_execute(fiscal, out = c(people = "D_date_fiscal"), datasources = conns)
 ds.omop.table("D_date_fiscal", "quarter", datasources = conns)
 ```
 
-```
-#> Combined (all valid sites): quarter
-#> D_date_fiscal$quarter
-#> 2019-FQ4 2020-FQ1 2020-FQ2
-#>       12       12       12
-#>
-#> By site:
-#>                      study
-#> D_date_fiscal$quarter site
-#>              2019-FQ4   12
-#>              2020-FQ1   12
-#>              2020-FQ2   12
-```
-
 March maps to 2019-FQ4, June to 2020-FQ1 and July to 2020-FQ2, with 12
 people each. The 12 missing visits are omitted. March belongs to the preceding fiscal year. The variable's specification overrides
 the recipe's specification, which overrides the defaults.
@@ -461,28 +319,7 @@ elapsed <- omop_recipe(variables = list(days = omop_time_between("first_visit", 
   outputs = omop_output("people", format = "wide", grain = "person"))
 recipe_execute(elapsed, out = c(people = "D_date_elapsed"), datasources = conns)
 dsBaseClient::ds.summary("D_date_elapsed$days", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#>
-#> $site$length
-#> [1] 48
-#>
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean
-#> 1095.000 1095.000 1095.000 1362.500 1461.000 1630.000 1630.000 1334.333
-```
-
-``` r
 dsBaseClient::ds.numNA("D_date_elapsed$days", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 12
 ```
 The mean duration is 1,334.33 days, with 36 valid durations and 12 missing, because 12 people have neither
 a visit nor a death date. Elapsed days need both dates. This calculation does not need a complete birth date, unlike exact age. It is a duration, not a calendar label.
@@ -499,44 +336,7 @@ Confirm using the variable definitions in `recipe_explain(detail = "summary")`.
 
 ``` r
 recipe_explain(months, detail = "summary", offline = TRUE)
-```
-
-```
-#> Recipe plan
-#> Population 'base' (criteria): none
-#> Variables:
-#>   month: calendar_date
-#> Output 'people' [wide] rows 'base', grain person
-#> Published: people
-#> Concept presentation: factors; identity is the declared concept class, preserved through aliases and value-preserving reducers.
-#> Label precedence: variable recode, recipe recode, vocabulary name, decimal ID fallback. Explicit equal recodes merge categories.
-#> Federation: permitted ID union, including declared unused levels; newest comparable vocabulary version, then bytewise name tie. Unresolved versions never establish recency.
-#> Generated names: ASCII snake_case vocabulary tokens; colliding automatic names gain concept-ID suffixes. Vocabulary-dependent names are unresolved until permitted federation reconciliation.
-#> Date variable 'month': calendar_date; partial=none; invalid=na; future=allow; precision=month; representation=factor; level_range=2020-03-01,2020-07-31; precedence variable > recipe > design; class 2 quasi_identifier; Gregorian 0001..9999 (outside domain -> typed NA).
-#> Sources: visit_occurrence / first / start / person / 1; selected in existing total event order; missing anchors retain the roster.
-#> Partial policy none; no imputation; invalid values -> NA; future policy allow.
-#> date.presentation required; day -> R Date; coarsened periods -> ordered factor (polynomial contrasts), with factor/number/start/end alternatives. Numeric period indices use the period containing origin as zero; year numbers remain calendar/fiscal years. Cyclic terms use 2*pi*(k-1)/P, P=12/7/4.
-```
-
-``` r
 recipe_explain(elapsed, detail = "summary", offline = TRUE)
-```
-
-```
-#> Recipe plan
-#> Population 'base' (criteria): none
-#> Variables:
-#>   days: time_between
-#> Output 'people' [wide] rows 'base', grain person
-#> Published: people
-#> Concept presentation: factors; identity is the declared concept class, preserved through aliases and value-preserving reducers.
-#> Label precedence: variable recode, recipe recode, vocabulary name, decimal ID fallback. Explicit equal recodes merge categories.
-#> Federation: permitted ID union, including declared unused levels; newest comparable vocabulary version, then bytewise name tie. Unresolved versions never establish recency.
-#> Generated names: ASCII snake_case vocabulary tokens; colliding automatic names gain concept-ID suffixes. Vocabulary-dependent names are unresolved until permitted federation reconciliation.
-#> Date variable 'days': time_between; partial=none; invalid=na; future=allow; precedence variable > recipe > design; class 2 quasi_identifier; Gregorian 0001..9999 (outside domain -> typed NA).
-#> Sources: visit_occurrence / first / start / person / 1 / death / first / start / person / 1; selected in existing total event order; missing anchors retain the roster.
-#> Partial policy none; no imputation; invalid values -> NA; future policy allow.
-#> Unit days; completed calendar anniversaries; Feb 29 -> March 1; months clamp from original day; decimal years divide by anniversary interval; absolute=FALSE; rounding=none; date.elapsed required.
 ```
 
 `calendar_date` identifies the calendar variable; its definition above chooses

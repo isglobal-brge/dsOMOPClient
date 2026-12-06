@@ -13,8 +13,6 @@
 A list with \code{payload} and \code{sha256}.
 }
 \description{
-The digest binds the federation harmonisation signature and the DP
-provenance capsule: \code{.planNormalizedDigest()} of the vendored A-11
 normaliser (R/plan_normalize_v2.R), i.e. SHA-256 of the RFC 8785
 serialisation of the normalised plan without its advisory fields.
 }

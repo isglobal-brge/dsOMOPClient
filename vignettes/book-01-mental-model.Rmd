@@ -45,18 +45,6 @@ tables[tables$table_name %in% c("person", "visit_occurrence",
   c("table_name", "has_person_id")]
 ```
 
-
-
-|table_name           |has_person_id |
-|:--------------------|:-------------|
-|person               |TRUE          |
-|visit_occurrence     |TRUE          |
-|condition_occurrence |TRUE          |
-|drug_exposure        |TRUE          |
-|measurement          |TRUE          |
-|observation          |TRUE          |
-|death                |TRUE          |
-
 These seven clinical tables have a person field that links records to people.
 The table names describe structure; they do not show anyone's records or prove
 that a table contains data.
@@ -72,11 +60,6 @@ already assigned the database handle under the name `omop`:
 DSI::datashield.symbols(conns)
 ```
 
-```
-#> $site
-#> [1] "omop"
-```
-
 `omop` is a name in the server session. Seeing that name does not download the
 object behind it. Later, a recipe will create a private analysis table such as
 `D_people`, whose name can appear in this same list.
@@ -88,25 +71,9 @@ object behind it. Later, a recipe will create a private analysis table such as
 ds.omop.table.stats("person", datasources = conns)
 ```
 
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: both (per-server and pooled results)
-#> 
-#> $site
-#> $rows
-#> [1] 2690
-#> 
-#> $persons
-#> [1] 2690
-#> 
-#> 
-#> $pooled: the same as $site (one server)
-```
-
-`2690` is the lower end of a five-person band: 2690–2694 people. This endpoint
-rounds down to a multiple of five by default; it has not told you the exact count.
-For the person table, each row is one person, so the two bands agree.
+The released count is 2,694. Counts are exact when all nonzero cells satisfy
+`nfilter.tab`; a small cell withholds the whole table. For the person table,
+each row is one person, so the record and person counts agree.
 
 <div class="book-flow" role="img" aria-label="Requests go to the server; private rows stay there; checked summaries return.">
 <div><strong>You</strong>Choose events, variables and outputs.</div><span aria-hidden="true">→</span>
@@ -130,25 +97,8 @@ contribute more than one visit?
 ds.omop.table.stats("visit_occurrence", datasources = conns)
 ```
 
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: both (per-server and pooled results)
-#> 
-#> $site
-#> $rows
-#> [1] 1035
-#> 
-#> $persons
-#> [1] 890
-#> 
-#> 
-#> $pooled: the same as $site (one server)
-```
-
-There are 1,035–1,039 visit rows from 890–894 people. Even allowing for banding,
-there are more visits than people: some people have repeated visits. These are
-summaries, not a list of who attended.
+The released visit count exceeds the number of people with visits: some people
+have repeated visits. These are summaries, not a list of who attended.
 
 </details>
 
@@ -163,16 +113,6 @@ that nobody died?
 
 ``` r
 ds.omop.table.stats("death", datasources = conns)
-```
-
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: both (per-server and pooled results)
-#> Not pooled: No complete disclosure-safe pooled table statistics were available.
-#> 
-#> $site
-#> list()
 ```
 <!-- expected-refusal:end -->
 

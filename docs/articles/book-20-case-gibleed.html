@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,35 +97,46 @@
 
 
 
-<script src="book-20-case-gibleed_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>20. Case study: celecoxib versus diclofenac</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-20-case-gibleed.Rmd" class="external-link"><code>vignettes/book-20-case-gibleed.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-20-case-gibleed.Rmd" class="external-link"><code>vignettes/book-20-case-gibleed.Rmd</code></a></small>
       <div class="d-none name"><code>book-20-case-gibleed.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Find the study concepts, define mutually exclusive new-user entry, account for censoring, and fit a pooled adjusted constant-hazard survival model.</p>
+<p>Find the study concepts, define mutually exclusive new-user entry,
+account for censoring, and fit a pooled adjusted constant-hazard
+survival model.</p>
 </div>
-<p><strong>You need:</strong> the Opal login from <a href="book-00-start.html">Getting started</a>, <a href="book-04-vocabulary.html">concept discovery</a>, and the preceding tutorial chapters. This chapter uses the two GiBleed sites. All observations are public synthetic teaching data; the numerical results are not clinical evidence.</p>
+<p><strong>You need:</strong> the Opal login from <a href="book-00-start.html">Getting started</a>, <a href="book-04-vocabulary.html">concept discovery</a>, and the preceding
+tutorial chapters. This chapter uses the two GiBleed sites. All
+observations are public synthetic teaching data; the numerical results
+are not clinical evidence.</p>
 <div class="section level2">
 <h2 id="research-question">Research question<a class="anchor" aria-label="anchor" href="#research-question"></a>
 </h2>
-<p>Among people beginning celecoxib or diclofenac after a year without either drug, how does first GI bleeding during the following year differ? We adjust for age. This is a methods exercise; age adjustment alone does not identify a causal drug effect.</p>
+<p>Among people beginning celecoxib or diclofenac after a year without
+either drug, how does first GI bleeding during the following year
+differ? We adjust for age. This is a methods exercise; age adjustment
+alone does not identify a causal drug effect.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">two_conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, <span class="fl">2</span><span class="op">)</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
 <span>  password <span class="op">=</span> <span class="st">"password"</span>,</span>
 <span>  server <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"north"</span>, <span class="st">"south"</span><span class="op">)</span>,</span>
 <span>  resource <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>north <span class="op">=</span> <span class="st">"omop.gibleed_north"</span>, south <span class="op">=</span> <span class="st">"omop.gibleed_south"</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">conns</span></span></code></pre></div>
-<p>The two GiBleed resources hold disjoint halves of the public GiBleed people, so no person is counted twice when the sites are pooled.</p>
+<p>The two GiBleed resources hold disjoint halves of the public GiBleed
+people, so no person is counted twice when the sites are pooled.</p>
 </div>
 <div class="section level2">
 <h2 id="find-the-drugs-and-outcome">Find the drugs and outcome<a class="anchor" aria-label="anchor" href="#find-the-drugs-and-outcome"></a>
@@ -124,138 +145,44 @@
 <code class="sourceCode R"><span><span class="va">ce</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"celecoxib"</span>, domain <span class="op">=</span> <span class="st">"Drug"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">di</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"diclofenac"</span>, domain <span class="op">=</span> <span class="st">"Drug"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">gi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"Gastrointestinal hemorrhage"</span>, domain <span class="op">=</span> <span class="st">"Condition"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">ce</span>, <span class="va">di</span>, <span class="va">gi</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span>, <span class="st">"concept_class_id"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="11%">
-<col width="53%">
-<col width="17%">
-<col width="17%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">standard_concept</th>
-<th align="left">concept_class_id</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1118088</td>
-<td align="left">celecoxib 200 MG Oral Capsule [Celebrex]</td>
-<td align="left">S</td>
-<td align="left">Branded Drug</td>
-</tr>
-<tr class="even">
-<td align="right">1118084</td>
-<td align="left">celecoxib</td>
-<td align="left">S</td>
-<td align="left">Ingredient</td>
-</tr>
-<tr class="odd">
-<td align="right">40162359</td>
-<td align="left">Diclofenac Sodium 75 MG Delayed Release Oral Tablet</td>
-<td align="left">S</td>
-<td align="left">Clinical Drug</td>
-</tr>
-<tr class="even">
-<td align="right">1124300</td>
-<td align="left">Diclofenac</td>
-<td align="left">S</td>
-<td align="left">Ingredient</td>
-</tr>
-<tr class="odd">
-<td align="right">192671</td>
-<td align="left">Gastrointestinal hemorrhage</td>
-<td align="left">S</td>
-<td align="left">Clinical Finding</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ceid</span> <span class="op">&lt;-</span> <span class="va">ce</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">ce</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span> <span class="op">==</span> <span class="st">"celecoxib"</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">ce</span>, <span class="va">di</span>, <span class="va">gi</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span>, <span class="st">"concept_class_id"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">ceid</span> <span class="op">&lt;-</span> <span class="va">ce</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">ce</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span> <span class="op">==</span> <span class="st">"celecoxib"</span><span class="op">]</span></span>
 <span><span class="va">diid</span> <span class="op">&lt;-</span> <span class="va">di</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">di</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Diclofenac"</span><span class="op">]</span></span>
 <span><span class="va">giid</span> <span class="op">&lt;-</span> <span class="va">gi</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">gi</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Gastrointestinal hemorrhage"</span><span class="op">]</span></span></code></pre></div>
-<p>Select <strong>1118084</strong> (celecoxib), <strong>1124300</strong> (Diclofenac) and <strong>192671</strong> (Gastrointestinal hemorrhage), then inspect descendants. These GiBleed study-drug records are already ingredient-coded. The descendant request includes the seed by default: the celecoxib row below is self-inclusion, not a more specific product. Ingredient-to-product membership uses the ancestry hierarchy; Maps to serves a different purpose. This reduced vocabulary lacks the ingredient-to-product ancestor edge from <strong>1118084</strong> to <strong>1118088</strong>. A catalogue match for the capsule therefore does not establish a descendant relationship, which is why only the seed appears below.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>Select <strong>1118084</strong> (celecoxib), <strong>1124300</strong>
+(Diclofenac) and <strong>192671</strong> (Gastrointestinal hemorrhage),
+then inspect descendants. These GiBleed study-drug records are already
+ingredient-coded. The descendant request includes the seed by default:
+the celecoxib row below is self-inclusion, not a more specific product.
+Ingredient-to-product membership uses the ancestry hierarchy; Maps to
+serves a different purpose. This reduced vocabulary lacks the
+ingredient-to-product ancestor edge from <strong>1118084</strong> to
+<strong>1118088</strong>. A catalogue match for the capsule therefore
+does not establish a descendant relationship, which is why only the seed
+appears below.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ce_children</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.descendants.html">ds.omop.concept.descendants</a></span><span class="op">(</span><span class="va">ceid</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">ce_children</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">1118084</td>
-<td align="left">celecoxib</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.concept.locate.html">ds.omop.concept.locate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ceid</span>, <span class="va">diid</span>, <span class="va">giid</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"both"</span>,</span>
-<span>  datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">table_name</th>
-<th align="left">concept_column</th>
-<th align="right">n_records</th>
-<th align="right">n_persons</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">192671</td>
-<td align="left">condition_era</td>
-<td align="left">condition_concept_id</td>
-<td align="right">475</td>
-<td align="right">475</td>
-</tr>
-<tr class="even">
-<td align="right">192671</td>
-<td align="left">condition_occurrence</td>
-<td align="left">condition_concept_id</td>
-<td align="right">475</td>
-<td align="right">475</td>
-</tr>
-<tr class="odd">
-<td align="right">1118084</td>
-<td align="left">drug_exposure</td>
-<td align="left">drug_concept_id</td>
-<td align="right">1840</td>
-<td align="right">1840</td>
-</tr>
-<tr class="even">
-<td align="right">1118084</td>
-<td align="left">drug_era</td>
-<td align="left">drug_concept_id</td>
-<td align="right">1840</td>
-<td align="right">1840</td>
-</tr>
-<tr class="odd">
-<td align="right">1124300</td>
-<td align="left">drug_exposure</td>
-<td align="left">drug_concept_id</td>
-<td align="right">850</td>
-<td align="right">850</td>
-</tr>
-<tr class="even">
-<td align="right">1124300</td>
-<td align="left">drug_era</td>
-<td align="left">drug_concept_id</td>
-<td align="right">850</td>
-<td align="right">850</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">study_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>celecoxib <span class="op">=</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">ceid</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span><span class="va">ce_children</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/ds.omop.concept.locate.html">ds.omop.concept.locate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ceid</span>, <span class="va">diid</span>, <span class="va">giid</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"both"</span>,</span>
+<span>  datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
+<span><span class="va">study_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>celecoxib <span class="op">=</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">ceid</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  diclofenac <span class="op">=</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">diid</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  bleeding <span class="op">=</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">giid</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The locator shows recorded use of both ingredient IDs and the bleeding concept. Counts are bands of five; the analysis below supplies its own exact denominators.</p>
+<p>The locator shows recorded use of both ingredient IDs and the
+bleeding concept. Counts are exact after disclosure checks; the analysis
+below defines its own study population and denominators.</p>
 </div>
 <div class="section level2">
 <h2 id="define-entry-and-washout">Define entry and washout<a class="anchor" aria-label="anchor" href="#define-entry-and-washout"></a>
 </h2>
-<p>Choose first eligible exposure to either study drug. Require 365 observed days and no exposure to either during the preceding year. Exclude simultaneous starts so each person’s baseline treatment is unambiguous. Later switching does not change baseline treatment: this is an initial-treatment follow-up definition. Exclude any bleeding before or at entry so the outcome is first recorded bleeding after entry, rather than recurrence of a known prior outcome.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>Choose first eligible exposure to either study drug. Require 365
+observed days and no exposure to either during the preceding year.
+Exclude simultaneous starts so each person’s baseline treatment is
+unambiguous. Later switching does not change baseline treatment: this is
+an initial-treatment follow-up definition. Exclude any bleeding before
+or at entry so the outcome is first recorded bleeding after entry,
+rather than recurrence of a known prior outcome.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ce_event</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"drug_exposure"</span>, <span class="va">study_sets</span><span class="op">$</span><span class="va">celecoxib</span>, name <span class="op">=</span> <span class="st">"celecoxib"</span><span class="op">)</span></span>
 <span><span class="va">di_event</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"drug_exposure"</span>, <span class="va">study_sets</span><span class="op">$</span><span class="va">diclofenac</span>, name <span class="op">=</span> <span class="st">"diclofenac"</span><span class="op">)</span></span>
 <span><span class="va">bleed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"condition_occurrence"</span>, <span class="va">study_sets</span><span class="op">$</span><span class="va">bleeding</span><span class="op">)</span></span>
@@ -270,8 +197,10 @@
 <div class="section level2">
 <h2 id="join-baseline-variables-to-censored-follow-up">Join baseline variables to censored follow-up<a class="anchor" aria-label="anchor" href="#join-baseline-variables-to-censored-follow-up"></a>
 </h2>
-<p>One row represents one person’s first eligible episode. Only the joined analysis frame is published; its dependencies remain private intermediates.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>One row represents one person’s first eligible episode. Only the
+joined analysis frame is published; its dependencies remain private
+intermediates.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>populations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">users</span><span class="op">)</span>,</span>
 <span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>birth_year <span class="op">=</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"birth_year"</span>, table <span class="op">=</span> <span class="st">"person"</span>, column <span class="op">=</span> <span class="st">"year_of_birth"</span><span class="op">)</span>,</span>
 <span>    birth_month <span class="op">=</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"birth_month"</span>, table <span class="op">=</span> <span class="st">"person"</span>, column <span class="op">=</span> <span class="st">"month_of_birth"</span><span class="op">)</span>,</span>
@@ -288,14 +217,27 @@
 <span>      from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>output <span class="op">=</span> <span class="st">"baseline"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>output <span class="op">=</span> <span class="st">"survival"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>      how <span class="op">=</span> <span class="st">"inner"</span>, cardinality <span class="op">=</span> <span class="st">"one_to_one"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, publish <span class="op">=</span> <span class="st">"analysis"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">comparison</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>analysis <span class="op">=</span> <span class="st">"D_comparison"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span></code></pre></div>
-<p>The censor list and 365-day window define the estimand. Event = 0 means censored within that follow-up, not “never bleeds”. Person rows remain private at each site.</p>
-<p>Completed age subtracts one from the difference in calendar years when entry occurs before the birthday. We calculate it explicitly from the birth components and index-date parts below; missing birth components preserve missing age. GiBleed stores its birth components as numeric rather than integer columns, which the native age constructor does not accept. Use <code>omop_age_at("index")</code> where the source schema supports it; here the integral component values permit the completed-age calculation below.</p>
+<p>The censor list and 365-day window define the estimand. Event = 0
+means censored within that follow-up, not “never bleeds”. Person rows
+remain private at each site.</p>
+<p>Completed age subtracts one from the difference in calendar years
+when entry occurs before the birthday. We calculate it explicitly from
+the birth components and index-date parts below; missing birth
+components preserve missing age. GiBleed stores its birth components as
+numeric rather than integer columns, which the native age constructor
+does not accept. Use <code>omop_age_at("index")</code> where the source
+schema supports it; here the integral component values permit the
+completed-age calculation below.</p>
 </div>
 <div class="section level2">
 <h2 id="describe-the-arms-before-modelling">Describe the arms before modelling<a class="anchor" aria-label="anchor" href="#describe-the-arms-before-modelling"></a>
 </h2>
-<p>Follow-up starts on day 1 and ends at bleeding, death, observation end or day 365, whichever comes first. The survival output measures elapsed days as exit minus entry. A day-1 outcome would therefore have zero time; check this before taking a logarithm rather than silently adding time or dropping those events.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p>Follow-up starts on day 1 and ends at bleeding, death, observation
+end or day 365, whichever comes first. The survival output measures
+elapsed days as exit minus entry. A day-1 outcome would therefore have
+zero time; check this before taking a logarithm rather than silently
+adding time or dropping those events.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.mutate.html">ds.omop.mutate</a></span><span class="op">(</span><span class="st">"D_comparison"</span>, years <span class="op">=</span> <span class="va">follow_up_days</span> <span class="op">/</span> <span class="fl">365.25</span>,</span>
 <span>  zero_time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">follow_up_days</span> <span class="op">&lt;=</span> <span class="fl">0</span>, <span class="fl">1L</span>, <span class="fl">0L</span><span class="op">)</span>,</span>
 <span>  month_difference <span class="op">=</span> <span class="va">entry_month</span> <span class="op">-</span> <span class="va">birth_month</span>, day_difference <span class="op">=</span> <span class="va">entry_day</span> <span class="op">-</span> <span class="va">birth_day</span>,</span>
@@ -303,43 +245,15 @@
 <span>    <span class="op">(</span><span class="va">month_difference</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">day_difference</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span>, <span class="fl">1L</span>, <span class="fl">0L</span><span class="op">)</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_comparison_model"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_comparison_model$zero_time"</span>,</span>
-<span>  datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_comparison_model$zero_time</span></span>
-<span><span class="co">#&gt;    0   NA </span></span>
-<span><span class="co">#&gt; 2630    0</span></span></code></pre>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_comparison$celecoxib"</span>,</span>
+<span>  datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_comparison$celecoxib"</span>,</span>
 <span>  <span class="st">"D_comparison$event"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">0</th>
-<th align="right">1</th>
-<th align="right">NA</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">0</td>
-<td align="right">706</td>
-<td align="right">124</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">1</td>
-<td align="right">1445</td>
-<td align="right">355</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="left">NA</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">0</td>
-</tr>
-</tbody>
-</table>
-<p>All 2,630 episodes have positive time. Treatment 0 is diclofenac and 1 is celecoxib; event 1 is bleeding and 0 is censoring. The event counts are 124 and 355 respectively. No prior bleeding is present in these synthetic data, so the exclusion leaves these counts unchanged while making the study definition explicit.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>All 2,630 episodes have positive time. Treatment 0 is diclofenac and
+1 is celecoxib; event 1 is bleeding and 0 is censoring. The event counts
+are 124 and 355 respectively. No prior bleeding is present in these
+synthetic data, so the exclusion leaves these counts unchanged while
+making the study definition explicit.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">arm_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">1</span>, <span class="kw">function</span><span class="op">(</span><span class="va">arm</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/ds.omop.filter.html">ds.omop.filter</a></span><span class="op">(</span><span class="st">"D_comparison_model"</span>, var <span class="op">=</span> <span class="st">"celecoxib"</span>, op <span class="op">=</span> <span class="st">"=="</span>, value <span class="op">=</span> <span class="va">arm</span>,</span>
 <span>    newobj <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"D_arm"</span>, <span class="va">arm</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span>
@@ -354,44 +268,21 @@
 <span>    Mean_followup_days <span class="op">=</span> <span class="fl">365.25</span> <span class="op">*</span> <span class="va">py</span> <span class="op">/</span> <span class="va">n</span>, Mean_age <span class="op">=</span> <span class="va">age</span><span class="op">[</span><span class="fl">1</span>, <span class="st">"EstimatedMean"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">arm_summary</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Arm</th>
-<th align="right">People</th>
-<th align="right">Events</th>
-<th align="right">Person_years</th>
-<th align="right">Rate_per_1000</th>
-<th align="right">Mean_followup_days</th>
-<th align="right">Mean_age</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Diclofenac</td>
-<td align="right">830</td>
-<td align="right">124</td>
-<td align="right">710.05</td>
-<td align="right">174.64</td>
-<td align="right">312.46</td>
-<td align="right">38.10</td>
-</tr>
-<tr class="even">
-<td align="left">Celecoxib</td>
-<td align="right">1800</td>
-<td align="right">355</td>
-<td align="right">1470.74</td>
-<td align="right">241.37</td>
-<td align="right">298.44</td>
-<td align="right">38.17</td>
-</tr>
-</tbody>
-</table>
-<p>Celecoxib contributes 1,800 people, 355 events and 1,470.74 person-years; diclofenac contributes 830 people, 124 events and 710.05 person-years. The crude rates are about 241 and 175 per 1,000 person-years. Read the age and follow-up columns too: unequal follow-up is why a comparison of raw event counts would mislead.</p>
+<p>Celecoxib contributes 1,800 people, 355 events and 1,470.74
+person-years; diclofenac contributes 830 people, 124 events and 710.05
+person-years. The crude rates are about 241 and 175 per 1,000
+person-years. Read the age and follow-up columns too: unequal follow-up
+is why a comparison of raw event counts would mislead.</p>
 </div>
 <div class="section level2">
 <h2 id="fit-an-adjusted-survival-model-with-dsbase">Fit an adjusted survival model with dsBase<a class="anchor" aria-label="anchor" href="#fit-an-adjusted-survival-model-with-dsbase"></a>
 </h2>
-<p>An exponential survival model assumes a constant event hazard during follow-up. Fit a Poisson model of the event indicator with log(person-years) as an offset. The treatment coefficient is a log hazard ratio against diclofenac, conditional on completed age at entry. This is not a Cox model.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<p>An exponential survival model assumes a constant event hazard during
+follow-up. Fit a Poisson model of the event indicator with
+log(person-years) as an offset. The treatment coefficient is a log
+hazard ratio against diclofenac, conditional on completed age at entry.
+This is not a Cox model.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.log</span><span class="op">(</span><span class="st">"D_comparison_model$years"</span>, newobj <span class="op">=</span> <span class="st">"log_years"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span>
 <span><span class="va">comparison_fit</span> <span class="op">&lt;-</span> <span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.glm</span><span class="op">(</span><span class="st">"event ~ celecoxib + age"</span>,</span>
 <span>  data <span class="op">=</span> <span class="st">"D_comparison_model"</span>, family <span class="op">=</span> <span class="st">"poisson"</span>, offset <span class="op">=</span> <span class="st">"log_years"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span>
@@ -399,57 +290,50 @@
 <span><span class="va">se</span> <span class="op">&lt;-</span> <span class="va">comparison_fit</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="st">"celecoxib"</span>, <span class="st">"Std. Error"</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Hazard_ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">beta</span><span class="op">)</span>,</span>
 <span>  Lower_95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">beta</span> <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">se</span><span class="op">)</span>, Upper_95 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">beta</span> <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">se</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">Hazard_ratio</th>
-<th align="right">Lower_95</th>
-<th align="right">Upper_95</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">1.38</td>
-<td align="right">1.124</td>
-<td align="right">1.692</td>
-</tr></tbody>
-</table>
-<p>After age adjustment, celecoxib starters have about 1.38 times the bleeding hazard of diclofenac starters (95% CI about 1.12–1.69), under the constant-hazard assumption. Age adjustment alone cannot remove confounding by indication, selection or outcome misclassification; this synthetic association is not a causal drug effect.</p>
+<p>After age adjustment, celecoxib starters have about 1.38 times the
+bleeding hazard of diclofenac starters (95% CI about 1.12–1.69), under
+the constant-hazard assumption. Age adjustment alone cannot remove
+confounding by indication, selection or outcome misclassification; this
+synthetic association is not a causal drug effect.</p>
 </div>
 <div class="section level2">
 <h2 id="exercises">Exercises<a class="anchor" aria-label="anchor" href="#exercises"></a>
 </h2>
-<p><strong>1. Compare crude and adjusted results.</strong> Calculate the crude incidence-rate ratio from the arm table. Does agreement establish adequate adjustment?</p>
-<details><p><summary>Solution 1</summary></p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p><strong>1. Compare crude and adjusted results.</strong> Calculate the
+crude incidence-rate ratio from the arm table. Does agreement establish
+adequate adjustment?</p>
+<details><summary>
+Solution 1
+</summary><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Crude_rate_ratio <span class="op">=</span> <span class="va">arm_summary</span><span class="op">$</span><span class="va">Rate_per_1000</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span></span>
 <span>  <span class="va">arm_summary</span><span class="op">$</span><span class="va">Rate_per_1000</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, Adjusted_hazard_ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">beta</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">Crude_rate_ratio</th>
-<th align="right">Adjusted_hazard_ratio</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">1.382</td>
-<td align="right">1.38</td>
-</tr></tbody>
-</table>
-<p>Both ratios are about 1.38. Similar estimates only show that this age adjustment changes little here; they do not rule out other confounding.</p>
-</details><p><strong>2. Check censoring.</strong> How many episodes end before day 365 without bleeding?</p>
-<details><p><summary>Solution 2</summary></p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<p>Both ratios are about 1.38. Similar estimates only show that this age
+adjustment changes little here; they do not rule out other
+confounding.</p>
+</details><p><strong>2. Check censoring.</strong> How many episodes end before day
+365 without bleeding?</p>
+<details><summary>
+Solution 2
+</summary><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.mutate.html">ds.omop.mutate</a></span><span class="op">(</span><span class="st">"D_comparison"</span>, early_censor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">event</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">follow_up_days</span> <span class="op">&lt;</span> <span class="fl">364</span>, <span class="fl">1L</span>, <span class="fl">0L</span><span class="op">)</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_censor"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_censor$early_censor"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_censor$early_censor</span></span>
-<span><span class="co">#&gt;    0    1   NA </span></span>
-<span><span class="co">#&gt; 2578   52    0</span></span></code></pre>
-<p>The 52 early censored episodes end at observation end; GiBleed has no recorded deaths. Event-free follow-up through day 365 has elapsed duration 364 from day 1. Censoring means the outcome is unknown after follow-up ends, not that it never occurs.</p>
+<p>The 52 early censored episodes end at observation end; GiBleed has no
+recorded deaths. Event-free follow-up through day 365 has elapsed
+duration 364 from day 1. Censoring means the outcome is unknown after
+follow-up ends, not that it never occurs.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>Find standard ingredients and their descendants, make new-user entry mutually exclusive, declare time at risk and censoring, then pool a model with an explicit survival assumption. Protected tables and model diagnostics remain part of interpretation.</p>
-<p><strong>Next:</strong> <a href="book-21-case-glucose.html">21. Case study: glucose trajectories</a>.</p>
+<p>Find standard ingredients and their descendants, make new-user entry
+mutually exclusive, declare time at risk and censoring, then pool a
+model with an explicit survival assumption. Protected tables and model
+diagnostics remain part of interpretation.</p>
+<p><strong>Next:</strong> <a href="book-21-case-glucose.html">21. Case
+study: glucose trajectories</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -458,7 +342,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

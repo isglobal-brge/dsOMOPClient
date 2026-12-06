@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,27 +97,37 @@
 
 
 
-<script src="book-28-timed-clinical_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>28. Timed kidney injury and growth scores</h1>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-28-timed-clinical.Rmd" class="external-link"><code>vignettes/book-28-timed-clinical.Rmd</code></a></small>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-28-timed-clinical.Rmd" class="external-link"><code>vignettes/book-28-timed-clinical.Rmd</code></a></small>
       <div class="d-none name"><code>book-28-timed-clinical.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Keep the history needed for creatinine-based AKI, distinguish timestamps from dates, and align a child’s age, sex and measurement for a WHO growth score.</p>
+<p>Keep the history needed for creatinine-based AKI, distinguish
+timestamps from dates, and align a child’s age, sex and measurement for
+a WHO growth score.</p>
 </div>
-<p><strong>You need:</strong> an existing localhost Opal login with <code>omop.questionnaire_clinical</code> and <code>conns</code>. Later we switch the attached resource to <code>omop.questionnaire_growth</code>. Both contain synthetic teaching measurements.</p>
+<p><strong>You need:</strong> an existing localhost Opal login with
+<code>omop.questionnaire_clinical</code> and <code>conns</code>. Later
+we switch the attached resource to
+<code>omop.questionnaire_growth</code>. Both contain synthetic teaching
+measurements.</p>
 <div class="section level2">
 <h2 id="keep-serial-creatinine-as-event-rows">Keep serial creatinine as event rows<a class="anchor" aria-label="anchor" href="#keep-serial-creatinine-as-event-rows"></a>
 </h2>
-<p>Concept <strong>970001</strong> is the teaching serum creatinine, in mg/dL (<strong>8840</strong>). Unlike a single-value formula, AKI needs each sample and its earlier baselines. Do not take the maximum creatinine before asking for the stages.</p>
+<p>Concept <strong>970001</strong> is the teaching serum creatinine, in
+mg/dL (<strong>8840</strong>). Unlike a single-value formula, AKI needs
+each sample and its earlier baselines. Do not take the maximum
+creatinine before asking for the stages.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">creatinine_event</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">970001L</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8840L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">creatinine</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_number_spec.html">omop_number_rows</a></span><span class="op">(</span><span class="va">creatinine_event</span><span class="op">)</span>,</span>
@@ -115,29 +135,45 @@
 <span>    <span class="st">"coordinate:creatinine_mg_dl"</span>, factor <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">aki</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_kdigo_aki.html">omop_kdigo_aki</a></span><span class="op">(</span><span class="va">creatinine</span>, reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"max"</span><span class="op">)</span>,</span>
 <span>  time_precision <span class="op">=</span> <span class="st">"datetime"</span><span class="op">)</span></span></code></pre></div>
-<p>The server stages each sample against strictly earlier samples, then takes the maximum stage. Its creatinine rules use a rise of at least 0.3 mg/dL in 48 hours or a ratio of at least 1.5 in seven days. The earlier <strong>minimum</strong> within each lookback is the baseline. Ratio thresholds 2 and 3 give stages 2 and 3; an absolute value of at least 4 mg/dL gives stage 3 only after an acute criterion.</p>
-<p>This is the creatinine branch of KDIGO. It does not infer urine output, renal replacement therapy or a paediatric eGFR branch. Zero means no qualifying rise in the observed samples; no prior sample gives missing, not stage zero.</p>
+<p>The server stages each sample against strictly earlier samples, then
+takes the maximum stage. Its creatinine rules use a rise of at least 0.3
+mg/dL in 48 hours or a ratio of at least 1.5 in seven days. The earlier
+<strong>minimum</strong> within each lookback is the baseline. Ratio
+thresholds 2 and 3 give stages 2 and 3; an absolute value of at least 4
+mg/dL gives stage 3 only after an acute criterion.</p>
+<p>This is the creatinine branch of KDIGO. It does not infer urine
+output, renal replacement therapy or a paediatric eGFR branch. Zero
+means no qualifying rise in the observed samples; no prior sample gives
+missing, not stage zero.</p>
 </div>
 <div class="section level2">
 <h2 id="publish-a-maximum-stage-and-request-its-distribution">Publish a maximum stage and request its distribution<a class="anchor" aria-label="anchor" href="#publish-a-maximum-stage-and-request-its-distribution"></a>
 </h2>
-<p>The resource has two measurements exactly 48 hours apart. Everyone starts at 1 mg/dL; groups of twelve finish at 1, 1.3, 2 or 3. Expect maximum stages 0, 1, 2 and 3. The second sample at exactly 48 hours is included.</p>
+<p>The resource has two measurements exactly 48 hours apart. Everyone
+starts at 1 mg/dL; groups of twelve finish at 1, 1.3, 2 or 3. Expect
+maximum stages 0, 1, 2 and 3. The second sample at exactly 48 hours is
+included.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">kidney</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>aki <span class="op">=</span> <span class="va">aki</span><span class="op">)</span>,</span>
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span><span class="st">"kidney"</span>, format <span class="op">=</span> <span class="st">"wide"</span>, grain <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">kidney</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kidney <span class="op">=</span> <span class="st">"D_kidney"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_kidney$aki"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_kidney$aki</span></span>
-<span><span class="co">#&gt;  0  1  2  3 NA</span></span>
-<span><span class="co">#&gt; 12 12 12 12  0</span></span></code></pre>
-<p>The stages have twelve people each. Those counts passed the tabulation check; the individual stages and sample timestamps remain on the server.</p>
-<p><code>time_precision = "datetime"</code> requires real timestamps consistent with the CDM dates. <code>time_precision = "date"</code> explicitly approximates each date as midnight. Two calendar dates cannot establish an exact elapsed 48-hour interval. Use that approximation only when the protocol permits it.</p>
+<p>The stages have twelve people each. Those counts passed the
+tabulation check; the individual stages and sample timestamps remain on
+the server.</p>
+<p><code>time_precision = "datetime"</code> requires real timestamps
+consistent with the CDM dates. <code>time_precision = "date"</code>
+explicitly approximates each date as midnight. Two calendar dates cannot
+establish an exact elapsed 48-hour interval. Use that approximation only
+when the protocol permits it.</p>
 </div>
 <div class="section level2">
 <h2 id="restrict-assessment-without-discarding-the-baseline">Restrict assessment without discarding the baseline<a class="anchor" aria-label="anchor" href="#restrict-assessment-without-discarding-the-baseline"></a>
 </h2>
-<p>To assess only the entry day, put the window on the stage reducer. Keep the creatinine event broad enough to retain earlier baseline samples.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>To assess only the entry day, put the window on the stage reducer.
+Keep the creatinine event broad enough to retain earlier baseline
+samples.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">assessment</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_population.html">omop_population</a></span><span class="op">(</span><span class="st">"assessment"</span>, index <span class="op">=</span> <span class="fu"><a href="../reference/omop_index.html">omop_index</a></span><span class="op">(</span><span class="va">creatinine_event</span>,</span>
 <span>  select <span class="op">=</span> <span class="st">"last"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">entry_stage</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_kdigo_aki.html">omop_kdigo_aki</a></span><span class="op">(</span><span class="va">creatinine</span>,</span>
@@ -147,19 +183,23 @@
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span><span class="st">"assessment"</span>, rows <span class="op">=</span> <span class="st">"assessment"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">at_entry</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>assessment <span class="op">=</span> <span class="st">"D_entry_aki"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_entry_aki$aki"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_entry_aki$aki</span></span>
-<span><span class="co">#&gt;  0  1  2  3 NA</span></span>
-<span><span class="co">#&gt; 12 12 12 12  0</span></span></code></pre>
-<p>The stages agree here because the last sample is each person’s maximum stage. Filtering the source event to index day would remove the baseline and change the answer. Samples at the same timestamp do not count as earlier baselines.</p>
+<p>The stages agree here because the last sample is each person’s
+maximum stage. Filtering the source event to index day would remove the
+baseline and change the answer. Samples at the same timestamp do not
+count as earlier baselines.</p>
 </div>
 <div class="section level2">
 <h2 id="switch-to-the-childrens-assessment-resource">Switch to the children’s assessment resource<a class="anchor" aria-label="anchor" href="#switch-to-the-childrens-assessment-resource"></a>
 </h2>
-<p>The growth resource has 48 children, all assessed at age 731 days. The local measurement <strong>980004</strong> is recumbent length, in centimetres (<strong>8582</strong>). Four groups have lengths 82, 86.55, 90 and 150 cm. The last group illustrates an implausibility flag; it is deliberately not corrected during analysis.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>The growth resource has 48 children, all assessed at age 731 days.
+The local measurement <strong>980004</strong> is recumbent length, in
+centimetres (<strong>8582</strong>). Four groups have lengths 82, 86.55,
+90 and 150 cm. The last group illustrates an implausibility flag; it is
+deliberately not corrected during analysis.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.connect.html">ds.omop.connect</a></span><span class="op">(</span>resource <span class="op">=</span> <span class="st">"omop.questionnaire_growth"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">length_event</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">980004L</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8582L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">length_value</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="va">length_event</span>,</span>
 <span>  reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span>, missing <span class="op">=</span> <span class="st">"keep"</span><span class="op">)</span><span class="op">)</span></span>
@@ -168,8 +208,11 @@
 <span><span class="va">age_days</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_date_spec.html">omop_age_at</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_window.html">omop_anchor</a></span><span class="op">(</span><span class="va">length_event</span>, which <span class="op">=</span> <span class="st">"last"</span><span class="op">)</span>, unit <span class="op">=</span> <span class="st">"days"</span><span class="op">)</span></span>
 <span><span class="va">sex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"person"</span>, column <span class="op">=</span> <span class="st">"gender_concept_id"</span><span class="op">)</span></span>
 <span><span class="va">sex_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>male <span class="op">=</span> <span class="st">"concept:8507"</span>, female <span class="op">=</span> <span class="st">"concept:8532"</span><span class="op">)</span></span></code></pre></div>
-<p>Age belongs to the selected measurement date, not today’s date. The sex map uses stable concept identities rather than factor positions. <code>measure = "length"</code> records the measurement position; it is not an output label.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>Age belongs to the selected measurement date, not today’s date. The
+sex map uses stable concept identities rather than factor positions.
+<code>measure = "length"</code> records the measurement position; it is
+not an output label.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_growth_zscore.html">omop_growth_zscore</a></span><span class="op">(</span><span class="st">"height_for_age"</span>, <span class="va">age_days</span>, <span class="va">sex</span>, height <span class="op">=</span> <span class="va">length_cm</span>,</span>
 <span>  sex_map <span class="op">=</span> <span class="va">sex_map</span>, reference <span class="op">=</span> <span class="st">"who2006"</span>, measure <span class="op">=</span> <span class="st">"length"</span><span class="op">)</span></span>
 <span><span class="va">flag</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_growth_zscore.html">omop_growth_zscore</a></span><span class="op">(</span><span class="st">"height_for_age"</span>, <span class="va">age_days</span>, <span class="va">sex</span>, height <span class="op">=</span> <span class="va">length_cm</span>,</span>
@@ -178,10 +221,11 @@
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span><span class="st">"growth"</span>, format <span class="op">=</span> <span class="st">"wide"</span>, grain <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">growth</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>growth <span class="op">=</span> <span class="st">"D_growth"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_growth$height_flag"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_growth$height_flag</span></span>
-<span><span class="co">#&gt;  0  1 NA</span></span>
-<span><span class="co">#&gt; 36 12  0</span></span></code></pre>
-<p>Twelve measurements are flagged. A flagged z-score remains a private value; the flag does not automatically delete it. Request the companion flag, decide the study’s exclusion policy, and retain that decision in the recipe or record. Unknown sex or unsupported ages produce missing values and flags.</p>
+<p>Twelve measurements are flagged. A flagged z-score remains a private
+value; the flag does not automatically delete it. Request the companion
+flag, decide the study’s exclusion policy, and retain that decision in
+the recipe or record. Unknown sex or unsupported ages produce missing
+values and flags.</p>
 </div>
 <div class="section level2">
 <h2 id="select-the-reference-deliberately">Select the reference deliberately<a class="anchor" aria-label="anchor" href="#select-the-reference-deliberately"></a>
@@ -201,7 +245,8 @@
 <tr class="odd">
 <td><code>who2006</code></td>
 <td>Below 60 months, with age in days by default</td>
-<td>Height/length-for-age, weight-for-age, weight-for-height/length and BMI-for-age</td>
+<td>Height/length-for-age, weight-for-age, weight-for-height/length and
+BMI-for-age</td>
 </tr>
 <tr class="even">
 <td><code>who2007</code></td>
@@ -210,16 +255,31 @@
 </tr>
 </tbody>
 </table>
-<p>There is no automatic switch or extrapolation between references. Months convert using 30.4375 days when required. For weight indicators, supply aligned kg measurements; omitted oedema explicitly assumes no oedema. Present or unknown oedema invalidates weight indicators. An event expression with scalar operands also needs explicit broadcasting.</p>
-<p>The server calls the WHO packages’ exported calculations. The reference’s length/height adjustments and rounding apply; at this age recumbent length is adjusted to standing height. Height-for-age flags values outside −6 to 6; other indicators have their own limits. <code>output = "position_flag"</code> separately checks standing height below nine months under <code>who2006</code>.</p>
+<p>There is no automatic switch or extrapolation between references.
+Months convert using 30.4375 days when required. For weight indicators,
+supply aligned kg measurements; omitted oedema explicitly assumes no
+oedema. Present or unknown oedema invalidates weight indicators. An
+event expression with scalar operands also needs explicit
+broadcasting.</p>
+<p>The server calls the WHO packages’ exported calculations. The
+reference’s length/height adjustments and rounding apply; at this age
+recumbent length is adjusted to standing height. Height-for-age flags
+values outside −6 to 6; other indicators have their own limits.
+<code>output = "position_flag"</code> separately checks standing height
+below nine months under <code>who2006</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="exercise-reject-an-undefined-reference">Exercise: reject an undefined reference<a class="anchor" aria-label="anchor" href="#exercise-reject-an-undefined-reference"></a>
 </h2>
 <p>Can you request weight-for-height with <code>who2007</code>?</p>
-<details><p><summary>Solution</summary></p>
-<p>No. That reference has no weight-for-height definition. Choose an indicator defined for the child’s age and required measurements; do not relabel a score from another reference. A missing or refused score is not a z-score of zero.</p>
-</details><p><strong>Next:</strong> <a href="book-29-derived-studies.html">29. Medicines, pregnancy episodes and attrition</a>.</p>
+<details><summary>
+Solution
+</summary><p>No. That reference has no weight-for-height definition. Choose an
+indicator defined for the child’s age and required measurements; do not
+relabel a score from another reference. A missing or refused score is
+not a z-score of zero.</p>
+</details><p><strong>Next:</strong> <a href="book-29-derived-studies.html">29.
+Medicines, pregnancy episodes and attrition</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -228,7 +288,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

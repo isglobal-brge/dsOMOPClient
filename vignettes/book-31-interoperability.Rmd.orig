@@ -149,40 +149,28 @@ risk convention; eligibility, washouts, recurrent outcomes and calendar
 incidence estimators still require their own definitions. Reverse conversion
 refuses controls that cannot be represented exactly.
 
-## Keep complete result identities
+## Respect the result-table allowlist
+
+Inspect the reviewed physical tables before requesting a result:
 
 ```{r physical-results}
-effects <- ds.omop.ohdsi.results("cm_result", type = "both", datasources = conns)
-effects$per_site[[1]][c("database_id", "analysis_id", "target_comparator_id",
-  "target_id", "comparator_id", "outcome_id", "log_rr", "se_log_rr")]
-effects$meta$pooling_reason
+ds.omop.ohdsi.tables(datasources = conns)
 ```
 
-The reader resolves the public target/comparator pair within the authorised
-results schema. Only outcome 20 has sufficient arm/outcome support and appears
-in this release. Outcome 21 is omitted; its absence is not a zero effect.
-Projecting only `log_rr` would not
-bypass that check. Negative upstream suppression sentinels become missing,
-never zero.
-
-These database-bearing effects are not automatically pooled. Match full study
-keys and scientific definitions first. An analysis ID alone is not unique
-across databases, comparisons or outcomes. Inline-arm CohortMethod exports are
-also supported when they match a reviewed layout; no database ID is invented
-when an older layout does not contain one.
+Stored model exports such as `cm_result` and SCCS internals are closed. Their
+schemas cannot establish the person support and fitting controls required for
+release. Settings, projections and filters cannot reopen these tables. Use an
+admitted native analysis when it computes the statistic under dsBase controls.
 
 ```{r characterization-identities}
 ds.omop.analysis.run("dsomop:hades.characterization.target_counts",
   datasources = conns)$per_site[[1]]
 ```
 
-Here `database_id`, text `setting_id` and target identity travel with the
-protected count. SCCS layouts retain database, analysis, exposure-outcome set
-and coordinate identities. Schemas, unique keys and reference completeness are
-checked before caller filters or limits. A matching layout does not prove which
-upstream software produced the data. The package source's `interop/CONSUMERS.md`
-records supported boundaries; the [calibration input reference](../reference/omop_calibration_inputs.html)
-describes the released-effect adapter used below.
+Reviewed count tables retain their database, setting and target identities.
+Every nonzero cell needs its own row and distinct-person support. A small cell
+withholds the complete table at that centre. Complete identities and compatible
+study definitions are still required before combining released counts.
 
 ## Declare negative controls as study assumptions
 
@@ -195,15 +183,9 @@ a real protocol needs a scientifically justified control set.
 controls <- list(
   omop_negative_control(20L, concepts = 900201L, descendants = FALSE),
   omop_negative_control(21L, concepts = 900202L, descendants = FALSE))
-inputs <- omop_calibration_inputs(effects, controls)
-inputs[[1]]
 ```
 
-This selects already-released effect rows and retains every database, analysis,
-comparison and outcome key, adding `true_log_rr = 0`. Missing estimates stay
-missing. It does not infer a null outcome from the patients or fit calibration.
-
-Alternatively, compute protected native estimates from the exposure cohorts:
+Compute native estimates from the exposure cohorts:
 
 ```{r native-controls}
 native <- ds.omop.negative_controls(controls, target_id = 1L, comparator_id = 2L,
@@ -211,22 +193,16 @@ native <- ds.omop.negative_controls(controls, target_id = 1L, comparator_id = 2L
 native
 ```
 
-Protection is shown separately for each outcome and server. These are the native effect route's estimand and protection, not automatically
-propensity-adjusted CohortMethod estimates. Equivalent outcome definitions reuse
-their existing deterministic protection: the resolved concept set and event
-domain identify an outcome, so duplicates and order do not create new draws.
-Different outcome definitions have different noise identities even when their
-realised outcomes happen to be equal. An unavailable estimate stays in the
-result as missing; another alias cannot recover it.
+Each centre applies the native effect analysis and its dsBase support checks
+separately for every outcome. The result states the analysis definition;
+it does not imply a propensity-adjusted CohortMethod estimate. Withheld
+estimates remain missing.
 
-For downstream empirical calibration, choose finite compatible log estimates
-and standard errors for one site, analysis and comparison, then use
+For empirical calibration, select compatible finite log estimates and standard
+errors from one centre, analysis and comparison, then use
 `EmpiricalCalibration::fitNull()` and `EmpiricalCalibration::calibrateP()` on
-the client. Multiple justified controls are needed. The precomputed results supply
-only one finite control estimate here, while both native estimates are unavailable.
-These controls do not support a meaningful
-calibration exercise. Protection changes uncertainty,
-and calibration does not undo that change or guarantee coverage.
+the client. Several scientifically justified controls are needed. A single
+available control cannot support a meaningful calibration exercise.
 
 ## Exercise: is a shared covariate ID enough?
 

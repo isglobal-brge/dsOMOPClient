@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Normalise an aliasing spec so it survives the DataSHIELD JSON transport
+
+<div class="ref-description section level2">
 
 Raw-column specs may be passed as named vectors to alias the output
 columns, e.g. `c(sex = "gender_concept_id", "race_concept_id")`. Two
@@ -17,19 +21,39 @@ A fully unnamed vector is returned unchanged (stays a plain array = no
 aliasing). A spec that is already a list (e.g. a features spec) is left
 alone.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 .fill_alias_names(x)
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - x:
-    
+-   x:
+
     A character vector (possibly partially named) or a list.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 The normalised spec: unnamed vectors unchanged; named vectors filled and
 returned as a named list.
+
+</div>
+
+</div>

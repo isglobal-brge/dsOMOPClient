@@ -23,7 +23,7 @@ table is unchanged."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,14 @@ table is unchanged."></head><body>
     <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -83,12 +91,12 @@ table is unchanged."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Tables of published categories, as <code>ds.table()</code> returns them</h1>
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/R/concept_table.R" class="external-link"><code>R/concept_table.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/R/concept_table.R" class="external-link"><code>R/concept_table.R</code></a></small>
       <div class="d-none name"><code>ds.omop.table.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>Calls <code>dsBaseClient::ds.table()</code> on published dsOMOP factor columns
+    <p>Calls <code><a href="https://rdrr.io/pkg/dsBaseClient/man/ds.table.html" class="external-link">dsBaseClient::ds.table()</a></code> on published dsOMOP factor columns
 (concepts, categories, calendars, number bins) through a temporary copy whose
 labels are plain tokens, and returns <code>ds.table()</code>'s own object with the
 exact labels back: per-site counts and proportions, combined counts and
@@ -163,8 +171,9 @@ DataSHIELD connection when there is no session.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>DataSHIELD's rules apply as in <code>ds.table()</code>: a site whose table has a
 non-empty cell below <code>nfilter.tab</code>, or more categories in use than the
-level rule allows, is reported in the validity message and left out (never
-filled with zeros). With <code>small = "missing"</code>, categories (or, with
+level rule allows, is reported in the validity message. Combined results
+are unavailable if any site is invalid; released per-site tables remain
+available. With <code>small = "missing"</code>, categories (or, with
 <code>by</code>, cells) held by fewer than <code>nfilter.tab</code> people at a site are
 made missing in the temporary copy first, with secondary suppression so that
 a total minus the table never gives a small count; a zero can then mean
@@ -177,19 +186,20 @@ a total minus the table never gives a small count; a zero can then mean
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
-<span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu">ds.omop.table</span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"cause_of_death_first_value"</span><span class="op">)</span></span>
-<span><span class="va">tab</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span>
-<span><span class="va">tab</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLE_rvar.by.study_counts</span></span>
-<span><span class="fu">ds.omop.table</span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"cause_of_death_first_value"</span>, by <span class="op">=</span> <span class="st">"sex"</span>, small <span class="op">=</span> <span class="st">"missing"</span><span class="op">)</span></span>
-<span><span class="op">}</span> <span class="co"># }</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu">ds.omop.table</span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"cause_of_death_first_value"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tab</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></span>
+<span class="r-in"><span><span class="va">tab</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLE_rvar.by.study_counts</span></span></span>
+<span class="r-in"><span><span class="fu">ds.omop.table</span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"cause_of_death_first_value"</span>, by <span class="op">=</span> <span class="st">"sex"</span>, small <span class="op">=</span> <span class="st">"missing"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

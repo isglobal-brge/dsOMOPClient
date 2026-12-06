@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,6 +72,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -89,402 +99,218 @@
 
 
 
-<script src="v02_exploration_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Schema Exploration</h1>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/v02_exploration.Rmd" class="external-link"><code>vignettes/v02_exploration.Rmd</code></a></small>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/v02_exploration.Rmd" class="external-link"><code>vignettes/v02_exploration.Rmd</code></a></small>
       <div class="d-none name"><code>v02_exploration.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="section level2">
 <h2 id="connect-and-inspect-metadata">Connect and inspect metadata<a class="anchor" aria-label="anchor" href="#connect-and-inspect-metadata"></a>
 </h2>
-<p>These examples use the synthetic <code>omop.questionnaire</code> resource on the existing Opal server from <a href="book-00-start.html">Getting started</a>. Exploration returns metadata and protected aggregates; it does not download clinical rows.</p>
+<p>These examples use the synthetic <code>omop.questionnaire</code>
+resource on the existing Opal server from <a href="book-00-start.html">Getting started</a>. Exploration returns
+metadata and protected aggregates; it does not download clinical
+rows.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
 <span>  password <span class="op">=</span> <span class="st">"password"</span>, resource <span class="op">=</span> <span class="st">"omop.questionnaire"</span>, server <span class="op">=</span> <span class="st">"site"</span><span class="op">)</span><span class="op">$</span><span class="va">conns</span></span></code></pre></div>
-<p>Listing readers such as <code><a href="../reference/ds.omop.tables.html">ds.omop.tables()</a></code> and <code><a href="../reference/ds.omop.columns.html">ds.omop.columns()</a></code> return a <code>dsomop_listing</code>: its named entries are the per-server frames, so <code>[[1]]</code>, <code><a href="https://rdrr.io/r/base/names.html" class="external-link">names()</a></code> and iteration keep their usual meaning. <code>$per_site</code> gives the same frames explicitly; <code>$pooled</code> and <code>$meta</code> provide common metadata and the request details alongside them.</p>
+<p>Listing readers such as <code><a href="../reference/ds.omop.tables.html">ds.omop.tables()</a></code> and
+<code><a href="../reference/ds.omop.columns.html">ds.omop.columns()</a></code> return a <code>dsomop_listing</code>: its
+named entries are the per-server frames, so <code>[[1]]</code>,
+<code><a href="https://rdrr.io/r/base/names.html" class="external-link">names()</a></code> and iteration keep their usual meaning.
+<code>$per_site</code> gives the same frames explicitly;
+<code>$pooled</code> and <code>$meta</code> provide common metadata and
+the request details alongside them.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.columns.html">ds.omop.columns</a></span><span class="op">(</span><span class="st">"observation"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">columns</span><span class="op">$</span><span class="va">site</span>, <span class="va">column_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observation_concept_id"</span>,</span>
 <span>  <span class="st">"value_as_concept_id"</span>, <span class="st">"value_as_number"</span>, <span class="st">"observation_date"</span><span class="op">)</span>,</span>
 <span>  select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">column_name</span>, <span class="va">cdm_datatype</span>, <span class="va">is_date</span>, <span class="va">is_blocked</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">column_name</th>
-<th align="left">cdm_datatype</th>
-<th align="left">is_date</th>
-<th align="left">is_blocked</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">observation_concept_id</td>
-<td align="left">integer</td>
-<td align="left">FALSE</td>
-<td align="left">FALSE</td>
-</tr>
-<tr class="even">
-<td align="left">observation_date</td>
-<td align="left">date</td>
-<td align="left">TRUE</td>
-<td align="left">FALSE</td>
-</tr>
-<tr class="odd">
-<td align="left">value_as_number</td>
-<td align="left">float</td>
-<td align="left">FALSE</td>
-<td align="left">FALSE</td>
-</tr>
-<tr class="even">
-<td align="left">value_as_concept_id</td>
-<td align="left">Integer</td>
-<td align="left">FALSE</td>
-<td align="left">FALSE</td>
-</tr>
-</tbody>
-</table>
-<p>The observation concept identifies a question; its value concept identifies a coded answer. They serve different roles. A numeric storage type for a concept ID does not make the ID a numeric measurement.</p>
+<p>The observation concept identifies a question; its value concept
+identifies a coded answer. They serve different roles. A numeric storage
+type for a concept ID does not make the ID a numeric measurement.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">columns</span><span class="op">$</span><span class="va">pooled</span>, <span class="va">column_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observation_concept_id"</span>,</span>
 <span>  <span class="st">"value_as_concept_id"</span><span class="op">)</span>, select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">column_name</span>, <span class="va">cdm_datatype</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">column_name</th>
-<th align="left">cdm_datatype</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">observation_concept_id</td>
-<td align="left">integer</td>
-</tr>
-<tr class="even">
-<td align="left">value_as_concept_id</td>
-<td align="left">Integer</td>
-</tr>
-</tbody>
-</table>
-<p>Pooled table and column listings contain names present on every server. A metadata field that disagrees, or is absent on one server, is <code>NA</code>; inspect <code>$per_site</code> for the individual definitions. Vocabulary unions retain all released metadata columns, including a fallback to the <code>concept</code> table when a dedicated vocabulary table is absent.</p>
-<p>Only recognized standard CDM fields and explicitly authorized extensions are available. Schema metadata do not authorize a release: the operation and its support are checked separately.</p>
+<p>Pooled table and column listings contain names present on every
+server. A metadata field that disagrees, or is absent on one server, is
+<code>NA</code>; inspect <code>$per_site</code> for the individual
+definitions. Vocabulary unions retain all released metadata columns,
+including a fallback to the <code>concept</code> table when a dedicated
+vocabulary table is absent.</p>
+<p>Only recognized standard CDM fields and explicitly authorized
+extensions are available. Schema metadata do not authorize a release:
+the operation and its support are checked separately.</p>
 </div>
 <div class="section level2">
 <h2 id="separate-rows-from-people">Separate rows from people<a class="anchor" aria-label="anchor" href="#separate-rows-from-people"></a>
 </h2>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"observation"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $rows</span></span>
-<span><span class="co">#&gt; [1] 70</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $persons</span></span>
-<span><span class="co">#&gt; [1] 20</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
-<p>The row band begins at 70 while the person band begins at 20. A person can contribute several answers. These are bands, not exact counts.</p>
-<p>Most aggregate readers return a <code>dsomop_result</code>, with <code>$per_site</code>, an optional <code>$pooled</code> result (<code>type = "combine"</code> or <code>"both"</code>) and <code>$meta</code>. A split <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> view stacks the released site results with a <code>server</code> column; a combined view converts the pooled result. Scalar summaries convert as well as tables. Composite summaries retain nested parts as list columns.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>One person can contribute several answers, so the record count
+exceeds the person count. Released counts are exact after the whole
+table passes the checks.</p>
+<p>Most aggregate readers return a <code>dsomop_result</code>, with
+<code>$per_site</code>, an optional <code>$pooled</code> result
+(<code>type = "combine"</code> or <code>"both"</code>) and
+<code>$meta</code>. A split <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> view stacks the
+released site results with a <code>server</code> column; a combined view
+converts the pooled result. Scalar summaries convert as well as tables.
+Composite summaries retain nested parts as list columns.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">weight</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.column.stats.html">ds.omop.column.stats</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="st">"value_as_number"</span>,</span>
 <span>  concept_id <span class="op">=</span> <span class="fl">950002L</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">weight</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="3%">
-<col width="1%">
-<col width="3%">
-<col width="3%">
-<col width="3%">
-<col width="4%">
-<col width="5%">
-<col width="5%">
-<col width="68%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">n_total</th>
-<th align="right">mean</th>
-<th align="right">n_persons</th>
-<th align="right">n_missing</th>
-<th align="right">sd</th>
-<th align="right">n_distinct</th>
-<th align="right">n_distinct_max</th>
-<th align="right">n_distinct_sum</th>
-<th align="left">n_distinct_basis</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">60</td>
-<td align="right">81</td>
-<td align="right">35</td>
-<td align="right">0</td>
-<td align="right">15.3362</td>
-<td align="right">NA</td>
-<td align="right">4</td>
-<td align="right">4</td>
-<td align="left">Cross-site overlap is unknown: n_distinct is NA; n_distinct_max is a lower bound and n_distinct_sum an upper bound. Both bounds are NA unless every site released its cardinality.</td>
-</tr></tbody>
-</table>
-<p>Numeric summaries use one within-person mean per contributor. Their mean and sample standard deviation have different minimum-support floors. Raw minima, maxima and quantiles are absent; quantiles and histograms have separate gates. Check the unit before treating a concept’s values as one scale.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>Numeric summaries use one within-person mean per contributor. Their
+mean and sample standard deviation have different minimum-support
+floors. Raw minima, maxima and quantiles are absent; quantiles and
+histograms have separate gates. Check the unit before treating a
+concept’s values as one scale.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.value.counts.html">ds.omop.value.counts</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="st">"unit_concept_id"</span>, concept_id <span class="op">=</span> <span class="fl">950002L</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;   value  n n_persons concept_name</span></span>
-<span><span class="co">#&gt; 1  9529 60        35     kilogram</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
-<p>Here the weight records use kilogram, concept <strong>9529</strong>. The unit is a coded category, not a second numeric measure.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p>Here the weight records use kilogram, concept <strong>9529</strong>.
+The unit is a coded category, not a second numeric measure.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">categorical</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.column.stats.html">ds.omop.column.stats</a></span><span class="op">(</span><span class="st">"person"</span>, <span class="st">"gender_concept_id"</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">categorical</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="3%">
-<col width="4%">
-<col width="4%">
-<col width="4%">
-<col width="6%">
-<col width="6%">
-<col width="72%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">n_total</th>
-<th align="right">n_persons</th>
-<th align="right">n_missing</th>
-<th align="right">n_distinct</th>
-<th align="right">n_distinct_max</th>
-<th align="right">n_distinct_sum</th>
-<th align="left">n_distinct_basis</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">45</td>
-<td align="right">45</td>
-<td align="right">0</td>
-<td align="right">NA</td>
-<td align="right">2</td>
-<td align="right">2</td>
-<td align="left">Cross-site overlap is unknown: n_distinct is NA; n_distinct_max is a lower bound and n_distinct_sum an upper bound. Both bounds are NA unless every site released its cardinality.</td>
-</tr></tbody>
-</table>
-<p>Categorical summaries retain their count fields without an inapplicable mean. Pooled <code>n_distinct</code> is <code>NA</code>: site cardinalities do not identify their overlap. <code>n_distinct_max</code> is a lower bound and <code>n_distinct_sum</code> an upper bound; both are unavailable if any site withheld its cardinality. <code>n_distinct_basis</code> explains that interpretation. These examples use one connection; the same return shapes apply to a federation.</p>
+<p>Categorical summaries retain their count fields without an
+inapplicable mean. Pooled <code>n_distinct</code> is <code>NA</code>:
+site cardinalities do not identify their overlap.
+<code>n_distinct_max</code> is a lower bound and
+<code>n_distinct_sum</code> an upper bound; both are unavailable if any
+site withheld its cardinality. <code>n_distinct_basis</code> explains
+that interpretation. These examples use one connection; the same return
+shapes apply to a federation.</p>
 </div>
 <div class="section level2">
 <h2 id="rank-concepts-by-released-support">Rank concepts by released support<a class="anchor" aria-label="anchor" href="#rank-concepts-by-released-support"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span><span class="st">"observation"</span>, metric <span class="op">=</span> <span class="st">"persons"</span>, top_n <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: split (per-server results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;   concept_id       concept_name n_persons n_records</span></span>
-<span><span class="co">#&gt; 1     900001 Education question        20        45</span></span>
-<span><span class="co">#&gt; 2     900002     Fever question        20        20</span></span></code></pre>
-<p>The server suppresses small cells before sorting by released count bands and the public concept key. Ties within a band do not reveal exact rankings. For demographics, name the person concept column explicitly:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>The server checks the whole table before sorting by released counts
+and the public concept key. Ties are resolved by that public key. For
+demographics, name the person concept column explicitly:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span><span class="st">"person"</span>, concept_col <span class="op">=</span> <span class="st">"gender_concept_id"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: split (per-server results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;   concept_id concept_name n_persons n_records</span></span>
-<span><span class="co">#&gt; 1       8507         MALE        25        25</span></span>
-<span><span class="co">#&gt; 2       8532       FEMALE        20        20</span></span></code></pre>
-<p>Use the cause column for death records, and keep it separate from the presence of a recorded death:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p>Use the cause column for death records, and keep it separate from the
+presence of a recorded death:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span><span class="st">"death"</span>, concept_col <span class="op">=</span> <span class="st">"cause_concept_id"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: split (per-server results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;   concept_id          concept_name n_persons n_records</span></span>
-<span><span class="co">#&gt; 1     900201 Myocardial infarction        20        20</span></span>
-<span><span class="co">#&gt; 2     900202             Pneumonia        10        10</span></span></code></pre>
-<p><code>global = TRUE</code> combines person-bearing CDM tables into one re-gated ranking. Pagination operates on that protected ranking:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<p><code>global = TRUE</code> combines person-bearing CDM tables into
+one re-gated ranking. Pagination operates on that protected ranking:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span>global <span class="op">=</span> <span class="cn">TRUE</span>, top_n <span class="op">=</span> <span class="fl">3L</span>, offset <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: split (per-server results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;   concept_id                 concept_name n_persons n_records     source_table</span></span>
-<span><span class="co">#&gt; 1     950001 Questionnaire study medicine        35        35    drug_exposure</span></span>
-<span><span class="co">#&gt; 2     950002  Body weight (questionnaire)        35        60      measurement</span></span>
-<span><span class="co">#&gt; 3       9202             Outpatient Visit        35        35 visit_occurrence</span></span></code></pre>
-<p>Use <code>offset = 3L</code> for the next page. A missing row is not evidence that no person has that concept.</p>
+<p>Use <code>offset = 3L</code> for the next page. A missing row is not
+evidence that no person has that concept.</p>
 </div>
 <div class="section level2">
 <h2 id="read-value-counts-and-completeness">Read value counts and completeness<a class="anchor" aria-label="anchor" href="#read-value-counts-and-completeness"></a>
 </h2>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.value.counts.html">ds.omop.value.counts</a></span><span class="op">(</span><span class="st">"observation"</span>, <span class="st">"value_as_concept_id"</span>,</span>
 <span>  concept_id <span class="op">=</span> <span class="fl">900001L</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">value</th>
-<th align="right">n</th>
-<th align="right">n_persons</th>
-<th align="left">concept_name</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">900101</td>
-<td align="right">20</td>
-<td align="right">20</td>
-<td align="left">Secondary education</td>
-</tr>
-<tr class="even">
-<td align="left">900102</td>
-<td align="right">20</td>
-<td align="right">20</td>
-<td align="left">University education</td>
-</tr>
-</tbody>
-</table>
-<p>Pooled count frames keep <code>n</code> and any released <code>n_persons</code> column. A missing person count at a contributing server makes that pooled count <code>NA</code>; it never becomes a partial sum presented as complete. Tables without a person column have record counts only. Counts are protected independently of vocabulary labels, which describe public concepts without proving their presence.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<p>Pooled count frames keep <code>n</code> and any released
+<code>n_persons</code> column. A missing person count at a contributing
+server makes that pooled count <code>NA</code>; it never becomes a
+partial sum presented as complete. Tables without a person column have
+record counts only. Counts are protected independently of vocabulary
+labels, which describe public concepts without proving their
+presence.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.missingness.html">ds.omop.missingness</a></span><span class="op">(</span><span class="st">"measurement"</span>, columns <span class="op">=</span> <span class="st">"value_as_number"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: split (per-server results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;       column_name missing_rate n_total n_missing</span></span>
-<span><span class="co">#&gt; 1 value_as_number            0      35         0</span></span></code></pre>
-<p>Missing numeric values and an empty table are different conditions. Clinical and results tables need a reviewed route to <code>person_id</code>; repeated event rows are not treated as independent people.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<p>Missing numeric values and an empty table are different conditions.
+Clinical and results tables need a reviewed route to
+<code>person_id</code>; repeated event rows are not treated as
+independent people.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.value.histogram.html">ds.omop.value.histogram</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="st">"value_as_number"</span>,</span>
 <span>  concept_id <span class="op">=</span> <span class="fl">950002L</span>, bins <span class="op">=</span> <span class="fl">3L</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: split (per-server results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;   bin_start   bin_end count</span></span>
-<span><span class="co">#&gt; 1  63.00000  75.33333    10</span></span>
-<span><span class="co">#&gt; 2  75.33333  87.66667    10</span></span>
-<span><span class="co">#&gt; 3  87.66667 100.00000    10</span></span></code></pre>
-<p>The histogram is its own protected release. Do not reconstruct hidden bins from an unrelated total or replace a withheld response with zero.</p>
+<p>The histogram is its own aggregate result. Do not reconstruct hidden
+bins from an unrelated total or replace a withheld response with
+zero.</p>
 </div>
 <div class="section level2">
 <h2 id="scope-exploration-to-a-cohort">Scope exploration to a cohort<a class="anchor" aria-label="anchor" href="#scope-exploration-to-a-cohort"></a>
 </h2>
-<p>The practice resource already contains cohort <strong>1</strong>, with two questionnaire groups. A <code>cohort</code> argument also accepts a handle returned by <code><a href="../reference/ds.omop.cohort.create.html">ds.omop.cohort.create()</a></code>, <code><a href="../reference/ds.omop.cohort.combine.html">ds.omop.cohort.combine()</a></code> or <code><a href="../reference/ds.omop.cohort.from_table.html">ds.omop.cohort.from_table()</a></code>, or an approved server-side cohort table name.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<p>The practice resource already contains cohort <strong>1</strong>,
+with two questionnaire groups. A <code>cohort</code> argument also
+accepts a handle returned by <code><a href="../reference/ds.omop.cohort.create.html">ds.omop.cohort.create()</a></code>,
+<code><a href="../reference/ds.omop.cohort.combine.html">ds.omop.cohort.combine()</a></code> or
+<code><a href="../reference/ds.omop.cohort.from_table.html">ds.omop.cohort.from_table()</a></code>, or an approved server-side
+cohort table name.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span><span class="st">"observation"</span>, cohort <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: split (per-server results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;   concept_id       concept_name n_persons n_records</span></span>
-<span><span class="co">#&gt; 1     900001 Education question        10        20</span></span>
-<span><span class="co">#&gt; 2     900002     Fever question        10        10</span></span></code></pre>
-<p>This changes the population before calculating support. A cohort’s size does not establish support for every value or subgroup within it. See <a href="v03_cohorts.html">Cohort Management</a> for constructing reusable cohorts.</p>
+<p>This changes the population before calculating support. A cohort’s
+size does not establish support for every value or subgroup within it.
+See <a href="v03_cohorts.html">Cohort Management</a> for constructing
+reusable cohorts.</p>
 </div>
 <div class="section level2">
 <h2 id="work-with-published-recipe-outputs">Work with published recipe outputs<a class="anchor" aria-label="anchor" href="#work-with-published-recipe-outputs"></a>
 </h2>
-<p>The following recipe assigns age and sex at the first eligible outpatient visit. Its codebook describes columns without revealing patient values:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<p>The following recipe assigns age and sex at the first eligible
+outpatient visit. Its codebook describes columns without revealing
+patient values:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">baseline</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_study.html">omop_study</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span>, <span class="fl">9202L</span><span class="op">)</span>,</span>
 <span>  outputs <span class="op">=</span> <span class="st">"baseline"</span>, baseline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="../reference/omop_age.html">omop_age</a></span><span class="op">(</span><span class="op">)</span>, sex <span class="op">=</span> <span class="fu"><a href="../reference/omop_age.html">omop_sex</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">published</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">baseline</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>baseline <span class="op">=</span> <span class="st">"D_baseline"</span><span class="op">)</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_codebook.html">recipe_codebook</a></span><span class="op">(</span><span class="va">published</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">columns</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"r_type"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">name</th>
-<th align="left">r_type</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">row_id</td>
-<td align="left">character</td>
-</tr>
-<tr class="even">
-<td align="left">cohort_row_id</td>
-<td align="left">character</td>
-</tr>
-<tr class="odd">
-<td align="left">person_id</td>
-<td align="left">character</td>
-</tr>
-<tr class="even">
-<td align="left">age</td>
-<td align="left">integer</td>
-</tr>
-<tr class="odd">
-<td align="left">sex</td>
-<td align="left">factor</td>
-</tr>
-</tbody>
-</table>
-<p>Verbs operate on server-side symbols and retain protected keys. Filtering and selecting columns create another protected table:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<p>Verbs operate on server-side symbols and retain protected keys.
+Filtering and selecting columns create another protected table:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.filter.html">ds.omop.filter</a></span><span class="op">(</span><span class="st">"D_baseline"</span>, var <span class="op">=</span> <span class="st">"sex"</span>, op <span class="op">=</span> <span class="st">"=="</span>, value <span class="op">=</span> <span class="st">"F"</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_women"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.select.html">ds.omop.select</a></span><span class="op">(</span><span class="st">"D_women"</span>, cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"sex"</span><span class="op">)</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_selected"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_selected$age"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">30</td>
-<td align="right">0</td>
-<td align="right">14</td>
-<td align="right">14</td>
-</tr></tbody>
-</table>
-<p>The mean describes the retained population. Filtering rechecks final support; duplicating rows with a join or row bind cannot inflate distinct-person support or loosen the observation-count density rule. Concept columns remain factors even when labels are shown as IDs. Use <code><a href="../reference/ds.omop.table.html">ds.omop.table()</a></code> for their protected counts and the codebook to interpret their levels.</p>
-<p><code><a href="../reference/ds.omop.merge.html">ds.omop.merge()</a></code> joins published tables on their protected person key; <code><a href="../reference/ds.omop.bind_rows.html">ds.omop.bind_rows()</a></code> stacks compatible tables. Both can repeat a person’s rows, so choose the intended grain before applying an analysis method. See <a href="book-11-parameters.html">Reusable studies and standalone verbs</a>.</p>
+<p>The mean describes the retained population. Filtering rechecks final
+support; duplicating rows with a join or row bind cannot inflate
+distinct-person support or loosen the observation-count density rule.
+Concept columns remain factors even when labels are shown as IDs. Use
+<code><a href="../reference/ds.omop.table.html">ds.omop.table()</a></code> for their protected counts and the codebook
+to interpret their levels.</p>
+<p><code><a href="../reference/ds.omop.merge.html">ds.omop.merge()</a></code> joins published tables on their
+protected person key; <code><a href="../reference/ds.omop.bind_rows.html">ds.omop.bind_rows()</a></code> stacks compatible
+tables. Both can repeat a person’s rows, so choose the intended grain
+before applying an analysis method. See <a href="book-11-parameters.html">Reusable studies and standalone
+verbs</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="record-the-schema-used">Record the schema used<a class="anchor" aria-label="anchor" href="#record-the-schema-used"></a>
 </h2>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.compare.html">ds.omop.compare</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">comparison</span><span class="op">$</span><span class="va">common_tables</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt;  [1] "person"             "observation_period" "visit_occurrence"</span></span>
-<span><span class="co">#&gt;  [4] "drug_exposure"      "measurement"        "observation"</span></span>
-<span><span class="co">#&gt;  [7] "death"              "cdm_source"         "concept"</span></span>
-<span><span class="co">#&gt; [10] "vocabulary"         "concept_ancestor"   "cohort"</span></span></code></pre>
-<p>For several connections, also inspect <code>server_only</code> and <code>column_diffs</code> before assuming identical schemas. Save a snapshot with the study record:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<p>For several connections, also inspect <code>server_only</code> and
+<code>column_diffs</code> before assuming identical schemas. Save a
+snapshot with the study record:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">snapshot</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.snapshot.html">ds.omop.snapshot</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">snapshot</span>, <span class="st">"schema-snapshot.rds"</span><span class="op">)</span></span></code></pre></div>
-<p>A snapshot records schema metadata. It neither downloads source rows nor establishes that a later database contains the same people or events.</p>
+<p>A snapshot records schema metadata. It neither downloads source rows
+nor establishes that a later database contains the same people or
+events.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -493,7 +319,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

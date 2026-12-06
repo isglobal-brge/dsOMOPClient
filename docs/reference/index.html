@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,6 +52,14 @@
     <li><a class="dropdown-item" href="../articles/book-30-study.html">30. A complete study record</a></li>
     <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
@@ -224,7 +232,7 @@
           <code><a href="ds.omop.cohort.definition.html">ds.omop.cohort.definition()</a></code>
 
         </dt>
-        <dd>Get a cohort definition by ID</dd>
+        <dd>Refuse stored cohort definition text</dd>
 
         <dt>
 
@@ -238,7 +246,7 @@
           <code><a href="ds.omop.cohort.list.html">ds.omop.cohort.list()</a></code>
 
         </dt>
-        <dd>List available cohort definitions</dd>
+        <dd>Release counts under the DataSHIELD small-cell rule</dd>
 
         <dt>
 
@@ -431,31 +439,10 @@
 
         <dt>
 
-          <code><a href="ds.omop.dp.prepare.html">ds.omop.dp.prepare()</a></code>
-
-        </dt>
-        <dd>Prepare a person-local table for sticky DP releases</dd>
-
-        <dt>
-
-          <code><a href="ds.omop.dp.release.html">ds.omop.dp.release()</a></code>
-
-        </dt>
-        <dd>Request a sticky privacy release</dd>
-
-        <dt>
-
-          <code><a href="ds.omop.dp.status.html">ds.omop.dp.status()</a></code>
-
-        </dt>
-        <dd>Inspect sticky privacy-release services</dd>
-
-        <dt>
-
           <code><a href="ds.omop.dqd.html">ds.omop.dqd()</a></code>
 
         </dt>
-        <dd>Run protected DataQualityDashboard-style checks</dd>
+        <dd>Run DataQualityDashboard checks and display the network view</dd>
 
         <dt>
 
@@ -525,7 +512,7 @@
           <code><a href="ds.omop.negative_controls.html">ds.omop.negative_controls()</a></code>
 
         </dt>
-        <dd>Compute protected negative-control estimates at each site</dd>
+        <dd>Compute negative-control estimates at each site</dd>
 
         <dt>
 
@@ -665,7 +652,7 @@
           <code><a href="ds.omop.plan.preview.html">ds.omop.plan.preview()</a></code>
 
         </dt>
-        <dd>Preview a plan (server-side dry run)</dd>
+        <dd>Release counts under the DataSHIELD small-cell rule</dd>
 
         <dt>
 
@@ -746,17 +733,17 @@
 
         <dt>
 
-          <code><a href="ds.omop.querylibrary.sticky.release.html">ds.omop.querylibrary.sticky.release()</a></code>
+          <code><a href="ds.omop.querylibrary.summary.html">ds.omop.querylibrary.summary()</a></code>
 
         </dt>
-        <dd>Release a pinned QueryLibrary sticky redesign</dd>
+        <dd>Run a typed QueryLibrary summary</dd>
 
         <dt>
 
           <code><a href="ds.omop.routes.html">ds.omop.routes()</a></code> <code><a href="ds.omop.routes.html">print(<i>&lt;omop_routes&gt;</i>)</a></code>
 
         </dt>
-        <dd>Find the protection route for an analysis question</dd>
+        <dd>Find the disclosure controls for an analysis question</dd>
 
         <dt>
 
@@ -827,6 +814,13 @@
 
         </dt>
         <dd>Get table-level statistics</dd>
+
+        <dt>
+
+          <code><a href="ds.omop.table.summary.html">ds.omop.table.summary()</a></code>
+
+        </dt>
+        <dd>Summarize an assigned OMOP table</dd>
 
         <dt>
 
@@ -1057,7 +1051,7 @@
           <code><a href="omop_calibration_inputs.html">omop_calibration_inputs()</a></code>
 
         </dt>
-        <dd>Select calibration inputs from released physical CohortMethod results</dd>
+        <dd>Select calibration inputs from existing effect estimates</dd>
 
         <dt>
 
@@ -1306,24 +1300,17 @@
 
         <dt>
 
-          <code><a href="omop_privacy.html">omop_privacy()</a></code>
+          <code><a href="omop_querylibrary_summary.html">omop_querylibrary_summary()</a></code>
 
         </dt>
-        <dd>Define a server-owned sticky privacy release</dd>
+        <dd>Prepare a typed QueryLibrary summary specification</dd>
 
         <dt>
 
-          <code><a href="omop_querylibrary_sticky.html">omop_querylibrary_sticky()</a></code>
+          <code><a href="omop_querylibrary_summary_catalog.html">omop_querylibrary_summary_catalog()</a></code>
 
         </dt>
-        <dd>Build an executable sticky redesign of an OHDSI QueryLibrary question</dd>
-
-        <dt>
-
-          <code><a href="omop_querylibrary_sticky_catalog.html">omop_querylibrary_sticky_catalog()</a></code>
-
-        </dt>
-        <dd>List audited sticky redesign mappings for OHDSI QueryLibrary</dd>
+        <dd>List typed QueryLibrary summary mappings</dd>
 
         <dt>
 
@@ -1345,6 +1332,13 @@
 
         </dt>
         <dd>A study in one call (simple layer)</dd>
+
+        <dt>
+
+          <code><a href="omop_summary.html">omop_summary()</a></code>
+
+        </dt>
+        <dd>Describe a summary of a private OMOP table</dd>
 
         <dt>
 
@@ -1527,13 +1521,6 @@
 
         </dt>
         <dd>Print a dsomop_result</dd>
-
-        <dt>
-
-          <code><a href="print.omop_dp_status.html">print(<i>&lt;omop_dp_status&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Print the release policy on each DP server</dd>
 
         <dt>
 
@@ -1875,7 +1862,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

@@ -57,8 +57,9 @@ table is unchanged.
 \details{
 DataSHIELD's rules apply as in \code{ds.table()}: a site whose table has a
 non-empty cell below \code{nfilter.tab}, or more categories in use than the
-level rule allows, is reported in the validity message and left out (never
-filled with zeros). With \code{small = "missing"}, categories (or, with
+level rule allows, is reported in the validity message. Combined results
+are unavailable if any site is invalid; released per-site tables remain
+available. With \code{small = "missing"}, categories (or, with
 \code{by}, cells) held by fewer than \code{nfilter.tab} people at a site are
 made missing in the temporary copy first, with secondary suppression so that
 a total minus the table never gives a small count; a zero can then mean

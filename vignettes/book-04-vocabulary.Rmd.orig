@@ -152,9 +152,9 @@ use[use$concept_id %in% c(asthma_id, child_id, bleeding_id),
   c("concept_id", "concept_name", "n_persons")]
 ```
 
-Only gastrointestinal haemorrhage appears in these top 20 results, with a band
-of 475–479 people. Neither asthma concept made this top list. Their absence is
-not evidence of zero use; the targeted locator below answers that question.
+The top 20 results contain only supported concepts and exact person counts.
+A concept absent from this top list need not have zero use; the targeted
+locator below answers that question.
 
 Locate both IDs to check which tables and columns actually use them:
 
@@ -165,10 +165,9 @@ locations[locations$table_name == "condition_occurrence",
   c("concept_id", "concept_name", "table_name", "n_records", "n_persons")]
 ```
 
-The record bands begin at 5 for Asthma and 95 for Childhood asthma: 5–9 and
-95–99 records respectively. Looking only for the seed would miss most records
-in this branch. Counts are rounded down to multiples of five, so do not treat
-these as exact counts or calculate a precise percentage from them.
+Both Asthma and Childhood asthma have recorded use. Looking only for the
+seed would miss records in this branch. Released counts are exact; a small
+nonzero cell or insufficient distinct-person support withholds the whole table.
 
 ## Save the definition, including exclusions
 
@@ -230,9 +229,9 @@ visit_use$concept_name <- names(visit_ids)[match(visit_use$concept_id, visit_ids
 visit_use[c("concept_id", "concept_name", "n_records", "n_persons")]
 ```
 
-Only Inpatient Visit is returned: its bands begin at 1,035 records and 890 people.
-The public GiBleed data record only inpatient visits; Outpatient Visit is unused.
-In an unfamiliar private dataset, an absent locator row could also be withheld.
+The public GiBleed data record only inpatient visits; Outpatient Visit is
+unused. Released record and person counts are exact. In a private dataset,
+an unavailable locator table can also indicate suppression.
 
 ## Find the questionnaire questions, answers and causes
 
@@ -271,9 +270,8 @@ question_presence <- ds.omop.concept.prevalence("observation", type = "both", da
 question_presence[c("concept_id", "concept_name", "n_persons")]
 ```
 
-The person bands for education and fever both begin at 20, meaning 20–24 people.
-The public dataset has 24 respondents to each question. Later categorical tables
-can release those exact counts when their cells pass the table's checks.
+The public dataset has 24 respondents to each question. The released person
+counts are exact after the server's small-cell checks pass.
 
 ```{r cause-presence, table.row.names = FALSE}
 cause_use <- ds.omop.concept.locate(unname(question_ids[c("Myocardial infarction", "Pneumonia")]),
@@ -282,9 +280,8 @@ cause_use$concept_name <- names(question_ids)[match(cause_use$concept_id, questi
 cause_use[c("concept_id", "concept_name", "table_name", "n_records", "n_persons")]
 ```
 
-The cause bands begin at 20 for infarction and 10 for pneumonia: 20–24 and 10–14
-people. They contain the dataset's exact totals of 24 and 12. The different
-representations are not conflicting counts.
+The dataset has 24 people with infarction and 12 with pneumonia. Released
+counts report these totals exactly when all cells pass the server's checks.
 
 **Exercise 2.** ATC classes are classification concepts. Can a standard-only
 search miss them even when they are present? Use the optional teaching catalogue.
@@ -350,9 +347,11 @@ glucose_id <- glucose_hits$concept_id[glucose_hits$concept_name == "Glucose [Mas
 lab_sets <- list(haemoglobin = omop_concept_set(hb_id), glucose = omop_concept_set(glucose_id))
 ```
 
-Blood glucose is **3000483**. Serum or Plasma glucose and urine glucose are
-separate concepts; do not combine all search hits without deciding which
-specimens and concentration measures answer your question.
+Blood glucose is **3000483**, recorded in **8840**, milligram per deciliter
+(mg/dL). The locator reports exact counts when its complete table passes the
+checks. The separate Serum or Plasma concept has records from only one person
+in this public source, so a table including it is withheld. Do not combine
+specimens merely to increase the sample.
 
 ```{r lab-units}
 units <- ds.omop.value.counts("measurement", "unit_concept_id", concept_id = hb_id,
@@ -430,7 +429,7 @@ bmi_use$concept_name <- bmi_hits$concept_name[match(bmi_use$concept_id, bmi_hits
 bmi_use[c("concept_id", "concept_name", "n_records", "n_persons")]
 ```
 
-The bands begin at 435 records and 25 people, showing repeated measurements.
+The record count exceeds the person count, showing repeated measurements.
 Check the recorded unit before summarising those values:
 
 ```{r bmi-unit}
@@ -444,8 +443,8 @@ saved_sets$bmi_units <- bmi_units
 saveRDS(saved_sets, concept_file)
 ```
 
-BMI uses **9531**, kilogram per square meter. Its record band also begins at 435.
-The saved set and unit record preserve both parts of the measurement definition.
+BMI uses **9531**, kilogram per square meter. The saved set and unit record
+preserve both parts of the measurement definition.
 
 ## Recap
 

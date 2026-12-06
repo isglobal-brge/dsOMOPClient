@@ -51,7 +51,7 @@ no session exists. See \link{dsomop_conventions}.}
 }
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is a list
-  with \code{summary} (\code{concept_id}, \code{concept_name}, banded
+  with \code{summary} (\code{concept_id}, \code{concept_name}, released
   \code{n_records} and \code{n_persons}, \code{records_per_person_mean},
   \code{pct_persons_multi}), \code{numeric_summary} (\code{quantiles},
   \code{histogram}), \code{categorical_values}

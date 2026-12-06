@@ -69,21 +69,7 @@ not zero. Negative estimates also become missing.
 lipids <- omop_study(assessment, outputs = "baseline", baseline = list(ldl = ldl))
 recipe_execute(lipids, out = c(baseline = "D_lipids"), datasources = conns)
 dsBaseClient::ds.mean("D_lipids$ldl", type = "combine", datasources = conns)$Global.Mean
-```
-
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |           115|       24|     24|     48|
-
-``` r
 dsBaseClient::ds.numNA("D_lipids$ldl", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 24
 ```
 
 The mean is 115 mg/dL among the 24 valid estimates; 24 are missing. Averaging
@@ -128,12 +114,6 @@ recipe_execute(comorbidity, out = c(baseline = "D_comorbidity"), datasources = c
 dsBaseClient::ds.mean("D_comorbidity$elixhauser", type = "combine",
   datasources = conns)$Global.Mean
 ```
-
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |             1|        0|     48|     48|
 
 The mean is 1. Negative weights are retained. The score uses condition history
 on or before the index, with mapped ICD10/ICD10CM categories and descendants.
@@ -195,21 +175,7 @@ bleeding <- omop_study(assessment, outputs = "baseline", baseline = list(has_ble
 recipe_execute(bleeding, out = c(baseline = "D_bleeding"), datasources = conns)
 dsBaseClient::ds.mean("D_bleeding$has_bled", type = "combine",
   datasources = conns)$Global.Mean
-```
-
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |      2.666667|       12|     36|     48|
-
-``` r
 dsBaseClient::ds.numNA("D_bleeding$has_bled", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 12
 ```
 
 Two components are present for everyone; renal status is 1, 0, missing and 1
@@ -226,18 +192,6 @@ Which record should accompany the assigned LDL column?
 
 ``` r
 recipe_codebook(lipids)[[1]]$columns[c("name", "semantic_type", "r_type")]
-```
-
-
-
-|name          |semantic_type |r_type    |
-|:-------------|:-------------|:---------|
-|row_id        |key           |character |
-|cohort_row_id |key           |character |
-|person_id     |key           |character |
-|ldl           |numeric       |double    |
-
-``` r
 recipe_save(lipids, "lipid-definition.json")
 ```
 

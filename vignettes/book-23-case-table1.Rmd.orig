@@ -61,9 +61,9 @@ saveRDS(hb_set, "baseline-haemoglobin.rds")
 ```
 
 The shared concept is **3000963**, and both sites record **8713**, gram per
-deciliter (g/dL). Each site reports the band 50–54 rows. Adding the band floors
-gives 100; it does not mean there are exactly 100 measurements. Meaning and units
-must agree before pooling, not merely the displayed name.
+deciliter (g/dL). Each site's released counts are exact. Pooling adds only
+released values and reports suppression as unavailable or explicitly partial.
+Meaning and units must agree before pooling, not merely the displayed name.
 
 ## Use only information available at entry
 

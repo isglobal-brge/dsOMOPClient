@@ -79,3 +79,11 @@ exercises explicitly use `error = TRUE`; all other chunks fail the build on an
 R error. Generated local study files from interrupted builds can be removed
 after inspecting the evidence. Keep only the source and knitted articles in git;
 delete disposable datasets, downloaded build tools and scratch HTML at handoff.
+
+
+To regenerate a guide containing runnable commands without captured output, use
+`Rscript tools/book/build-chapter.R book-00-start /tmp commands-only`.
+The maintained guides use this form; the public GiBleed and Synthea databases
+are obtained separately. To execute the chapter against those fixtures and
+capture current output, omit `commands-only`. Never reuse output captured under
+a different package version. Build the website with `Rscript tools/build-site.R`.

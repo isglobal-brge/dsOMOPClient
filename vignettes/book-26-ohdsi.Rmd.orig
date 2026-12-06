@@ -40,7 +40,7 @@ file.copy(list.files("vignettes/book-files/phenotypes", full.names = TRUE), "phe
 
 ## Discover precomputed results
 
-The unified catalogue can compute protected native analyses. The Achilles and
+The unified catalogue can compute native analyses. The Achilles and
 OHDSI readers below instead read reviewed **existing result tables** attached to
 the resource. They do not launch the upstream tools.
 
@@ -91,20 +91,19 @@ check on a large database.
 quality <- ds.omop.dqd(check_id = "field_isrequired_person_gender_concept_id",
   conns = conns)
 quality$per_site[[1]][c("check_id", "status", "violated", "denominator",
-  "percent_low", "percent_high", "decision")]
+  "compliant", "percent", "decision")]
 ```
 
-The teaching resource has 12 missing sex values among 48 people. Both the
-violating group and its complement need enough distinct people. Released
-counts are banded, so the percentage is an **interval**. A decision is `fail`
-or `pass` only when the entire interval lies on the corresponding side of the
-threshold; otherwise it is indeterminate. This check's threshold is 0%, below
-the whole 20.41–28.57% interval. A suppressed row has no decision bit.
+The teaching resource has 12 missing sex values among 48 people: the released
+cells are 12 violating and 36 not violating, giving 25% and a fail decision
+against the pinned 0% threshold. Every nonzero cell needs enough distinct people.
+If either cell is small, the complete check has no counts, percentage or decision.
+A clean table- or field-level check reports zero violations and pass. Concept-level
+checks keep zero and small violations indistinguishable.
 
-The denominator shown is derived from protected components. Do not treat it as
-an exact database size or recompute an exact failure percentage from it.
-Zero failures are also suppressed under this contract; suppression is not a
-clean bill of health. Orphan records or ambiguous ownership can prevent release.
+The network view lists centres in pass, fail, suppressed and not-served states.
+Its pooled violation share uses released cells only and names contributing centres
+when partial. An institution may hide DQD with `dsomop.dqd = FALSE`.
 
 ```{r dqd-schema}
 ds.omop.dqd(check_id = "table_cdmtable_person", conns = conns)$per_site[[1]][
@@ -114,7 +113,7 @@ ds.omop.dqd(check_id = "table_cdmtable_person", conns = conns)$per_site[[1]][
 A structural pass says the table exists. It says nothing about its patients.
 Other fixed statuses identify missing schema, unsupported predicates or the
 absence of a person-support basis. These checks do not return failing records
-and are not pooled across sites. Checks involving source values or true source
+and return a network view across sites. Checks involving source values or true source
 concepts return `not_served_source_field` without statistics from those fields.
 `ds.omop.dqd()` uses the argument `conns`;
 the other readers in this chapter accept `datasources`.
@@ -205,7 +204,7 @@ study$unserved[c("path", "reason")]
 
 The supported cohort and count work is listed, together with the unserved
 inclusion statistics. Other specifications can map selected Characterization
-and incidence jobs to protected native analyses. Such a mapping uses the
+and incidence jobs to native analyses. Such a mapping uses the
 declared native estimand; it does not promise all upstream module behavior.
 Custom models, unsupported risk settings and other unserved work stay visible.
 

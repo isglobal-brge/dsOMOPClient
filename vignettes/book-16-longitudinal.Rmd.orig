@@ -112,8 +112,7 @@ visit_counts <- dsBaseClient::ds.table("D_visit_long$concept_id", datasources = 
 visit_counts$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-The table counts exactly 1,037 admission rows; chapter 4's locator count was
-floored to the five-row band starting at 1,035. To count people separately,
+The table counts exactly 1,037 admission rows. To count people separately,
 reduce each visitor's records to a count and distinguish single from repeat visitors.
 
 ```{r visitor-counts}

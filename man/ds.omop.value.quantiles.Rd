@@ -48,14 +48,13 @@ temporal filtering, or NULL (default: NULL).}
 \code{cohort_definition_id}, or a server-side cohort table name), or NULL.
 Takes precedence over \code{cohort_table}.}
 
-\item{rounding}{Integer; number of decimal places to round quantile
-values to (default: 2).}
+\item{rounding}{Retained for call compatibility; dsBase quantiles are unrounded.}
 
 \item{scope}{Deprecated alias of \code{type} (\code{"per_site"} or
 \code{"pooled"}).}
 
 \item{pooling_policy}{Character; \code{"strict"} (default) or
-\code{"pooled_only_ok"}; recorded only, as nothing is pooled.}
+\code{"pooled_only_ok"}; quantile pooling requires every centre in either mode.}
 
 \item{symbol}{Character; the session symbol (default: \code{"omop"}).}
 
@@ -65,7 +64,7 @@ compatibility (a one-time message names the new argument).}
 \item{execute}{Logical; if \code{FALSE}, return a dry-run result
 containing only the generated call code (default: \code{TRUE}).}
 
-\item{type}{Result view: \code{"split"} (default) or \code{"both"}; see
+\item{type}{Result view: \code{"split"} (default), \code{"combine"} or \code{"both"}; see
 Description and \link{dsomop_conventions}.}
 
 \item{datasources}{DataSHIELD connections (a named list of
@@ -75,16 +74,15 @@ no session exists. See \link{dsomop_conventions}.}
 }
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is the
-  server's data frame of probabilities and rounded quantile values;
-  \code{$pooled} is always \code{NULL}.
+  server's data frame of probabilities, quantiles and person counts;
+  \code{$pooled} contains the weighted approximation when every centre releases it.
 }
 \description{
 Computes quantiles for a numeric column in an OMOP CDM table. Quantile
 computation happens entirely on the server side to avoid exposing
-individual-level data. Quantiles are not poolable from summary statistics:
-\code{type = "both"} returns the per-site quantiles with
-\code{pooled = NULL} and \code{meta$pooling_reason}, and
-\code{type = "combine"} stops before contacting the servers.
+individual-level data. Combined quantiles follow ds.quantileMean's
+count-weighted approximation. Any missing or suppressed centre makes the
+combined estimate unavailable.
 }
 \examples{
 \dontrun{

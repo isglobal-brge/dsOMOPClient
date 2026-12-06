@@ -72,7 +72,9 @@ in every published factor column, with secondary suppression (see
 \code{\link{ds.omop.drop_small_categories}}), so that dsBase's
 \code{ds.table()} and \code{ds.summary()} accept those columns. Levels,
 labels and the codebook stay as published. In-memory outputs only; every
-server needs dsOMOP 2.10.9.}
+server needs dsOMOP 2.10.9.
+memory execution, concept columns are converted to factors harmonized
+across servers (see \code{ds.omop.plan.options}).}
 }
 \value{
 Invisibly, the resolved \code{out} symbol mapping for a complete
@@ -124,10 +126,6 @@ this execution's symbols and staged files across all participating sites.
 With two or more servers, execution first establishes (or revalidates) a
 strict schema/semantic harmonization contract. Concept factors are harmonized
 only over the retained sites and their published components.
-
-Loading tables never depends on differential privacy. After a
-  memory execution, concept columns are converted to factors harmonized
-  across servers (see \code{ds.omop.plan.options}).
 }
 \examples{
 \dontrun{

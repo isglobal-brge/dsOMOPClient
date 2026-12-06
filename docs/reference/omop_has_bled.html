@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,14 @@
     <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -67,7 +75,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>HAS-BLED and Elixhauser clinical scores</h1>
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/R/scores_clinical.R" class="external-link"><code>R/scores_clinical.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/R/scores_clinical.R" class="external-link"><code>R/scores_clinical.R</code></a></small>
       <div class="d-none name"><code>omop_has_bled.Rd</code></div>
     </div>
 
@@ -142,32 +150,33 @@ OHDSI FeatureExtraction CharlsonIndex.sql, commit
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># Illustrative local observation concepts storing the nine binary components;</span></span>
-<span><span class="co"># replace these with the study's adjudicated component concepts and anchors.</span></span>
-<span><span class="va">component_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hypertension"</span>, <span class="st">"renal"</span>, <span class="st">"liver"</span>, <span class="st">"stroke"</span>, <span class="st">"bleeding"</span>,</span>
-<span>  <span class="st">"labile_inr"</span>, <span class="st">"elderly"</span>, <span class="st">"drugs"</span>, <span class="st">"alcohol"</span><span class="op">)</span></span>
-<span><span class="va">components</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">component_names</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="omop_number_spec.html">omop_number_flag</a></span><span class="op">(</span><span class="fu"><a href="omop_variable.html">omop_variable</a></span><span class="op">(</span></span>
-<span>    event <span class="op">=</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"observation"</span>, <span class="fl">2000000000L</span> <span class="op">+</span> <span class="va">i</span><span class="op">)</span>,</span>
-<span>    reducer <span class="op">=</span> <span class="fu"><a href="omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span>, missing <span class="op">=</span> <span class="st">"keep"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    op <span class="op">=</span> <span class="st">"eq"</span>, thresholds <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span>, <span class="va">component_names</span><span class="op">)</span></span>
-<span><span class="co"># A measured component can replace an adjudicated observation.</span></span>
-<span><span class="va">high_bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_number_spec.html">omop_number_flag</a></span><span class="op">(</span><span class="fu"><a href="omop_variable.html">omop_variable</a></span><span class="op">(</span></span>
-<span>  event <span class="op">=</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">3004249</span>, unit <span class="op">=</span> <span class="fu"><a href="omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8876</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  reducer <span class="op">=</span> <span class="fu"><a href="omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span><span class="op">)</span><span class="op">)</span>, op <span class="op">=</span> <span class="st">"gt"</span>, thresholds <span class="op">=</span> <span class="fl">160</span><span class="op">)</span></span>
-<span><span class="va">components</span><span class="op">$</span><span class="va">hypertension</span> <span class="op">&lt;-</span> <span class="va">high_bp</span></span>
-<span><span class="va">has_bled</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_age.html">omop_score</a></span><span class="op">(</span><span class="st">"has_bled"</span>, components <span class="op">=</span> <span class="va">components</span><span class="op">)</span></span>
-<span><span class="co"># Example known answer: hypertension + renal + elderly + drugs = 4.</span></span>
-<span><span class="va">elix</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_age.html">omop_score</a></span><span class="op">(</span><span class="st">"elixhauser"</span>, reference_date <span class="op">=</span> <span class="st">"2020-01-01"</span><span class="op">)</span></span>
-<span><span class="co"># CHF (7), obesity (-4), depression (-3): index 0.</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Illustrative local observation concepts storing the nine binary components;</span></span></span>
+<span class="r-in"><span><span class="co"># replace these with the study's adjudicated component concepts and anchors.</span></span></span>
+<span class="r-in"><span><span class="va">component_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hypertension"</span>, <span class="st">"renal"</span>, <span class="st">"liver"</span>, <span class="st">"stroke"</span>, <span class="st">"bleeding"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"labile_inr"</span>, <span class="st">"elderly"</span>, <span class="st">"drugs"</span>, <span class="st">"alcohol"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">components</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">component_names</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="omop_number_spec.html">omop_number_flag</a></span><span class="op">(</span><span class="fu"><a href="omop_variable.html">omop_variable</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    event <span class="op">=</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"observation"</span>, <span class="fl">2000000000L</span> <span class="op">+</span> <span class="va">i</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    reducer <span class="op">=</span> <span class="fu"><a href="omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span>, missing <span class="op">=</span> <span class="st">"keep"</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    op <span class="op">=</span> <span class="st">"eq"</span>, thresholds <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span><span class="op">)</span>, <span class="va">component_names</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># A measured component can replace an adjudicated observation.</span></span></span>
+<span class="r-in"><span><span class="va">high_bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_number_spec.html">omop_number_flag</a></span><span class="op">(</span><span class="fu"><a href="omop_variable.html">omop_variable</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  event <span class="op">=</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">3004249</span>, unit <span class="op">=</span> <span class="fu"><a href="omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8876</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  reducer <span class="op">=</span> <span class="fu"><a href="omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span><span class="op">)</span><span class="op">)</span>, op <span class="op">=</span> <span class="st">"gt"</span>, thresholds <span class="op">=</span> <span class="fl">160</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">components</span><span class="op">$</span><span class="va">hypertension</span> <span class="op">&lt;-</span> <span class="va">high_bp</span></span></span>
+<span class="r-in"><span><span class="va">has_bled</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_age.html">omop_score</a></span><span class="op">(</span><span class="st">"has_bled"</span>, components <span class="op">=</span> <span class="va">components</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Example known answer: hypertension + renal + elderly + drugs = 4.</span></span></span>
+<span class="r-in"><span><span class="va">elix</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_age.html">omop_score</a></span><span class="op">(</span><span class="st">"elixhauser"</span>, reference_date <span class="op">=</span> <span class="st">"2020-01-01"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># CHF (7), obesity (-4), depression (-3): index 0.</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

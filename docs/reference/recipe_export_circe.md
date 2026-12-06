@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Export a recipe population to an OHDSI Circe cohort expression
+
+<div class="ref-description section level2">
 
 Exports a population using the Circe cohort-expression JSON format used
 by ATLAS. Imported definitions execute through typed language-2
@@ -7,36 +11,56 @@ import exports its complete original expression; edits to supported
 operators are translated back to Circe. Unsupported edits raise an
 error.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 recipe_export_circe(recipe, population_id = "base", file = NULL)
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - recipe:
-    
+-   recipe:
+
     An `omop_recipe` object.
 
-  - population\_id:
-    
+-   population_id:
+
     Character; which population to export (default `"base"`).
 
-  - file:
-    
+-   file:
+
     Character or `NULL`; path to write the Circe JSON to. If `NULL`, the
     JSON string is returned.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 The Circe JSON string (if `file` is `NULL`) or the file path invisibly.
 
+</div>
+
+<div class="section level2">
+
 ## Details
 
 The bridge covers 16 CDM event types, mixed concept expansion and
 exclusion flags, multiple entry events, First/Last/All selection at each
-stage, nested ALL/ANY/AT\_LEAST/AT\_MOST groups, inclusion rules,
+stage, nested ALL/ANY/AT_LEAST/AT_MOST groups, inclusion rules,
 demographics, observation requirements, independent start/end windows,
 occurrence counts, DateOffset ends, censoring, date adjustments and ERA
 collapse. Protected typed event attributes include numeric/date ranges
@@ -57,11 +81,25 @@ expressions require a server advertising `population.circe`; they cannot
 be downgraded to language 1 without losing semantics. The variable and
 output layers are outside the Circe cohort expression.
 
+</div>
+
+<div class="section level2">
+
 ## See also
+
+<div class="dont-index">
 
 `recipe_import_circe`, `omop_population`
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -78,3 +116,9 @@ circe_json <- recipe_export_circe(recipe, population_id = "t2d")
 pop <- recipe_import_circe(circe_json)
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

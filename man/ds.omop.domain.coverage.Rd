@@ -39,13 +39,13 @@ no session exists. See \link{dsomop_conventions}.}
 }
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is a data
-  frame with \code{table_name} and \code{n_persons} (banded).
+  frame with \code{table_name} and \code{n_persons} (released).
   \code{$pooled} sums \code{n_persons} per table; a table absent on a
   server is not treated as zero.
 }
 \description{
 Provides a high-level overview of data coverage across the OMOP CDM
-clinical tables: for each table with persons, the banded number of
+clinical tables: for each table with persons, the released number of
 distinct persons. Tables below the disclosure threshold are omitted.
 }
 \examples{

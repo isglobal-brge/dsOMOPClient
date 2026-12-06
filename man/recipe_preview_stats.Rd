@@ -36,7 +36,7 @@ no session exists. See \link{dsomop_conventions}.}
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is one
   server's data frame with one row per table referenced by the recipe
-  (\code{table}, banded \code{rows} and \code{persons}; \code{NA} where
+  (\code{table}, released \code{rows} and \code{persons}; \code{NA} where
   the server suppressed or did not return a count). \code{$pooled} has the
   same columns with the counts summed over the servers. The per-table
   \code{ds.omop.table.stats()} results of earlier versions are kept in

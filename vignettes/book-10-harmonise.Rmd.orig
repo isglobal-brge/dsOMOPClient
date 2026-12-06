@@ -375,9 +375,7 @@ classification_sets <- list(answers = education_set, drug = omop_concept_set(dru
 saveRDS(classification_sets, category_file)
 ```
 
-The locator shows banded counts: 35 medicine users means 35–39 and 20
-myocardial-infarction records means 20–24. Later category tables release exact
-counts when permitted; the 24 infarctions are consistent with the band 20.
+The locator and category tables release exact counts when every cell has enough person support.
 
 Now choose the public domain to be classified. Here *domain* means the declared
 set of source concepts, not the OMOP domain such as Drug or Condition.

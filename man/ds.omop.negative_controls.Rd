@@ -2,7 +2,7 @@
 % Please edit documentation in R/interop_controls.R
 \name{ds.omop.negative_controls}
 \alias{ds.omop.negative_controls}
-\title{Compute protected negative-control estimates at each site}
+\title{Compute negative-control estimates at each site}
 \usage{
 ds.omop.negative_controls(
   controls,
@@ -28,14 +28,13 @@ ds.omop.negative_controls(
 \item{datasources}{DataSHIELD connections.}
 }
 \value{
-dsomop_result with per-site calibration input frames; protection
-  labels and outcome definitions are retained in meta.
+dsomop_result with per-site calibration input frames and outcome
+  definitions in meta.
 }
 \description{
-Uses the existing CohortMethod effect-estimate protection route separately
-for each declared outcome. The result retains one log estimate and standard
-error per site and outcome, including NA when protection prevents estimation.
-It does not pool sites or fit a calibration distribution. Pass finite rows
-from one site's analysis to EmpiricalCalibration on the client. Protection
-changes the estimand/uncertainty; calibration does not undo that change.
+Applies the native CohortMethod analysis and its dsBase disclosure controls
+separately to each declared outcome. Each centre retains its log estimate
+and standard error, or NA when its support checks withhold the result.
+Use compatible released estimates from one centre and analysis as inputs
+to EmpiricalCalibration on the client.
 }

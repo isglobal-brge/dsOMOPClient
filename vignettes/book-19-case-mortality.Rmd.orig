@@ -55,8 +55,8 @@ pneumonia <- omop_event("death", 900202L)
 ```
 
 Myocardial infarction is **900201** and Pneumonia is **900202**. The inventory's
-person counts are rounded down to multiples of five: 20 and 10 indicate bands
-20–24 and 10–14. They are not period-specific numerators; we calculate those next.
+released person counts are exact totals across the data. They are not
+period-specific numerators; we calculate those next.
 
 ## Define age for everyone at risk
 

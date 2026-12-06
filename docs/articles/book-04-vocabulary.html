@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,24 +97,30 @@
 
 
 
-<script src="book-04-vocabulary_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>4. Finding the concept IDs you need</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-04-vocabulary.Rmd" class="external-link"><code>vignettes/book-04-vocabulary.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-04-vocabulary.Rmd" class="external-link"><code>vignettes/book-04-vocabulary.Rmd</code></a></small>
       <div class="d-none name"><code>book-04-vocabulary.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Search for a meaning, inspect its hierarchy and clinical use, then save a concept set.</p>
+<p>Search for a meaning, inspect its hierarchy and clinical use, then
+save a concept set.</p>
 </div>
-<p><strong>You need:</strong> the client packages and the Opal login from <a href="book-00-start.html">Getting started</a>. This chapter starts with <code>omop.gibleed</code>; later sections switch to the questionnaire resources and <code>omop.synthea</code>.</p>
+<p><strong>You need:</strong> the client packages and the Opal login
+from <a href="book-00-start.html">Getting started</a>. This chapter
+starts with <code>omop.gibleed</code>; later sections switch to the
+questionnaire resources and <code>omop.synthea</code>.</p>
 <div class="section level2">
 <h2 id="start-this-chapter">Start this chapter<a class="anchor" aria-label="anchor" href="#start-this-chapter"></a>
 </h2>
@@ -116,288 +132,141 @@
 <div class="section level2">
 <h2 id="search-a-name-then-narrow-the-meaning">Search a name, then narrow the meaning<a class="anchor" aria-label="anchor" href="#search-a-name-then-narrow-the-meaning"></a>
 </h2>
-<p>A concept is a public vocabulary meaning with a stable numeric ID. Its <strong>domain</strong> is the kind of fact, such as Condition or Measurement; its <strong>vocabulary</strong> is the coding system. Standard concepts (<code>S</code>) are preferred OMOP targets. Classification concepts (<code>C</code>) group meanings; non-standard source codes may map to standard ones.</p>
+<p>A concept is a public vocabulary meaning with a stable numeric ID.
+Its <strong>domain</strong> is the kind of fact, such as Condition or
+Measurement; its <strong>vocabulary</strong> is the coding system.
+Standard concepts (<code>S</code>) are preferred OMOP targets.
+Classification concepts (<code>C</code>) group meanings; non-standard
+source codes may map to standard ones.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"Asthma"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"domain_id"</span>, <span class="st">"vocabulary_id"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">domain_id</th>
-<th align="left">vocabulary_id</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">4051466</td>
-<td align="left">Childhood asthma</td>
-<td align="left">Condition</td>
-<td align="left">SNOMED</td>
-</tr>
-<tr class="even">
-<td align="right">317009</td>
-<td align="left">Asthma</td>
-<td align="left">Condition</td>
-<td align="left">SNOMED</td>
-</tr>
-<tr class="odd">
-<td align="right">4062501</td>
-<td align="left">Asthma screening</td>
-<td align="left">Procedure</td>
-<td align="left">SNOMED</td>
-</tr>
-</tbody>
-</table>
-<p>The word matches Asthma, Childhood asthma and Asthma screening, a procedure. Keep the ID beside the name: a familiar word alone does not specify which meaning you intend.</p>
+<p>The word matches Asthma, Childhood asthma and Asthma screening, a
+procedure. Keep the ID beside the name: a familiar word alone does not
+specify which meaning you intend.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conditions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"Asthma"</span>, domain <span class="op">=</span> <span class="st">"Condition"</span>,</span>
 <span>  vocabulary <span class="op">=</span> <span class="st">"SNOMED"</span>, standard_only <span class="op">=</span> <span class="cn">TRUE</span>, valid <span class="op">=</span> <span class="cn">TRUE</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">conditions</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span>, <span class="st">"concept_class_id"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">standard_concept</th>
-<th align="left">concept_class_id</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">4051466</td>
-<td align="left">Childhood asthma</td>
-<td align="left">S</td>
-<td align="left">Clinical Finding</td>
-</tr>
-<tr class="even">
-<td align="right">317009</td>
-<td align="left">Asthma</td>
-<td align="left">S</td>
-<td align="left">Clinical Finding</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">asthma_id</span> <span class="op">&lt;-</span> <span class="va">conditions</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">conditions</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Asthma"</span><span class="op">]</span></span></code></pre></div>
-<p>Asthma is <strong>317009</strong> and Childhood asthma is <strong>4051466</strong>. Both are standard SNOMED clinical findings in the Condition domain. The filters state the intended kind of code; they have not yet selected any people.</p>
+<span><span class="va">conditions</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span>, <span class="st">"concept_class_id"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">asthma_id</span> <span class="op">&lt;-</span> <span class="va">conditions</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">conditions</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Asthma"</span><span class="op">]</span></span></code></pre></div>
+<p>Asthma is <strong>317009</strong> and Childhood asthma is
+<strong>4051466</strong>. Both are standard SNOMED clinical findings in
+the Condition domain. The filters state the intended kind of code; they
+have not yet selected any people.</p>
 </div>
 <div class="section level2">
 <h2 id="read-a-concept-and-its-mappings">Read a concept and its mappings<a class="anchor" aria-label="anchor" href="#read-a-concept-and-its-mappings"></a>
 </h2>
 <p>Look up the chosen ID to confirm its identity:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">asthma_info</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.lookup.html">ds.omop.concept.lookup</a></span><span class="op">(</span><span class="va">asthma_id</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">asthma_info</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">domain_id</th>
-<th align="left">vocabulary_id</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">317009</td>
-<td align="left">Asthma</td>
-<td align="left">Condition</td>
-<td align="left">SNOMED</td>
-<td align="left">S</td>
-</tr></tbody>
-</table>
-<p>The lookup confirms that 317009 means Asthma. For vocabulary validity dates, use the richer search metadata:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>The lookup confirms that 317009 means Asthma. For vocabulary validity
+dates, use the richer search metadata:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conditions</span><span class="op">[</span><span class="va">conditions</span><span class="op">$</span><span class="va">concept_id</span> <span class="op">==</span> <span class="va">asthma_id</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"valid_start_date"</span>, <span class="st">"valid_end_date"</span>, <span class="st">"invalid_reason"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">valid_start_date</th>
-<th align="left">valid_end_date</th>
-<th align="left">invalid_reason</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">317009</td>
-<td align="left">Asthma</td>
-<td align="left">1970-01-01</td>
-<td align="left">2099-12-31</td>
-<td align="left">NA</td>
-</tr></tbody>
-</table>
-<p>The validity interval is about the vocabulary entry, not patients’ diagnosis dates. A missing <code>invalid_reason</code> means the entry has not been marked invalid.</p>
-<p>A <strong>Maps to</strong> relationship connects a source code to its standard target. Find gastrointestinal haemorrhage to see a real mapping in this vocabulary:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>The validity interval is about the vocabulary entry, not patients’
+diagnosis dates. A missing <code>invalid_reason</code> means the entry
+has not been marked invalid.</p>
+<p>A <strong>Maps to</strong> relationship connects a source code to its
+standard target. Find gastrointestinal haemorrhage to see a real mapping
+in this vocabulary:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bleeding</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"Gastrointestinal hemorrhage"</span>, domain <span class="op">=</span> <span class="st">"Condition"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">bleeding</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"vocabulary_id"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">vocabulary_id</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">192671</td>
-<td align="left">Gastrointestinal hemorrhage</td>
-<td align="left">SNOMED</td>
-<td align="left">S</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bleeding_id</span> <span class="op">&lt;-</span> <span class="va">bleeding</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">bleeding</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Gastrointestinal hemorrhage"</span><span class="op">]</span></span></code></pre></div>
-<p>The standard SNOMED concept is <strong>192671</strong>. Inspect the mapping edges touching it:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<span><span class="va">bleeding</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"vocabulary_id"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">bleeding_id</span> <span class="op">&lt;-</span> <span class="va">bleeding</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">bleeding</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Gastrointestinal hemorrhage"</span><span class="op">]</span></span></code></pre></div>
+<p>The standard SNOMED concept is <strong>192671</strong>. Inspect the
+mapping edges touching it:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mappings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.relationships.html">ds.omop.concept.relationships</a></span><span class="op">(</span><span class="va">bleeding_id</span>,</span>
 <span>  relationship_id <span class="op">=</span> <span class="st">"Maps to"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">mappings</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"related_concept_id"</span>, <span class="st">"related_concept_name"</span>,</span>
 <span>  <span class="st">"relationship_id"</span>, <span class="st">"direction"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="right">related_concept_id</th>
-<th align="left">related_concept_name</th>
-<th align="left">relationship_id</th>
-<th align="left">direction</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">192671</td>
-<td align="right">35208414</td>
-<td align="left">Gastrointestinal hemorrhage, unspecified</td>
-<td align="left">Maps to</td>
-<td align="left">reverse</td>
-</tr></tbody>
-</table>
-<p><code>reverse</code> means the related concept <strong>35208414</strong> is the source of the mapping into the requested target <strong>192671</strong>. Inspect that source code explicitly:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<p><code>reverse</code> means the related concept
+<strong>35208414</strong> is the source of the mapping into the
+requested target <strong>192671</strong>. Inspect that source code
+explicitly:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">source_code</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="cn">NULL</span>, concept_id <span class="op">=</span> <span class="fl">35208414L</span>,</span>
 <span>  standard_only <span class="op">=</span> <span class="cn">FALSE</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">source_code</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"vocabulary_id"</span>,</span>
 <span>  <span class="st">"concept_code"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">vocabulary_id</th>
-<th align="left">concept_code</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">35208414</td>
-<td align="left">Gastrointestinal hemorrhage, unspecified</td>
-<td align="left">ICD10CM</td>
-<td align="left">K92.2</td>
-<td align="left">NA</td>
-</tr></tbody>
-</table>
-<p>The source is ICD10CM <strong>K92.2</strong>, Gastrointestinal hemorrhage, unspecified; its standard status is missing. It maps to the standard SNOMED target. A mapping translates a code; adding descendants instead broadens a clinical definition.</p>
+<p>The source is ICD10CM <strong>K92.2</strong>, Gastrointestinal
+hemorrhage, unspecified; its standard status is missing. It maps to the
+standard SNOMED target. A mapping translates a code; adding descendants
+instead broadens a clinical definition.</p>
 </div>
 <div class="section level2">
 <h2 id="walk-down-and-up-the-hierarchy">Walk down and up the hierarchy<a class="anchor" aria-label="anchor" href="#walk-down-and-up-the-hierarchy"></a>
 </h2>
-<p>Descendants are more specific meanings; ancestors are broader meanings. Inspect them before including a whole branch in your study.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<p>Descendants are more specific meanings; ancestors are broader
+meanings. Inspect them before including a whole branch in your
+study.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">desc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.descendants.html">ds.omop.concept.descendants</a></span><span class="op">(</span><span class="va">asthma_id</span>, include_self <span class="op">=</span> <span class="cn">FALSE</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">desc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">4051466</td>
-<td align="left">Childhood asthma</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">child_id</span> <span class="op">&lt;-</span> <span class="va">desc</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">desc</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Childhood asthma"</span><span class="op">]</span></span></code></pre></div>
-<p>Childhood asthma (4051466) is a descendant of Asthma (317009). A set that includes descendants will include both meanings unless you exclude one.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<span><span class="va">desc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">child_id</span> <span class="op">&lt;-</span> <span class="va">desc</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">desc</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Childhood asthma"</span><span class="op">]</span></span></code></pre></div>
+<p>Childhood asthma (4051466) is a descendant of Asthma (317009). A set
+that includes descendants will include both meanings unless you exclude
+one.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">parents</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.ancestors.html">ds.omop.concept.ancestors</a></span><span class="op">(</span><span class="va">child_id</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">parents</span><span class="op">[</span><span class="va">parents</span><span class="op">$</span><span class="va">direction</span> <span class="op">==</span> <span class="st">"ancestor"</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"direction"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">direction</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">317009</td>
-<td align="left">Asthma</td>
-<td align="left">ancestor</td>
-</tr></tbody>
-</table>
-<p>The <code>ancestor</code> row leads back to Asthma. This API can return both directions; selecting <code>direction == "ancestor"</code> is what makes this an upward walk.</p>
+<p>The <code>ancestor</code> row leads back to Asthma. This API can
+return both directions; selecting <code>direction == "ancestor"</code>
+is what makes this an upward walk.</p>
 </div>
 <div class="section level2">
 <h2 id="check-that-the-concept-occurs-here">Check that the concept occurs here<a class="anchor" aria-label="anchor" href="#check-that-the-concept-occurs-here"></a>
 </h2>
-<p>A catalogue entry does not establish clinical use. Despite its name, <code>concept.prevalence()</code> returns protected <strong>person counts</strong> by default. A prevalence estimate would also need a defined population, period and denominator.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p>A catalogue entry does not establish clinical use. Despite its name,
+<code>concept.prevalence()</code> returns protected <strong>person
+counts</strong> by default. A prevalence estimate would also need a
+defined population, period and denominator.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">use</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span><span class="st">"condition_occurrence"</span>, metric <span class="op">=</span> <span class="st">"persons"</span>,</span>
 <span>  top_n <span class="op">=</span> <span class="fl">20</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">use</span><span class="op">[</span><span class="va">use</span><span class="op">$</span><span class="va">concept_id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">asthma_id</span>, <span class="va">child_id</span>, <span class="va">bleeding_id</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"n_persons"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="right">n_persons</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">192671</td>
-<td align="left">Gastrointestinal hemorrhage</td>
-<td align="right">475</td>
-</tr></tbody>
-</table>
-<p>Only gastrointestinal haemorrhage appears in these top 20 results, with a band of 475–479 people. Neither asthma concept made this top list. Their absence is not evidence of zero use; the targeted locator below answers that question.</p>
-<p>Locate both IDs to check which tables and columns actually use them:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<p>The top 20 results contain only supported concepts and exact person
+counts. A concept absent from this top list need not have zero use; the
+targeted locator below answers that question.</p>
+<p>Locate both IDs to check which tables and columns actually use
+them:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">locations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.locate.html">ds.omop.concept.locate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">asthma_id</span>, <span class="va">child_id</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">locations</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">&lt;-</span> <span class="va">conditions</span><span class="op">$</span><span class="va">concept_name</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">locations</span><span class="op">$</span><span class="va">concept_id</span>, <span class="va">conditions</span><span class="op">$</span><span class="va">concept_id</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">locations</span><span class="op">[</span><span class="va">locations</span><span class="op">$</span><span class="va">table_name</span> <span class="op">==</span> <span class="st">"condition_occurrence"</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"table_name"</span>, <span class="st">"n_records"</span>, <span class="st">"n_persons"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">table_name</th>
-<th align="right">n_records</th>
-<th align="right">n_persons</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">317009</td>
-<td align="left">Asthma</td>
-<td align="left">condition_occurrence</td>
-<td align="right">5</td>
-<td align="right">5</td>
-</tr>
-<tr class="even">
-<td align="right">4051466</td>
-<td align="left">Childhood asthma</td>
-<td align="left">condition_occurrence</td>
-<td align="right">95</td>
-<td align="right">95</td>
-</tr>
-</tbody>
-</table>
-<p>The record bands begin at 5 for Asthma and 95 for Childhood asthma: 5–9 and 95–99 records respectively. Looking only for the seed would miss most records in this branch. Counts are rounded down to multiples of five, so do not treat these as exact counts or calculate a precise percentage from them.</p>
+<p>Both Asthma and Childhood asthma have recorded use. Looking only for
+the seed would miss records in this branch. Released counts are exact; a
+small nonzero cell or insufficient distinct-person support withholds the
+whole table.</p>
 </div>
 <div class="section level2">
 <h2 id="save-the-definition-including-exclusions">Save the definition, including exclusions<a class="anchor" aria-label="anchor" href="#save-the-definition-including-exclusions"></a>
 </h2>
-<p>A concept set records your selection rule, including whether descendants belong. It is a local definition, not a list of patients.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<p>A concept set records your selection rule, including whether
+descendants belong. It is a local definition, not a list of
+patients.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">asthma</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">asthma_id</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">concept_file</span> <span class="op">&lt;-</span> <span class="st">"book-concepts.rds"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>asthma <span class="op">=</span> <span class="va">asthma</span><span class="op">)</span>, <span class="va">concept_file</span><span class="op">)</span></span>
 <span><span class="va">asthma</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; omop_concept_set : 317009</span></span>
-<span><span class="co">#&gt;   includes: descendants</span></span></code></pre>
-<p>The printed definition includes the seed and requests its descendants. <code>book-concepts.rds</code> now stores that definition for reuse. Setting <code>descendants = FALSE</code> would select only the seed.</p>
-<p><strong>Exercise 1.</strong> Keep Asthma’s children but exclude the seed itself. Save the set and read it back. Does the saved definition preserve the exclusion?</p>
-<details><p><summary>Solution</summary></p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<p>The printed definition includes the seed and requests its
+descendants. <code>book-concepts.rds</code> now stores that definition
+for reuse. Setting <code>descendants = FALSE</code> would select only
+the seed.</p>
+<p><strong>Exercise 1.</strong> Keep Asthma’s children but exclude the
+seed itself. Save the set and read it back. Does the saved definition
+preserve the exclusion?</p>
+<details><summary>
+Solution
+</summary><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">children_only</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">asthma_id</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exclude <span class="op">=</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">asthma_id</span>, descendants <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">saved_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">concept_file</span><span class="op">)</span></span>
@@ -405,435 +274,163 @@
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">saved_sets</span>, <span class="va">concept_file</span><span class="op">)</span></span>
 <span><span class="va">saved_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">concept_file</span><span class="op">)</span></span>
 <span><span class="va">saved_sets</span><span class="op">$</span><span class="va">children_only</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; omop_concept_set : 317009</span></span>
-<span><span class="co">#&gt;   includes: descendants, exclusions</span></span></code></pre>
-<p>The reloaded definition still requests descendants and excludes 317009 itself. An excluded set could also include descendants if you wanted to remove an entire branch. This file contains definitions, not patient data.</p>
+<p>The reloaded definition still requests descendants and excludes
+317009 itself. An excluded set could also include descendants if you
+wanted to remove an entire branch. This file contains definitions, not
+patient data.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="find-inpatient-and-outpatient-visits">Find inpatient and outpatient visits<a class="anchor" aria-label="anchor" href="#find-inpatient-and-outpatient-visits"></a>
 </h2>
-<p>Use <code>visit_concept_id</code> for the setting; <code>visit_type_concept_id</code> describes the record’s provenance. Discover the settings before using their IDs:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<p>Use <code>visit_concept_id</code> for the setting;
+<code>visit_type_concept_id</code> describes the record’s provenance.
+Discover the settings before using their IDs:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">visit_hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"Visit"</span>, domain <span class="op">=</span> <span class="st">"Visit"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">visit_catalogue</span> <span class="op">&lt;-</span> <span class="va">visit_hits</span><span class="op">[</span><span class="va">visit_hits</span><span class="op">$</span><span class="va">concept_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Inpatient Visit"</span>, <span class="st">"Outpatient Visit"</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="va">visit_catalogue</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">9201</td>
-<td align="left">Inpatient Visit</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">9202</td>
-<td align="left">Outpatient Visit</td>
-<td align="left">S</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">visit_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">visit_catalogue</span><span class="op">$</span><span class="va">concept_id</span>, <span class="va">visit_catalogue</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span></span>
+<span><span class="va">visit_catalogue</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">visit_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">visit_catalogue</span><span class="op">$</span><span class="va">concept_id</span>, <span class="va">visit_catalogue</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span></span>
 <span><span class="va">visit_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">visit_ids</span>, <span class="va">omop_concept_set</span><span class="op">)</span></span></code></pre></div>
-<p>Inpatient Visit is <strong>9201</strong> and Outpatient Visit is <strong>9202</strong>. Both exist in the vocabulary. Check their clinical use separately:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<p>Inpatient Visit is <strong>9201</strong> and Outpatient Visit is
+<strong>9202</strong>. Both exist in the vocabulary. Check their
+clinical use separately:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">visit_use</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.locate.html">ds.omop.concept.locate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">visit_ids</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">visit_use</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">visit_ids</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">visit_use</span><span class="op">$</span><span class="va">concept_id</span>, <span class="va">visit_ids</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">visit_use</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"n_records"</span>, <span class="st">"n_persons"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="right">n_records</th>
-<th align="right">n_persons</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">9201</td>
-<td align="left">Inpatient Visit</td>
-<td align="right">1035</td>
-<td align="right">890</td>
-</tr></tbody>
-</table>
-<p>Only Inpatient Visit is returned: its bands begin at 1,035 records and 890 people. The public GiBleed data record only inpatient visits; Outpatient Visit is unused. In an unfamiliar private dataset, an absent locator row could also be withheld.</p>
+<p>The public GiBleed data record only inpatient visits; Outpatient
+Visit is unused. Released record and person counts are exact. In a
+private dataset, an unavailable locator table can also indicate
+suppression.</p>
 </div>
 <div class="section level2">
 <h2 id="find-the-questionnaire-questions-answers-and-causes">Find the questionnaire questions, answers and causes<a class="anchor" aria-label="anchor" href="#find-the-questionnaire-questions-answers-and-causes"></a>
 </h2>
-<p>Switch to the separate synthetic dataset described in <a href="book-00-start.html#the-resources-on-the-server">chapter 0</a>. Its local question and answer codes are teaching examples, not codes to copy into a clinical study.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<p>Switch to the separate synthetic dataset described in <a href="book-00-start.html#the-resources-on-the-server">chapter 0</a>. Its
+local question and answer codes are teaching examples, not codes to copy
+into a clinical study.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.connect.html">ds.omop.connect</a></span><span class="op">(</span>resource <span class="op">=</span> <span class="st">"omop.questionnaire"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">questionnaire</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="cn">NULL</span>, standard_only <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  limit <span class="op">=</span> <span class="fl">100</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">questionnaire</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"domain_id"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">domain_id</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">900001</td>
-<td align="left">Education question</td>
-<td align="left">Observation</td>
-</tr>
-<tr class="even">
-<td align="right">900002</td>
-<td align="left">Fever question</td>
-<td align="left">Observation</td>
-</tr>
-<tr class="odd">
-<td align="right">900101</td>
-<td align="left">Secondary education</td>
-<td align="left">Meas Value</td>
-</tr>
-<tr class="even">
-<td align="right">900102</td>
-<td align="left">University education</td>
-<td align="left">Meas Value</td>
-</tr>
-<tr class="odd">
-<td align="right">900201</td>
-<td align="left">Myocardial infarction</td>
-<td align="left">Condition</td>
-</tr>
-<tr class="even">
-<td align="right">900202</td>
-<td align="left">Pneumonia</td>
-<td align="left">Condition</td>
-</tr>
-<tr class="odd">
-<td align="right">900301</td>
-<td align="left">Yes</td>
-<td align="left">Meas Value</td>
-</tr>
-<tr class="even">
-<td align="right">8532</td>
-<td align="left">FEMALE</td>
-<td align="left">Gender</td>
-</tr>
-<tr class="odd">
-<td align="right">8507</td>
-<td align="left">MALE</td>
-<td align="left">Gender</td>
-</tr>
-<tr class="even">
-<td align="right">900302</td>
-<td align="left">No</td>
-<td align="left">Meas Value</td>
-</tr>
-<tr class="odd">
-<td align="right">9201</td>
-<td align="left">Inpatient Visit</td>
-<td align="left">Visit</td>
-</tr>
-<tr class="even">
-<td align="right">9202</td>
-<td align="left">Outpatient Visit</td>
-<td align="left">Visit</td>
-</tr>
-<tr class="odd">
-<td align="right">950001</td>
-<td align="left">Questionnaire study medicine</td>
-<td align="left">Drug</td>
-</tr>
-<tr class="even">
-<td align="right">950002</td>
-<td align="left">Body weight (questionnaire)</td>
-<td align="left">Measurement</td>
-</tr>
-<tr class="odd">
-<td align="right">9529</td>
-<td align="left">kilogram</td>
-<td align="left">Unit</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">question_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">questionnaire</span><span class="op">$</span><span class="va">concept_id</span>, <span class="va">questionnaire</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span></span>
+<span><span class="va">questionnaire</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"domain_id"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">question_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">questionnaire</span><span class="op">$</span><span class="va">concept_id</span>, <span class="va">questionnaire</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span></span>
 <span><span class="va">education_set</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">question_ids</span><span class="op">[</span><span class="st">"Education question"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cause_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">question_ids</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Myocardial infarction"</span>, <span class="st">"Pneumonia"</span><span class="op">)</span><span class="op">]</span>, <span class="va">omop_concept_set</span><span class="op">)</span></span></code></pre></div>
-<p>Education question <strong>900001</strong> selects observations; Secondary <strong>900101</strong> and University <strong>900102</strong> are its coded answers. Fever question <strong>900002</strong> uses Yes <strong>900301</strong> and No <strong>900302</strong>. The death causes are Myocardial infarction <strong>900201</strong> and Pneumonia <strong>900202</strong>. Visits use the Visit domain. Study medicine <strong>950001</strong> supports drug-history lessons; weight <strong>950002</strong>, with kilogram <strong>9529</strong>, supports numeric exercises. The default local question and cause codes have no external mapping or hierarchy.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<p>Education question <strong>900001</strong> selects observations;
+Secondary <strong>900101</strong> and University <strong>900102</strong>
+are its coded answers. Fever question <strong>900002</strong> uses Yes
+<strong>900301</strong> and No <strong>900302</strong>. The death causes
+are Myocardial infarction <strong>900201</strong> and Pneumonia
+<strong>900202</strong>. Visits use the Visit domain. Study medicine
+<strong>950001</strong> supports drug-history lessons; weight
+<strong>950002</strong>, with kilogram <strong>9529</strong>, supports
+numeric exercises. The default local question and cause codes have no
+external mapping or hierarchy.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">question_presence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span><span class="st">"observation"</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">question_presence</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"n_persons"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="right">n_persons</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">900001</td>
-<td align="left">Education question</td>
-<td align="right">20</td>
-</tr>
-<tr class="even">
-<td align="right">900002</td>
-<td align="left">Fever question</td>
-<td align="right">20</td>
-</tr>
-</tbody>
-</table>
-<p>The person bands for education and fever both begin at 20, meaning 20–24 people. The public dataset has 24 respondents to each question. Later categorical tables can release those exact counts when their cells pass the table’s checks.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<p>The public dataset has 24 respondents to each question. The released
+person counts are exact after the server’s small-cell checks pass.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cause_use</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.locate.html">ds.omop.concept.locate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">question_ids</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Myocardial infarction"</span>, <span class="st">"Pneumonia"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">cause_use</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">question_ids</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">cause_use</span><span class="op">$</span><span class="va">concept_id</span>, <span class="va">question_ids</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">cause_use</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"table_name"</span>, <span class="st">"n_records"</span>, <span class="st">"n_persons"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">table_name</th>
-<th align="right">n_records</th>
-<th align="right">n_persons</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">900201</td>
-<td align="left">Myocardial infarction</td>
-<td align="left">death</td>
-<td align="right">20</td>
-<td align="right">20</td>
-</tr>
-<tr class="even">
-<td align="right">900202</td>
-<td align="left">Pneumonia</td>
-<td align="left">death</td>
-<td align="right">10</td>
-<td align="right">10</td>
-</tr>
-</tbody>
-</table>
-<p>The cause bands begin at 20 for infarction and 10 for pneumonia: 20–24 and 10–14 people. They contain the dataset’s exact totals of 24 and 12. The different representations are not conflicting counts.</p>
-<p><strong>Exercise 2.</strong> ATC classes are classification concepts. Can a standard-only search miss them even when they are present? Use the optional teaching catalogue.</p>
-<details><p><summary>Solution</summary></p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<p>The dataset has 24 people with infarction and 12 with pneumonia.
+Released counts report these totals exactly when all cells pass the
+server’s checks.</p>
+<p><strong>Exercise 2.</strong> ATC classes are classification concepts.
+Can a standard-only search miss them even when they are present? Use the
+optional teaching catalogue.</p>
+<details><summary>
+Solution
+</summary><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.connect.html">ds.omop.connect</a></span><span class="op">(</span>resource <span class="op">=</span> <span class="st">"omop.questionnaire_vocab"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">atc_default</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="cn">NULL</span>, vocabulary <span class="op">=</span> <span class="st">"ATC"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">atc_default</span></span></code></pre></div>
-<table style="width:100%;" class="table">
-<colgroup>
-<col width="7%">
-<col width="9%">
-<col width="7%">
-<col width="9%">
-<col width="11%">
-<col width="11%">
-<col width="9%">
-<col width="11%">
-<col width="10%">
-<col width="10%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">domain_id</th>
-<th align="left">vocabulary_id</th>
-<th align="left">standard_concept</th>
-<th align="left">concept_class_id</th>
-<th align="left">concept_code</th>
-<th align="left">valid_start_date</th>
-<th align="left">valid_end_date</th>
-<th align="left">invalid_reason</th>
-</tr></thead>
-<tbody></tbody>
-</table>
-<p><code>NULL</code> means the search returned no matching concepts: the default asks for standard concepts (<code>S</code>). Request classification concepts (<code>C</code>) instead:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<p><code>NULL</code> means the search returned no matching concepts: the
+default asks for standard concepts (<code>S</code>). Request
+classification concepts (<code>C</code>) instead:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">atc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="cn">NULL</span>, vocabulary <span class="op">=</span> <span class="st">"ATC"</span>, standard <span class="op">=</span> <span class="st">"C"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">atc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">960001</td>
-<td align="left">Teaching ATC first level</td>
-<td align="left">C</td>
-</tr>
-<tr class="even">
-<td align="right">960002</td>
-<td align="left">Teaching ATC second level</td>
-<td align="left">C</td>
-</tr>
-</tbody>
-</table>
-<p>Two classes appear: <strong>960001</strong> and <strong>960002</strong>. These are explicitly invented teaching classes, used in the drug-utilisation lesson. The lesson here is the search filter: a missing standard-only hit does not prove a class is absent.</p>
+<p>Two classes appear: <strong>960001</strong> and
+<strong>960002</strong>. These are explicitly invented teaching classes,
+used in the drug-utilisation lesson. The lesson here is the search
+filter: a missing standard-only hit does not prove a class is
+absent.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="find-haemoglobin-glucose-and-their-units-in-synthea">Find haemoglobin, glucose and their units in Synthea<a class="anchor" aria-label="anchor" href="#find-haemoglobin-glucose-and-their-units-in-synthea"></a>
 </h2>
-<p>Switch to the numeric resource. The vocabulary spells haemoglobin “Hemoglobin”. Select a precise test and specimen, rather than every name containing the word.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<p>Switch to the numeric resource. The vocabulary spells haemoglobin
+“Hemoglobin”. Select a precise test and specimen, rather than every name
+containing the word.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.connect.html">ds.omop.connect</a></span><span class="op">(</span>resource <span class="op">=</span> <span class="st">"omop.synthea"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lab_hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"Hemoglobin"</span>, domain <span class="op">=</span> <span class="st">"Measurement"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">lab_hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="9%">
-<col width="75%">
-<col width="14%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">3001643</td>
-<td align="left">Hemoglobin and Hematocrit panel - Blood</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">3004410</td>
-<td align="left">Hemoglobin A1c/Hemoglobin.total in Blood</td>
-<td align="left">S</td>
-</tr>
-<tr class="odd">
-<td align="right">40761014</td>
-<td align="left">Hemoglobin.gastrointestinal.lower [Presence] in Stool by Immunoassay --1st specimen</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">3011397</td>
-<td align="left">Hemoglobin [Presence] in Urine by Test strip</td>
-<td align="left">S</td>
-</tr>
-<tr class="odd">
-<td align="right">3000963</td>
-<td align="left">Hemoglobin [Mass/volume] in Blood</td>
-<td align="left">S</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">hb_id</span> <span class="op">&lt;-</span> <span class="va">lab_hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">lab_hits</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Hemoglobin [Mass/volume] in Blood"</span><span class="op">]</span></span></code></pre></div>
-<p>Choose <strong>3000963</strong>, Hemoglobin [Mass/volume] in Blood. A panel and a haemoglobin fraction are different measurements even though their names share the word.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<span><span class="va">lab_hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">hb_id</span> <span class="op">&lt;-</span> <span class="va">lab_hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">lab_hits</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Hemoglobin [Mass/volume] in Blood"</span><span class="op">]</span></span></code></pre></div>
+<p>Choose <strong>3000963</strong>, Hemoglobin [Mass/volume] in Blood. A
+panel and a haemoglobin fraction are different measurements even though
+their names share the word.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glucose_hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"Glucose"</span>, domain <span class="op">=</span> <span class="st">"Measurement"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">glucose_hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">4012477</td>
-<td align="left">Glucose tolerance test</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">4149386</td>
-<td align="left">Urine screening for glucose</td>
-<td align="left">S</td>
-</tr>
-<tr class="odd">
-<td align="right">4146454</td>
-<td align="left">Self-monitoring of blood glucose</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">3000483</td>
-<td align="left">Glucose [Mass/volume] in Blood</td>
-<td align="left">S</td>
-</tr>
-<tr class="odd">
-<td align="right">3004501</td>
-<td align="left">Glucose [Mass/volume] in Serum or Plasma</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">3009261</td>
-<td align="left">Glucose [Presence] in Urine by Test strip</td>
-<td align="left">S</td>
-</tr>
-<tr class="odd">
-<td align="right">3024629</td>
-<td align="left">Glucose [Mass/volume] in Urine by Test strip</td>
-<td align="left">S</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">glucose_id</span> <span class="op">&lt;-</span> <span class="va">glucose_hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">glucose_hits</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Glucose [Mass/volume] in Blood"</span><span class="op">]</span></span>
+<span><span class="va">glucose_hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">glucose_id</span> <span class="op">&lt;-</span> <span class="va">glucose_hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">glucose_hits</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Glucose [Mass/volume] in Blood"</span><span class="op">]</span></span>
 <span><span class="va">lab_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>haemoglobin <span class="op">=</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">hb_id</span><span class="op">)</span>, glucose <span class="op">=</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">glucose_id</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Blood glucose is <strong>3000483</strong>. Serum or Plasma glucose and urine glucose are separate concepts; do not combine all search hits without deciding which specimens and concentration measures answer your question.</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<p>Blood glucose is <strong>3000483</strong>, recorded in
+<strong>8840</strong>, milligram per deciliter (mg/dL). The locator
+reports exact counts when its complete table passes the checks. The
+separate Serum or Plasma concept has records from only one person in
+this public source, so a table including it is withheld. Do not combine
+specimens merely to increase the sample.</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.value.counts.html">ds.omop.value.counts</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="st">"unit_concept_id"</span>, concept_id <span class="op">=</span> <span class="va">hb_id</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">units</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">units</span><span class="op">)</span> <span class="op">==</span> <span class="st">"value"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"unit_concept_id"</span></span>
 <span><span class="va">units</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit_concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">unit_concept_id</th>
-<th align="left">concept_name</th>
-<th align="right">n</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">8713</td>
-<td align="left">gram per deciliter</td>
-<td align="right">105</td>
-</tr></tbody>
-</table>
-<p>Haemoglobin uses <strong>8713</strong>, gram per deciliter (g/dL), for 105–109 recorded values. The count describes recorded unit use; a unit’s mere presence in the vocabulary would not establish this.</p>
+<p>Haemoglobin uses <strong>8713</strong>, gram per deciliter (g/dL),
+for 105–109 recorded values. The count describes recorded unit use; a
+unit’s mere presence in the vocabulary would not establish this.</p>
 <div class="section level3">
 <h3 id="when-a-unit-count-is-withheld">When a unit count is withheld<a class="anchor" aria-label="anchor" href="#when-a-unit-count-is-withheld"></a>
 </h3>
-<p>For Serum or Plasma glucose, the requested unit count lacks enough support. Keep the server’s explanation instead of treating an unavailable result as zero:</p>
+<p>For Serum or Plasma glucose, the requested unit count lacks enough
+support. Keep the server’s explanation instead of treating an
+unavailable result as zero:</p>
 <!-- expected-refusal:start -->
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">serum_glucose_id</span> <span class="op">&lt;-</span> <span class="va">glucose_hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">glucose_hits</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span></span>
 <span>  <span class="st">"Glucose [Mass/volume] in Serum or Plasma"</span><span class="op">]</span></span>
 <span><span class="va">serum_glucose_units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.value.counts.html">ds.omop.value.counts</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="st">"unit_concept_id"</span>,</span>
 <span>  concept_id <span class="op">=</span> <span class="va">serum_glucose_id</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">serum_glucose_units</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">warnings</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; [1] "Server errors: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available."</span></span>
-<span><span class="co">#&gt; [2] "No complete disclosure-safe pooled value counts were available."</span></span></code></pre>
 <!-- expected-refusal:end -->
-<p>The aggregate is unavailable; this does not establish that the concept has no records. Use the separately selected Blood glucose for the next exercise.</p>
-<p><strong>Exercise 3.</strong> Check Blood glucose’s unit and add the lab and questionnaire sets to <code>book-concepts.rds</code> without discarding the saved asthma exclusions.</p>
-<details><p><summary>Solution</summary></p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<p>The aggregate is unavailable; this does not establish that the
+concept has no records. Use the separately selected Blood glucose for
+the next exercise.</p>
+<p><strong>Exercise 3.</strong> Check Blood glucose’s unit and add the
+lab and questionnaire sets to <code>book-concepts.rds</code> without
+discarding the saved asthma exclusions.</p>
+<details><summary>
+Solution
+</summary><div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glucose_units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.value.counts.html">ds.omop.value.counts</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="st">"unit_concept_id"</span>,</span>
 <span>  concept_id <span class="op">=</span> <span class="va">glucose_id</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">glucose_units</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">glucose_units</span><span class="op">)</span> <span class="op">==</span> <span class="st">"value"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"unit_concept_id"</span></span>
-<span><span class="va">glucose_units</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit_concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">unit_concept_id</th>
-<th align="left">concept_name</th>
-<th align="right">n</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">8840</td>
-<td align="left">milligram per deciliter</td>
-<td align="right">225</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">saved_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">concept_file</span><span class="op">)</span></span>
+<span><span class="va">glucose_units</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit_concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">saved_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">concept_file</span><span class="op">)</span></span>
 <span><span class="va">saved_sets</span><span class="op">$</span><span class="va">sets</span> <span class="op">&lt;-</span> <span class="va">lab_sets</span></span>
 <span><span class="va">saved_sets</span><span class="op">$</span><span class="va">visit_sets</span> <span class="op">&lt;-</span> <span class="va">visit_sets</span></span>
 <span><span class="va">saved_sets</span><span class="op">$</span><span class="va">education</span> <span class="op">&lt;-</span> <span class="va">education_set</span></span>
@@ -841,88 +438,58 @@
 <span><span class="va">saved_sets</span><span class="op">$</span><span class="va">questionnaire_catalogue</span> <span class="op">&lt;-</span> <span class="va">questionnaire</span></span>
 <span><span class="va">saved_sets</span><span class="op">$</span><span class="va">glucose_catalogue</span> <span class="op">&lt;-</span> <span class="va">glucose_hits</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">saved_sets</span>, <span class="va">concept_file</span><span class="op">)</span></span></code></pre></div>
-<p>Blood glucose uses <strong>8840</strong>, milligram per deciliter (mg/dL), for 225–229 records. Reading the file before adding entries preserves <code>asthma</code> and <code>children_only</code>. To reuse education in your own later session, read <code>readRDS("book-concepts.rds")$education</code>. The following chapters name the IDs from this catalogue so they can also run independently in a fresh session.</p>
+<p>Blood glucose uses <strong>8840</strong>, milligram per deciliter
+(mg/dL), for 225–229 records. Reading the file before adding entries
+preserves <code>asthma</code> and <code>children_only</code>. To reuse
+education in your own later session, read
+<code>readRDS("book-concepts.rds")$education</code>. The following
+chapters name the IDs from this catalogue so they can also run
+independently in a fresh session.</p>
 </details>
 </div>
 </div>
 <div class="section level2">
 <h2 id="find-measured-bmi-and-its-recorded-unit">Find measured BMI and its recorded unit<a class="anchor" aria-label="anchor" href="#find-measured-bmi-and-its-recorded-unit"></a>
 </h2>
-<p>Measured BMI is a recorded value, distinct from calculating it from height and weight.</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<p>Measured BMI is a recorded value, distinct from calculating it from
+height and weight.</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bmi_hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"Body mass index"</span>, domain <span class="op">=</span> <span class="st">"Measurement"</span>,</span>
 <span>  vocabulary <span class="op">=</span> <span class="st">"LOINC"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">bmi_hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">3038553</td>
-<td align="left">Body mass index (BMI) [Ratio]</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">40762638</td>
-<td align="left">Body mass index (BMI) [Percentile] Per age and sex</td>
-<td align="left">S</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bmi_id</span> <span class="op">&lt;-</span> <span class="va">bmi_hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">bmi_hits</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Body mass index (BMI) [Ratio]"</span><span class="op">]</span></span></code></pre></div>
-<p>Choose the standard LOINC measurement <strong>3038553</strong>, Body mass index (BMI) [Ratio]. The repeated-measures chapter uses this definition.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<span><span class="va">bmi_hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">bmi_id</span> <span class="op">&lt;-</span> <span class="va">bmi_hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">bmi_hits</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"Body mass index (BMI) [Ratio]"</span><span class="op">]</span></span></code></pre></div>
+<p>Choose the standard LOINC measurement <strong>3038553</strong>, Body
+mass index (BMI) [Ratio]. The repeated-measures chapter uses this
+definition.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bmi_use</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.locate.html">ds.omop.concept.locate</a></span><span class="op">(</span><span class="va">bmi_id</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">bmi_use</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">&lt;-</span> <span class="va">bmi_hits</span><span class="op">$</span><span class="va">concept_name</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">bmi_use</span><span class="op">$</span><span class="va">concept_id</span>, <span class="va">bmi_hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">bmi_use</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"n_records"</span>, <span class="st">"n_persons"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="right">n_records</th>
-<th align="right">n_persons</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">3038553</td>
-<td align="left">Body mass index (BMI) [Ratio]</td>
-<td align="right">435</td>
-<td align="right">25</td>
-</tr></tbody>
-</table>
-<p>The bands begin at 435 records and 25 people, showing repeated measurements. Check the recorded unit before summarising those values:</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<p>The record count exceeds the person count, showing repeated
+measurements. Check the recorded unit before summarising those
+values:</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bmi_units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.value.counts.html">ds.omop.value.counts</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="st">"unit_concept_id"</span>,</span>
 <span>  concept_id <span class="op">=</span> <span class="va">bmi_id</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">bmi_units</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">bmi_units</span><span class="op">)</span> <span class="op">==</span> <span class="st">"value"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"unit_concept_id"</span></span>
-<span><span class="va">bmi_units</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit_concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">unit_concept_id</th>
-<th align="left">concept_name</th>
-<th align="right">n</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">9531</td>
-<td align="left">kilogram per square meter</td>
-<td align="right">435</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">saved_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">concept_file</span><span class="op">)</span></span>
+<span><span class="va">bmi_units</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unit_concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">saved_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">concept_file</span><span class="op">)</span></span>
 <span><span class="va">saved_sets</span><span class="op">$</span><span class="va">measured_bmi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">bmi_id</span><span class="op">)</span></span>
 <span><span class="va">saved_sets</span><span class="op">$</span><span class="va">bmi_units</span> <span class="op">&lt;-</span> <span class="va">bmi_units</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">saved_sets</span>, <span class="va">concept_file</span><span class="op">)</span></span></code></pre></div>
-<p>BMI uses <strong>9531</strong>, kilogram per square meter. Its record band also begins at 435. The saved set and unit record preserve both parts of the measurement definition.</p>
+<p>BMI uses <strong>9531</strong>, kilogram per square meter. The saved
+set and unit record preserve both parts of the measurement
+definition.</p>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>Search, inspect meanings and mappings, check the hierarchy and clinical use, then save the definition. Keep IDs alongside names during discovery; analysis tables can then present the selected concepts as named categories.</p>
-<p><strong>Next:</strong> <a href="book-05-recipe.html">5. A first recipe</a>.</p>
+<p>Search, inspect meanings and mappings, check the hierarchy and
+clinical use, then save the definition. Keep IDs alongside names during
+discovery; analysis tables can then present the selected concepts as
+named categories.</p>
+<p><strong>Next:</strong> <a href="book-05-recipe.html">5. A first
+recipe</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -931,7 +498,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

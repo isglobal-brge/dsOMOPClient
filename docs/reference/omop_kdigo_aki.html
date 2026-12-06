@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,14 @@
     <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -67,7 +75,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>KDIGO acute kidney injury stages from serial creatinine</h1>
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/R/kdigo.R" class="external-link"><code>R/kdigo.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/R/kdigo.R" class="external-link"><code>R/kdigo.R</code></a></small>
       <div class="d-none name"><code>omop_kdigo_aki.Rd</code></div>
     </div>
 
@@ -141,22 +149,23 @@ cases A–E provide worked serial-creatinine examples.
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="va">scr</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">3016723</span>,</span>
-<span>  unit <span class="op">=</span> <span class="fu"><a href="omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8840</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">values</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_number_spec.html">omop_number</a></span><span class="op">(</span><span class="fu"><a href="omop_number_spec.html">omop_number_rows</a></span><span class="op">(</span><span class="va">scr</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="omop_number_spec.html">omop_number_spec</a></span><span class="op">(</span>unit <span class="op">=</span> <span class="fu"><a href="omop_number_spec.html">omop_number_unit</a></span><span class="op">(</span><span class="st">"unit:8840"</span>,</span>
-<span>    <span class="st">"coordinate:creatinine_mg_dl"</span>, factor <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">aki</span> <span class="op">&lt;-</span> <span class="fu">omop_kdigo_aki</span><span class="op">(</span><span class="va">values</span>, <span class="fu"><a href="omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"max"</span>, window <span class="op">=</span> <span class="fu"><a href="omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># KDIGO Table 10 case A: 1.0, 1.3, 1.5, 2.0, 1.0 mg/dL on days</span></span>
-<span><span class="co"># 0,1,2,3,7 has maximum stage 2. Missing baseline alone gives NA.</span></span>
-<span><span class="va">any_aki</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_number_spec.html">omop_number_flag</a></span><span class="op">(</span><span class="va">aki</span>, op <span class="op">=</span> <span class="st">"ge"</span>, thresholds <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">scr</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">3016723</span>,</span></span>
+<span class="r-in"><span>  unit <span class="op">=</span> <span class="fu"><a href="omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8840</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">values</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_number_spec.html">omop_number</a></span><span class="op">(</span><span class="fu"><a href="omop_number_spec.html">omop_number_rows</a></span><span class="op">(</span><span class="va">scr</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="omop_number_spec.html">omop_number_spec</a></span><span class="op">(</span>unit <span class="op">=</span> <span class="fu"><a href="omop_number_spec.html">omop_number_unit</a></span><span class="op">(</span><span class="st">"unit:8840"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"coordinate:creatinine_mg_dl"</span>, factor <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">aki</span> <span class="op">&lt;-</span> <span class="fu">omop_kdigo_aki</span><span class="op">(</span><span class="va">values</span>, <span class="fu"><a href="omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"max"</span>, window <span class="op">=</span> <span class="fu"><a href="omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># KDIGO Table 10 case A: 1.0, 1.3, 1.5, 2.0, 1.0 mg/dL on days</span></span></span>
+<span class="r-in"><span><span class="co"># 0,1,2,3,7 has maximum stage 2. Missing baseline alone gives NA.</span></span></span>
+<span class="r-in"><span><span class="va">any_aki</span> <span class="op">&lt;-</span> <span class="fu"><a href="omop_number_spec.html">omop_number_flag</a></span><span class="op">(</span><span class="va">aki</span>, op <span class="op">=</span> <span class="st">"ge"</span>, thresholds <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

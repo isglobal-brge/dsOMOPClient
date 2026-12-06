@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Create outcome-anchored HIP pregnancy episodes on the server
+
+<div class="ref-description section level2">
 
 Uses the published Hierarchy-based Inference of Pregnancy (HIP) outcome
 hierarchy, outcome spacing and gestational evidence. The maintained
@@ -10,7 +14,13 @@ month/day uses January/1. The date window restricts evidence events
 before inference; an inferred start can precede `start_date`.
 Inconsistent outcome anchors may become PREG.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.pregnancy_episodes(
@@ -32,36 +42,50 @@ omop_pregnancy_source(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - start\_date, end\_date:
-    
+-   start_date, end_date:
+
     Optional inclusive ISO dates for the exposure window.
 
-  - min\_age, max\_age:
-    
+-   min_age, max_age:
+
     Inclusive ages at evidence events.
 
-  - as\_cohort:
-    
+-   as_cohort:
+
     Create a temporary population cohort instead of assigning
     covariates.
 
-  - outcome:
-    
+-   outcome:
+
     Optional outcome category (LB, SB, SA, AB, ECT, DELIV or PREG);
     `"all"` keeps every outcome. Applied after episode inference.
 
-  - ...:
-    
+-   ...:
+
     For covariates, arguments to `ds.omop.analysis.run`; for a cohort,
     arguments to `ds.omop.cohort.create`.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 Assignment result or a temporary cohort handle.
 `omop_pregnancy_source()` returns a declarative index source. No person
 episodes are returned to the analyst.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -73,12 +97,22 @@ covariate use. Date presentation follows the existing assignment policy
 (default removal; use `date_handling = "relative"` for offsets).
 Absolute dates used for inference and indexing remain private.
 
+</div>
+
+<div class="section level2">
+
 ## References
 
 <https://darwin-eu.github.io/PregnancyIdentifier/articles/hip.html>
 <https://github.com/jonessarae/n3c_pregnancy_cohort>
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -96,3 +130,9 @@ recipe <- omop_recipe(
 recipe_execute(recipe)
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

@@ -91,7 +91,7 @@ DQD checks or Strategus coverage inspection.
 
 ## Read unavailable results carefully
 
-Studio preserves the public per-site and pooled views, protection labels,
+Studio preserves the public per-site and pooled views, disclosure rules,
 warnings and refusal reasons. A missing pooled table can mean that the registered
 contract does not permit pooling. A missing cell can reflect suppression or an
 unavailable estimate. Neither means zero.

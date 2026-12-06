@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Execute a plan and create server-side tables
+
+<div class="ref-description section level2">
 
 Sends the plan to each connected server for full execution. The
 server-side `omopPlanExecuteDS` function processes the plan and assigns
@@ -14,7 +18,13 @@ Recurrent-event survival outputs assign `<name>.events` and
 `<name>.riskSets`. Multi-state outputs assign `<name>.msdata` and the
 public transition dictionary `<name>.transitionRef`.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.plan.execute(
@@ -29,53 +39,59 @@ ds.omop.plan.execute(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - plan:
-    
+-   plan:
+
     An `omop_plan` object, or a language-2 plan (`omop_plan_v2`, from
     `recipe_to_plan`). A v2 plan needs every server to advertise recipe
     language 2 and every operation it uses; it is sent losslessly and
     published through the same status protocol.
 
-  - out:
-    
+-   out:
+
     Optional output-to-symbol mapping. Three forms are accepted:
-    
-      - **Missing or `NULL` (default):** symbol names are auto-derived
+
+    -   **Missing or `NULL` (default):** symbol names are auto-derived
         for *every* plan output exactly as `recipe_execute` does — the
         output's own `result_symbol` when set, otherwise `D_<name>` (so
         an output named `baseline` becomes symbol `D_baseline`).
         Single-output plans therefore just work with no `out`.
-    
-      - **A bare unnamed string** (e.g. `out = "D"`): allowed only when
+
+    -   **A bare unnamed string** (e.g. `out = "D"`): allowed only when
         the plan has exactly *one* output, which is bound to that
         symbol. With multiple outputs this stops with an error asking
         you to use the named form.
-    
-      - **A named character vector** (e.g. `c(baseline = "D_base",
-        survival = "D_tte")`): maps each named plan output to its
-        server-side symbol. This advanced multi-output form is unchanged
-        and fully backward compatible.
 
-  - symbol:
-    
+    -   **A named character vector** (e.g.
+        `c(baseline = "D_base", survival = "D_tte")`): maps each named
+        plan output to its server-side symbol. This advanced
+        multi-output form is unchanged and fully backward compatible.
+
+-   symbol:
+
     Character; name of the OMOP session symbol on the server (default
     `"omop"`).
 
-  - conns:
-    
+-   conns:
+
     Deprecated alias of `datasources`, kept for backward compatibility
     (a one-time message names the new argument).
 
-  - output\_mode:
-    
+-   output_mode:
+
     Character; `"memory"` (default, backwards compatible) or `"staged"`
     (writes server-local files and returns descriptors). Arrow provides
     Parquet; without it the server uses CSV.
 
-  - on\_small\_site:
-    
+-   on_small_site:
+
     Character; `"error"` (default) or `"skip"`. Only insufficient final
     person support is skippable. Skip requests an all-or-none server
     commit: a rejected site publishes nothing and returns `NULL`. With
@@ -87,15 +103,15 @@ ds.omop.plan.execute(
     with one warning, and `on_small_site` does not change that call; a
     language-2 plan is refused before assignment.
 
-  - datasources:
-    
+-   datasources:
+
     DataSHIELD connections (a named list of `DSConnection` objects).
     `NULL` (the default) uses the OMOP session's connections, or
     `DSI::datashield.connections_find()` when no session exists. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
 
-  - small\_categories:
-    
+-   small_categories:
+
     Character; `"keep"` (the default) publishes the outputs as computed.
     `"missing"` then makes, at each site, the values of categories held
     by fewer than `nfilter.tab` people missing in every published factor
@@ -103,7 +119,12 @@ ds.omop.plan.execute(
     `ds.omop.drop_small_categories`), so that dsBase's `ds.table()` and
     `ds.summary()` accept those columns. Levels, labels and the codebook
     stay as published. In-memory outputs only; every server needs dsOMOP
-    2.10.9.
+    2.10.9. memory execution, concept columns are converted to factors
+    harmonized across servers (see `ds.omop.plan.options`).
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
@@ -113,6 +134,10 @@ per-site list of actual publication inventories; skipped sites have
 `NULL` entries. The produced symbols are also recorded on the session so
 subsequent manipulation wrappers (`ds.omop.merge`, `ds.omop.filter`,
 `ds.omop.select`, `ds.omop.bind_rows`) can default to the last one.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -137,15 +162,25 @@ With two or more servers, execution first establishes (or revalidates) a
 strict schema/semantic harmonization contract. Concept factors are
 harmonized only over the retained sites and their published components.
 
-Loading tables never depends on differential privacy. After a memory
-execution, concept columns are converted to factors harmonized across
-servers (see `ds.omop.plan.options`).
+</div>
+
+<div class="section level2">
 
 ## See also
 
+<div class="dont-index">
+
 `ds.omop.plan.validate`, `ds.omop.plan.preview`
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -173,3 +208,9 @@ ds.omop.plan.execute(plan,
 # D_features is now a FlowerDatasetDescriptor on the server
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

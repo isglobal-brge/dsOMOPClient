@@ -117,8 +117,7 @@ paths
 ```
 
 The pathway labels use treatment IDs. One group has ingredient 984001 alone;
-the other has `984001 > gap > 984002`. Both groups contain 24 people, so their
-five-person count bands begin at 20. Unlike dose and polypharmacy, this API
+the other has `984001 > gap > 984002`. Both groups contain 24 people, and their released counts are exactly 24. Unlike dose and polypharmacy, this API
 returns only pathway counts; it has no individual-path assignment route.
 
 Aggregate pathway windows must span at least 30 days. Start and end dates are
@@ -194,10 +193,8 @@ The initial row starts before these eligibility criteria, while retaining any
 index, parent and coverage rules. The education criterion retains 24 people;
 recorded female sex retains ten; the final public teaching group contains four.
 This resource's tabulation threshold is three, so four passes and is released
-as the **0–4 band**, displayed as `0` with status `released`. That zero does not
-mean an empty group. A step below the threshold instead retains its public label
-with a missing count and `suppressed` status. Do not subtract neighboring bands
-to reconstruct withheld counts or exact losses.
+exactly. A small nonzero step or loss between steps withholds the whole
+sequence, keeping the public step labels and marking the counts unavailable.
 
 Recipe attrition uses the selected population's top-level AND children as steps;
 an OR or NOT tree is one step. For a cohort specification, the parallel API is

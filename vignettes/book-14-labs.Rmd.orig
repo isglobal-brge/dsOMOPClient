@@ -50,7 +50,7 @@ units[c("value", "concept_name", "n")]
 
 Choose **3000963**, Hemoglobin [Mass/volume] in Blood. The recorded unit is
 **8713**, gram per deciliter (g/dL); `value` holds that unit ID, and `n` is a
-record count rounded down to a multiple of five. Other haemoglobin concepts
+record count released exactly after the small-cell checks. Other haemoglobin concepts
 need not measure the same quantity.
 
 ## Choose what one person's number means

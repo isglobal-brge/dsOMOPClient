@@ -39,13 +39,6 @@ references$covariateRef[c("column", "covariateId", "analysisId", "conceptId",
   "unitConceptId", "namespace")]
 ```
 
-
-
-|column          |  covariateId| analysisId| conceptId| unitConceptId|namespace       |
-|:---------------|------------:|----------:|---------:|-------------:|:---------------|
-|fe_950002529706 | 950002529706|        706|    950002|          9529|PrespecAnalyses |
-|fe_1002         |         1002|          2|         0|            NA|PrespecAnalyses |
-
 Analysis 706 selects the declared numeric measurement definition; analysis 2
 is demographic age. The references describe requested covariates, not which
 patients have a measurement. `unitConceptId` preserves the full unit identity.
@@ -55,10 +48,6 @@ labels. `analysisRef` retains the definition and `timeRef` retains temporal bins
 
 ``` r
 omop_fe_id(706L, 950002L, kind = "numeric", unit_concept_id = 9529L)
-```
-
-```
-#> [1] 950002529706
 ```
 
 The numeric encoding is concept × 1,000,000 + (unit modulo 1,000) × 1,000 +
@@ -83,12 +72,6 @@ dsBaseClient::ds.mean("D_fe$fe_950002529706", type = "combine",
   datasources = conns)$Global.Mean
 ```
 
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |            80|        0|     36|     36|
-
 The constructor names its column `fe_950002529706`, preserving its declared
 identity. Keep those names by passing the variables as an unnamed list.
 The mean baseline weight is 80 kg among the 36 first-visit episodes. This result
@@ -105,13 +88,6 @@ history <- omop_fe_covariate(temporal, analysis_id = 101L,
   concept_id = 900201L, time_id = 2L)
 omop_fe_references(list(history))$timeRef
 ```
-
-
-
-| timeId| startDay| endDay|namespace               |
-|------:|--------:|------:|:-----------------------|
-|      1|     -365|    -31|PrespecTemporalAnalyses |
-|      2|      -30|     -1|PrespecTemporalAnalyses |
 
 The second interval is days −30 through −1, inclusive. Standard, temporal,
 annual and sequence definitions have separate namespaces. Sequence buckets use
@@ -133,17 +109,6 @@ risk <- omop_import_time_at_risk(list(riskWindowStart = 1L, riskWindowEnd = 60L,
 risk[c("min_days", "max_days", "observation_anchor")]
 ```
 
-```
-#> $min_days
-#> [1] 1
-#>
-#> $max_days
-#> [1] 31
-#>
-#> $observation_anchor
-#> [1] "index"
-```
-
 CohortMethod's maximum caps the end at risk start + 30. Both ends are inclusive,
 so this permits **31 days**, before observation or next-window censoring.
 The imported native maximum retains those 31 days. Minimum duration is assessed
@@ -163,12 +128,6 @@ dsBaseClient::ds.mean("D_risk$time_at_risk", type = "combine",
   datasources = conns)$Global.Mean
 ```
 
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |            31|        0|     36|     36|
-
 Here the mean full risk interval is 31 days. `time_at_risk` records duration
 before outcome censoring; `follow_up_days` stops at the first qualifying outcome.
 These are private columns. Ordinary native elapsed-day survival outputs use a
@@ -185,35 +144,6 @@ the same cohort-row ordering for cross-tool comparisons.
 omop_export_time_at_risk(risk, package = "CohortMethod")
 ```
 
-```
-#> $removeSubjectsWithPriorOutcome
-#> [1] FALSE
-#>
-#> $priorOutcomeLookback
-#> [1] 99999
-#>
-#> $minDaysAtRisk
-#> [1] 1
-#>
-#> $maxDaysAtRisk
-#> [1] 30
-#>
-#> $riskWindowStart
-#> [1] 1
-#>
-#> $startAnchor
-#> [1] "cohort start"
-#>
-#> $riskWindowEnd
-#> [1] 60
-#>
-#> $endAnchor
-#> [1] "cohort start"
-#>
-#> $censorAtNewRiskWindow
-#> [1] FALSE
-```
-
 For IncidencePrevalence, `omop_import_time_at_risk(c(0, Inf),
 package = "IncidencePrevalence")` describes inclusive, nonnegative target-entry
 offsets capped at observation and cohort end. It exchanges the denominator's
@@ -221,41 +151,19 @@ risk convention; eligibility, washouts, recurrent outcomes and calendar
 incidence estimators still require their own definitions. Reverse conversion
 refuses controls that cannot be represented exactly.
 
-## Keep complete result identities
+## Respect the result-table allowlist
+
+Inspect the reviewed physical tables before requesting a result:
 
 
 ``` r
-effects <- ds.omop.ohdsi.results("cm_result", type = "both", datasources = conns)
-effects$per_site[[1]][c("database_id", "analysis_id", "target_comparator_id",
-  "target_id", "comparator_id", "outcome_id", "log_rr", "se_log_rr")]
+ds.omop.ohdsi.tables(datasources = conns)
 ```
 
-
-
-|database_id | analysis_id| target_comparator_id| target_id| comparator_id| outcome_id| log_rr| se_log_rr|
-|:-----------|-----------:|--------------------:|---------:|-------------:|----------:|------:|---------:|
-|database_1  |           1|                    5|         1|             2|         20|    0.1|       0.2|
-
-``` r
-effects$meta$pooling_reason
-```
-
-```
-#> [1] "Physical study/database identities are retained per site; select matching estimates explicitly for synthesis."
-```
-
-The reader resolves the public target/comparator pair within the authorised
-results schema. Only outcome 20 has sufficient arm/outcome support and appears
-in this release. Outcome 21 is omitted; its absence is not a zero effect.
-Projecting only `log_rr` would not
-bypass that check. Negative upstream suppression sentinels become missing,
-never zero.
-
-These database-bearing effects are not automatically pooled. Match full study
-keys and scientific definitions first. An analysis ID alone is not unique
-across databases, comparisons or outcomes. Inline-arm CohortMethod exports are
-also supported when they match a reviewed layout; no database ID is invented
-when an older layout does not contain one.
+Stored model exports such as `cm_result` and SCCS internals are closed. Their
+schemas cannot establish the person support and fitting controls required for
+release. Settings, projections and filters cannot reopen these tables. Use an
+admitted native analysis when it computes the statistic under dsBase controls.
 
 
 ``` r
@@ -263,25 +171,10 @@ ds.omop.analysis.run("dsomop:hades.characterization.target_counts",
   datasources = conns)$per_site[[1]]
 ```
 
-```
-#> Warning: analysis catalog: some entries depend on resources not present: tables
-#> {care_site, provider, condition_era, device_exposure, cost, drug_era, payer_plan_period,
-#> drug_strength, location}
-```
-
-
-
-|database_id | characterization_target_id|setting_id | n_events| n_people|
-|:-----------|--------------------------:|:----------|--------:|--------:|
-|database_1  |                          1|baseline   |       45|       20|
-
-Here `database_id`, text `setting_id` and target identity travel with the
-protected count. SCCS layouts retain database, analysis, exposure-outcome set
-and coordinate identities. Schemas, unique keys and reference completeness are
-checked before caller filters or limits. A matching layout does not prove which
-upstream software produced the data. The package source's `interop/CONSUMERS.md`
-records supported boundaries; the [calibration input reference](../reference/omop_calibration_inputs.html)
-describes the released-effect adapter used below.
+Reviewed count tables retain their database, setting and target identities.
+Every nonzero cell needs its own row and distinct-person support. A small cell
+withholds the complete table at that centre. Complete identities and compatible
+study definitions are still required before combining released counts.
 
 ## Declare negative controls as study assumptions
 
@@ -295,21 +188,9 @@ a real protocol needs a scientifically justified control set.
 controls <- list(
   omop_negative_control(20L, concepts = 900201L, descendants = FALSE),
   omop_negative_control(21L, concepts = 900202L, descendants = FALSE))
-inputs <- omop_calibration_inputs(effects, controls)
-inputs[[1]]
 ```
 
-
-
-|database_id | target_comparator_id| analysis_id| target_id| comparator_id| outcome_id| log_rr| se_log_rr| true_log_rr|
-|:-----------|--------------------:|-----------:|---------:|-------------:|----------:|------:|---------:|-----------:|
-|database_1  |                    5|           1|         1|             2|         20|    0.1|       0.2|           0|
-
-This selects already-released effect rows and retains every database, analysis,
-comparison and outcome key, adding `true_log_rr = 0`. Missing estimates stay
-missing. It does not infer a null outcome from the patients or fit calibration.
-
-Alternatively, compute protected native estimates from the exposure cohorts:
+Compute native estimates from the exposure cohorts:
 
 
 ``` r
@@ -318,43 +199,16 @@ native <- ds.omop.negative_controls(controls, target_id = 1L, comparator_id = 2L
 native
 ```
 
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: split (per-server results)
-#>
-#> $site
-#>   analysis_id target_id comparator_id outcome_id log_rr se_log_rr true_log_rr
-#> 1           1         1             2         20     NA        NA           0
-#> 2           1         1             2         21     NA        NA           0
-#>
-#> Protection for outcome 20:
-#>   all servers: heuristic realised-contribution protection (reference calibration 0.1; no joint DP guarantee)
-#>   Estimand: per arm: persons, persons with a first outcome and time to first outcome or censoring in the observed window, capped at 3650 days for both events and time
-#>   Heuristic realised-contribution protection: discrete-Laplace noise (reference epsilon 0.1 split across the components) keyed on the people each component contains, so equivalent questions return the same answer. It is not a joint differential-privacy guarantee.
-#>
-#> Protection for outcome 21:
-#>   all servers: heuristic realised-contribution protection (reference calibration 0.1; no joint DP guarantee)
-#>   Estimand: per arm: persons, persons with a first outcome and time to first outcome or censoring in the observed window, capped at 3650 days for both events and time
-#>   Heuristic realised-contribution protection: discrete-Laplace noise (reference epsilon 0.1 split across the components) keyed on the people each component contains, so equivalent questions return the same answer. It is not a joint differential-privacy guarantee.
-```
+Each centre applies the native effect analysis and its dsBase support checks
+separately for every outcome. The result states the analysis definition;
+it does not imply a propensity-adjusted CohortMethod estimate. Withheld
+estimates remain missing.
 
-Protection is shown separately for each outcome and server. These are the native effect route's estimand and protection, not automatically
-propensity-adjusted CohortMethod estimates. Equivalent outcome definitions reuse
-their existing deterministic protection: the resolved concept set and event
-domain identify an outcome, so duplicates and order do not create new draws.
-Different outcome definitions have different noise identities even when their
-realised outcomes happen to be equal. An unavailable estimate stays in the
-result as missing; another alias cannot recover it.
-
-For downstream empirical calibration, choose finite compatible log estimates
-and standard errors for one site, analysis and comparison, then use
+For empirical calibration, select compatible finite log estimates and standard
+errors from one centre, analysis and comparison, then use
 `EmpiricalCalibration::fitNull()` and `EmpiricalCalibration::calibrateP()` on
-the client. Multiple justified controls are needed. The precomputed results supply
-only one finite control estimate here, while both native estimates are unavailable.
-These controls do not support a meaningful
-calibration exercise. Protection changes uncertainty,
-and calibration does not undo that change or guarantee coverage.
+the client. Several scientifically justified controls are needed. A single
+available control cannot support a meaningful calibration exercise.
 
 ## Exercise: is a shared covariate ID enough?
 

@@ -70,28 +70,7 @@ analysis calls in your DataSHIELD session.
 
 ``` r
 dsBaseClient::ds.summary("D_private$age", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#>
-#> $site$length
-#> [1] 48
-#>
-#> $site$`quantiles & mean`
-#>   5%  10%  25%  50%  75%  90%  95% Mean
-#>   34   34   34   43   49   49   49   42
-```
-
-``` r
 dsBaseClient::ds.numNA("D_private$age", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 12
 ```
 
 The mean completed age on 2024-06-01 is 42 years across 36 valid values;
@@ -133,11 +112,6 @@ ds.omop.filter("D_private", expr = omop_where(age > 200L),
   newobj = "D_too_small", datasources = conns)
 ```
 
-```
-#> Error:
-#> ! OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
-```
-
 The refusal reports the policy boundary without providing the small private
 count. The previous `D_private` object remains available. Empty and undersized
 results share this protection; do not interpret the diagnostic as a patient count.
@@ -160,11 +134,6 @@ blocked <- omop_recipe(variables = list(answer = omop_variable(
 recipe_to_plan(blocked)
 ```
 
-```
-#> Error:
-#> ! Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: value_as_string (event 'obs_900002' value).
-```
-
 This definition is refused before execution. Use the reviewed coded answer
 `value_as_concept_id` and translated categories when it answers the question,
 as in [chapter 10](book-10-harmonise.html). Free text is not needed for that analysis.
@@ -184,11 +153,6 @@ recipe_execute(date_recipe, out = c(people = "D_private_date"), datasources = co
 dsBaseClient::ds.colnames("D_private_date", datasources = conns)
 ```
 
-```
-#> $site
-#> [1] "person_id"  "visit_date"
-```
-
 The schema shows `person_id` and `visit_date`; it does not reveal the dates. Turning an exact date into a factor publishes
 category labels as metadata, which needs its own support checks. A fine custom
 date pattern can therefore be refused even when a private Date column is permitted.
@@ -203,11 +167,6 @@ ds.omop.mutate("D_private", copied = person_id,
   newobj = "D_key_copy", datasources = conns)
 ```
 
-```
-#> Error:
-#> ! OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().
-```
-
 The server needs keys to align rows and joins; an analyst mutation cannot copy,
 rewrite or filter them. Use the declared population and join operations instead.
 
@@ -217,11 +176,9 @@ rewrite or filter them. Use the declared population and join operations instead.
 measurements, rather than identifiers. It does not mean “safe to download”:
 these values still remain private and their aggregates face release checks.
 The recipe and dsBase examples in this chapter use release gates and
-small-cell controls. Other analysis routes can band counts, return intervals
-or add deterministic noise. Repeating an equivalent protected request does not
-provide fresh independent draws. The returned protection metadata identifies
-the route actually used; a catalogue disclosure flag is not a promise of one
-universal privacy mechanism. [Chapter 25](book-25-analyses.html) shows how to
+small-cell controls. dsOMOP uses those same controls: admitted counts are exact,
+quantiles follow ds.quantileMean, and histograms use dsBase methods. Closed
+items cannot be re-enabled by a server setting. [Chapter 25](book-25-analyses.html) shows how to
 inspect a definition and its released answer, and
 [chapter 30](book-30-study.html) introduces route guidance.
 
@@ -237,11 +194,6 @@ whether the server can assign that final subset.
 ``` r
 ds.omop.filter("D_private", expr = omop_where(age == 43 & sex == "F"),
   newobj = "D_small_group", datasources = conns)
-```
-
-```
-#> Error:
-#> ! OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
 ```
 
 The four-person group is below `nfilter.subset = 5`, so it is refused just as
@@ -261,11 +213,6 @@ After the protected-key refusal, list the server objects. Is `D_key_copy` presen
 
 ``` r
 DSI::datashield.symbols(conns)
-```
-
-```
-#> $site
-#> [1] "D_private"      "D_private_date" "omop"
 ```
 
 `D_private` and `D_private_date` still exist, but `D_key_copy`, `D_too_small`
@@ -306,12 +253,6 @@ recipe_execute(omop_recipe(variables = list(condition = first_rare, sex = sex),
 ds.omop.table("D_rare", "condition", datasources = rare_conns)
 ```
 
-```
-#> All studies failed for reasons identified below
-#> north: Failed: at least one cell has a non-zero count less than nfilter.tab i.e. 3
-#> south: Failed: at least one cell has a non-zero count less than nfilter.tab i.e. 3
-```
-
 Some condition is held by one or two people at a site, so no count of that
 table is released there. For a descriptive table, make a copy in which, at each
 site, the categories held by fewer than three people are missing. dsBase's own
@@ -323,73 +264,7 @@ ds.omop.drop_small_categories("D_rare", newobj = "D_rare_tables", symbol = "rare
   datasources = rare_conns)
 copy <- dsBaseClient::ds.table("D_rare_tables$condition", datasources = rare_conns)
 copy$output.list$TABLE_rvar.by.study_counts
-```
-
-
-
-|                                            | north| south|
-|:-------------------------------------------|-----:|-----:|
-|Rheumatoid_arthritis                        |     6|    12|
-|Pyelonephritis                              |     5|     0|
-|Familial_Alzheimer_s_disease_of_early_onset |    11|     7|
-|Asthma                                      |     0|     4|
-|NA                                          |  1325|  1324|
-
-``` r
 dsBaseClient::ds.summary("D_rare_tables$condition", datasources = rare_conns)
-```
-
-```
-#> $north
-#> $north$class
-#> [1] "dsomop_concept_factor" "factor"
-#>
-#> $north$length
-#> [1] 1347
-#>
-#> $north$categories
-#> [1] "Rheumatoid_arthritis"
-#> [2] "Pyelonephritis"
-#> [3] "Asthma"
-#> [4] "Familial_Alzheimer_s_disease_of_early_onset"
-#>
-#> $north$`count of 'Rheumatoid_arthritis'`
-#> [1] 6
-#>
-#> $north$`count of 'Pyelonephritis'`
-#> [1] 5
-#>
-#> $north$`count of 'Asthma'`
-#> [1] 0
-#>
-#> $north$`count of 'Familial_Alzheimer_s_disease_of_early_onset'`
-#> [1] 11
-#>
-#>
-#> $south
-#> $south$class
-#> [1] "dsomop_concept_factor" "factor"
-#>
-#> $south$length
-#> [1] 1347
-#>
-#> $south$categories
-#> [1] "Rheumatoid_arthritis"
-#> [2] "Pyelonephritis"
-#> [3] "Asthma"
-#> [4] "Familial_Alzheimer_s_disease_of_early_onset"
-#>
-#> $south$`count of 'Rheumatoid_arthritis'`
-#> [1] 12
-#>
-#> $south$`count of 'Pyelonephritis'`
-#> [1] 0
-#>
-#> $south$`count of 'Asthma'`
-#> [1] 4
-#>
-#> $south$`count of 'Familial_Alzheimer_s_disease_of_early_onset'`
-#> [1] 7
 ```
 
 A zero now means "fewer than three people" at that site. When the people made
@@ -406,40 +281,6 @@ temporary copy; the published table is unchanged:
 
 ``` r
 ds.omop.table("D_rare", "condition", by = "sex", small = "missing", datasources = rare_conns)
-```
-
-```
-#> Combined (all valid sites): condition by sex
-#>                                                       D_rare$sex
-#> D_rare$condition                                       MALE FEMALE
-#>   Rheumatoid_arthritis                                   10      6
-#>   Pyelonephritis                                          0      9
-#>   Asthma                                                  0      0
-#>   Familial_Alzheimer_s_disease_of_early_onset             8     10
-#>   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0
-#>   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0
-#>
-#> By site:
-#> TABLE_STUDY.north_counts
-#>                                                       D_rare$sex
-#> D_rare$condition                                       MALE FEMALE
-#>   Rheumatoid_arthritis                                    4      0
-#>   Pyelonephritis                                          0      5
-#>   Asthma                                                  0      0
-#>   Familial_Alzheimer_s_disease_of_early_onset             4      7
-#>   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0
-#>   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0
-#> TABLE_STUDY.south_counts
-#>                                                       D_rare$sex
-#> D_rare$condition                                       MALE FEMALE
-#>   Rheumatoid_arthritis                                    6      6
-#>   Pyelonephritis                                          0      4
-#>   Asthma                                                  0      0
-#>   Familial_Alzheimer_s_disease_of_early_onset             4      3
-#>   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0
-#>   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0
-#>
-#> Categories held by fewer than nfilter.tab people at a site are missing at that site.
 ```
 
 The labels, such as `Chronic_paralysis_due_to_lesion_of_spinal_cord`, keep only

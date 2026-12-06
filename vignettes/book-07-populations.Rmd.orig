@@ -209,7 +209,7 @@ controls <- omop_population("controls",
   filters = list(omop_observed(before = 365)))
 ```
 
-The control criteria are evaluated at the case's date. The sampler also checks
+The control criteria are evaluated at the case's date. The matching routine also checks
 that a control is alive and has not had the outcome on or before that date.
 
 ## Match at case time

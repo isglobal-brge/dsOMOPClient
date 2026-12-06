@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Keep a study's recipes, templates and parameters together
+
+<div class="ref-description section level2">
 
 Bundles are local JSON files containing ordinary recipe declarations,
 customised library templates and explicitly supplied public parameters.
@@ -6,7 +10,13 @@ They never connect to a server or collect results, patient rows or
 session credentials. Treat free text and supplied parameter values as
 study material that will be visible to anyone receiving the file.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 recipe_study_bundle(
@@ -21,42 +31,56 @@ recipe_study_save(bundle, file)
 recipe_study_load(file, version_check = c("error", "warn"))
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - recipes:
-    
+-   recipes:
+
     Named list of study recipes, possibly still parameterised.
 
-  - templates:
-    
+-   templates:
+
     Named list of customised or unbound recipe templates.
 
-  - parameters:
-    
+-   parameters:
+
     Named list of public study settings. Base vectors, lists, Dates and
     language-2 declarations are supported; data frames are not.
 
-  - name:
-    
+-   name:
+
     Optional study label.
 
-  - bundle:
-    
+-   bundle:
+
     A bundle returned by `recipe_study_bundle()` or load.
 
-  - file:
-    
+-   file:
+
     A local JSON file path.
 
-  - version\_check:
-    
+-   version_check:
+
     How to handle installed version/definition mismatches: `"error"`
     (default) or `"warn"`.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 Constructor/load: an `omop_study_bundle` with `recipes`, `templates`,
 `parameters` and `manifest`. Save: file invisibly.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -70,7 +94,13 @@ bypasses integrity checks. Checksums detect corruption, not a malicious
 author who recomputes them. No code is sourced and no recipe is executed
 on load.
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 template <- recipe_library_instantiate("demographics.baseline")
@@ -82,3 +112,9 @@ recipe_study_save(study, path)
 restored <- recipe_study_load(path)
 unlink(path)
 ```
+
+</div>
+
+</div>
+
+</div>

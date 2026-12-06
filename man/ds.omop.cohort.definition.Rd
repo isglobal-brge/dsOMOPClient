@@ -2,7 +2,7 @@
 % Please edit documentation in R/cohort.R
 \name{ds.omop.cohort.definition}
 \alias{ds.omop.cohort.definition}
-\title{Get a cohort definition by ID}
+\title{Refuse stored cohort definition text}
 \usage{
 ds.omop.cohort.definition(
   id,
@@ -12,54 +12,16 @@ ds.omop.cohort.definition(
 )
 }
 \arguments{
-\item{id}{Integer; the cohort definition ID to retrieve. An id that is unknown
-or below the disclosure threshold returns the same not-available result (see
-Disclosure control), so a usable definition requires a cohort that appears in
-\code{\link{ds.omop.cohort.list}}.}
+\item{id}{Cohort definition ID.}
 
-\item{symbol}{Character; the session symbol used when the OMOP connection
-was initialised (default: \code{"omop"}).}
+\item{symbol}{OMOP handle symbol.}
 
-\item{conns}{Deprecated alias of \code{datasources}, kept for backward
-compatibility (a one-time message names the new argument).}
-
-\item{datasources}{DataSHIELD connections (a named list of
-\code{DSConnection} objects). \code{NULL} (the default) uses the OMOP
-session's connections, or \code{DSI::datashield.connections_find()} when
-no session exists. See \link{dsomop_conventions}.}
+\item{conns, datasources}{DataSHIELD connections.}
 }
 \value{
-Named list (one entry per server) with definition details for an
-  available (at- or above-threshold) cohort. For an unavailable id -- absent
-  OR sub-threshold -- the server returns its uniform not-available response
-  (identical for both cases), surfaced unchanged by the client.
+Always raises a clear refusal.
 }
 \description{
-Retrieves the full definition of a specific cohort from each connected
-server, including the inclusion criteria and any metadata stored with
-the cohort definition.
-}
-\section{Disclosure control}{
-
-An id that is not available -- whether because no such cohort exists OR
-because the cohort exists but is below the server's per-subset threshold
-(\code{nfilter_subset}) -- yields the SAME "not available" result. The two
-cases are deliberately indistinguishable: a sub-threshold cohort is treated as
-nonexistent, and the server's response for it is identical to that for a
-genuinely unknown id (it never says "too small" or otherwise hints that a
-small cohort exists, which would itself confirm its existence). The client
-surfaces the server's response as-is and adds no distinction of its own, so a
-caller cannot tell small-but-present from absent from either side. Only
-definitions of cohorts at or above the threshold (the ones that appear in
-\code{\link{ds.omop.cohort.list}}) are readable.
-}
-
-\examples{
-\dontrun{
-defn <- ds.omop.cohort.definition(id = 1)
-defn[["server_a"]]
-}
-}
-\seealso{
-\code{\link{ds.omop.cohort.list}}
+Stored definition text and SQL are closed. Use ds.omop.cohort.list() for
+supported cohort IDs, names and counts, or supply analyst-authored criteria.
 }

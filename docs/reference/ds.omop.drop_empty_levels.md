@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Drop levels that are empty at every site, for models
+
+<div class="ref-description section level2">
 
 Published factor columns share one level set across sites, including
 levels that no site uses (declared vocabulary lists, calendars, level
@@ -8,7 +12,13 @@ whose factor columns keep only the levels that hold a value at some
 site, identical at every site and in the same order; each copy keeps its
 own rows and values.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.drop_empty_levels(
@@ -21,41 +31,55 @@ ds.omop.drop_empty_levels(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - x:
-    
+-   x:
+
     Character; a published in-memory table on every site (a
     `recipe_execute()` output, for example).
 
-  - columns:
-    
+-   columns:
+
     Optional character vector of factor columns; by default every
     published concept, category or calendar column (the columns the
     servers reconciled; other factors, such as legacy age bands, are
     left as they are).
 
-  - newobj:
-    
+-   newobj:
+
     Character; the server-side name of the copy.
 
-  - symbol:
-    
+-   symbol:
+
     Character; the OMOP session symbol.
 
-  - conns:
-    
+-   conns:
+
     Deprecated name of `datasources`.
 
-  - datasources:
-    
+-   datasources:
+
     DSI connections, as in dsBaseClient; defaults to the session's
     connections.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 Invisibly, a data frame with one row per column: `levels` before, `kept`
 and `status`.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -71,7 +95,13 @@ The copy is for analysis. Its dropped columns no longer carry the dsOMOP
 presentation contract, so publish again from the recipe for anything
 else.
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -80,3 +110,9 @@ ds.omop.drop_empty_levels("D", newobj = "D_model")
 dsBaseClient::ds.glm(died ~ cause_of_death, data = "D_model", family = "binomial")
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

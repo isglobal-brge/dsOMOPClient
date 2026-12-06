@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,28 +97,39 @@
 
 
 
-<script src="book-19-case-mortality_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>19. Case study: cause-specific mortality by age, sex and period</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-19-case-mortality.Rmd" class="external-link"><code>vignettes/book-19-case-mortality.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-19-case-mortality.Rmd" class="external-link"><code>vignettes/book-19-case-mortality.Rmd</code></a></small>
       <div class="d-none name"><code>book-19-case-mortality.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Define a calendar-year risk set, calculate cause-specific deaths and person-years, and compare crude rates by sex, age at period start and year.</p>
+<p>Define a calendar-year risk set, calculate cause-specific deaths and
+person-years, and compare crude rates by sex, age at period start and
+year.</p>
 </div>
-<p><strong>You need:</strong> the Opal login from <a href="book-00-start.html">Getting started</a> and <a href="book-18-capstone.html">the cause-of-death capstone</a>. This chapter uses <code>omop.questionnaire</code>.</p>
+<p><strong>You need:</strong> the Opal login from <a href="book-00-start.html">Getting started</a> and <a href="book-18-capstone.html">the cause-of-death capstone</a>. This
+chapter uses <code>omop.questionnaire</code>.</p>
 <div class="section level2">
 <h2 id="research-question">Research question<a class="anchor" aria-label="anchor" href="#research-question"></a>
 </h2>
-<p>How do recorded cause-specific mortality rates differ between 2023 and 2024? The questionnaire data have deaths in both years. Everyone is observed from 2019 through 2025, with observation for this analysis stopping at death. Thus the population alive at each year’s start can contribute the whole year or time up to death. In a dataset with gaps or later entry, intersect each observation interval with the analysis year as well.</p>
+<p>How do recorded cause-specific mortality rates differ between 2023
+and 2024? The questionnaire data have deaths in both years. Everyone is
+observed from 2019 through 2025, with observation for this analysis
+stopping at death. Thus the population alive at each year’s start can
+contribute the whole year or time up to death. In a dataset with gaps or
+later entry, intersect each observation interval with the analysis year
+as well.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
@@ -119,60 +140,24 @@
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">catalogue</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.lookup.html">ds.omop.concept.lookup</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">900201L</span>, <span class="fl">900202L</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">catalogue</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"domain_id"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">domain_id</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">900201</td>
-<td align="left">Myocardial infarction</td>
-<td align="left">Condition</td>
-</tr>
-<tr class="even">
-<td align="right">900202</td>
-<td align="left">Pneumonia</td>
-<td align="left">Condition</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span><span class="st">"death"</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="right">n_persons</th>
-<th align="right">n_records</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">900201</td>
-<td align="left">Myocardial infarction</td>
-<td align="right">20</td>
-<td align="right">20</td>
-</tr>
-<tr class="even">
-<td align="right">900202</td>
-<td align="left">Pneumonia</td>
-<td align="right">10</td>
-<td align="right">10</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"death"</span>, <span class="fl">900201L</span><span class="op">)</span></span>
+<span><span class="va">catalogue</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"domain_id"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span><span class="st">"death"</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
+<span><span class="va">mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"death"</span>, <span class="fl">900201L</span><span class="op">)</span></span>
 <span><span class="va">pneumonia</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"death"</span>, <span class="fl">900202L</span><span class="op">)</span></span></code></pre></div>
-<p>Myocardial infarction is <strong>900201</strong> and Pneumonia is <strong>900202</strong>. The inventory’s person counts are rounded down to multiples of five: 20 and 10 indicate bands 20–24 and 10–14. They are not period-specific numerators; we calculate those next.</p>
+<p>Myocardial infarction is <strong>900201</strong> and Pneumonia is
+<strong>900202</strong>. The inventory’s released person counts are
+exact totals across the data. They are not period-specific numerators;
+we calculate those next.</p>
 </div>
 <div class="section level2">
 <h2 id="define-age-for-everyone-at-risk">Define age for everyone at risk<a class="anchor" aria-label="anchor" href="#define-age-for-everyone-at-risk"></a>
 </h2>
-<p>Age at death cannot classify survivors’ person-time. Use completed age at the <strong>start of the year</strong>, preserving missing age where the birth date is incomplete. Each binary cause indicator looks only within the selected year. A missing cause is distinct from no recorded death from that cause.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p>Age at death cannot classify survivors’ person-time. Use completed
+age at the <strong>start of the year</strong>, preserving missing age
+where the birth date is incomplete. Each binary cause indicator looks
+only within the selected year. A missing cause is distinct from no
+recorded death from that cause.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">period_recipe</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">start</span>, <span class="va">days</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">window</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">days</span> <span class="op">-</span> <span class="fl">1</span>, anchor <span class="op">=</span> <span class="va">start</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -191,100 +176,42 @@
 <span>  cause <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">mi</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"Myocardial infarction"</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">pneumonia</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"Pneumonia"</span>, <span class="st">"Neither selected cause"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_risk_2024"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<p>Remove people already dead before January 1. A survivor contributes 366 days in 2024; someone who dies contributes elapsed days to death, excluding the death day. We convert days to person-years using <strong>365.25</strong>, a fixed unit conversion; it does not change the actual 366-day calendar boundary.</p>
+<p>Remove people already dead before January 1. A survivor contributes
+366 days in 2024; someone who dies contributes elapsed days to death,
+excluding the death day. We convert days to person-years using
+<strong>365.25</strong>, a fixed unit conversion; it does not change the
+actual 366-day calendar boundary.</p>
 </div>
 <div class="section level2">
 <h2 id="look-at-deaths-before-calculating-rates">Look at deaths before calculating rates<a class="anchor" aria-label="anchor" href="#look-at-deaths-before-calculating-rates"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_risk_2024$cause"</span>,</span>
 <span>  <span class="st">"D_risk_2024$sex"</span>, useNA <span class="op">=</span> <span class="st">"always"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">F</th>
-<th align="right">M</th>
-<th align="right">NA</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Myocardial infarction</td>
-<td align="right">4</td>
-<td align="right">8</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">Neither selected cause</td>
-<td align="right">6</td>
-<td align="right">6</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="left">Pneumonia</td>
-<td align="right">3</td>
-<td align="right">3</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">NA</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">0</td>
-</tr>
-</tbody>
-</table>
-<p>F means female and M means male. In 2024 there are four female and eight male myocardial-infarction deaths, and three pneumonia deaths in each sex. Six people of each sex survive the year. The “Neither selected cause” row contains survivors in this dataset; in another study it could also contain other causes. The denominators include survivors’ time.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>F means female and M means male. In 2024 there are four female and
+eight male myocardial-infarction deaths, and three pneumonia deaths in
+each sex. Six people of each sex survive the year. The “Neither selected
+cause” row contains survivors in this dataset; in another study it could
+also contain other causes. The denominators include survivors’ time.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_risk_2024$cause"</span>,</span>
 <span>  <span class="st">"D_risk_2024$age_group"</span>, useNA <span class="op">=</span> <span class="st">"always"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">40 and over</th>
-<th align="right">Missing</th>
-<th align="right">under 40</th>
-<th align="right">NA</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Myocardial infarction</td>
-<td align="right">6</td>
-<td align="right">6</td>
-<td align="right">0</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">Neither selected cause</td>
-<td align="right">12</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="left">Pneumonia</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">6</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">NA</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">0</td>
-</tr>
-</tbody>
-</table>
-<p>Six pneumonia deaths are under 40 at period start. Six myocardial-infarction deaths are 40 or over and six have missing age. Keep the missing-age group in the calculation so that these deaths and their person-time do not disappear.</p>
+<p>Six pneumonia deaths are under 40 at period start. Six
+myocardial-infarction deaths are 40 or over and six have missing age.
+Keep the missing-age group in the calculation so that these deaths and
+their person-time do not disappear.</p>
 </div>
 <div class="section level2">
 <h2 id="calculate-crude-rates-and-uncertainty">Calculate crude rates and uncertainty<a class="anchor" aria-label="anchor" href="#calculate-crude-rates-and-uncertainty"></a>
 </h2>
-<p>The following function combines only released aggregates. Multiplying a released mean by its valid N obtains the total for that same column. Every cause indicator and the time column must describe the same complete roster. The exact Poisson interval treats person-time as fixed and deaths as a Poisson count.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>The following function combines only released aggregates. Multiplying
+a released mean by its valid N obtains the total for that same column.
+Every cause indicator and the time column must describe the same
+complete roster. The exact Poisson interval treats person-time as fixed
+and deaths as a Poisson count.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">released_rates</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">table</span>, <span class="va">group</span>, <span class="va">year</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">days</span> <span class="op">&lt;-</span> <span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">table</span>, <span class="st">"$risk_days"</span><span class="op">)</span>,</span>
 <span>    type <span class="op">=</span> <span class="st">"combine"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span>
@@ -304,49 +231,20 @@
 <span><span class="op">}</span></span>
 <span><span class="va">rates_2024</span> <span class="op">&lt;-</span> <span class="fu">released_rates</span><span class="op">(</span><span class="st">"D_risk_2024"</span>, <span class="st">"All"</span>, <span class="fl">2024</span><span class="op">)</span></span>
 <span><span class="va">rates_2024</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">Year</th>
-<th align="left">Group</th>
-<th align="left">Cause</th>
-<th align="right">People</th>
-<th align="right">Deaths</th>
-<th align="right">Person_years</th>
-<th align="right">Rate_per_1000</th>
-<th align="right">Lower_95</th>
-<th align="right">Upper_95</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">2024</td>
-<td align="left">All</td>
-<td align="left">Myocardial infarction</td>
-<td align="right">30</td>
-<td align="right">12</td>
-<td align="right">22.03</td>
-<td align="right">544.74</td>
-<td align="right">281.48</td>
-<td align="right">951.56</td>
-</tr>
-<tr class="even">
-<td align="right">2024</td>
-<td align="left">All</td>
-<td align="left">Pneumonia</td>
-<td align="right">30</td>
-<td align="right">6</td>
-<td align="right">22.03</td>
-<td align="right">272.37</td>
-<td align="right">99.96</td>
-<td align="right">592.84</td>
-</tr>
-</tbody>
-</table>
-<p>In 2024, 30 people contribute 22.03 person-years. The myocardial-infarction rate is 544.74 per 1,000 person-years (95% CI 281.48–951.56), and the pneumonia rate is 272.37 (99.96–592.84). These intervals are wide because only 12 myocardial-infarction deaths and six pneumonia deaths support the respective rate estimates. These are <strong>crude</strong> rates: they do not adjust for the age distribution. The intentionally high mortality in this small synthetic population is a teaching example, not an estimate for a clinical population.</p>
+<p>In 2024, 30 people contribute 22.03 person-years. The
+myocardial-infarction rate is 544.74 per 1,000 person-years (95% CI
+281.48–951.56), and the pneumonia rate is 272.37 (99.96–592.84). These
+intervals are wide because only 12 myocardial-infarction deaths and six
+pneumonia deaths support the respective rate estimates. These are
+<strong>crude</strong> rates: they do not adjust for the age
+distribution. The intentionally high mortality in this small synthetic
+population is a teaching example, not an estimate for a clinical
+population.</p>
 </div>
 <div class="section level2">
 <h2 id="use-each-groups-own-denominator">Use each group’s own denominator<a class="anchor" aria-label="anchor" href="#use-each-groups-own-denominator"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sex_rates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F"</span>, <span class="st">"M"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">label</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/ds.omop.filter.html">ds.omop.filter</a></span><span class="op">(</span><span class="st">"D_risk_2024"</span>, var <span class="op">=</span> <span class="st">"sex"</span>, op <span class="op">=</span> <span class="st">"=="</span>, value <span class="op">=</span> <span class="va">label</span>,</span>
 <span>    newobj <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"D_sex_"</span>, <span class="va">label</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
@@ -358,157 +256,26 @@
 <span>    newobj <span class="op">=</span> <span class="va">object</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span>  <span class="fu">released_rates</span><span class="op">(</span><span class="va">object</span>, <span class="va">label</span>, <span class="fl">2024</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">sex_rates</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">Year</th>
-<th align="left">Group</th>
-<th align="left">Cause</th>
-<th align="right">People</th>
-<th align="right">Deaths</th>
-<th align="right">Person_years</th>
-<th align="right">Rate_per_1000</th>
-<th align="right">Lower_95</th>
-<th align="right">Upper_95</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">2024</td>
-<td align="left">Female</td>
-<td align="left">Myocardial infarction</td>
-<td align="right">13</td>
-<td align="right">4</td>
-<td align="right">9.55</td>
-<td align="right">418.98</td>
-<td align="right">114.16</td>
-<td align="right">1072.77</td>
-</tr>
-<tr class="even">
-<td align="right">2024</td>
-<td align="left">Female</td>
-<td align="left">Pneumonia</td>
-<td align="right">13</td>
-<td align="right">3</td>
-<td align="right">9.55</td>
-<td align="right">314.24</td>
-<td align="right">64.80</td>
-<td align="right">918.34</td>
-</tr>
-<tr class="odd">
-<td align="right">2024</td>
-<td align="left">Male</td>
-<td align="left">Myocardial infarction</td>
-<td align="right">17</td>
-<td align="right">8</td>
-<td align="right">12.48</td>
-<td align="right">640.93</td>
-<td align="right">276.71</td>
-<td align="right">1262.89</td>
-</tr>
-<tr class="even">
-<td align="right">2024</td>
-<td align="left">Male</td>
-<td align="left">Pneumonia</td>
-<td align="right">17</td>
-<td align="right">3</td>
-<td align="right">12.48</td>
-<td align="right">240.35</td>
-<td align="right">49.57</td>
-<td align="right">702.40</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">age_rates</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">Year</th>
-<th align="left">Group</th>
-<th align="left">Cause</th>
-<th align="right">People</th>
-<th align="right">Deaths</th>
-<th align="right">Person_years</th>
-<th align="right">Rate_per_1000</th>
-<th align="right">Lower_95</th>
-<th align="right">Upper_95</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">2024</td>
-<td align="left">under 40</td>
-<td align="left">Myocardial infarction</td>
-<td align="right">6</td>
-<td align="right">0</td>
-<td align="right">1.20</td>
-<td align="right">0.00</td>
-<td align="right">0.00</td>
-<td align="right">3076.17</td>
-</tr>
-<tr class="even">
-<td align="right">2024</td>
-<td align="left">under 40</td>
-<td align="left">Pneumonia</td>
-<td align="right">6</td>
-<td align="right">6</td>
-<td align="right">1.20</td>
-<td align="right">5003.42</td>
-<td align="right">1836.17</td>
-<td align="right">10890.35</td>
-</tr>
-<tr class="odd">
-<td align="right">2024</td>
-<td align="left">40 and over</td>
-<td align="left">Myocardial infarction</td>
-<td align="right">18</td>
-<td align="right">6</td>
-<td align="right">17.53</td>
-<td align="right">342.31</td>
-<td align="right">125.62</td>
-<td align="right">745.08</td>
-</tr>
-<tr class="even">
-<td align="right">2024</td>
-<td align="left">40 and over</td>
-<td align="left">Pneumonia</td>
-<td align="right">18</td>
-<td align="right">0</td>
-<td align="right">17.53</td>
-<td align="right">0.00</td>
-<td align="right">0.00</td>
-<td align="right">210.46</td>
-</tr>
-<tr class="odd">
-<td align="right">2024</td>
-<td align="left">Missing</td>
-<td align="left">Myocardial infarction</td>
-<td align="right">6</td>
-<td align="right">6</td>
-<td align="right">3.30</td>
-<td align="right">1817.16</td>
-<td align="right">666.87</td>
-<td align="right">3955.20</td>
-</tr>
-<tr class="even">
-<td align="right">2024</td>
-<td align="left">Missing</td>
-<td align="left">Pneumonia</td>
-<td align="right">6</td>
-<td align="right">0</td>
-<td align="right">3.30</td>
-<td align="right">0.00</td>
-<td align="right">0.00</td>
-<td align="right">1117.22</td>
-</tr>
-</tbody>
-</table>
-<p>The male myocardial-infarction rate is 640.93 per 1,000 person-years (95% CI 276.71–1,262.89), against 418.98 (114.16–1,072.77) in females. The intervals overlap. Under-40 pneumonia has six deaths in only 1.20 person-years, giving 5,003.42 per 1,000 person-years: a rate can exceed 1,000 because it is not a percentage. Age-specific rates use the age group’s own time, including survivors. A zero observed count has a positive upper confidence limit; it does not establish that the underlying rate is zero. Small cells may be withheld in other datasets; never replace a withheld result with zero.</p>
+<span><span class="va">sex_rates</span></span>
+<span><span class="va">age_rates</span></span></code></pre></div>
+<p>The male myocardial-infarction rate is 640.93 per 1,000 person-years
+(95% CI 276.71–1,262.89), against 418.98 (114.16–1,072.77) in females.
+The intervals overlap. Under-40 pneumonia has six deaths in only 1.20
+person-years, giving 5,003.42 per 1,000 person-years: a rate can exceed
+1,000 because it is not a percentage. Age-specific rates use the age
+group’s own time, including survivors. A zero observed count has a
+positive upper confidence limit; it does not establish that the
+underlying rate is zero. Small cells may be withheld in other datasets;
+never replace a withheld result with zero.</p>
 </div>
 <div class="section level2">
 <h2 id="exercises">Exercises<a class="anchor" aria-label="anchor" href="#exercises"></a>
 </h2>
-<p><strong>1. Repeat the analysis for 2023.</strong> Use 365 calendar days. Does the same number of deaths imply the same rate?</p>
-<details><p><summary>Solution 1</summary></p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<p><strong>1. Repeat the analysis for 2023.</strong> Use 365 calendar
+days. Does the same number of deaths imply the same rate?</p>
+<details><summary>
+Solution 1
+</summary><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="fu">period_recipe</span><span class="op">(</span><span class="st">"2023-01-01"</span>, <span class="fl">365</span><span class="op">)</span>, out <span class="op">=</span> <span class="st">"D_2023"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.filter.html">ds.omop.filter</a></span><span class="op">(</span><span class="st">"D_2023"</span>, expr <span class="op">=</span> <span class="fu"><a href="../reference/omop_where.html">omop_where</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">death_days</span><span class="op">)</span> <span class="op">|</span> <span class="va">death_days</span> <span class="op">&gt;=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_alive_2023"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
@@ -517,102 +284,35 @@
 <span>  newobj <span class="op">=</span> <span class="st">"D_risk_2023"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">rates_2023</span> <span class="op">&lt;-</span> <span class="fu">released_rates</span><span class="op">(</span><span class="st">"D_risk_2023"</span>, <span class="st">"All"</span>, <span class="fl">2023</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">rates_2023</span>, <span class="va">rates_2024</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">Year</th>
-<th align="left">Group</th>
-<th align="left">Cause</th>
-<th align="right">People</th>
-<th align="right">Deaths</th>
-<th align="right">Person_years</th>
-<th align="right">Rate_per_1000</th>
-<th align="right">Lower_95</th>
-<th align="right">Upper_95</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">2023</td>
-<td align="left">All</td>
-<td align="left">Myocardial infarction</td>
-<td align="right">48</td>
-<td align="right">12</td>
-<td align="right">39.93</td>
-<td align="right">300.49</td>
-<td align="right">155.27</td>
-<td align="right">524.90</td>
-</tr>
-<tr class="even">
-<td align="right">2023</td>
-<td align="left">All</td>
-<td align="left">Pneumonia</td>
-<td align="right">48</td>
-<td align="right">6</td>
-<td align="right">39.93</td>
-<td align="right">150.25</td>
-<td align="right">55.14</td>
-<td align="right">327.02</td>
-</tr>
-<tr class="odd">
-<td align="right">2024</td>
-<td align="left">All</td>
-<td align="left">Myocardial infarction</td>
-<td align="right">30</td>
-<td align="right">12</td>
-<td align="right">22.03</td>
-<td align="right">544.74</td>
-<td align="right">281.48</td>
-<td align="right">951.56</td>
-</tr>
-<tr class="even">
-<td align="right">2024</td>
-<td align="left">All</td>
-<td align="left">Pneumonia</td>
-<td align="right">30</td>
-<td align="right">6</td>
-<td align="right">22.03</td>
-<td align="right">272.37</td>
-<td align="right">99.96</td>
-<td align="right">592.84</td>
-</tr>
-</tbody>
-</table>
-<p>Both years have 12 myocardial-infarction and six pneumonia deaths. The 2023 risk set contains 48 people; the 2024 risk set contains 30 after excluding 18 earlier deaths. In 2023, 39.93 person-years give rates of 300.49 for myocardial infarction (95% CI 155.27–524.90) and 150.25 for pneumonia (55.14–327.02). More person-time in 2023 gives lower rates despite equal numerators.</p>
-</details><p><strong>2. Distinguish a risk from a rate.</strong> What fraction of those alive at the start of 2024 die from each cause during that year?</p>
-<details><p><summary>Solution 2</summary></p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>Both years have 12 myocardial-infarction and six pneumonia deaths.
+The 2023 risk set contains 48 people; the 2024 risk set contains 30
+after excluding 18 earlier deaths. In 2023, 39.93 person-years give
+rates of 300.49 for myocardial infarction (95% CI 155.27–524.90) and
+150.25 for pneumonia (55.14–327.02). More person-time in 2023 gives
+lower rates despite equal numerators.</p>
+</details><p><strong>2. Distinguish a risk from a rate.</strong> What fraction of
+those alive at the start of 2024 die from each cause during that
+year?</p>
+<details><summary>
+Solution 2
+</summary><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Cause <span class="op">=</span> <span class="va">rates_2024</span><span class="op">$</span><span class="va">Cause</span>,</span>
 <span>  Deaths <span class="op">=</span> <span class="va">rates_2024</span><span class="op">$</span><span class="va">Deaths</span>, People_at_start <span class="op">=</span> <span class="va">rates_2024</span><span class="op">$</span><span class="va">People</span>,</span>
 <span>  Percent <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">rates_2024</span><span class="op">$</span><span class="va">Deaths</span> <span class="op">/</span> <span class="va">rates_2024</span><span class="op">$</span><span class="va">People</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Cause</th>
-<th align="right">Deaths</th>
-<th align="right">People_at_start</th>
-<th align="right">Percent</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Myocardial infarction</td>
-<td align="right">12</td>
-<td align="right">30</td>
-<td align="right">40</td>
-</tr>
-<tr class="even">
-<td align="left">Pneumonia</td>
-<td align="right">6</td>
-<td align="right">30</td>
-<td align="right">20</td>
-</tr>
-</tbody>
-</table>
-<p>The risks are 40% for myocardial infarction and 20% for pneumonia over 2024. Their denominator is 30 people, whereas the rate denominator is person-years. This simple risk calculation relies on complete follow-up to death or year end.</p>
+<p>The risks are 40% for myocardial infarction and 20% for pneumonia
+over 2024. Their denominator is 30 people, whereas the rate denominator
+is person-years. This simple risk calculation relies on complete
+follow-up to death or year end.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>Restrict both deaths and person-time to the same year. Define age for survivors as well as decedents, preserve missing-age time, and report counts, denominators, rates and uncertainty together.</p>
-<p><strong>Next:</strong> <a href="book-20-case-gibleed.html">20. Case study: celecoxib versus diclofenac</a>.</p>
+<p>Restrict both deaths and person-time to the same year. Define age for
+survivors as well as decedents, preserve missing-age time, and report
+counts, denominators, rates and uncertainty together.</p>
+<p><strong>Next:</strong> <a href="book-20-case-gibleed.html">20. Case
+study: celecoxib versus diclofenac</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -621,7 +321,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

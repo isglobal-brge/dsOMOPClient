@@ -49,7 +49,7 @@ no session exists. See \link{dsomop_conventions}.}
 }
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is a list with
-  the banded \code{rows} and \code{persons} counts (a count the server
+  the released \code{rows} and \code{persons} counts (a count the server
   suppressed is absent) and, when requested, \code{date_range}
   (\code{column}, \code{min_month}, \code{max_month}). \code{$pooled} has
   the same fields: counts summed over the servers and the date range
@@ -60,7 +60,7 @@ A \code{dsomop_result}. Each \code{$per_site} entry is a list with
 \description{
 Returns row counts and person counts for the specified OMOP CDM table.
 Results are disclosure-controlled on the server side (counts below the
-minimum cell threshold are suppressed, surviving counts are banded) and
+minimum cell threshold are suppressed, surviving counts are released) and
 returned per server and, by default, pooled (summed) across servers, as
 \code{ds.dim} does.
 }

@@ -1,8 +1,18 @@
+<div id="main" class="col-md-9" role="main">
+
 # KDIGO acute kidney injury stages from serial creatinine
+
+<div class="ref-description section level2">
 
 KDIGO acute kidney injury stages from serial creatinine
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_kdigo_aki(
@@ -13,33 +23,46 @@ omop_kdigo_aki(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - creatinine:
-    
-    Unreduced omop\_number\_rows from a direct measurement or
-    observation event, presented in coordinate:creatinine\_mg\_dl,
-    coordinate:idms\_creatinine\_mg\_dl or
-    coordinate:creatinine\_umol\_l.
+-   creatinine:
 
-  - reducer:
-    
-    Numeric omop\_reduce; defaults to maximum stage. Its window selects
+    Unreduced omop_number_rows from a direct measurement or observation
+    event, presented in coordinate:creatinine_mg_dl,
+    coordinate:idms_creatinine_mg_dl or coordinate:creatinine_umol_l.
+
+-   reducer:
+
+    Numeric omop_reduce; defaults to maximum stage. Its window selects
     assessment samples, retaining earlier samples for the lookback.
 
-  - time\_precision:
-    
+-   time_precision:
+
     datetime (default) uses recorded UTC CDM timestamps; date explicitly
     treats recorded dates as midnight, a calendar-day approximation.
 
-  - number\_spec:
-    
+-   number_spec:
+
     Optional ordinary numeric presentation.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 An ordinary numeric variable containing stage 0–3 or NA, computed
 privately on the server and released only by the existing release gate.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -62,13 +85,23 @@ association. Source predicates apply before assessment, so do not
 prefilter away baselines. Numeric rounding, flags, bins and categories
 compose on the resulting stage.
 
+</div>
+
+<div class="section level2">
+
 ## References
 
 KDIGO 2012 Acute Kidney Injury guideline, section 2.1, Table 2; Table 10
 cases A–E provide worked serial-creatinine examples.
 <https://kdigo.org/wp-content/uploads/2019/01/KDIGO-2012-AKI-Guideline-English.pdf>
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 scr <- omop_event("measurement", 3016723,
@@ -81,3 +114,9 @@ aki <- omop_kdigo_aki(values, omop_reduce("max", window = omop_window(0, 7)))
 # 0,1,2,3,7 has maximum stage 2. Missing baseline alone gives NA.
 any_aki <- omop_number_flag(aki, op = "ge", thresholds = 1)
 ```
+
+</div>
+
+</div>
+
+</div>

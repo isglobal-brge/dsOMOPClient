@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,24 +97,29 @@
 
 
 
-<script src="book-14-labs_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>14. Working with lab values</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-14-labs.Rmd" class="external-link"><code>vignettes/book-14-labs.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-14-labs.Rmd" class="external-link"><code>vignettes/book-14-labs.Rmd</code></a></small>
       <div class="d-none name"><code>book-14-labs.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Find a lab and its units, reduce repeated readings, present numbers without losing their meaning, and fit a model that requires an actual follow-up measurement.</p>
+<p>Find a lab and its units, reduce repeated readings, present numbers
+without losing their meaning, and fit a model that requires an actual
+follow-up measurement.</p>
 </div>
-<p><strong>You need:</strong> the Opal login from <a href="book-00-start.html">Getting started</a> and <a href="book-06-events.html">events and reducers</a>. This chapter uses <code>omop.synthea</code>, then its two-site split.</p>
+<p><strong>You need:</strong> the Opal login from <a href="book-00-start.html">Getting started</a> and <a href="book-06-events.html">events and reducers</a>. This chapter uses
+<code>omop.synthea</code>, then its two-site split.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
@@ -114,70 +129,26 @@
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"Hemoglobin"</span>, domain <span class="op">=</span> <span class="st">"Measurement"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="9%">
-<col width="75%">
-<col width="14%">
-</colgroup>
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">3001643</td>
-<td align="left">Hemoglobin and Hematocrit panel - Blood</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">3004410</td>
-<td align="left">Hemoglobin A1c/Hemoglobin.total in Blood</td>
-<td align="left">S</td>
-</tr>
-<tr class="odd">
-<td align="right">40761014</td>
-<td align="left">Hemoglobin.gastrointestinal.lower [Presence] in Stool by Immunoassay --1st specimen</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">3011397</td>
-<td align="left">Hemoglobin [Presence] in Urine by Test strip</td>
-<td align="left">S</td>
-</tr>
-<tr class="odd">
-<td align="right">3000963</td>
-<td align="left">Hemoglobin [Mass/volume] in Blood</td>
-<td align="left">S</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">lab_id</span> <span class="op">&lt;-</span> <span class="va">hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Hemoglobin [Mass/volume] in Blood"</span><span class="op">]</span></span>
+<span><span class="va">hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">lab_id</span> <span class="op">&lt;-</span> <span class="va">hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Hemoglobin [Mass/volume] in Blood"</span><span class="op">]</span></span>
 <span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.value.counts.html">ds.omop.value.counts</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="st">"unit_concept_id"</span>, concept_id <span class="op">=</span> <span class="va">lab_id</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">units</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"value"</span>, <span class="st">"concept_name"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">value</th>
-<th align="left">concept_name</th>
-<th align="right">n</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">8713</td>
-<td align="left">gram per deciliter</td>
-<td align="right">105</td>
-</tr></tbody>
-</table>
-<p>Choose <strong>3000963</strong>, Hemoglobin [Mass/volume] in Blood. The recorded unit is <strong>8713</strong>, gram per deciliter (g/dL); <code>value</code> holds that unit ID, and <code>n</code> is a record count rounded down to a multiple of five. Other haemoglobin concepts need not measure the same quantity.</p>
+<p>Choose <strong>3000963</strong>, Hemoglobin [Mass/volume] in Blood.
+The recorded unit is <strong>8713</strong>, gram per deciliter (g/dL);
+<code>value</code> holds that unit ID, and <code>n</code> is a record
+count released exactly after the small-cell checks. Other haemoglobin
+concepts need not measure the same quantity.</p>
 </div>
 <div class="section level2">
 <h2 id="choose-what-one-persons-number-means">Choose what one person’s number means<a class="anchor" aria-label="anchor" href="#choose-what-one-persons-number-means"></a>
 </h2>
-<p>A unit declaration preserves the chosen unit. With the default unknown-unit rule, other-unit rows remain but their numeric values become missing; there is no automatic conversion. First and last use dates, while min and max use magnitude. All-history mean gives each reading equal weight within a person.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>A unit declaration preserves the chosen unit. With the default
+unknown-unit rule, other-unit rows remain but their numeric values
+become missing; there is no automatic conversion. First and last use
+dates, while min and max use magnitude. All-history mean gives each
+reading equal weight within a person.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, concepts <span class="op">=</span> <span class="va">lab_id</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8713L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">first</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="va">lab</span>, reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"first_value"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">last</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="va">lab</span>, reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span><span class="op">)</span><span class="op">)</span></span>
@@ -192,53 +163,22 @@
 <span>    Valid <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="fl">1</span>, <span class="st">"Nvalid"</span><span class="op">]</span>, Missing <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="fl">1</span>, <span class="st">"Nmissing"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">reducer_means</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Reducer</th>
-<th align="right">Mean_g_dl</th>
-<th align="right">Valid</th>
-<th align="right">Missing</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">first</td>
-<td align="right">13.986</td>
-<td align="right">28</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">last</td>
-<td align="right">14.893</td>
-<td align="right">28</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="left">mean</td>
-<td align="right">14.467</td>
-<td align="right">28</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">minimum</td>
-<td align="right">12.746</td>
-<td align="right">28</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="left">maximum</td>
-<td align="right">16.104</td>
-<td align="right">28</td>
-<td align="right">0</td>
-</tr>
-</tbody>
-</table>
-<p>The first-value mean is 13.986 g/dL and the last-value mean 14.893 g/dL. The mean of person means is 14.467 g/dL: each of the 28 people contributes once, regardless of how many readings they have. These first and last means use the same 28 people, so their difference, 0.907 g/dL, is their mean last-minus-first change. Three people have only one reading. The change reducer excludes those three and gives 1.016 g/dL among the 25 people with repeat readings: 0.907 × 28 / 25 (using the unrounded difference).</p>
+<p>The first-value mean is 13.986 g/dL and the last-value mean 14.893
+g/dL. The mean of person means is 14.467 g/dL: each of the 28 people
+contributes once, regardless of how many readings they have. These first
+and last means use the same 28 people, so their difference, 0.907 g/dL,
+is their mean last-minus-first change. Three people have only one
+reading. The change reducer excludes those three and gives 1.016 g/dL
+among the 25 people with repeat readings: 0.907 × 28 / 25 (using the
+unrounded difference).</p>
 </div>
 <div class="section level2">
 <h2 id="keep-numbers-beside-their-groups">Keep numbers beside their groups<a class="anchor" aria-label="anchor" href="#keep-numbers-beside-their-groups"></a>
 </h2>
-<p>Grouping first and last values at the same cutoff helps compare distributions. Each row gives the number of people and the mean within that category.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p>Grouping first and last values at the same cutoff helps compare
+distributions. Each row gives the number of people and the mean within
+that category.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grouped</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>first <span class="op">=</span> <span class="va">first</span>, last <span class="op">=</span> <span class="va">last</span>,</span>
 <span>  first_group <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_bins</a></span><span class="op">(</span><span class="va">first</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="fl">14.5</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
 <span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"below 14.5"</span>, <span class="st">"14.5 or above"</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -252,69 +192,33 @@
 <span>    People <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">groups</span><span class="op">$</span><span class="va">Nvalid_gp</span><span class="op">)</span>, Mean_g_dl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">groups</span><span class="op">$</span><span class="va">Mean_gp</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">comparison</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Number</th>
-<th align="left">Category</th>
-<th align="right">People</th>
-<th align="right">Mean_g_dl</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">first</td>
-<td align="left">below 14.5</td>
-<td align="right">16</td>
-<td align="right">12.650</td>
-</tr>
-<tr class="even">
-<td align="left">first</td>
-<td align="left">14.5 or above</td>
-<td align="right">12</td>
-<td align="right">15.767</td>
-</tr>
-<tr class="odd">
-<td align="left">last</td>
-<td align="left">below 14.5</td>
-<td align="right">10</td>
-<td align="right">13.120</td>
-</tr>
-<tr class="even">
-<td align="left">last</td>
-<td align="left">14.5 or above</td>
-<td align="right">18</td>
-<td align="right">15.878</td>
-</tr>
-</tbody>
-</table>
-<p>Read People as each mean’s denominator: one first or last reading per person within that category. Each pair of categories accounts for all 28 people. These cutoffs illustrate presentation; they are not clinical reference limits.</p>
+<p>Read People as each mean’s denominator: one first or last reading per
+person within that category. Each pair of categories accounts for all 28
+people. These cutoffs illustrate presentation; they are not clinical
+reference limits.</p>
 </div>
 <div class="section level2">
 <h2 id="select-a-nearby-value-and-measure-change">Select a nearby value and measure change<a class="anchor" aria-label="anchor" href="#select-a-nearby-value-and-measure-change"></a>
 </h2>
-<p>Index seven days after first haemoglobin and look back seven days. Everyone has a reading in that window by construction; the nearest reading can still differ from the first.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>Index seven days after first haemoglobin and look back seven days.
+Everyone has a reading in that window by construction; the nearest
+reading can still differ from the first.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">indexed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_study.html">omop_study</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_index.html">omop_index</a></span><span class="op">(</span><span class="va">lab</span>, offset <span class="op">=</span> <span class="fl">7L</span><span class="op">)</span>, outputs <span class="op">=</span> <span class="st">"baseline"</span>,</span>
 <span>  baseline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>at_index <span class="op">=</span> <span class="fu"><a href="../reference/omop_ever.html">omop_value_at_index</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="va">lab_id</span>,</span>
 <span>    tolerance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">7</span>, <span class="fl">0</span><span class="op">)</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8713L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">indexed</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>baseline <span class="op">=</span> <span class="st">"D_index"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_index$at_index"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 28</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;     5%    10%    25%    50%    75%    90%    95%   Mean </span></span>
-<span><span class="co">#&gt; 11.810 12.480 12.975 13.700 15.425 16.190 16.855 14.150</span></span></code></pre>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_index$at_index"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] 0</span></span></code></pre>
-<p>All 28 values are present. The mean becomes 14.150 g/dL because one person’s next-day reading, 11.6, replaces their first reading, 7.0. Those values belong to the public synthetic example; in a study, the protected summary alone would not identify the changed person. A narrower tolerance could leave missing values.</p>
-<p>A slope fits value against actual date within each person. Difference is last minus first. Two eligible readings are required for change, and a slope needs distinct dates.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_index$at_index"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_index$at_index"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<p>All 28 values are present. The mean becomes 14.150 g/dL because one
+person’s next-day reading, 11.6, replaces their first reading, 7.0.
+Those values belong to the public synthetic example; in a study, the
+protected summary alone would not identify the changed person. A
+narrower tolerance could leave missing values.</p>
+<p>A slope fits value against actual date within each person. Difference
+is last minus first. Two eligible readings are required for change, and
+a slope needs distinct dates.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  change <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_change</a></span><span class="op">(</span><span class="va">lab</span>, <span class="st">"difference"</span><span class="op">)</span>,</span>
 <span>  per_year <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_number_spec.html">omop_number_change</a></span><span class="op">(</span><span class="va">lab</span>, <span class="st">"slope"</span>, time_unit <span class="op">=</span> <span class="st">"days"</span><span class="op">)</span>,</span>
@@ -322,42 +226,25 @@
 <span>  target_days <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_change</a></span><span class="op">(</span><span class="va">lab</span>, <span class="st">"time_to_threshold"</span>, threshold <span class="op">=</span> <span class="fl">14</span>,</span>
 <span>    op <span class="op">=</span> <span class="st">"ge"</span>, reference <span class="op">=</span> <span class="st">"first"</span>, time_unit <span class="op">=</span> <span class="st">"days"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">changes</span>, out <span class="op">=</span> <span class="st">"D_change"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_change$change"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 28</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;     5%    10%    25%    50%    75%    90%    95%   Mean </span></span>
-<span><span class="co">#&gt; -2.940 -2.580 -1.400  1.600  2.400  3.200  3.760  1.016</span></span></code></pre>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_change$change"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] 3</span></span></code></pre>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_change$per_year"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 28</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;          5%         10%         25%         50%         75%         90%         95% </span></span>
-<span><span class="co">#&gt; -0.26315218 -0.22388661 -0.05065106  0.08067385  0.15150943  0.28608626  0.40257901 </span></span>
-<span><span class="co">#&gt;        Mean </span></span>
-<span><span class="co">#&gt;  0.05215555</span></span></code></pre>
-<p>There are 25 valid changes and three missing: single-reading people do not have observed change. Mean change is 1.016 g/dL. The median slope is about 0.081 g/dL per 365 days. Neither statistic implies the same change for every person, and a linear slope does not forecast a person’s next reading.</p>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_change$change"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_change$change"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_change$per_year"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<p>There are 25 valid changes and three missing: single-reading people
+do not have observed change. Mean change is 1.016 g/dL. The median slope
+is about 0.081 g/dL per 365 days. Neither statistic implies the same
+change for every person, and a linear slope does not forecast a person’s
+next reading.</p>
 </div>
 <div class="section level2">
 <h2 id="convert-round-and-classify-in-a-declared-order">Convert, round and classify in a declared order<a class="anchor" aria-label="anchor" href="#convert-round-and-classify-in-a-declared-order"></a>
 </h2>
-<p>Target unit <strong>8636</strong> is gram per liter (g/L), found in <a href="book-06-events.html#convert-to-a-common-unit-before-reducing">chapter 6</a>. Multiplication by ten converts g/dL to g/L. Here the conversion is applied to the person mean; an event-level <code>omop_unit(8636L, convert = list("8713" = c(factor = 10, offset = 0)))</code> would convert before reduction instead.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<p>Target unit <strong>8636</strong> is gram per liter (g/L), found in
+<a href="book-06-events.html#convert-to-a-common-unit-before-reducing">chapter
+6</a>. Multiplication by ten converts g/dL to g/L. Here the conversion
+is applied to the person mean; an event-level
+<code>omop_unit(8636L, convert = list("8713" = c(factor = 10, offset = 0)))</code>
+would convert before reduction instead.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">band_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"below 14"</span>, <span class="st">"14 to below 15"</span>, <span class="st">"15 or above"</span><span class="op">)</span></span>
 <span><span class="va">presentation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_pipeline</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_unit</a></span><span class="op">(</span><span class="st">"unit:8713"</span>, <span class="st">"unit:8636"</span>, factor <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
@@ -374,85 +261,55 @@
 <span><span class="va">band_means</span> <span class="op">&lt;-</span> <span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.meanSdGp</span><span class="op">(</span><span class="st">"D_flags$mean"</span>, <span class="st">"D_flags$band"</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"combine"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Band <span class="op">=</span> <span class="va">band_labels</span>, People <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">band_means</span><span class="op">$</span><span class="va">Nvalid_gp</span><span class="op">)</span>,</span>
-<span>  Mean_g_dl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">band_means</span><span class="op">$</span><span class="va">Mean_gp</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Band</th>
-<th align="right">People</th>
-<th align="right">Mean_g_dl</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">below 14</td>
-<td align="right">9</td>
-<td align="right">13.341</td>
-</tr>
-<tr class="even">
-<td align="left">14 to below 15</td>
-<td align="right">9</td>
-<td align="right">14.325</td>
-</tr>
-<tr class="odd">
-<td align="left">15 or above</td>
-<td align="right">10</td>
-<td align="right">15.607</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_flags$converted_band"</span>,</span>
+<span>  Mean_g_dl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">band_means</span><span class="op">$</span><span class="va">Mean_gp</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_flags$converted_band"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_flags$converted_band</span></span>
-<span><span class="co">#&gt;        below_140 140_to_below_150     150_or_above               NA </span></span>
-<span><span class="co">#&gt;                9                9               10                0</span></span></code></pre>
-<p>Both presentations give category counts 9, 9 and 10 here. The within-band means are 13.341, 14.325 and 15.607 g/dL: each person contributes their all-history mean once to their band. Bins are left-closed: 14 belongs to the middle bin and 15 to the upper bin. The bands are an ordered factor. In a model, R reports linear/quadratic terms (<code>.L</code>, <code>.Q</code>) instead of one coefficient per band. The fitted values are the same, but read the coefficients accordingly.</p>
-<p>The equal counts do not mean rounding can never change a category. Consider a public example near the boundary:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<p>Both presentations give category counts 9, 9 and 10 here. The
+within-band means are 13.341, 14.325 and 15.607 g/dL: each person
+contributes their all-history mean once to their band. Bins are
+left-closed: 14 belongs to the middle bin and 15 to the upper bin. The
+bands are an ordered factor. In a model, R reports linear/quadratic
+terms (<code>.L</code>, <code>.Q</code>) instead of one coefficient per
+band. The fitted values are the same, but read the coefficients
+accordingly.</p>
+<p>The equal counts do not mean rounding can never change a category.
+Consider a public example near the boundary:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">13.996</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Input_g_dl <span class="op">=</span> <span class="va">x</span>, Converted_g_l <span class="op">=</span> <span class="fl">10</span> <span class="op">*</span> <span class="va">x</span>,</span>
 <span>  Rounded_g_l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">10</span> <span class="op">*</span> <span class="va">x</span>, <span class="fl">1</span><span class="op">)</span>, Before <span class="op">=</span> <span class="st">"below 140"</span>, After <span class="op">=</span> <span class="st">"140 to below 150"</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">Input_g_dl</th>
-<th align="right">Converted_g_l</th>
-<th align="right">Rounded_g_l</th>
-<th align="left">Before</th>
-<th align="left">After</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">13.996</td>
-<td align="right">139.96</td>
-<td align="right">140</td>
-<td align="left">below 140</td>
-<td align="left">140 to below 150</td>
-</tr></tbody>
-</table>
-<p>139.96 rounds to 140.0 and crosses the cutoff. At an exact halfway value, rounding chooses an even final retained digit: 140.25 rounds to 140.2 at one decimal, whereas 140.75 rounds to 140.8. Classifying before rounding would answer a different question.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<p>139.96 rounds to 140.0 and crosses the cutoff. At an exact halfway
+value, rounding chooses an even final retained digit: 140.25 rounds to
+140.2 at one decimal, whereas 140.75 rounds to 140.8. Classifying before
+rounding would answer a different question.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_flags$control"</span>,</span>
+<span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_flags$high"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_flags$control</span></span>
-<span><span class="co">#&gt;    low normal   high     NA </span></span>
-<span><span class="co">#&gt;      9      9     10      0</span></span></code></pre>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_flags$high"</span>,</span>
-<span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_flags$high</span></span>
-<span><span class="co">#&gt;  0  1 NA </span></span>
-<span><span class="co">#&gt; 18 10  0</span></span></code></pre>
-<p>The high flag is one for 10 people. The category thresholds define low &lt;14, normal 14–15 <strong>inclusive</strong>, and high &gt;15, whereas the flag uses ≥15. Thus a value exactly 15 would be normal in the category but high in the flag. Synthea has no haemoglobin reference bounds; missing bounds cannot establish normality.</p>
+<p>The high flag is one for 10 people. The category thresholds define
+low &lt;14, normal 14–15 <strong>inclusive</strong>, and high &gt;15,
+whereas the flag uses ≥15. Thus a value exactly 15 would be normal in
+the category but high in the flag. Synthea has no haemoglobin reference
+bounds; missing bounds cannot establish normality.</p>
 </div>
 <div class="section level2">
 <h2 id="pool-two-disjoint-sites">Pool two disjoint sites<a class="anchor" aria-label="anchor" href="#pool-two-disjoint-sites"></a>
 </h2>
-<p>A last value equal to first because no second reading exists is not a follow-up outcome. Index on the first lab and restrict last to days 1 onward. Use the two Synthea sites, which hold disjoint halves of the same 28 people. Log in to both as a second connection, <code>two_conns</code>. Its handle is named <code>pair</code> because <code>omop</code> is already attached through <code>conns</code>, whose tables the exercises below still use.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<p>A last value equal to first because no second reading exists is not a
+follow-up outcome. Index on the first lab and restrict last to days 1
+onward. Use the two Synthea sites, which hold disjoint halves of the
+same 28 people. Log in to both as a second connection,
+<code>two_conns</code>. Its handle is named <code>pair</code> because
+<code>omop</code> is already attached through <code>conns</code>, whose
+tables the exercises below still use.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">two_conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, <span class="fl">2</span><span class="op">)</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
 <span>  password <span class="op">=</span> <span class="st">"password"</span>,</span>
 <span>  server <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"north"</span>, <span class="st">"south"</span><span class="op">)</span>,</span>
 <span>  resource <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>north <span class="op">=</span> <span class="st">"omop.synthea_north"</span>, south <span class="op">=</span> <span class="st">"omop.synthea_south"</span><span class="op">)</span>,</span>
 <span>  symbol <span class="op">=</span> <span class="st">"pair"</span><span class="op">)</span><span class="op">$</span><span class="va">conns</span></span></code></pre></div>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">followup</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_study.html">omop_study</a></span><span class="op">(</span><span class="va">lab</span>, outputs <span class="op">=</span> <span class="st">"baseline"</span>, baseline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  first <span class="op">=</span> <span class="fu"><a href="../reference/omop_ever.html">omop_value_at_index</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="va">lab_id</span>, tolerance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8713L</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  last <span class="op">=</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="va">lab</span>, reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span>, window <span class="op">=</span> <span class="fu"><a href="../reference/omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">1</span>, <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -461,155 +318,94 @@
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">followup</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>baseline <span class="op">=</span> <span class="st">"D_pool"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">two_conns</span>, symbol <span class="op">=</span> <span class="st">"pair"</span><span class="op">)</span></span>
 <span><span class="va">pooled_mean</span> <span class="op">&lt;-</span> <span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_pool$mean"</span>, type <span class="op">=</span> <span class="st">"combine"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span>
 <span><span class="va">pooled_mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">14.467</td>
-<td align="right">0</td>
-<td align="right">28</td>
-<td align="right">28</td>
-</tr></tbody>
-</table>
-<p>The pooled mean remains 14.467 g/dL across 28 people. Each nonmissing person receives equal weight; opening two connections to the same people would double-count them.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<p>The pooled mean remains 14.467 g/dL across 28 people. Each nonmissing
+person receives equal weight; opening two connections to the same people
+would double-count them.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.quantileMean</span><span class="op">(</span><span class="st">"D_pool$mean"</span>, type <span class="op">=</span> <span class="st">"combine"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean </span></span>
-<span><span class="co">#&gt; 13.02050 13.29000 13.85104 14.28917 15.30625 15.72500 15.91000 14.46679</span></span></code></pre>
-<p>These are weighted averages of site quantiles, not exact quantiles of all people combined. The mean always agrees with the pooled mean because this function weights site means by their nonmissing N.</p>
+<p>These are weighted averages of site quantiles, not exact quantiles of
+all people combined. The mean always agrees with the pooled mean because
+this function weights site means by their nonmissing N.</p>
 </div>
 <div class="section level2">
 <h2 id="fit-a-model-only-for-people-with-follow-up">Fit a model only for people with follow-up<a class="anchor" aria-label="anchor" href="#fit-a-model-only-for-people-with-follow-up"></a>
 </h2>
-<p>The model relates last to first haemoglobin only among the 25 people with a later reading. Their first and last readings are about 6–18 years apart. The summary below describes those actual intervals at each site. Each site’s length minus its missing count gives the valid values, 11 and 14, which sum to the model’s 25 complete cases. Its quantiles describe the spread, not the minimum and maximum.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_pool$followup_days"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $north</span></span>
-<span><span class="co">#&gt; $north$class</span></span>
-<span><span class="co">#&gt; [1] "integer"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $north$length</span></span>
-<span><span class="co">#&gt; [1] 14</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $north$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean </span></span>
-<span><span class="co">#&gt; 4056.500 4081.000 4340.000 5565.000 5853.500 5957.000 6100.500 5112.818 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $south</span></span>
-<span><span class="co">#&gt; $south$class</span></span>
-<span><span class="co">#&gt; [1] "integer"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $south$length</span></span>
-<span><span class="co">#&gt; [1] 14</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $south$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;      5%     10%     25%     50%     75%     90%     95%    Mean </span></span>
-<span><span class="co">#&gt; 2177.00 2636.90 4630.50 5565.00 5570.25 6108.90 6284.95 5012.00</span></span></code></pre>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_pool$followup_days"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $north</span></span>
-<span><span class="co">#&gt; [1] 3</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $south</span></span>
-<span><span class="co">#&gt; [1] 0</span></span></code></pre>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<p>The model relates last to first haemoglobin only among the 25 people
+with a later reading. Their first and last readings are about 6–18 years
+apart. The summary below describes those actual intervals at each site.
+Each site’s length minus its missing count gives the valid values, 11
+and 14, which sum to the model’s 25 complete cases. Its quantiles
+describe the spread, not the minimum and maximum.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_pool$followup_days"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_pool$followup_days"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.glm</span><span class="op">(</span><span class="st">"last ~ first"</span>, data <span class="op">=</span> <span class="st">"D_pool"</span>, family <span class="op">=</span> <span class="st">"gaussian"</span>, datasources <span class="op">=</span> <span class="va">two_conns</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="st">"first"</span>, <span class="st">"Estimate"</span><span class="op">]</span></span>
 <span><span class="va">se</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="st">"first"</span>, <span class="st">"Std. Error"</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>N <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">Nvalid</span>, df <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">df</span>, Estimate <span class="op">=</span> <span class="va">b</span>, Lower_95 <span class="op">=</span> <span class="va">b</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">qt</a></span><span class="op">(</span><span class="fl">.975</span>, <span class="va">fit</span><span class="op">$</span><span class="va">df</span><span class="op">)</span> <span class="op">*</span> <span class="va">se</span>,</span>
 <span>  Upper_95 <span class="op">=</span> <span class="va">b</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">qt</a></span><span class="op">(</span><span class="fl">.975</span>, <span class="va">fit</span><span class="op">$</span><span class="va">df</span><span class="op">)</span> <span class="op">*</span> <span class="va">se</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">N</th>
-<th align="right">df</th>
-<th align="right">Estimate</th>
-<th align="right">Lower_95</th>
-<th align="right">Upper_95</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">25</td>
-<td align="right">23</td>
-<td align="right">-0.159</td>
-<td align="right">-0.454</td>
-<td align="right">0.136</td>
-</tr></tbody>
-</table>
-<p>The slope is about −0.159: a 1 g/dL higher first reading is associated with a 0.159 g/dL lower last reading in this small sample. Its 95% t interval, −0.454 to 0.136, includes zero. Variable follow-up and regression to the mean limit this comparison; it is not an effect of treatment or a common-time trajectory.</p>
+<p>The slope is about −0.159: a 1 g/dL higher first reading is
+associated with a 0.159 g/dL lower last reading in this small sample.
+Its 95% t interval, −0.454 to 0.136, includes zero. Variable follow-up
+and regression to the mean limit this comparison; it is not an effect of
+treatment or a common-time trajectory.</p>
 </div>
 <div class="section level2">
 <h2 id="exercises">Exercises<a class="anchor" aria-label="anchor" href="#exercises"></a>
 </h2>
-<p><strong>1. Transform a person mean.</strong> Calculate log(mean haemoglobin). Is this the mean of that person’s logged readings?</p>
-<details><p><summary>Solution 1</summary></p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<p><strong>1. Transform a person mean.</strong> Calculate log(mean
+haemoglobin). Is this the mean of that person’s logged readings?</p>
+<details><summary>
+Solution 1
+</summary><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">logged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>log_mean <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number</a></span><span class="op">(</span><span class="va">average</span>,</span>
 <span>  <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_spec</a></span><span class="op">(</span>transform <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_transform</a></span><span class="op">(</span><span class="st">"log"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">logged</span>, out <span class="op">=</span> <span class="st">"D_log"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_log$log_mean"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 28</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean </span></span>
-<span><span class="co">#&gt; 2.557554 2.576166 2.623579 2.661968 2.730164 2.753634 2.767809 2.669345</span></span></code></pre>
-<p>The median is about 2.662, the log of the median person mean, 14.325. Reduction precedes the transform: log of a mean generally differs from mean of logs.</p>
-</details><p><strong>2. Interpret observed attainment.</strong> Summarise days until the first observed haemoglobin ≥14. How do zero and missing differ?</p>
-<details><p><summary>Solution 2</summary></p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_change$target_days"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "integer"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 28</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean </span></span>
-<span><span class="co">#&gt;    0.000    0.000    0.000  185.500 2192.750 3052.000 4166.750 1274.808</span></span></code></pre>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_change$target_days"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] 2</span></span></code></pre>
-<p>There are 26 observed attainments and two missing; median time among observed attainments is 185.5 days. Zero means the first reading already meets the rule. Missing means no qualifying reading was observed; use follow-up and censoring for a time-to-event analysis rather than replacing missing with zero or discarding those people.</p>
-</details><p><strong>3. Keep a rounded copy beside the original.</strong> Request the copy from the output and summarise it. Must its overall mean have one decimal place?</p>
-<details><p><summary>Solution 3</summary></p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<p>The median is about 2.662, the log of the median person mean, 14.325.
+Reduction precedes the transform: log of a mean generally differs from
+mean of logs.</p>
+</details><p><strong>2. Interpret observed attainment.</strong> Summarise days
+until the first observed haemoglobin ≥14. How do zero and missing
+differ?</p>
+<details><summary>
+Solution 2
+</summary><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_change$target_days"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_change$target_days"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<p>There are 26 observed attainments and two missing; median time among
+observed attainments is 185.5 days. Zero means the first reading already
+meets the rule. Missing means no qualifying reading was observed; use
+follow-up and censoring for a time-to-event analysis rather than
+replacing missing with zero or discarding those people.</p>
+</details><p><strong>3. Keep a rounded copy beside the original.</strong> Request
+the copy from the output and summarise it. Must its overall mean have
+one decimal place?</p>
+<details><summary>
+Solution 3
+</summary><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">copy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="va">average</span><span class="op">)</span>,</span>
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span><span class="st">"people"</span>, format <span class="op">=</span> <span class="st">"wide"</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"rounded"</span><span class="op">)</span>,</span>
 <span>    number_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>rounded <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_column</a></span><span class="op">(</span><span class="st">"mean"</span>,</span>
 <span>      number_spec <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_spec</a></span><span class="op">(</span>rounding <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_round</a></span><span class="op">(</span><span class="st">"decimals"</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">copy</span>, out <span class="op">=</span> <span class="st">"D_copy"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_copy$rounded"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 28</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;       5%      10%      25%      50%      75%      90%      95%     Mean </span></span>
-<span><span class="co">#&gt; 12.90500 13.17000 13.77500 14.30000 15.32500 15.69000 15.96500 14.45714</span></span></code></pre>
-<p>The overall rounded mean is 14.457 g/dL. Each person’s copy has one decimal, but averaging those values can produce more decimals. The original mean remains available for analysis; rounding does not add measurement precision.</p>
+<p>The overall rounded mean is 14.457 g/dL. Each person’s copy has one
+decimal, but averaging those values can produce more decimals. The
+original mean remains available for analysis; rounding does not add
+measurement precision.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>Define the lab, unit, time window and person-level reducer before interpreting a number. Preserve missing follow-up, state threshold boundaries, and distinguish site-quantile averages from pooled person-level estimates.</p>
-<p><strong>Next:</strong> <a href="book-15-formulas.html">15. Derived numeric formulas</a>.</p>
+<p>Define the lab, unit, time window and person-level reducer before
+interpreting a number. Preserve missing follow-up, state threshold
+boundaries, and distinguish site-quantile averages from pooled
+person-level estimates.</p>
+<p><strong>Next:</strong> <a href="book-15-formulas.html">15. Derived
+numeric formulas</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -618,7 +414,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

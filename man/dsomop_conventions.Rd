@@ -44,7 +44,7 @@ default to \code{"both"}, as \code{ds.dim}, \code{ds.length} and
 
 Every pooled result records how it was pooled in \code{meta$pooling}
 (\code{method} and \code{estimand}). Pooled counts are sums of the servers'
-banded counts: a person present in several databases counts once per
+released counts: a person present in several databases counts once per
 database.
 A present pooled result keeps released fields with typed \code{NA} when
 no complete statistic or pooling rule is available. Such fields are never

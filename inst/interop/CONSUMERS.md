@@ -1,6 +1,6 @@
 # OHDSI interchange consumers
 
-These adapters preserve study declarations and the existing protected release
+These adapters preserve study declarations and the existing aggregate result
 contracts. They do not execute supplied SQL/R, expose person covariates or model
 coefficients, import a saved fitted model, or grant access to arbitrary result
 tables. Physical tables must be in the connection's authorised results schema.
@@ -14,7 +14,7 @@ tables. Physical tables must be in the connection's authorised results schema.
 | CohortMethod 6.0.3 aggregate `cm_result` plus `cm_target_comparator` | Same physical-results API | Same; public pair ID also retained | `(database_id, analysis_id, target_comparator_id, outcome_id)` and resolved arms. Complete unique reference and result keys checked before filters/projections/limits. Nesting remains represented by the pair ID. |
 | Historical inline CM layout without database ID | Existing physical-results API | Per-site tables and explicitly contracted legacy pooling | Exact historical four-part study key. Upstream version stays unknown; database identity is never fabricated. |
 | SCCS 6.1.5 aggregate `sccs_result` with database ID | `ds.omop.ohdsi.results("sccs_result")` | Per-site effect tables | Database, analysis, exposure-outcome set, covariate. Exposure-person and exposed/unexposed event supports remain private and gate all effect scalars together. |
-| CohortGenerator 1.1.1 `cg_cohort_count`, `cg_cohort_count_neg_ctrl` | `ds.omop.analysis.run("hades.cohortgenerator.<table>")` | Protected count tables | Database and cohort IDs; same-row subject floor and count banding. |
+| CohortGenerator 1.1.1 `cg_cohort_count`, `cg_cohort_count_neg_ctrl` | `ds.omop.analysis.run("hades.cohortgenerator.<table>")` | Protected count tables | Database and cohort IDs; same-row subject floor and small-cell suppression. |
 | Characterization 4.1.0 `target_counts`, `case_counts`, `target_attrition`, `case_attrition` | `ds.omop.analysis.run("hades.characterization.<table>")` | Protected count/attrition tables | Database, text setting ID, target/case ID, case type or step. Small attrition losses coalesced within each complete study identity. |
 | SCCS 6.1.5 `sccs_age_spanning`, `sccs_calendar_time_spanning`, `sccs_time_to_event` | `ds.omop.analysis.run("hades.selfcontrolledcaseseries.<table>")` | Protected person-support counts | Database, analysis, exposure-outcome set and coordinate keys. Unsupported event totals are omitted. |
 | Declared negative-control concept sets or existing outcome cohorts | `omop_negative_control()`, `ds.omop.negative_controls()` | Client-side EmpiricalCalibration | One row per site/analysis/target/comparator/outcome, `log_rr`, `se_log_rr`, `true_log_rr=0`; protection metadata retained; unavailable estimates remain NA. |

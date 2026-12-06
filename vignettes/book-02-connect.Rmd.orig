@@ -57,11 +57,10 @@ Under `site`, `omop` is the private handle that `ds.omop.login()` created. Later
 ds.omop.table.stats("person", symbol = "omop", datasources = conns)
 ```
 
-The request goes to GiBleed through `omop`: its person count is in the
-2,690–2,694 band. Most dsOMOP calls default to `symbol = "omop"`, so you can
-omit it when you have just one attached database.
-`ds.omop.server.version()` is different: it reports the server's installed and
-available methods, independently of any database handle.
+The request goes to GiBleed through `omop`: its person count is 2,694.
+Most dsOMOP calls default to `symbol = "omop"`, so you can omit it when you
+have just one attached database. `ds.omop.server.version()` reports the
+server's installed and available methods, independently of any database handle.
 
 ## Switch resources
 
@@ -73,9 +72,8 @@ ds.omop.connect(resource = "omop.synthea", datasources = conns)
 ds.omop.table.stats("person", datasources = conns)
 ```
 
-The person band is now 25–29, containing Synthea27Nj's 28 people. The handle is
-still called `omop` even though its database changed. Switching does not combine
-the two populations.
+The person count is now 28. The handle is still called `omop` even though its
+database changed. Switching does not combine the two populations.
 
 ```{r switch-back}
 ds.omop.disconnect(datasources = conns)
@@ -83,7 +81,7 @@ ds.omop.connect(resource = "omop.gibleed", datasources = conns)
 ds.omop.table.stats("person", datasources = conns)
 ```
 
-The 2,690–2,694 band confirms that GiBleed is attached again. Choosing the
+The count of 2,694 confirms that GiBleed is attached again. Choosing the
 resource explicitly prevents running a lab analysis against its empty numeric fields.
 
 ## Exercise 1: keep two handles in one session
@@ -106,7 +104,7 @@ ds.omop.table.stats("person", stats = "persons", symbol = "labs", datasources = 
 ds.omop.disconnect(symbol = "labs", datasources = conns)
 ```
 
-`omop` gives 2690 and `labs` gives 25. Each is a separate protected count; the
+`omop` gives 2,694 and `labs` gives 28. Each is a separate released count; the
 populations were not combined. Disconnecting `labs` leaves `omop` available.
 
 </details>

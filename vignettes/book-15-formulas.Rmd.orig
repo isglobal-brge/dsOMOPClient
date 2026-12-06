@@ -69,7 +69,7 @@ height_units[c("value", "concept_name", "n")]
 
 The inventories identify **9529**, kilogram, for weight and **8582**, centimetre,
 for height. The `value` column holds the unit concept ID; `n` is a record count
-rounded down to a multiple of five.
+released exactly after the small-cell checks.
 
 ## Bind weight and height on the same day
 

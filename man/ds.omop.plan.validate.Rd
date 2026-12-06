@@ -38,7 +38,7 @@ A \code{dsomop_result} whose \code{$per_site} is the named list
   preview payload, whose \code{$validation} sub-list reports
   \code{valid} (logical), \code{errors}, \code{warnings}, and
   \code{available_tables}. No raw rows or SQL are returned; the shared
-  preview payload can include only the optional disclosure-banded person
+  preview payload can include only the optional disclosure-released person
   count described in \code{\link{ds.omop.plan.preview}}.
 }
 \description{

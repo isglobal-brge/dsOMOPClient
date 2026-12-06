@@ -62,8 +62,8 @@ no session exists. See \link{dsomop_conventions}.}
 }
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is a data
-  frame with \code{value}, \code{n} (banded records), \code{n_persons}
-  (banded distinct persons, person tables) and \code{concept_name}
+  frame with \code{value}, \code{n} (released records), \code{n_persons}
+  (released distinct persons, person tables) and \code{concept_name}
   (concept columns). \code{$pooled} sums \code{n} and \code{n_persons} per
   value over the servers; a value must be released by every server.
   A count column returned by only some servers is retained with \code{NA}
@@ -74,7 +74,7 @@ Returns the top-N most frequent distinct values for a column in an
 OMOP CDM table, along with their counts. This is useful for profiling
 categorical or low-cardinality columns such as \code{type_concept_id}
 or \code{unit_concept_id}. Values below the disclosure threshold are
-left out, surviving counts are banded, and concept names are resolved
+left out, surviving counts are released, and concept names are resolved
 for concept columns.
 }
 \examples{

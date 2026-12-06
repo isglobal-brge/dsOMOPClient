@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Declared category levels from the public vocabulary
+
+<div class="ref-description section level2">
 
 Expands a concept set on every connected server's vocabulary tables and
 returns the union as declared category keys for
@@ -6,7 +10,13 @@ returns the union as declared category keys for
 reference tables (`concept`, `concept_ancestor`,
 `concept_relationship`), never patient rows.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_concept_levels(
@@ -17,32 +27,46 @@ omop_concept_levels(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - concept\_set:
-    
+-   concept_set:
+
     An `omop_concept_set()`; `descendants`, `mapped` and `exclude`
     expand as in an event.
 
-  - symbol:
-    
+-   symbol:
+
     Character; the OMOP session symbol.
 
-  - conns:
-    
+-   conns:
+
     Deprecated alias of `datasources`, kept for backward compatibility
     (a one-time message names the new argument).
 
-  - datasources:
-    
+-   datasources:
+
     DataSHIELD connections (a named list of `DSConnection` objects).
     `NULL` (the default) uses the OMOP session's connections, or
     `DSI::datashield.connections_find()` when no session exists. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 Character vector of `"concept:<id>"` keys in concept ID order.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -57,11 +81,25 @@ keep their usual disclosure controls.
 The union covers sites whose vocabulary versions differ. The keys are
 stored in the recipe, so it records exactly which levels it declares.
 
+</div>
+
+<div class="section level2">
+
 ## See also
+
+<div class="dont-index">
 
 `omop_category_spec`, `omop_concept_set`
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -72,3 +110,9 @@ cause <- omop_category(
   omop_category_spec(levels = causes))
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

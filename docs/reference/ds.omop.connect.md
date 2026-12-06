@@ -1,11 +1,21 @@
+<div id="main" class="col-md-9" role="main">
+
 # Connect to an OMOP CDM resource on DataSHIELD servers
+
+<div class="ref-description section level2">
 
 Establishes a connection to one or more OMOP CDM databases via
 DataSHIELD. Assigns the resource server-side, initializes the OMOP
 handle, retrieves capabilities, and returns an `omop_session` object.
 This is the entry point for all dsOMOPClient operations.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.connect(
@@ -21,56 +31,70 @@ ds.omop.connect(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - resource:
-    
+-   resource:
+
     Character or named list; resource name(s). A single string applies
     to all servers; a named list maps server names to resource names.
 
-  - symbol:
-    
+-   symbol:
+
     Character; server-side symbol name (default: "omop").
 
-  - cdm\_schema:
-    
+-   cdm_schema:
+
     Character; CDM schema override (NULL uses server default).
 
-  - vocab\_schema:
-    
+-   vocab_schema:
+
     Character; vocabulary schema override (NULL uses server default).
 
-  - results\_schema:
-    
+-   results_schema:
+
     Character; results schema override (NULL uses server default).
 
-  - temp\_schema:
-    
+-   temp_schema:
+
     Character; temp schema override (NULL uses server default).
 
-  - strict:
-    
+-   strict:
+
     Logical; whether unknown/missing names in a named resource map are
     immediate mapping errors (`TRUE`) or warnings where possible.
     Transactional connection still requires a valid resource and
     successful initialization on every requested server regardless of
     this value.
 
-  - conns:
-    
+-   conns:
+
     Deprecated alias of `datasources`, kept for backward compatibility
     (a one-time message names the new argument).
 
-  - datasources:
-    
+-   datasources:
+
     DataSHIELD connections (a named list of `DSConnection` objects).
     `NULL` (the default) uses the OMOP session's connections, or
     `DSI::datashield.connections_find()` when no session exists. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 An `omop_session` object (invisibly).
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -94,11 +118,25 @@ need to keep the session warm with periodic pings during long idle
 periods. Use `ds.omop.status` if you want to manually probe
 connectivity.
 
+</div>
+
+<div class="section level2">
+
 ## See also
+
+<div class="dont-index">
 
 `ds.omop.disconnect`, `ds.omop.status`
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -111,3 +149,9 @@ session <- ds.omop.connect(resource = "project.omop_cdm",
                            datasources = conns)
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

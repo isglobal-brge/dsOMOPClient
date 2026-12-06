@@ -86,26 +86,25 @@ vocabulary$per_site[[1]]
 These are exact terminology counts. Do not interpret them as prevalence or as
 evidence that a clinical concept occurs in the data.
 
-## Run a patient summary and keep its protection record
+## Run a patient summary and inspect its disclosure contract
 
 ```{r person-definition}
 persons <- ds.omop.analysis.get("dsomop:achilles.1", datasources = conns)
 persons$pooled[c("definition", "availability")]
-persons$pooled$disclosure[c("class", "protection")]
+persons$pooled$disclosure[c("classification", "reason", "dsbase_equivalent")]
 ```
 
 ```{r person-answer}
 answer <- ds.omop.analysis.run("dsomop:achilles.1", datasources = conns)
 answer
-answer$meta$protection[[1]][c("protection", "note")]
+answer$meta[c("pooling", "pooling_reason", "warnings")]
 ```
 
 This answer describes people, so it has a different release contract from G15.
-The practice resource has 48 people; a five-person band beginning at 45 means
-45–49, not exactly 45. Keep the result object: its per-site frames, pooling
-reason and protection metadata explain what was actually released.
+The practice resource has 48 people; an admitted person count is exactly 48. Keep the result object: its per-site frames, pooling
+reason and disclosure metadata explain what was actually released.
 
-## Match the class to the protection
+## Match the class to the disclosure controls
 
 Catalogue disclosure classes describe why an answer needs protection. They are
 different from the column classes in [chapter 12](book-12-privacy.html).
@@ -115,21 +114,17 @@ unsafe answer has been returned.
 | Catalogue class or family | What you can receive |
 |---|---|
 | `public_vocabulary` | Exact public terminology under a closed table and field contract |
-| `structural_metadata` | Reviewed structural information; sensitive structural counts can still be suppressed and banded |
-| Person or person-supported counts | Counts with actual distinct-person support, suppression and banding; repeated records cannot supply extra people |
-| Record distributions | Protected histograms or quantile intervals; raw moments or extrema can be withheld |
-| Protected native models or summaries | The registered bounded or deterministic-noise result, with its estimand and protection label |
+| `structural_metadata` | Reviewed structural information; sensitive structural counts can still be suppressed |
+| Person or person-supported counts | Counts with actual distinct-person support, whole-table suppression; repeated records cannot supply extra people |
+| Record distributions | dsBase histograms, means, SDs and fixed quantiles; exact extrema are withheld |
+| Native models or summaries | The reviewed dsBase-equivalent result with its defined estimand and disclosure rule |
 | Result-table counts | Reviewed identities and verified support, with count and attrition-loss controls |
 | Private rows or model internals | Server-side preparation where supported; no individual-row download |
 | Controller-only or unsupported definitions | A refusal or explicit route instructions |
 
-For noise-bearing results, `fixed_synopsis` describes a bounded vector's noise
-mechanism before exact support checks. `realised_sticky` describes heuristic
-reuse of deterministic noise for the realised contributions. `mixed` identifies
-separate standard and protected blocks. `standard` and `standard_fallback`
-retain their stated gates and masks, without a differential-privacy claim.
-None of these labels promises differential privacy for the entire sequence of
-API calls. Do not assume that every analysis adds noise.
+All OHDSI summaries use the server nfilter controls: distinct-person support,
+whole-table small-cell suppression and dsBase distribution controls. See
+[OHDSI summaries](v08_ohdsi_summaries.html) and the disclosure contract.
 
 Pooling follows the returned contract. Some analyses cannot be pooled, even
 when they run at one server. `type = "both"` retains per-site results and the

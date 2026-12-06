@@ -1,12 +1,18 @@
-# Build the common disclosure/harmonisation contract for a federation
+<div id="main" class="col-md-9" role="main">
 
-The contract is deliberately a coarsening contract, not a "first server
-wins" rule. Age boundaries are intersected across every node, minimum
-age and date windows take the largest (most restrictive) value, and
-count bands must be identical because sums of differently rounded site
-counts do not have one documented release granularity.
+# Release counts under the DataSHIELD small-cell rule
+
+<div class="ref-description section level2">
+
+Release counts under the DataSHIELD small-cell rule
+
+</div>
+
+<div class="section level2">
 
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 .federated_harmonization_contract(
@@ -16,20 +22,34 @@ counts do not have one documented release granularity.
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - settings:
-    
+-   settings:
+
     Named list of per-server disclosure settings.
 
-  - expected\_servers:
-    
+-   expected_servers:
+
     Character vector of servers that must be represented.
 
-  - fail:
-    
+-   fail:
+
     Logical; stop when no common semantic/age contract exists.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 A named harmonisation-contract list.
+
+</div>
+
+</div>

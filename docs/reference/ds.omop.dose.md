@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Derive cumulative and average daily ingredient doses on the server
+
+<div class="ref-description section level2">
 
 Joins `drug_exposure` to `drug_strength`. Fixed amounts multiply
 quantity by amount; quantified packs and actuations multiply quantity by
@@ -10,7 +14,13 @@ for a scope consisting of divisible products. Mass is normalised to mg,
 volume to mL, activity to IU and molar amounts to mmol; different
 dimensions are not added.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.dose(
@@ -22,31 +32,45 @@ ds.omop.dose(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - start\_date, end\_date:
-    
+-   start_date, end_date:
+
     Optional inclusive ISO dates for the exposure window.
 
-  - ddd\_reference:
-    
+-   ddd_reference:
+
     Reference from `omop_ddd_reference`, or a data frame of the same
     format. NULL computes doses without DDDs.
 
-  - quantity\_unit:
-    
+-   quantity_unit:
+
     `"omop"` (default), mg, g, mL or L.
 
-  - ...:
-    
+-   ...:
+
     Arguments to `ds.omop.analysis.run`, including `cohort`, `tables`,
     `newobj`, `symbol`, and `datasources`.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 Assignment result identifying a protected server-side table with person,
 ingredient, unit, cumulative dose, exposed days, average daily dose,
 cumulative DDD and average daily DDD. No per-person values are returned.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -61,11 +85,21 @@ strength rows or mixed dimensions leave totals missing. DDD totals sum
 route-matched dose/reference ratios; any missing match makes the
 person's ingredient DDD total missing.
 
+</div>
+
+<div class="section level2">
+
 ## References
 
 <https://ohdsi.github.io/CommonDataModel/drug_dose.html>
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -75,3 +109,9 @@ ds.omop.dose(start_date = "2020-01-01", end_date = "2020-01-31",
              newobj = "doses")
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

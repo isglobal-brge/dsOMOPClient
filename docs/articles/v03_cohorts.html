@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,6 +72,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -89,28 +99,46 @@
 
 
 
-<script src="v03_cohorts_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Populations, index dates and study recipes</h1>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/v03_cohorts.Rmd" class="external-link"><code>vignettes/v03_cohorts.Rmd</code></a></small>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/v03_cohorts.Rmd" class="external-link"><code>vignettes/v03_cohorts.Rmd</code></a></small>
       <div class="d-none name"><code>v03_cohorts.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="section level2">
 <h2 id="imported-populations-in-2-10-5">Imported populations in 2.10.5<a class="anchor" aria-label="anchor" href="#imported-populations-in-2-10-5"></a>
 </h2>
-<p>Import OHDSI definitions to attach the executable <code>ohdsi-import-1</code> vocabulary validity policy. A matching capable server checks included and excluded public concepts; unsupported clauses refuse with structural diagnostics from <code><a href="../reference/recipe_circe_check.html">recipe_circe_check()</a></code>. <code><a href="../reference/recipe_circe_support.html">recipe_circe_support()</a></code> describes the directional subset. An explicit coverage declaration overrides the imported coverage default. Edits retain source provenance and mark the population as a derivative; they do not establish equivalence with the original phenotype. Keep half-open numeric ranges and authenticated safe-bin filters in native recipes.</p>
-<p>This chapter follows the 2.10.5 recipe API contract. Examples are not evaluated during documentation builds because they need authenticated connections and study-specific concept definitions. Use matching client and server packages and check the server’s advertised operations before execution. A recipe describes work beside the database; patient rows stay on the DataSHIELD server.</p>
+<p>Import OHDSI definitions to attach the executable
+<code>ohdsi-import-1</code> vocabulary validity policy. A matching
+capable server checks included and excluded public concepts; unsupported
+clauses refuse with structural diagnostics from
+<code><a href="../reference/recipe_circe_check.html">recipe_circe_check()</a></code>. <code><a href="../reference/recipe_circe_support.html">recipe_circe_support()</a></code>
+describes the directional subset. An explicit coverage declaration
+overrides the imported coverage default. Edits retain source provenance
+and mark the population as a derivative; they do not establish
+equivalence with the original phenotype. Keep half-open numeric ranges
+and authenticated safe-bin filters in native recipes.</p>
+<p>This chapter follows the 2.10.5 recipe API contract. Examples are not
+evaluated during documentation builds because they need authenticated
+connections and study-specific concept definitions. Use matching client
+and server packages and check the server’s advertised operations before
+execution. A recipe describes work beside the database; patient rows
+stay on the DataSHIELD server.</p>
 </div>
 <div class="section level2">
 <h2 id="start-with-a-study-question">Start with a study question<a class="anchor" aria-label="anchor" href="#start-with-a-study-question"></a>
 </h2>
-<p>Suppose we want adults starting metformin, with a year of observable history, and follow them for myocardial infarction. Concept IDs below are illustrative: review their vocabulary definitions and descendants for your study.</p>
+<p>Suppose we want adults starting metformin, with a year of observable
+history, and follow them for myocardial infarction. Concept IDs below
+are illustrative: review their vocabulary definitions and descendants
+for your study.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">metformin</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="fl">1503297</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -130,13 +158,31 @@
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"baseline"</span>, <span class="st">"survival"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"metformin_study"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">study</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_to_code.html">recipe_to_code</a></span><span class="op">(</span><span class="va">study</span><span class="op">)</span></span></code></pre></div>
-<p>The simple layer returns an ordinary advanced recipe. <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows its choices and <code><a href="../reference/recipe_to_code.html">recipe_to_code()</a></code> makes them reproducible. It uses episode grain, relative dates and priority ties. Baseline becomes a wide output; one outcome becomes survival, while multiple outcomes become competing risk (the first selected cause, not every later event). <code>long</code> uses outcome events; <code>panel</code> counts them in 30-day bins. Those outputs require outcomes; baseline requires variables. With no explicit follow-up settings, start is day 1, the end is unbounded, and observation end and death censor follow-up.</p>
-<p><code><a href="../reference/omop_new_users.html">omop_new_users()</a></code> indexes drug eras (default gap 30 days), uses the interval end for the episode end, and requires the washout to be observed and free of the drug on days -365 through -1. Giving that population to <code><a href="../reference/omop_study.html">omop_study()</a></code> keeps its index and criteria and adds <code>require</code>. The default <code>require$has</code> looks through the index day; <code>no_history_of</code> stops the day before it.</p>
+<p>The simple layer returns an ordinary advanced recipe.
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows its choices and <code><a href="../reference/recipe_to_code.html">recipe_to_code()</a></code>
+makes them reproducible. It uses episode grain, relative dates and
+priority ties. Baseline becomes a wide output; one outcome becomes
+survival, while multiple outcomes become competing risk (the first
+selected cause, not every later event). <code>long</code> uses outcome
+events; <code>panel</code> counts them in 30-day bins. Those outputs
+require outcomes; baseline requires variables. With no explicit
+follow-up settings, start is day 1, the end is unbounded, and
+observation end and death censor follow-up.</p>
+<p><code><a href="../reference/omop_new_users.html">omop_new_users()</a></code> indexes drug eras (default gap 30
+days), uses the interval end for the episode end, and requires the
+washout to be observed and free of the drug on days -365 through -1.
+Giving that population to <code><a href="../reference/omop_study.html">omop_study()</a></code> keeps its index and
+criteria and adds <code>require</code>. The default
+<code>require$has</code> looks through the index day;
+<code>no_history_of</code> stops the day before it.</p>
 </div>
 <div class="section level2">
 <h2 id="make-the-population-explicit">Make the population explicit<a class="anchor" aria-label="anchor" href="#make-the-population-explicit"></a>
 </h2>
-<p>Use the advanced layer when the index, coverage, eligibility or output grain needs a different policy. Here the first eligible exposure is selected; this is deliberately an exposure-indexed example, not the era-indexed expansion of the previous study.</p>
+<p>Use the advanced layer when the index, coverage, eligibility or
+output grain needs a different policy. Here the first eligible exposure
+is selected; this is deliberately an exposure-indexed example, not the
+era-indexed expansion of the previous study.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"drug_exposure"</span>, <span class="va">metformin</span><span class="op">)</span></span>
 <span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_population.html">omop_population</a></span><span class="op">(</span></span>
@@ -158,13 +204,29 @@
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>baseline <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span></span>
 <span>    <span class="st">"baseline"</span>, format <span class="op">=</span> <span class="st">"wide"</span>, rows <span class="op">=</span> <span class="st">"users"</span>, grain <span class="op">=</span> <span class="st">"episode"</span>,</span>
 <span>    columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"sex"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><code>first</code> selects a candidate before eligibility; an ineligible first candidate can therefore leave no episode. <code>first_eligible</code> evaluates each candidate’s criteria and then selects. <code>all</code> keeps recurrent qualifying episodes. An index offset applies before coverage lookup. By default an index must lie in one unique observation period; ambiguous candidates are dropped privately. <code>on_ambiguous = "error"</code> requests a bounded typed refusal instead. Union coverage can bridge a declared gap for episode construction, but observed-day reducers still count only recorded observed days.</p>
-<p>Windows use inclusive whole days. A missing required anchor makes a criterion UNKNOWN, including absence and <code>count == 0</code>; NOT of UNKNOWN remains UNKNOWN. Only TRUE candidates survive. An available event with no rows is different from an unavailable table: <code>on_missing_table = "unavailable"</code> makes criteria UNKNOWN and features NA, rather than manufacturing absence or zero.</p>
+<p><code>first</code> selects a candidate before eligibility; an
+ineligible first candidate can therefore leave no episode.
+<code>first_eligible</code> evaluates each candidate’s criteria and then
+selects. <code>all</code> keeps recurrent qualifying episodes. An index
+offset applies before coverage lookup. By default an index must lie in
+one unique observation period; ambiguous candidates are dropped
+privately. <code>on_ambiguous = "error"</code> requests a bounded typed
+refusal instead. Union coverage can bridge a declared gap for episode
+construction, but observed-day reducers still count only recorded
+observed days.</p>
+<p>Windows use inclusive whole days. A missing required anchor makes a
+criterion UNKNOWN, including absence and <code>count == 0</code>; NOT of
+UNKNOWN remains UNKNOWN. Only TRUE candidates survive. An available
+event with no rows is different from an unavailable table:
+<code>on_missing_table = "unavailable"</code> makes criteria UNKNOWN and
+features NA, rather than manufacturing absence or zero.</p>
 </div>
 <div class="section level2">
 <h2 id="combine-criteria-and-populations">Combine criteria and populations<a class="anchor" aria-label="anchor" href="#combine-criteria-and-populations"></a>
 </h2>
-<p>A predicate inside one event must hold on the same row. Separate <code><a href="../reference/omop_has.html">omop_has()</a></code> criteria may be satisfied by different rows. Distinct visit counts ignore missing visit keys.</p>
+<p>A predicate inside one event must hold on the same row. Separate
+<code><a href="../reference/omop_has.html">omop_has()</a></code> criteria may be satisfied by different rows.
+Distinct visit counts ignore missing visit keys.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">positive_lab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">3004410</span>,</span>
 <span>                           where <span class="op">=</span> <span class="fu"><a href="../reference/omop_where.html">omop_where</a></span><span class="op">(</span><span class="va">value_as_number</span> <span class="op">&gt;=</span> <span class="fl">7</span><span class="op">)</span><span class="op">)</span></span>
@@ -175,13 +237,24 @@
 <span><span class="va">child</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_population.html">omop_population</a></span><span class="op">(</span>id <span class="op">=</span> <span class="st">"lab_users"</span>, parent_id <span class="op">=</span> <span class="st">"users"</span>,</span>
 <span>                         filters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">criterion</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">recipe</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_add_population.html">recipe_add_population</a></span><span class="op">(</span><span class="va">recipe</span>, <span class="va">child</span><span class="op">)</span></span></code></pre></div>
-<p>A child without its own index inherits its parent’s episodes before evaluating index-relative criteria. A child with its own index keeps those episodes and intersects the parent’s persons. Union, intersection and difference are private population operations; small operands are allowed. Only a final published patient component must meet <code>nfilter.subset</code>, measured in distinct persons, not episode rows. An empty final patient component has support zero.</p>
+<p>A child without its own index inherits its parent’s episodes before
+evaluating index-relative criteria. A child with its own index keeps
+those episodes and intersects the parent’s persons. Union, intersection
+and difference are private population operations; small operands are
+allowed. Only a final published patient component must meet
+<code>nfilter.subset</code>, measured in distinct persons, not episode
+rows. An empty final patient component has support zero.</p>
 <p>A persisted results cohort is another index source:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">external</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_population.html">omop_population</a></span><span class="op">(</span>id <span class="op">=</span> <span class="st">"external"</span>,</span>
 <span>  index <span class="op">=</span> <span class="fu"><a href="../reference/omop_index.html">omop_index</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cohort_definition_id <span class="op">=</span> <span class="fl">42</span><span class="op">)</span>,</span>
 <span>                     end <span class="op">=</span> <span class="fu"><a href="../reference/omop_index.html">omop_end</a></span><span class="op">(</span><span class="st">"event_end"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Its start/end come from the cohort rows; the ordinary coverage and end rules still apply. A cohort identifier used as a selector must be positive. Existing <code><a href="../reference/ds.omop.cohort.create.html">ds.omop.cohort.create()</a></code>, <code>.combine()</code> and <code>.from_table()</code> workflows remain available; cohort handles are private inputs, not a way to retrieve rows.</p>
+<p>Its start/end come from the cohort rows; the ordinary coverage and
+end rules still apply. A cohort identifier used as a selector must be
+positive. Existing <code><a href="../reference/ds.omop.cohort.create.html">ds.omop.cohort.create()</a></code>,
+<code>.combine()</code> and <code>.from_table()</code> workflows remain
+available; cohort handles are private inputs, not a way to retrieve
+rows.</p>
 </div>
 <div class="section level2">
 <h2 id="inspect-execute-and-retain-the-inventory">Inspect, execute and retain the inventory<a class="anchor" aria-label="anchor" href="#inspect-execute-and-retain-the-inventory"></a>
@@ -194,9 +267,23 @@
 <span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_to_plan.html">recipe_to_plan</a></span><span class="op">(</span><span class="va">recipe</span><span class="op">)</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">recipe</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>baseline <span class="op">=</span> <span class="st">"D_baseline"</span><span class="op">)</span>,</span>
 <span>                         conns <span class="op">=</span> <span class="va">conns</span>, on_small_site <span class="op">=</span> <span class="st">"error"</span><span class="op">)</span></span></code></pre></div>
-<p><code>conns</code> is your existing DataSHIELD connection list. Explain describes the plan and capabilities without private candidate or support counts. Execution returns the server’s committed inventory: retain it, since occupied symbol names cause fresh names to be allocated. A partial <code>out</code> mapping publishes only those mapped roots unless <code>publish</code> is explicitly supplied.</p>
-<p>With the default strict server, a small final root causes federation rollback. <code>on_small_site = "skip"</code> keeps passing sites and returns NULL for a small site. On a non-strict server, <code>error</code> returns passing families with a warning and <code>partial</code> status; <code>skip</code> commits nothing at that site if any family is small. Technical failures always raise errors and trigger cleanup. The client reads <code>omopPlanStatusDS</code> before deleting its execution symbol.</p>
-<p>Continue with <a href="v04_extraction.html">outputs and reducers</a> to build analysis columns, including education level and cause of death.</p>
+<p><code>conns</code> is your existing DataSHIELD connection list.
+Explain describes the plan and capabilities without private candidate or
+support counts. Execution returns the server’s committed inventory:
+retain it, since occupied symbol names cause fresh names to be
+allocated. A partial <code>out</code> mapping publishes only those
+mapped roots unless <code>publish</code> is explicitly supplied.</p>
+<p>With the default strict server, a small final root causes federation
+rollback. <code>on_small_site = "skip"</code> keeps passing sites and
+returns NULL for a small site. On a non-strict server,
+<code>error</code> returns passing families with a warning and
+<code>partial</code> status; <code>skip</code> commits nothing at that
+site if any family is small. Technical failures always raise errors and
+trigger cleanup. The client reads <code>omopPlanStatusDS</code> before
+deleting its execution symbol.</p>
+<p>Continue with <a href="v04_extraction.html">outputs and reducers</a>
+to build analysis columns, including education level and cause of
+death.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -205,7 +292,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

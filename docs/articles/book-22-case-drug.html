@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,28 +97,38 @@
 
 
 
-<script src="book-22-case-drug_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>22. Case study: drug utilisation</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-22-case-drug.Rmd" class="external-link"><code>vignettes/book-22-case-drug.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-22-case-drug.Rmd" class="external-link"><code>vignettes/book-22-case-drug.Rmd</code></a></small>
       <div class="d-none name"><code>book-22-case-drug.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Select a drug class, distinguish stockpiled supply from persistence, and calculate proportion of days covered with an explicit follow-up denominator.</p>
+<p>Select a drug class, distinguish stockpiled supply from persistence,
+and calculate proportion of days covered with an explicit follow-up
+denominator.</p>
 </div>
-<p><strong>You need:</strong> the client packages and the Opal login from <a href="book-00-start.html">Getting started</a>. This chapter uses <code>omop.questionnaire_drugs</code>, then <code>omop.gibleed</code>.</p>
+<p><strong>You need:</strong> the client packages and the Opal login
+from <a href="book-00-start.html">Getting started</a>. This chapter uses
+<code>omop.questionnaire_drugs</code>, then
+<code>omop.gibleed</code>.</p>
 <div class="section level2">
 <h2 id="research-question-and-supply-patterns">Research question and supply patterns<a class="anchor" aria-label="anchor" href="#research-question-and-supply-patterns"></a>
 </h2>
-<p>For new users of a drug class, what fraction of the first year is covered by recorded supply, and when does the first treatment era end? The questionnaire example has three synthetic supply patterns, with 12 people per pattern:</p>
+<p>For new users of a drug class, what fraction of the first year is
+covered by recorded supply, and when does the first treatment era end?
+The questionnaire example has three synthetic supply patterns, with 12
+people per pattern:</p>
 <table class="table">
 <thead><tr class="header">
 <th>Pattern</th>
@@ -133,7 +153,10 @@
 </tr>
 </tbody>
 </table>
-<p>Stockpiling shifts overlapping supply later. For the first pattern, the raw union of fill intervals covers 345 days, but carrying unused supply forward covers 365. A gap over 30 days starts a new era. Predict covered days and first-era duration before examining the summaries.</p>
+<p>Stockpiling shifts overlapping supply later. For the first pattern,
+the raw union of fill intervals covers 345 days, but carrying unused
+supply forward covers 365. A gap over 30 days starts a new era. Predict
+covered days and first-era duration before examining the summaries.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
@@ -144,69 +167,29 @@
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">classes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="cn">NULL</span>, vocabulary <span class="op">=</span> <span class="st">"ATC"</span>, standard_only <span class="op">=</span> <span class="cn">FALSE</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">classes</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"concept_class_id"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">concept_class_id</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">960001</td>
-<td align="left">Teaching ATC first level</td>
-<td align="left">ATC 1st</td>
-<td align="left">C</td>
-</tr>
-<tr class="even">
-<td align="right">960002</td>
-<td align="left">Teaching ATC second level</td>
-<td align="left">ATC 2nd</td>
-<td align="left">C</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">class_id</span> <span class="op">&lt;-</span> <span class="va">classes</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">classes</span><span class="op">$</span><span class="va">concept_class_id</span> <span class="op">==</span> <span class="st">"ATC 2nd"</span><span class="op">]</span></span>
+<span><span class="va">classes</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"concept_class_id"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">class_id</span> <span class="op">&lt;-</span> <span class="va">classes</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="va">classes</span><span class="op">$</span><span class="va">concept_class_id</span> <span class="op">==</span> <span class="st">"ATC 2nd"</span><span class="op">]</span></span>
 <span><span class="va">children</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.descendants.html">ds.omop.concept.descendants</a></span><span class="op">(</span><span class="va">class_id</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">children</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">950001</td>
-<td align="left">Questionnaire study medicine</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span><span class="st">"drug_exposure"</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="right">n_persons</th>
-<th align="right">n_records</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">950001</td>
-<td align="left">Questionnaire study medicine</td>
-<td align="right">35</td>
-<td align="right">80</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">class_set</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">class_id</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">children</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/ds.omop.concept.prevalence.html">ds.omop.concept.prevalence</a></span><span class="op">(</span><span class="st">"drug_exposure"</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
+<span><span class="va">class_set</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">class_id</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">class_set</span>, <span class="st">"utilisation-class.rds"</span><span class="op">)</span></span></code></pre></div>
-<p>ATC classification concepts have standard status C, so the search includes nonstandard entries. Select second-level class <strong>960002</strong>. Its synthetic hierarchy selects <strong>950001</strong>, Questionnaire study medicine. The occurrence band 35 means 35–39 exposed people; the analysis below has 36. Class membership comes from the hierarchy, not a drug’s spelling or a Maps to substitution.</p>
+<p>ATC classification concepts have standard status C, so the search
+includes nonstandard entries. Select second-level class
+<strong>960002</strong>. Its synthetic hierarchy selects
+<strong>950001</strong>, Questionnaire study medicine. The public
+questionnaire has 36 exposed people. Class membership comes from the
+hierarchy, not a drug’s spelling or a Maps to substitution.</p>
 </div>
 <div class="section level2">
 <h2 id="define-eligible-time-and-supply">Define eligible time and supply<a class="anchor" aria-label="anchor" href="#define-eligible-time-and-supply"></a>
 </h2>
-<p>Require a 365-day washout and observed follow-up through day 364: days 0–364 contain 365 eligible days. This complete-follow-up restriction simplifies the denominator but can select people with more stable observation. A different study may instead use variable observed follow-up.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>Require a 365-day washout and observed follow-up through day 364:
+days 0–364 contain 365 eligible days. This complete-follow-up
+restriction simplifies the denominator but can select people with more
+stable observation. A different study may instead use variable observed
+follow-up.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">users</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_new_users.html">omop_new_users</a></span><span class="op">(</span><span class="va">class_set</span>, washout_days <span class="op">=</span> <span class="fl">365</span><span class="op">)</span></span>
 <span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"drug_exposure"</span>, <span class="va">class_set</span><span class="op">)</span></span>
 <span><span class="va">era</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_era.html">omop_era</a></span><span class="op">(</span><span class="va">drug</span>, gap <span class="op">=</span> <span class="fl">30</span>, by <span class="op">=</span> <span class="st">"ingredient"</span>, stockpile <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -220,81 +203,64 @@
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">study</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>baseline <span class="op">=</span> <span class="st">"D_supply"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.mutate.html">ds.omop.mutate</a></span><span class="op">(</span><span class="st">"D_supply"</span>, pdc <span class="op">=</span> <span class="va">covered</span> <span class="op">/</span> <span class="fl">365</span>, newobj <span class="op">=</span> <span class="st">"D_use"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_use$pdc"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 36</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;        5%       10%       25%       50%       75%       90%       95%      Mean </span></span>
-<span><span class="co">#&gt; 0.1643836 0.1643836 0.1643836 0.3287671 1.0000000 1.0000000 1.0000000 0.4977169</span></span></code></pre>
-<p>Mean PDC is <strong>0.4977</strong> across 36 people: (365 + 120 + 60)/(3 × 365). PDC is a dimensionless fraction of eligible days. It measures recorded supply, not ingestion. This class contains one ingredient; a class with several would also need a rule about whether switching preserves persistence.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>Mean PDC is <strong>0.4977</strong> across 36 people: (365 + 120 +
+60)/(3 × 365). PDC is a dimensionless fraction of eligible days. It
+measures recorded supply, not ingestion. This class contains one
+ingredient; a class with several would also need a rule about whether
+switching preserves persistence.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_use$covered"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_use$covered</span></span>
-<span><span class="co">#&gt;  60 120 365  NA </span></span>
-<span><span class="co">#&gt;  12  12  12   0</span></span></code></pre>
-<p>Twelve people each have 60, 120 and 365 covered days, matching the three patterns. The restarted course contributes 60 covered days across two eras, even though its first era lasts only 30 days.</p>
+<p>Twelve people each have 60, 120 and 365 covered days, matching the
+three patterns. The restarted course contributes 60 covered days across
+two eras, even though its first era lasts only 30 days.</p>
 </div>
 <div class="section level2">
 <h2 id="exercises">Exercises<a class="anchor" aria-label="anchor" href="#exercises"></a>
 </h2>
-<p><strong>1. Compare persistence with coverage.</strong> Summarise first-era duration. Explain why it differs from total covered days for the restarted course.</p>
-<details><p><summary>Solution 1</summary></p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<p><strong>1. Compare persistence with coverage.</strong> Summarise
+first-era duration. Explain why it differs from total covered days for
+the restarted course.</p>
+<details><summary>
+Solution 1
+</summary><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_use$persistence"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_use$persistence</span></span>
-<span><span class="co">#&gt;  30 120 365  NA </span></span>
-<span><span class="co">#&gt;  12  12  12   0</span></span></code></pre>
-<p>First eras last 30, 120 and 365 days, with 12 people in each and mean <strong>171.67</strong> days. The gap before the restart exceeds 30 days, so the second course does not extend the first era. A tolerated gap can add to an era’s span without adding covered supply days.</p>
-</details><p><strong>2. Interpret discontinuation.</strong> How many first eras end before the first year is complete? Does this prove permanent cessation?</p>
-<details><p><summary>Solution 2</summary></p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>First eras last 30, 120 and 365 days, with 12 people in each and mean
+<strong>171.67</strong> days. The gap before the restart exceeds 30
+days, so the second course does not extend the first era. A tolerated
+gap can add to an era’s span without adding covered supply days.</p>
+</details><p><strong>2. Interpret discontinuation.</strong> How many first eras
+end before the first year is complete? Does this prove permanent
+cessation?</p>
+<details><summary>
+Solution 2
+</summary><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_use$discontinued"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_use$discontinued</span></span>
-<span><span class="co">#&gt;  0  1 NA </span></span>
-<span><span class="co">#&gt; 12 24  0</span></span></code></pre>
-<p>There are <strong>24</strong> indicators of one and <strong>12</strong> of zero. The definition says the first era ended before day 365 under this gap rule. It permits restarting, as the third pattern demonstrates; it does not prove permanent cessation.</p>
+<p>There are <strong>24</strong> indicators of one and
+<strong>12</strong> of zero. The definition says the first era ended
+before day 365 under this gap rule. It permits restarting, as the third
+pattern demonstrates; it does not prove permanent cessation.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="check-feasibility-before-applying-this-to-another-resource">Check feasibility before applying this to another resource<a class="anchor" aria-label="anchor" href="#check-feasibility-before-applying-this-to-another-resource"></a>
 </h2>
-<p>GiBleed has no ATC hierarchy, but <a href="book-20-case-gibleed.html#find-the-drugs-and-outcome">chapter 20</a> identifies celecoxib ingredient <strong>1118084</strong>. Check what its available exposure spans can support.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p>GiBleed has no ATC hierarchy, but <a href="book-20-case-gibleed.html#find-the-drugs-and-outcome">chapter
+20</a> identifies celecoxib ingredient <strong>1118084</strong>. Check
+what its available exposure spans can support.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.connect.html">ds.omop.connect</a></span><span class="op">(</span>resource <span class="op">=</span> <span class="st">"omop.gibleed"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"celecoxib"</span>, domain <span class="op">=</span> <span class="st">"Drug"</span>, vocabulary <span class="op">=</span> <span class="st">"RxNorm"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1118088</td>
-<td align="left">celecoxib 200 MG Oral Capsule [Celebrex]</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">1118084</td>
-<td align="left">celecoxib</td>
-<td align="left">S</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ingredient</span> <span class="op">&lt;-</span> <span class="va">hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span> <span class="op">==</span> <span class="st">"celecoxib"</span><span class="op">]</span></span></code></pre></div>
-<p>Select the standard celecoxib ingredient by its exact name. An ingredient analysis does not become a class analysis merely by giving it an ATC label.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<span><span class="va">hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">ingredient</span> <span class="op">&lt;-</span> <span class="va">hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span> <span class="op">==</span> <span class="st">"celecoxib"</span><span class="op">]</span></span></code></pre></div>
+<p>Select the standard celecoxib ingredient by its exact name. An
+ingredient analysis does not become a class analysis merely by giving it
+an ATC label.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gibleed_drug</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"drug_exposure"</span>, <span class="va">ingredient</span><span class="op">)</span></span>
 <span><span class="va">gibleed_era</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_era.html">omop_era</a></span><span class="op">(</span><span class="va">gibleed_drug</span>, gap <span class="op">=</span> <span class="fl">30</span>, by <span class="op">=</span> <span class="st">"ingredient"</span>, stockpile <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">feasibility</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_study.html">omop_study</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_new_users.html">omop_new_users</a></span><span class="op">(</span><span class="va">ingredient</span>, washout_days <span class="op">=</span> <span class="fl">365</span><span class="op">)</span>,</span>
@@ -303,23 +269,20 @@
 <span>      window <span class="op">=</span> <span class="fu"><a href="../reference/omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">364</span><span class="op">)</span>, coverage <span class="op">=</span> <span class="st">"effective_supply"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">feasibility</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>baseline <span class="op">=</span> <span class="st">"D_feasibility"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_feasibility$covered"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "integer"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 1745</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;   5%  10%  25%  50%  75%  90%  95% Mean </span></span>
-<span><span class="co">#&gt;    1    1    1    1    1    1    1    1</span></span></code></pre>
-<p>Every covered-days summary is one day because the source has zero days supplied and equal exposure start/end dates. These records cannot establish longitudinal adherence or discontinuation, so a PDC conclusion would be unsupported.</p>
+<p>Every covered-days summary is one day because the source has zero
+days supplied and equal exposure start/end dates. These records cannot
+establish longitudinal adherence or discontinuation, so a PDC conclusion
+would be unsupported.</p>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>Establish vocabulary and supply-history feasibility, then define follow-up, stockpiling and gaps. Covered days, first-era persistence and discontinuation answer different questions even when derived from the same prescriptions.</p>
-<p><strong>Next:</strong> <a href="book-23-case-table1.html">23. Case study: describing the same population across two sites</a>.</p>
+<p>Establish vocabulary and supply-history feasibility, then define
+follow-up, stockpiling and gaps. Covered days, first-era persistence and
+discontinuation answer different questions even when derived from the
+same prescriptions.</p>
+<p><strong>Next:</strong> <a href="book-23-case-table1.html">23. Case
+study: describing the same population across two sites</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -328,7 +291,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

@@ -27,8 +27,8 @@ navbar:
       menu:
         - text: Workflow contracts and result views
           href: articles/v01_workflows.html
-        - text: Protected releases and pooling
-          href: articles/v08_protected_releases.html
+        - text: OHDSI summaries and pooling
+          href: articles/v08_ohdsi_summaries.html
         - text: Server administration
           href: https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md
         - text: Disclosure-control contract

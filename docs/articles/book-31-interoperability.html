@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,27 +97,37 @@
 
 
 
-<script src="book-31-interoperability_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>31. Interoperable covariates, risk windows and results</h1>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-31-interoperability.Rmd" class="external-link"><code>vignettes/book-31-interoperability.Rmd</code></a></small>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-31-interoperability.Rmd" class="external-link"><code>vignettes/book-31-interoperability.Rmd</code></a></small>
       <div class="d-none name"><code>book-31-interoperability.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Preserve FeatureExtraction identities, exchange exact risk-window conventions, retain complete result keys and prepare released negative-control estimates.</p>
+<p>Preserve FeatureExtraction identities, exchange exact risk-window
+conventions, retain complete result keys and prepare released
+negative-control estimates.</p>
 </div>
-<p><strong>You need:</strong> an existing localhost Opal session with <code>omop.questionnaire_ohdsi</code> attached and <code>conns</code>. It includes two teaching exposure cohorts, IDs <strong>1</strong> and <strong>2</strong>, and reviewed aggregate result tables. These are synthetic inputs for learning the interfaces, not an effectiveness study.</p>
+<p><strong>You need:</strong> an existing localhost Opal session with
+<code>omop.questionnaire_ohdsi</code> attached and <code>conns</code>.
+It includes two teaching exposure cohorts, IDs <strong>1</strong> and
+<strong>2</strong>, and reviewed aggregate result tables. These are
+synthetic inputs for learning the interfaces, not an effectiveness
+study.</p>
 <div class="section level2">
 <h2 id="declare-selected-featureextraction-covariates">Declare selected FeatureExtraction covariates<a class="anchor" aria-label="anchor" href="#declare-selected-featureextraction-covariates"></a>
 </h2>
-<p>Settings describe covariate definitions. They do not download all observed covariates. Select the analysis and public concepts you need, then evaluate them privately in an indexed recipe.</p>
+<p>Settings describe covariate definitions. They do not download all
+observed covariates. Select the analysis and public concepts you need,
+then evaluate them privately in an indexed recipe.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">settings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_feature_settings.html">omop_feature_settings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>MeasurementValueLongTerm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  DemographicsAge <span class="op">=</span> <span class="cn">TRUE</span>, longTermStartDays <span class="op">=</span> <span class="op">-</span><span class="fl">365L</span>, endDays <span class="op">=</span> <span class="op">-</span><span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span>
@@ -117,41 +137,26 @@
 <span><span class="va">references</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_feature_settings.html">omop_fe_references</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">weight</span>, <span class="va">age</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">references</span><span class="op">$</span><span class="va">covariateRef</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"column"</span>, <span class="st">"covariateId"</span>, <span class="st">"analysisId"</span>, <span class="st">"conceptId"</span>,</span>
 <span>  <span class="st">"unitConceptId"</span>, <span class="st">"namespace"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">column</th>
-<th align="right">covariateId</th>
-<th align="right">analysisId</th>
-<th align="right">conceptId</th>
-<th align="right">unitConceptId</th>
-<th align="left">namespace</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">fe_950002529706</td>
-<td align="right">950002529706</td>
-<td align="right">706</td>
-<td align="right">950002</td>
-<td align="right">9529</td>
-<td align="left">PrespecAnalyses</td>
-</tr>
-<tr class="even">
-<td align="left">fe_1002</td>
-<td align="right">1002</td>
-<td align="right">2</td>
-<td align="right">0</td>
-<td align="right">NA</td>
-<td align="left">PrespecAnalyses</td>
-</tr>
-</tbody>
-</table>
-<p>Analysis 706 selects the declared numeric measurement definition; analysis 2 is demographic age. The references describe requested covariates, not which patients have a measurement. <code>unitConceptId</code> preserves the full unit identity. Names in this reference describe declarations rather than observed vocabulary labels. <code>analysisRef</code> retains the definition and <code>timeRef</code> retains temporal bins.</p>
+<p>Analysis 706 selects the declared numeric measurement definition;
+analysis 2 is demographic age. The references describe requested
+covariates, not which patients have a measurement.
+<code>unitConceptId</code> preserves the full unit identity. Names in
+this reference describe declarations rather than observed vocabulary
+labels. <code>analysisRef</code> retains the definition and
+<code>timeRef</code> retains temporal bins.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/omop_fe_id.html">omop_fe_id</a></span><span class="op">(</span><span class="fl">706L</span>, <span class="fl">950002L</span>, kind <span class="op">=</span> <span class="st">"numeric"</span>, unit_concept_id <span class="op">=</span> <span class="fl">9529L</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; [1] 950002529706</span></span></code></pre>
-<p>The numeric encoding is concept × 1,000,000 + (unit modulo 1,000) × 1,000 + analysis. A domain concept covariate instead uses concept × 1,000 + analysis. Other families have category, range or hashed coded-result identities. Use <code><a href="../reference/omop_fe_id.html">omop_fe_id()</a></code> rather than inventing an ID from a column name.</p>
-<p>Some encodings can collide. The private calculation still selects the declared full unit or concept/value pair; it never chooses a winner from observed patients. Colliding declarations cannot share one reference namespace. Keep the full reference records, not just the encoded number.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p>The numeric encoding is concept × 1,000,000 + (unit modulo 1,000) ×
+1,000 + analysis. A domain concept covariate instead uses concept ×
+1,000 + analysis. Other families have category, range or hashed
+coded-result identities. Use <code><a href="../reference/omop_fe_id.html">omop_fe_id()</a></code> rather than
+inventing an ID from a column name.</p>
+<p>Some encodings can collide. The private calculation still selects the
+declared full unit or concept/value pair; it never chooses a winner from
+observed patients. Colliding declarations cannot share one reference
+namespace. Keep the full reference records, not just the encoded
+number.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">features</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span></span>
 <span>  populations <span class="op">=</span> <span class="fu"><a href="../reference/omop_population.html">omop_population</a></span><span class="op">(</span><span class="st">"visitors"</span>, index <span class="op">=</span> <span class="fu"><a href="../reference/omop_index.html">omop_index</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span>, <span class="fl">9202L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -160,76 +165,48 @@
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">features</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>features <span class="op">=</span> <span class="st">"D_fe"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_fe$fe_950002529706"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">80</td>
-<td align="right">0</td>
-<td align="right">36</td>
-<td align="right">36</td>
-</tr></tbody>
-</table>
-<p>The constructor names its column <code>fe_950002529706</code>, preserving its declared identity. Keep those names by passing the variables as an unnamed list. The mean baseline weight is 80 kg among the 36 first-visit episodes. This result comes from the selected FeatureExtraction definition; using a similar native variable name does not establish semantic equivalence.</p>
+<p>The constructor names its column <code>fe_950002529706</code>,
+preserving its declared identity. Keep those names by passing the
+variables as an unnamed list. The mean baseline weight is 80 kg among
+the 36 first-visit episodes. This result comes from the selected
+FeatureExtraction definition; using a similar native variable name does
+not establish semantic equivalence.</p>
 </div>
 <div class="section level2">
 <h2 id="preserve-the-temporal-namespace">Preserve the temporal namespace<a class="anchor" aria-label="anchor" href="#preserve-the-temporal-namespace"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">temporal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_feature_settings.html">omop_feature_settings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>temporal <span class="op">=</span> <span class="cn">TRUE</span>, ConditionOccurrence <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  temporalStartDays <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">365L</span>, <span class="op">-</span><span class="fl">30L</span><span class="op">)</span>, temporalEndDays <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">31L</span>, <span class="op">-</span><span class="fl">1L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">history</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_feature_settings.html">omop_fe_covariate</a></span><span class="op">(</span><span class="va">temporal</span>, analysis_id <span class="op">=</span> <span class="fl">101L</span>,</span>
 <span>  concept_id <span class="op">=</span> <span class="fl">900201L</span>, time_id <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/omop_feature_settings.html">omop_fe_references</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">history</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">timeRef</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">timeId</th>
-<th align="right">startDay</th>
-<th align="right">endDay</th>
-<th align="left">namespace</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1</td>
-<td align="right">-365</td>
-<td align="right">-31</td>
-<td align="left">PrespecTemporalAnalyses</td>
-</tr>
-<tr class="even">
-<td align="right">2</td>
-<td align="right">-30</td>
-<td align="right">-1</td>
-<td align="left">PrespecTemporalAnalyses</td>
-</tr>
-</tbody>
-</table>
-<p>The second interval is days −30 through −1, inclusive. Standard, temporal, annual and sequence definitions have separate namespaces. Sequence buckets use their declared date-part arithmetic, so they are not interchangeable with fixed day windows. Annual mode supports its declared domain-concept analyses; unsupported or inconsistent settings refuse. Supplied SQL or R extractors are not executed by the settings importer.</p>
+<p>The second interval is days −30 through −1, inclusive. Standard,
+temporal, annual and sequence definitions have separate namespaces.
+Sequence buckets use their declared date-part arithmetic, so they are
+not interchangeable with fixed day windows. Annual mode supports its
+declared domain-concept analyses; unsupported or inconsistent settings
+refuse. Supplied SQL or R extractors are not executed by the settings
+importer.</p>
 </div>
 <div class="section level2">
 <h2 id="exchange-time-at-risk-without-changing-the-day-count">Exchange time at risk without changing the day count<a class="anchor" aria-label="anchor" href="#exchange-time-at-risk-without-changing-the-day-count"></a>
 </h2>
-<p>A pair of offsets is incomplete unless you also know its anchors, inclusive or elapsed day convention, minimum duration and censoring rules.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>A pair of offsets is incomplete unless you also know its anchors,
+inclusive or elapsed day convention, minimum duration and censoring
+rules.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">risk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_time_at_risk.html">omop_import_time_at_risk</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>riskWindowStart <span class="op">=</span> <span class="fl">1L</span>, riskWindowEnd <span class="op">=</span> <span class="fl">60L</span>,</span>
 <span>  startAnchor <span class="op">=</span> <span class="st">"cohort start"</span>, endAnchor <span class="op">=</span> <span class="st">"cohort start"</span>,</span>
 <span>  maxDaysAtRisk <span class="op">=</span> <span class="fl">30L</span>, minDaysAtRisk <span class="op">=</span> <span class="fl">1L</span>, removeSubjectsWithPriorOutcome <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, package <span class="op">=</span> <span class="st">"CohortMethod"</span><span class="op">)</span></span>
 <span><span class="va">risk</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"min_days"</span>, <span class="st">"max_days"</span>, <span class="st">"observation_anchor"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $min_days</span></span>
-<span><span class="co">#&gt; [1] 1</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $max_days</span></span>
-<span><span class="co">#&gt; [1] 31</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $observation_anchor</span></span>
-<span><span class="co">#&gt; [1] "index"</span></span></code></pre>
-<p>CohortMethod’s maximum caps the end at risk start + 30. Both ends are inclusive, so this permits <strong>31 days</strong>, before observation or next-window censoring. The imported native maximum retains those 31 days. Minimum duration is assessed on the full risk interval before an outcome shortens follow-up. Import adds no death censoring unless represented explicitly.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>CohortMethod’s maximum caps the end at risk start + 30. Both ends are
+inclusive, so this permits <strong>31 days</strong>, before observation
+or next-window censoring. The imported native maximum retains those 31
+days. Minimum duration is assessed on the full risk interval before an
+outcome shortens follow-up. Import adds no death censoring unless
+represented explicitly.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">risk_study</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span></span>
 <span>  populations <span class="op">=</span> <span class="fu"><a href="../reference/omop_population.html">omop_population</a></span><span class="op">(</span><span class="st">"visitors"</span>, index <span class="op">=</span> <span class="fu"><a href="../reference/omop_index.html">omop_index</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span>, <span class="fl">9202L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -239,201 +216,89 @@
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">risk_study</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>risk <span class="op">=</span> <span class="st">"D_risk"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_risk$time_at_risk"</span>, type <span class="op">=</span> <span class="st">"combine"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Global.Mean</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">studiesCombined</td>
-<td align="right">31</td>
-<td align="right">0</td>
-<td align="right">36</td>
-<td align="right">36</td>
-</tr></tbody>
-</table>
-<p>Here the mean full risk interval is 31 days. <code>time_at_risk</code> records duration before outcome censoring; <code>follow_up_days</code> stops at the first qualifying outcome. These are private columns. Ordinary native elapsed-day survival outputs use a different default convention; do not compare the two by column name alone.</p>
-<p>The imported observation period contains the index. Prior-outcome exclusion, when requested, uses the open interval from index minus lookback to risk start. Next-window censoring ends the previous interval one day before the next start. The imported ordering can depend on relative start offsets and ties, so retain the same cohort-row ordering for cross-tool comparisons.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p>Here the mean full risk interval is 31 days.
+<code>time_at_risk</code> records duration before outcome censoring;
+<code>follow_up_days</code> stops at the first qualifying outcome. These
+are private columns. Ordinary native elapsed-day survival outputs use a
+different default convention; do not compare the two by column name
+alone.</p>
+<p>The imported observation period contains the index. Prior-outcome
+exclusion, when requested, uses the open interval from index minus
+lookback to risk start. Next-window censoring ends the previous interval
+one day before the next start. The imported ordering can depend on
+relative start offsets and ties, so retain the same cohort-row ordering
+for cross-tool comparisons.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/omop_time_at_risk.html">omop_export_time_at_risk</a></span><span class="op">(</span><span class="va">risk</span>, package <span class="op">=</span> <span class="st">"CohortMethod"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $removeSubjectsWithPriorOutcome</span></span>
-<span><span class="co">#&gt; [1] FALSE</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $priorOutcomeLookback</span></span>
-<span><span class="co">#&gt; [1] 99999</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $minDaysAtRisk</span></span>
-<span><span class="co">#&gt; [1] 1</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $maxDaysAtRisk</span></span>
-<span><span class="co">#&gt; [1] 30</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $riskWindowStart</span></span>
-<span><span class="co">#&gt; [1] 1</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $startAnchor</span></span>
-<span><span class="co">#&gt; [1] "cohort start"</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $riskWindowEnd</span></span>
-<span><span class="co">#&gt; [1] 60</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $endAnchor</span></span>
-<span><span class="co">#&gt; [1] "cohort start"</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $censorAtNewRiskWindow</span></span>
-<span><span class="co">#&gt; [1] FALSE</span></span></code></pre>
-<p>For IncidencePrevalence, <code>omop_import_time_at_risk(c(0, Inf), package = "IncidencePrevalence")</code> describes inclusive, nonnegative target-entry offsets capped at observation and cohort end. It exchanges the denominator’s risk convention; eligibility, washouts, recurrent outcomes and calendar incidence estimators still require their own definitions. Reverse conversion refuses controls that cannot be represented exactly.</p>
+<p>For IncidencePrevalence,
+<code>omop_import_time_at_risk(c(0, Inf), package = "IncidencePrevalence")</code>
+describes inclusive, nonnegative target-entry offsets capped at
+observation and cohort end. It exchanges the denominator’s risk
+convention; eligibility, washouts, recurrent outcomes and calendar
+incidence estimators still require their own definitions. Reverse
+conversion refuses controls that cannot be represented exactly.</p>
 </div>
 <div class="section level2">
-<h2 id="keep-complete-result-identities">Keep complete result identities<a class="anchor" aria-label="anchor" href="#keep-complete-result-identities"></a>
+<h2 id="respect-the-result-table-allowlist">Respect the result-table allowlist<a class="anchor" aria-label="anchor" href="#respect-the-result-table-allowlist"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">effects</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.ohdsi.results.html">ds.omop.ohdsi.results</a></span><span class="op">(</span><span class="st">"cm_result"</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="va">effects</span><span class="op">$</span><span class="va">per_site</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"database_id"</span>, <span class="st">"analysis_id"</span>, <span class="st">"target_comparator_id"</span>,</span>
-<span>  <span class="st">"target_id"</span>, <span class="st">"comparator_id"</span>, <span class="st">"outcome_id"</span>, <span class="st">"log_rr"</span>, <span class="st">"se_log_rr"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table style="width:100%;" class="table">
-<colgroup>
-<col width="12%">
-<col width="12%">
-<col width="21%">
-<col width="10%">
-<col width="14%">
-<col width="11%">
-<col width="7%">
-<col width="10%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">database_id</th>
-<th align="right">analysis_id</th>
-<th align="right">target_comparator_id</th>
-<th align="right">target_id</th>
-<th align="right">comparator_id</th>
-<th align="right">outcome_id</th>
-<th align="right">log_rr</th>
-<th align="right">se_log_rr</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">database_1</td>
-<td align="right">1</td>
-<td align="right">5</td>
-<td align="right">1</td>
-<td align="right">2</td>
-<td align="right">20</td>
-<td align="right">0.1</td>
-<td align="right">0.2</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">effects</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">pooling_reason</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; [1] "Physical study/database identities are retained per site; select matching estimates explicitly for synthesis."</span></span></code></pre>
-<p>The reader resolves the public target/comparator pair within the authorised results schema. Only outcome 20 has sufficient arm/outcome support and appears in this release. Outcome 21 is omitted; its absence is not a zero effect. Projecting only <code>log_rr</code> would not bypass that check. Negative upstream suppression sentinels become missing, never zero.</p>
-<p>These database-bearing effects are not automatically pooled. Match full study keys and scientific definitions first. An analysis ID alone is not unique across databases, comparisons or outcomes. Inline-arm CohortMethod exports are also supported when they match a reviewed layout; no database ID is invented when an older layout does not contain one.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p>Inspect the reviewed physical tables before requesting a result:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.ohdsi.tables.html">ds.omop.ohdsi.tables</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<p>Stored model exports such as <code>cm_result</code> and SCCS
+internals are closed. Their schemas cannot establish the person support
+and fitting controls required for release. Settings, projections and
+filters cannot reopen these tables. Use an admitted native analysis when
+it computes the statistic under dsBase controls.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.analysis.run.html">ds.omop.analysis.run</a></span><span class="op">(</span><span class="st">"dsomop:hades.characterization.target_counts"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">per_site</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Warning: analysis catalog: some entries depend on resources not present: tables</span></span>
-<span><span class="co">#&gt; {care_site, provider, condition_era, device_exposure, cost, drug_era, payer_plan_period,</span></span>
-<span><span class="co">#&gt; drug_strength, location}</span></span></code></pre>
-<table class="table">
-<thead><tr class="header">
-<th align="left">database_id</th>
-<th align="right">characterization_target_id</th>
-<th align="left">setting_id</th>
-<th align="right">n_events</th>
-<th align="right">n_people</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">database_1</td>
-<td align="right">1</td>
-<td align="left">baseline</td>
-<td align="right">45</td>
-<td align="right">20</td>
-</tr></tbody>
-</table>
-<p>Here <code>database_id</code>, text <code>setting_id</code> and target identity travel with the protected count. SCCS layouts retain database, analysis, exposure-outcome set and coordinate identities. Schemas, unique keys and reference completeness are checked before caller filters or limits. A matching layout does not prove which upstream software produced the data. The package source’s <code>interop/CONSUMERS.md</code> records supported boundaries; the <a href="../reference/omop_calibration_inputs.html">calibration input reference</a> describes the released-effect adapter used below.</p>
+<p>Reviewed count tables retain their database, setting and target
+identities. Every nonzero cell needs its own row and distinct-person
+support. A small cell withholds the complete table at that centre.
+Complete identities and compatible study definitions are still required
+before combining released counts.</p>
 </div>
 <div class="section level2">
 <h2 id="declare-negative-controls-as-study-assumptions">Declare negative controls as study assumptions<a class="anchor" aria-label="anchor" href="#declare-negative-controls-as-study-assumptions"></a>
 </h2>
-<p>A negative-control outcome assumes a true relative risk of one, or log relative risk zero. Selecting an outcome with a convenient observed estimate does not justify that assumption. The following concepts are teaching placeholders; a real protocol needs a scientifically justified control set.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<p>A negative-control outcome assumes a true relative risk of one, or
+log relative risk zero. Selecting an outcome with a convenient observed
+estimate does not justify that assumption. The following concepts are
+teaching placeholders; a real protocol needs a scientifically justified
+control set.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">controls</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/omop_negative_control.html">omop_negative_control</a></span><span class="op">(</span><span class="fl">20L</span>, concepts <span class="op">=</span> <span class="fl">900201L</span>, descendants <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/omop_negative_control.html">omop_negative_control</a></span><span class="op">(</span><span class="fl">21L</span>, concepts <span class="op">=</span> <span class="fl">900202L</span>, descendants <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">inputs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_calibration_inputs.html">omop_calibration_inputs</a></span><span class="op">(</span><span class="va">effects</span>, <span class="va">controls</span><span class="op">)</span></span>
-<span><span class="va">inputs</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="11%">
-<col width="19%">
-<col width="11%">
-<col width="9%">
-<col width="12%">
-<col width="10%">
-<col width="6%">
-<col width="9%">
-<col width="11%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">database_id</th>
-<th align="right">target_comparator_id</th>
-<th align="right">analysis_id</th>
-<th align="right">target_id</th>
-<th align="right">comparator_id</th>
-<th align="right">outcome_id</th>
-<th align="right">log_rr</th>
-<th align="right">se_log_rr</th>
-<th align="right">true_log_rr</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">database_1</td>
-<td align="right">5</td>
-<td align="right">1</td>
-<td align="right">1</td>
-<td align="right">2</td>
-<td align="right">20</td>
-<td align="right">0.1</td>
-<td align="right">0.2</td>
-<td align="right">0</td>
-</tr></tbody>
-</table>
-<p>This selects already-released effect rows and retains every database, analysis, comparison and outcome key, adding <code>true_log_rr = 0</code>. Missing estimates stay missing. It does not infer a null outcome from the patients or fit calibration.</p>
-<p>Alternatively, compute protected native estimates from the exposure cohorts:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<span>  <span class="fu"><a href="../reference/omop_negative_control.html">omop_negative_control</a></span><span class="op">(</span><span class="fl">21L</span>, concepts <span class="op">=</span> <span class="fl">900202L</span>, descendants <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Compute native estimates from the exposure cohorts:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">native</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.negative_controls.html">ds.omop.negative_controls</a></span><span class="op">(</span><span class="va">controls</span>, target_id <span class="op">=</span> <span class="fl">1L</span>, comparator_id <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>model_type <span class="op">=</span> <span class="st">"poisson"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">native</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: split (per-server results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt;   analysis_id target_id comparator_id outcome_id log_rr se_log_rr true_log_rr</span></span>
-<span><span class="co">#&gt; 1           1         1             2         20     NA        NA           0</span></span>
-<span><span class="co">#&gt; 2           1         1             2         21     NA        NA           0</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; Protection for outcome 20:</span></span>
-<span><span class="co">#&gt;   all servers: heuristic realised-contribution protection (reference calibration 0.1; no joint DP guarantee)</span></span>
-<span><span class="co">#&gt;   Estimand: per arm: persons, persons with a first outcome and time to first outcome or censoring in the observed window, capped at 3650 days for both events and time</span></span>
-<span><span class="co">#&gt;   Heuristic realised-contribution protection: discrete-Laplace noise (reference epsilon 0.1 split across the components) keyed on the people each component contains, so equivalent questions return the same answer. It is not a joint differential-privacy guarantee.</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; Protection for outcome 21:</span></span>
-<span><span class="co">#&gt;   all servers: heuristic realised-contribution protection (reference calibration 0.1; no joint DP guarantee)</span></span>
-<span><span class="co">#&gt;   Estimand: per arm: persons, persons with a first outcome and time to first outcome or censoring in the observed window, capped at 3650 days for both events and time</span></span>
-<span><span class="co">#&gt;   Heuristic realised-contribution protection: discrete-Laplace noise (reference epsilon 0.1 split across the components) keyed on the people each component contains, so equivalent questions return the same answer. It is not a joint differential-privacy guarantee.</span></span></code></pre>
-<p>Protection is shown separately for each outcome and server. These are the native effect route’s estimand and protection, not automatically propensity-adjusted CohortMethod estimates. Equivalent outcome definitions reuse their existing deterministic protection: the resolved concept set and event domain identify an outcome, so duplicates and order do not create new draws. Different outcome definitions have different noise identities even when their realised outcomes happen to be equal. An unavailable estimate stays in the result as missing; another alias cannot recover it.</p>
-<p>For downstream empirical calibration, choose finite compatible log estimates and standard errors for one site, analysis and comparison, then use <code>EmpiricalCalibration::fitNull()</code> and <code>EmpiricalCalibration::calibrateP()</code> on the client. Multiple justified controls are needed. The precomputed results supply only one finite control estimate here, while both native estimates are unavailable. These controls do not support a meaningful calibration exercise. Protection changes uncertainty, and calibration does not undo that change or guarantee coverage.</p>
+<p>Each centre applies the native effect analysis and its dsBase support
+checks separately for every outcome. The result states the analysis
+definition; it does not imply a propensity-adjusted CohortMethod
+estimate. Withheld estimates remain missing.</p>
+<p>For empirical calibration, select compatible finite log estimates and
+standard errors from one centre, analysis and comparison, then use
+<code>EmpiricalCalibration::fitNull()</code> and
+<code>EmpiricalCalibration::calibrateP()</code> on the client. Several
+scientifically justified controls are needed. A single available control
+cannot support a meaningful calibration exercise.</p>
 </div>
 <div class="section level2">
 <h2 id="exercise-is-a-shared-covariate-id-enough">Exercise: is a shared covariate ID enough?<a class="anchor" aria-label="anchor" href="#exercise-is-a-shared-covariate-id-enough"></a>
 </h2>
-<p>Two records have the same encoded numeric covariate ID but different full unit IDs. Can they be combined?</p>
-<details><p><summary>Solution</summary></p>
-<p>No. The numeric encoding uses the unit modulo 1,000, which can collide. Compare full unit identities, namespace, selected definition and time reference. Keep colliding declarations in separate reference namespaces rather than choosing a unit from the observed data.</p>
-</details><p><strong>Next:</strong> <a href="book-32-studio.html">32. Working in OMOP Studio</a>.</p>
+<p>Two records have the same encoded numeric covariate ID but different
+full unit IDs. Can they be combined?</p>
+<details><summary>
+Solution
+</summary><p>No. The numeric encoding uses the unit modulo 1,000, which can
+collide. Compare full unit identities, namespace, selected definition
+and time reference. Keep colliding declarations in separate reference
+namespaces rather than choosing a unit from the observed data.</p>
+</details><p><strong>Next:</strong> <a href="book-32-studio.html">32. Working in
+OMOP Studio</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -442,7 +307,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

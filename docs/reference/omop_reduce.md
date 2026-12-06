@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Reducers: how an event stream becomes one value per person or episode
+
+<div class="ref-description section level2">
 
 The reducer contract (frozen, design section 2.7) fixes for every `fn`
 its input, ordering, NULL handling, empty-window value and type. Rows
@@ -12,7 +16,13 @@ the PDC numerator); `supply_days` sums `days_supply` of fills starting
 in the window (`fills = "clipped"` clips each fill to the window), the
 MPR numerator; an undefined anchor gives NA for every reducer.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_reduce(
@@ -36,84 +46,108 @@ omop_reduce(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - fn:
-    
+-   fn:
+
     Reducer name (see `fn` in the plan schema).
 
-  - value:
-    
+-   value:
+
     Value column (default: the normalised `value` for value reducers).
 
-  - window:
-    
+-   window:
+
     `NULL` or an `omop_window()`.
 
-  - which:
-    
+-   which:
+
     `NULL` or `"first"`, `"last"`, `"nth"`, `"closest"`.
 
-  - n:
-    
+-   n:
+
     Row number(s) for `nth_value` (a vector gives suffixed columns).
 
-  - side:
-    
+-   side:
+
     `closest_value`: `"either"`, `"before"`, `"after"`.
 
-  - missing:
-    
+-   missing:
+
     `"skip"` (default) or `"keep"` NULL values before selection.
 
-  - distinct:
-    
+-   distinct:
+
     `count`: `"row"`, `"day"`, `"visit"`, `"concept"`.
 
-  - p:
-    
+-   p:
+
     Quantile probability in (0, 1\].
 
-  - agg:
-    
+-   agg:
+
     `drug_duration`: `"mean"`, `"sum"`, `"max"`.
 
-  - reference:
-    
+-   reference:
+
     Anchor for `days_since`/`days_until`.
 
-  - predicate:
-    
+-   predicate:
+
     `any`/`all`: an `omop_where()` predicate.
 
-  - reference\_date:
-    
+-   reference_date:
+
     `time_since`: fixed ISO date (legacy).
 
-  - unit:
-    
+-   unit:
+
     `time_since`: `"day"` or `"month"`.
 
-  - coverage:
-    
+-   coverage:
+
     `covered_days`: `"recorded"` or `"effective_supply"` (stockpiled
     eras only).
 
-  - fills:
-    
+-   fills:
+
     `supply_days`: `"start_in_window"` or `"clipped"`.
 
-  - observed\_only:
-    
+-   observed_only:
+
     `covered_days`: intersect with observed days.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 An `omop_reducer` object.
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 omop_reduce("closest_value", window = omop_window(-180, 0), side = "before")
+#> omop_reducer: closest_value over [-180, 0] days from index
 omop_reduce("covered_days", window = omop_window(1, 90), observed_only = TRUE)
+#> omop_reducer: covered_days over [1, 90] days from index
 ```
+
+</div>
+
+</div>
+
+</div>

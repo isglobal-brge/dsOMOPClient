@@ -44,14 +44,6 @@ hits <- ds.omop.concept.search("Asthma", datasources = conns)$pooled
 hits[c("concept_id", "concept_name", "domain_id", "vocabulary_id")]
 ```
 
-
-
-| concept_id|concept_name     |domain_id |vocabulary_id |
-|----------:|:----------------|:---------|:-------------|
-|    4051466|Childhood asthma |Condition |SNOMED        |
-|     317009|Asthma           |Condition |SNOMED        |
-|    4062501|Asthma screening |Procedure |SNOMED        |
-
 The word matches Asthma, Childhood asthma and Asthma screening, a procedure. Keep the ID beside the name:
 a familiar word alone does not specify which meaning you intend.
 
@@ -60,16 +52,6 @@ a familiar word alone does not specify which meaning you intend.
 conditions <- ds.omop.concept.search("Asthma", domain = "Condition",
   vocabulary = "SNOMED", standard_only = TRUE, valid = TRUE, datasources = conns)$pooled
 conditions[c("concept_id", "concept_name", "standard_concept", "concept_class_id")]
-```
-
-
-
-| concept_id|concept_name     |standard_concept |concept_class_id |
-|----------:|:----------------|:----------------|:----------------|
-|    4051466|Childhood asthma |S                |Clinical Finding |
-|     317009|Asthma           |S                |Clinical Finding |
-
-``` r
 asthma_id <- conditions$concept_id[conditions$concept_name == "Asthma"]
 ```
 
@@ -87,12 +69,6 @@ asthma_info <- ds.omop.concept.lookup(asthma_id, datasources = conns)$pooled
 asthma_info
 ```
 
-
-
-| concept_id|concept_name |domain_id |vocabulary_id |standard_concept |
-|----------:|:------------|:---------|:-------------|:----------------|
-|     317009|Asthma       |Condition |SNOMED        |S                |
-
 The lookup confirms that 317009 means Asthma. For vocabulary validity dates,
 use the richer search metadata:
 
@@ -101,12 +77,6 @@ use the richer search metadata:
 conditions[conditions$concept_id == asthma_id,
   c("concept_id", "concept_name", "valid_start_date", "valid_end_date", "invalid_reason")]
 ```
-
-
-
-| concept_id|concept_name |valid_start_date |valid_end_date |invalid_reason |
-|----------:|:------------|:----------------|:--------------|:--------------|
-|     317009|Asthma       |1970-01-01       |2099-12-31     |NA             |
 
 The validity interval is about the vocabulary entry, not patients' diagnosis
 dates. A missing `invalid_reason` means the entry has not been marked invalid.
@@ -119,15 +89,6 @@ gastrointestinal haemorrhage to see a real mapping in this vocabulary:
 bleeding <- ds.omop.concept.search("Gastrointestinal hemorrhage", domain = "Condition",
   datasources = conns)$pooled
 bleeding[c("concept_id", "concept_name", "vocabulary_id", "standard_concept")]
-```
-
-
-
-| concept_id|concept_name                |vocabulary_id |standard_concept |
-|----------:|:---------------------------|:-------------|:----------------|
-|     192671|Gastrointestinal hemorrhage |SNOMED        |S                |
-
-``` r
 bleeding_id <- bleeding$concept_id[bleeding$concept_name == "Gastrointestinal hemorrhage"]
 ```
 
@@ -141,12 +102,6 @@ mappings[c("concept_id", "related_concept_id", "related_concept_name",
   "relationship_id", "direction")]
 ```
 
-
-
-| concept_id| related_concept_id|related_concept_name                     |relationship_id |direction |
-|----------:|------------------:|:----------------------------------------|:---------------|:---------|
-|     192671|           35208414|Gastrointestinal hemorrhage, unspecified |Maps to         |reverse   |
-
 `reverse` means the related concept **35208414** is the source of the mapping
 into the requested target **192671**. Inspect that source code explicitly:
 
@@ -157,12 +112,6 @@ source_code <- ds.omop.concept.search(NULL, concept_id = 35208414L,
 source_code[c("concept_id", "concept_name", "vocabulary_id",
   "concept_code", "standard_concept")]
 ```
-
-
-
-| concept_id|concept_name                             |vocabulary_id |concept_code |standard_concept |
-|----------:|:----------------------------------------|:-------------|:------------|:----------------|
-|   35208414|Gastrointestinal hemorrhage, unspecified |ICD10CM       |K92.2        |NA               |
 
 The source is ICD10CM **K92.2**, Gastrointestinal hemorrhage, unspecified; its
 standard status is missing. It maps to the standard SNOMED target. A mapping
@@ -177,15 +126,6 @@ them before including a whole branch in your study.
 ``` r
 desc <- ds.omop.concept.descendants(asthma_id, include_self = FALSE, datasources = conns)$pooled
 desc[c("concept_id", "concept_name")]
-```
-
-
-
-| concept_id|concept_name     |
-|----------:|:----------------|
-|    4051466|Childhood asthma |
-
-``` r
 child_id <- desc$concept_id[desc$concept_name == "Childhood asthma"]
 ```
 
@@ -198,12 +138,6 @@ parents <- ds.omop.concept.ancestors(child_id, datasources = conns)$pooled
 parents[parents$direction == "ancestor",
   c("concept_id", "concept_name", "direction")]
 ```
-
-
-
-| concept_id|concept_name |direction |
-|----------:|:------------|:---------|
-|     317009|Asthma       |ancestor  |
 
 The `ancestor` row leads back to Asthma. This API can return both directions;
 selecting `direction == "ancestor"` is what makes this an upward walk.
@@ -222,15 +156,9 @@ use[use$concept_id %in% c(asthma_id, child_id, bleeding_id),
   c("concept_id", "concept_name", "n_persons")]
 ```
 
-
-
-| concept_id|concept_name                | n_persons|
-|----------:|:---------------------------|---------:|
-|     192671|Gastrointestinal hemorrhage |       475|
-
-Only gastrointestinal haemorrhage appears in these top 20 results, with a band
-of 475–479 people. Neither asthma concept made this top list. Their absence is
-not evidence of zero use; the targeted locator below answers that question.
+The top 20 results contain only supported concepts and exact person counts.
+A concept absent from this top list need not have zero use; the targeted
+locator below answers that question.
 
 Locate both IDs to check which tables and columns actually use them:
 
@@ -242,17 +170,9 @@ locations[locations$table_name == "condition_occurrence",
   c("concept_id", "concept_name", "table_name", "n_records", "n_persons")]
 ```
 
-
-
-| concept_id|concept_name     |table_name           | n_records| n_persons|
-|----------:|:----------------|:--------------------|---------:|---------:|
-|     317009|Asthma           |condition_occurrence |         5|         5|
-|    4051466|Childhood asthma |condition_occurrence |        95|        95|
-
-The record bands begin at 5 for Asthma and 95 for Childhood asthma: 5–9 and
-95–99 records respectively. Looking only for the seed would miss most records
-in this branch. Counts are rounded down to multiples of five, so do not treat
-these as exact counts or calculate a precise percentage from them.
+Both Asthma and Childhood asthma have recorded use. Looking only for the
+seed would miss records in this branch. Released counts are exact; a small
+nonzero cell or insufficient distinct-person support withholds the whole table.
 
 ## Save the definition, including exclusions
 
@@ -265,11 +185,6 @@ asthma <- omop_concept_set(asthma_id, descendants = TRUE)
 concept_file <- "book-concepts.rds"
 saveRDS(list(asthma = asthma), concept_file)
 asthma
-```
-
-```
-#> omop_concept_set : 317009
-#>   includes: descendants
 ```
 
 The printed definition includes the seed and requests its descendants.
@@ -292,11 +207,6 @@ saved_sets <- readRDS(concept_file)
 saved_sets$children_only
 ```
 
-```
-#> omop_concept_set : 317009
-#>   includes: descendants, exclusions
-```
-
 The reloaded definition still requests descendants and excludes 317009 itself.
 An excluded set could also include descendants if you wanted to remove an
 entire branch. This file contains definitions, not patient data.
@@ -314,16 +224,6 @@ visit_hits <- ds.omop.concept.search("Visit", domain = "Visit", datasources = co
 visit_catalogue <- visit_hits[visit_hits$concept_name %in%
   c("Inpatient Visit", "Outpatient Visit"), ]
 visit_catalogue[c("concept_id", "concept_name", "standard_concept")]
-```
-
-
-
-| concept_id|concept_name     |standard_concept |
-|----------:|:----------------|:----------------|
-|       9201|Inpatient Visit  |S                |
-|       9202|Outpatient Visit |S                |
-
-``` r
 visit_ids <- setNames(visit_catalogue$concept_id, visit_catalogue$concept_name)
 visit_sets <- lapply(visit_ids, omop_concept_set)
 ```
@@ -338,15 +238,9 @@ visit_use$concept_name <- names(visit_ids)[match(visit_use$concept_id, visit_ids
 visit_use[c("concept_id", "concept_name", "n_records", "n_persons")]
 ```
 
-
-
-| concept_id|concept_name    | n_records| n_persons|
-|----------:|:---------------|---------:|---------:|
-|       9201|Inpatient Visit |      1035|       890|
-
-Only Inpatient Visit is returned: its bands begin at 1,035 records and 890 people.
-The public GiBleed data record only inpatient visits; Outpatient Visit is unused.
-In an unfamiliar private dataset, an absent locator row could also be withheld.
+The public GiBleed data record only inpatient visits; Outpatient Visit is
+unused. Released record and person counts are exact. In a private dataset,
+an unavailable locator table can also indicate suppression.
 
 ## Find the questionnaire questions, answers and causes
 
@@ -367,29 +261,6 @@ ds.omop.connect(resource = "omop.questionnaire", datasources = conns)
 questionnaire <- ds.omop.concept.search(NULL, standard_only = FALSE,
   limit = 100, datasources = conns)$pooled
 questionnaire[c("concept_id", "concept_name", "domain_id")]
-```
-
-
-
-| concept_id|concept_name                 |domain_id   |
-|----------:|:----------------------------|:-----------|
-|     900001|Education question           |Observation |
-|     900002|Fever question               |Observation |
-|     900101|Secondary education          |Meas Value  |
-|     900102|University education         |Meas Value  |
-|     900201|Myocardial infarction        |Condition   |
-|     900202|Pneumonia                    |Condition   |
-|     900301|Yes                          |Meas Value  |
-|       8532|FEMALE                       |Gender      |
-|       8507|MALE                         |Gender      |
-|     900302|No                           |Meas Value  |
-|       9201|Inpatient Visit              |Visit       |
-|       9202|Outpatient Visit             |Visit       |
-|     950001|Questionnaire study medicine |Drug        |
-|     950002|Body weight (questionnaire)  |Measurement |
-|       9529|kilogram                     |Unit        |
-
-``` r
 question_ids <- setNames(questionnaire$concept_id, questionnaire$concept_name)
 education_set <- omop_concept_set(unname(question_ids["Education question"]))
 cause_sets <- lapply(question_ids[c("Myocardial infarction", "Pneumonia")], omop_concept_set)
@@ -409,16 +280,8 @@ question_presence <- ds.omop.concept.prevalence("observation", type = "both", da
 question_presence[c("concept_id", "concept_name", "n_persons")]
 ```
 
-
-
-| concept_id|concept_name       | n_persons|
-|----------:|:------------------|---------:|
-|     900001|Education question |        20|
-|     900002|Fever question     |        20|
-
-The person bands for education and fever both begin at 20, meaning 20–24 people.
-The public dataset has 24 respondents to each question. Later categorical tables
-can release those exact counts when their cells pass the table's checks.
+The public dataset has 24 respondents to each question. The released person
+counts are exact after the server's small-cell checks pass.
 
 
 ``` r
@@ -428,16 +291,8 @@ cause_use$concept_name <- names(question_ids)[match(cause_use$concept_id, questi
 cause_use[c("concept_id", "concept_name", "table_name", "n_records", "n_persons")]
 ```
 
-
-
-| concept_id|concept_name          |table_name | n_records| n_persons|
-|----------:|:---------------------|:----------|---------:|---------:|
-|     900201|Myocardial infarction |death      |        20|        20|
-|     900202|Pneumonia             |death      |        10|        10|
-
-The cause bands begin at 20 for infarction and 10 for pneumonia: 20–24 and 10–14
-people. They contain the dataset's exact totals of 24 and 12. The different
-representations are not conflicting counts.
+The dataset has 24 people with infarction and 12 with pneumonia. Released
+counts report these totals exactly when all cells pass the server's checks.
 
 **Exercise 2.** ATC classes are classification concepts. Can a standard-only
 search miss them even when they are present? Use the optional teaching catalogue.
@@ -458,11 +313,6 @@ atc_default <- ds.omop.concept.search(NULL, vocabulary = "ATC", datasources = co
 atc_default
 ```
 
-
-
-| concept_id|concept_name |domain_id |vocabulary_id |standard_concept |concept_class_id |concept_code |valid_start_date |valid_end_date |invalid_reason |
-|----------:|:------------|:---------|:-------------|:----------------|:----------------|:------------|:----------------|:--------------|:--------------|
-
 `NULL` means the search returned no matching concepts: the default asks for
 standard concepts (`S`).
 Request classification concepts (`C`) instead:
@@ -472,13 +322,6 @@ Request classification concepts (`C`) instead:
 atc <- ds.omop.concept.search(NULL, vocabulary = "ATC", standard = "C", datasources = conns)$pooled
 atc[c("concept_id", "concept_name", "standard_concept")]
 ```
-
-
-
-| concept_id|concept_name              |standard_concept |
-|----------:|:-------------------------|:----------------|
-|     960001|Teaching ATC first level  |C                |
-|     960002|Teaching ATC second level |C                |
 
 Two classes appear: **960001** and **960002**. These are explicitly invented
 teaching classes, used in the drug-utilisation lesson. The lesson here is the
@@ -503,19 +346,6 @@ ds.omop.connect(resource = "omop.synthea", datasources = conns)
 ``` r
 lab_hits <- ds.omop.concept.search("Hemoglobin", domain = "Measurement", datasources = conns)$pooled
 lab_hits[c("concept_id", "concept_name", "standard_concept")]
-```
-
-
-
-| concept_id|concept_name                                                                          |standard_concept |
-|----------:|:-------------------------------------------------------------------------------------|:----------------|
-|    3001643|Hemoglobin and Hematocrit panel - Blood                                               |S                |
-|    3004410|Hemoglobin A1c/Hemoglobin.total in Blood                                              |S                |
-|   40761014|Hemoglobin.gastrointestinal.lower [Presence] in Stool by Immunoassay \-\-1st specimen |S                |
-|    3011397|Hemoglobin [Presence] in Urine by Test strip                                          |S                |
-|    3000963|Hemoglobin [Mass/volume] in Blood                                                     |S                |
-
-``` r
 hb_id <- lab_hits$concept_id[lab_hits$concept_name == "Hemoglobin [Mass/volume] in Blood"]
 ```
 
@@ -526,28 +356,15 @@ fraction are different measurements even though their names share the word.
 ``` r
 glucose_hits <- ds.omop.concept.search("Glucose", domain = "Measurement", datasources = conns)$pooled
 glucose_hits[c("concept_id", "concept_name", "standard_concept")]
-```
-
-
-
-| concept_id|concept_name                                 |standard_concept |
-|----------:|:--------------------------------------------|:----------------|
-|    4012477|Glucose tolerance test                       |S                |
-|    4149386|Urine screening for glucose                  |S                |
-|    4146454|Self-monitoring of blood glucose             |S                |
-|    3000483|Glucose [Mass/volume] in Blood               |S                |
-|    3004501|Glucose [Mass/volume] in Serum or Plasma     |S                |
-|    3009261|Glucose [Presence] in Urine by Test strip    |S                |
-|    3024629|Glucose [Mass/volume] in Urine by Test strip |S                |
-
-``` r
 glucose_id <- glucose_hits$concept_id[glucose_hits$concept_name == "Glucose [Mass/volume] in Blood"]
 lab_sets <- list(haemoglobin = omop_concept_set(hb_id), glucose = omop_concept_set(glucose_id))
 ```
 
-Blood glucose is **3000483**. Serum or Plasma glucose and urine glucose are
-separate concepts; do not combine all search hits without deciding which
-specimens and concentration measures answer your question.
+Blood glucose is **3000483**, recorded in **8840**, milligram per deciliter
+(mg/dL). The locator reports exact counts when its complete table passes the
+checks. The separate Serum or Plasma concept has records from only one person
+in this public source, so a table including it is withheld. Do not combine
+specimens merely to increase the sample.
 
 
 ``` r
@@ -556,12 +373,6 @@ units <- ds.omop.value.counts("measurement", "unit_concept_id", concept_id = hb_
 names(units)[names(units) == "value"] <- "unit_concept_id"
 units[c("unit_concept_id", "concept_name", "n")]
 ```
-
-
-
-|unit_concept_id |concept_name       |   n|
-|:---------------|:------------------|---:|
-|8713            |gram per deciliter | 105|
 
 Haemoglobin uses **8713**, gram per deciliter (g/dL), for 105–109 recorded values.
 The count describes recorded unit use; a unit's mere presence in the vocabulary would not establish this.
@@ -580,11 +391,6 @@ serum_glucose_units <- ds.omop.value.counts("measurement", "unit_concept_id",
   concept_id = serum_glucose_id, type = "both", datasources = conns)
 serum_glucose_units$meta$warnings
 ```
-
-```
-#> [1] "Server errors: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available."
-#> [2] "No complete disclosure-safe pooled value counts were available."
-```
 <!-- expected-refusal:end -->
 
 The aggregate is unavailable; this does not establish that the concept has no
@@ -601,15 +407,6 @@ glucose_units <- ds.omop.value.counts("measurement", "unit_concept_id",
   concept_id = glucose_id, type = "both", datasources = conns)$pooled
 names(glucose_units)[names(glucose_units) == "value"] <- "unit_concept_id"
 glucose_units[c("unit_concept_id", "concept_name", "n")]
-```
-
-
-
-|unit_concept_id |concept_name            |   n|
-|:---------------|:-----------------------|---:|
-|8840            |milligram per deciliter | 225|
-
-``` r
 saved_sets <- readRDS(concept_file)
 saved_sets$sets <- lab_sets
 saved_sets$visit_sets <- visit_sets
@@ -637,16 +434,6 @@ Measured BMI is a recorded value, distinct from calculating it from height and w
 bmi_hits <- ds.omop.concept.search("Body mass index", domain = "Measurement",
   vocabulary = "LOINC", datasources = conns)$pooled
 bmi_hits[c("concept_id", "concept_name", "standard_concept")]
-```
-
-
-
-| concept_id|concept_name                                       |standard_concept |
-|----------:|:--------------------------------------------------|:----------------|
-|    3038553|Body mass index (BMI) [Ratio]                      |S                |
-|   40762638|Body mass index (BMI) [Percentile] Per age and sex |S                |
-
-``` r
 bmi_id <- bmi_hits$concept_id[bmi_hits$concept_name == "Body mass index (BMI) [Ratio]"]
 ```
 
@@ -660,13 +447,7 @@ bmi_use$concept_name <- bmi_hits$concept_name[match(bmi_use$concept_id, bmi_hits
 bmi_use[c("concept_id", "concept_name", "n_records", "n_persons")]
 ```
 
-
-
-| concept_id|concept_name                  | n_records| n_persons|
-|----------:|:-----------------------------|---------:|---------:|
-|    3038553|Body mass index (BMI) [Ratio] |       435|        25|
-
-The bands begin at 435 records and 25 people, showing repeated measurements.
+The record count exceeds the person count, showing repeated measurements.
 Check the recorded unit before summarising those values:
 
 
@@ -675,23 +456,14 @@ bmi_units <- ds.omop.value.counts("measurement", "unit_concept_id",
   concept_id = bmi_id, type = "both", datasources = conns)$pooled
 names(bmi_units)[names(bmi_units) == "value"] <- "unit_concept_id"
 bmi_units[c("unit_concept_id", "concept_name", "n")]
-```
-
-
-
-|unit_concept_id |concept_name              |   n|
-|:---------------|:-------------------------|---:|
-|9531            |kilogram per square meter | 435|
-
-``` r
 saved_sets <- readRDS(concept_file)
 saved_sets$measured_bmi <- omop_concept_set(bmi_id)
 saved_sets$bmi_units <- bmi_units
 saveRDS(saved_sets, concept_file)
 ```
 
-BMI uses **9531**, kilogram per square meter. Its record band also begins at 435.
-The saved set and unit record preserve both parts of the measurement definition.
+BMI uses **9531**, kilogram per square meter. The saved set and unit record
+preserve both parts of the measurement definition.
 
 ## Recap
 

@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Execute a v1 plan with the legacy call of dsOMOPClient 2.10.2
+
+<div class="ref-description section level2">
 
 The execution of dsOMOPClient 2.10.2 (tag 2.10.2), unchanged: the same
 v1 payload and arguments (no `commit_policy`), fresh destinations for
@@ -7,7 +11,13 @@ the status symbol, the static output-component check with removal of
 every freshly assigned output on failure, and the federation's factor
 harmonisation. No publication status is read and nothing is revoked.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 .plan_execute_legacy(
@@ -22,40 +32,54 @@ harmonisation. No publication status is read and nothing is revoked.
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - plan:
-    
+-   plan:
+
     A v1 plan (after the staged-mode preparation).
 
-  - out:
-    
+-   out:
+
     The caller's out mapping.
 
-  - symbol:
-    
+-   symbol:
+
     OMOP session symbol.
 
-  - session:
-    
+-   session:
+
     The OMOP session.
 
-  - conns:
-    
+-   conns:
+
     DSI connections.
 
-  - output\_mode:
-    
+-   output_mode:
+
     `"memory"` or `"staged"`.
 
-  - server\_method:
-    
+-   server_method:
+
     Assign method.
 
-  - harmonize\_factors:
-    
+-   harmonize_factors:
+
     Logical.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 Invisibly, the resolved out mapping.
+
+</div>
+
+</div>

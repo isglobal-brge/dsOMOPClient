@@ -1,4 +1,8 @@
-# 19\. Case study: cause-specific mortality by age, sex and period
+<div id="main" class="col-md-9" role="main">
+
+# 19. Case study: cause-specific mortality by age, sex and period
+
+<div class="learn-box">
 
 **What you will learn**
 
@@ -6,11 +10,15 @@ Define a calendar-year risk set, calculate cause-specific deaths and
 person-years, and compare crude rates by sex, age at period start and
 year.
 
+</div>
+
 **You need:** the Opal login from [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md)
 and [the cause-of-death
 capstone](https://isglobal-brge.github.io/dsOMOPClient/articles/book-18-capstone.md).
 This chapter uses `omop.questionnaire`.
+
+<div class="section level2">
 
 ## Research question
 
@@ -22,42 +30,41 @@ contribute the whole year or time up to death. In a dataset with gaps or
 later entry, intersect each observation interval with the analysis year
 as well.
 
+<div id="cb1" class="sourceCode">
+
 ``` r
 library(dsOMOPClient)
 conns <- ds.omop.login("https://localhost:8443", user = "administrator",
   password = "password", resource = "omop.questionnaire", server = "site")$conns
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Find the causes
+
+<div id="cb2" class="sourceCode">
 
 ``` r
 catalogue <- ds.omop.concept.lookup(c(900201L, 900202L), datasources = conns)$pooled
 catalogue[c("concept_id", "concept_name", "domain_id")]
-```
-
-| concept\_id | concept\_name         | domain\_id |
-| ----------: | :-------------------- | :--------- |
-|      900201 | Myocardial infarction | Condition  |
-|      900202 | Pneumonia             | Condition  |
-
-``` r
 ds.omop.concept.prevalence("death", type = "both", datasources = conns)$pooled
-```
-
-| concept\_id | concept\_name         | n\_persons | n\_records |
-| ----------: | :-------------------- | ---------: | ---------: |
-|      900201 | Myocardial infarction |         20 |         20 |
-|      900202 | Pneumonia             |         10 |         10 |
-
-``` r
 mi <- omop_event("death", 900201L)
 pneumonia <- omop_event("death", 900202L)
 ```
 
+</div>
+
 Myocardial infarction is **900201** and Pneumonia is **900202**. The
-inventory’s person counts are rounded down to multiples of five: 20 and
-10 indicate bands 20–24 and 10–14. They are not period-specific
-numerators; we calculate those next.
+inventory’s released person counts are exact totals across the data.
+They are not period-specific numerators; we calculate those next.
+
+</div>
+
+<div class="section level2">
 
 ## Define age for everyone at risk
 
@@ -66,6 +73,8 @@ at the **start of the year**, preserving missing age where the birth
 date is incomplete. Each binary cause indicator looks only within the
 selected year. A missing cause is distinct from no recorded death from
 that cause.
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 period_recipe <- function(start, days) {
@@ -88,13 +97,21 @@ ds.omop.mutate("D_alive_2024", potential_days = coalesce(death_days, 366),
   newobj = "D_risk_2024", datasources = conns)
 ```
 
+</div>
+
 Remove people already dead before January 1. A survivor contributes 366
 days in 2024; someone who dies contributes elapsed days to death,
 excluding the death day. We convert days to person-years using
 **365.25**, a fixed unit conversion; it does not change the actual
 366-day calendar boundary.
 
+</div>
+
+<div class="section level2">
+
 ## Look at deaths before calculating rates
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 dsBaseClient::ds.table("D_risk_2024$cause",
@@ -102,12 +119,7 @@ dsBaseClient::ds.table("D_risk_2024$cause",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-|                        | F | M | NA |
-| :--------------------- | -: | -: | -: |
-| Myocardial infarction  | 4 | 8 |  0 |
-| Neither selected cause | 6 | 6 |  0 |
-| Pneumonia              | 3 | 3 |  0 |
-| NA                     | 0 | 0 |  0 |
+</div>
 
 F means female and M means male. In 2024 there are four female and eight
 male myocardial-infarction deaths, and three pneumonia deaths in each
@@ -115,23 +127,24 @@ sex. Six people of each sex survive the year. The “Neither selected
 cause” row contains survivors in this dataset; in another study it could
 also contain other causes. The denominators include survivors’ time.
 
+<div id="cb5" class="sourceCode">
+
 ``` r
 dsBaseClient::ds.table("D_risk_2024$cause",
   "D_risk_2024$age_group", useNA = "always",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-|                        | 40 and over | Missing | under 40 | NA |
-| :--------------------- | ----------: | ------: | -------: | -: |
-| Myocardial infarction  |           6 |       6 |        0 |  0 |
-| Neither selected cause |          12 |       0 |        0 |  0 |
-| Pneumonia              |           0 |       0 |        6 |  0 |
-| NA                     |           0 |       0 |        0 |  0 |
+</div>
 
 Six pneumonia deaths are under 40 at period start. Six
 myocardial-infarction deaths are 40 or over and six have missing age.
 Keep the missing-age group in the calculation so that these deaths and
 their person-time do not disappear.
+
+</div>
+
+<div class="section level2">
 
 ## Calculate crude rates and uncertainty
 
@@ -140,6 +153,8 @@ released mean by its valid N obtains the total for that same column.
 Every cause indicator and the time column must describe the same
 complete roster. The exact Poisson interval treats person-time as fixed
 and deaths as a Poisson count.
+
+<div id="cb6" class="sourceCode">
 
 ``` r
 released_rates <- function(table, group, year) {
@@ -163,10 +178,7 @@ rates_2024 <- released_rates("D_risk_2024", "All", 2024)
 rates_2024
 ```
 
-| Year | Group | Cause                 | People | Deaths | Person\_years | Rate\_per\_1000 | Lower\_95 | Upper\_95 |
-| ---: | :---- | :-------------------- | -----: | -----: | ------------: | --------------: | --------: | --------: |
-| 2024 | All   | Myocardial infarction |     30 |     12 |         22.03 |          544.74 |    281.48 |    951.56 |
-| 2024 | All   | Pneumonia             |     30 |      6 |         22.03 |          272.37 |     99.96 |    592.84 |
+</div>
 
 In 2024, 30 people contribute 22.03 person-years. The
 myocardial-infarction rate is 544.74 per 1,000 person-years (95% CI
@@ -177,7 +189,13 @@ pneumonia deaths support the respective rate estimates. These are
 intentionally high mortality in this small synthetic population is a
 teaching example, not an estimate for a clinical population.
 
+</div>
+
+<div class="section level2">
+
 ## Use each group’s own denominator
+
+<div id="cb7" class="sourceCode">
 
 ``` r
 sex_rates <- do.call(rbind, lapply(c("F", "M"), function(label) {
@@ -192,27 +210,10 @@ age_rates <- do.call(rbind, lapply(c("under 40", "40 and over", "Missing"), func
   released_rates(object, label, 2024)
 }))
 sex_rates
-```
-
-| Year | Group  | Cause                 | People | Deaths | Person\_years | Rate\_per\_1000 | Lower\_95 | Upper\_95 |
-| ---: | :----- | :-------------------- | -----: | -----: | ------------: | --------------: | --------: | --------: |
-| 2024 | Female | Myocardial infarction |     13 |      4 |          9.55 |          418.98 |    114.16 |   1072.77 |
-| 2024 | Female | Pneumonia             |     13 |      3 |          9.55 |          314.24 |     64.80 |    918.34 |
-| 2024 | Male   | Myocardial infarction |     17 |      8 |         12.48 |          640.93 |    276.71 |   1262.89 |
-| 2024 | Male   | Pneumonia             |     17 |      3 |         12.48 |          240.35 |     49.57 |    702.40 |
-
-``` r
 age_rates
 ```
 
-| Year | Group       | Cause                 | People | Deaths | Person\_years | Rate\_per\_1000 | Lower\_95 | Upper\_95 |
-| ---: | :---------- | :-------------------- | -----: | -----: | ------------: | --------------: | --------: | --------: |
-| 2024 | under 40    | Myocardial infarction |      6 |      0 |          1.20 |            0.00 |      0.00 |   3076.17 |
-| 2024 | under 40    | Pneumonia             |      6 |      6 |          1.20 |         5003.42 |   1836.17 |  10890.35 |
-| 2024 | 40 and over | Myocardial infarction |     18 |      6 |         17.53 |          342.31 |    125.62 |    745.08 |
-| 2024 | 40 and over | Pneumonia             |     18 |      0 |         17.53 |            0.00 |      0.00 |    210.46 |
-| 2024 | Missing     | Myocardial infarction |      6 |      6 |          3.30 |         1817.16 |    666.87 |   3955.20 |
-| 2024 | Missing     | Pneumonia             |      6 |      0 |          3.30 |            0.00 |      0.00 |   1117.22 |
+</div>
 
 The male myocardial-infarction rate is 640.93 per 1,000 person-years
 (95% CI 276.71–1,262.89), against 418.98 (114.16–1,072.77) in females.
@@ -224,12 +225,18 @@ positive upper confidence limit; it does not establish that the
 underlying rate is zero. Small cells may be withheld in other datasets;
 never replace a withheld result with zero.
 
+</div>
+
+<div class="section level2">
+
 ## Exercises
 
 **1. Repeat the analysis for 2023.** Use 365 calendar days. Does the
 same number of deaths imply the same rate?
 
 Solution 1
+
+<div id="cb8" class="sourceCode">
 
 ``` r
 recipe_execute(period_recipe("2023-01-01", 365), out = "D_2023", datasources = conns)
@@ -242,12 +249,7 @@ rates_2023 <- released_rates("D_risk_2023", "All", 2023)
 rbind(rates_2023, rates_2024)
 ```
 
-| Year | Group | Cause                 | People | Deaths | Person\_years | Rate\_per\_1000 | Lower\_95 | Upper\_95 |
-| ---: | :---- | :-------------------- | -----: | -----: | ------------: | --------------: | --------: | --------: |
-| 2023 | All   | Myocardial infarction |     48 |     12 |         39.93 |          300.49 |    155.27 |    524.90 |
-| 2023 | All   | Pneumonia             |     48 |      6 |         39.93 |          150.25 |     55.14 |    327.02 |
-| 2024 | All   | Myocardial infarction |     30 |     12 |         22.03 |          544.74 |    281.48 |    951.56 |
-| 2024 | All   | Pneumonia             |     30 |      6 |         22.03 |          272.37 |     99.96 |    592.84 |
+</div>
 
 Both years have 12 myocardial-infarction and six pneumonia deaths. The
 2023 risk set contains 48 people; the 2024 risk set contains 30 after
@@ -261,21 +263,24 @@ the start of 2024 die from each cause during that year?
 
 Solution 2
 
+<div id="cb9" class="sourceCode">
+
 ``` r
 data.frame(Cause = rates_2024$Cause,
   Deaths = rates_2024$Deaths, People_at_start = rates_2024$People,
   Percent = 100 * rates_2024$Deaths / rates_2024$People)
 ```
 
-| Cause                 | Deaths | People\_at\_start | Percent |
-| :-------------------- | -----: | ----------------: | ------: |
-| Myocardial infarction |     12 |                30 |      40 |
-| Pneumonia             |      6 |                30 |      20 |
+</div>
 
 The risks are 40% for myocardial infarction and 20% for pneumonia over
 2024. Their denominator is 30 people, whereas the rate denominator is
 person-years. This simple risk calculation relies on complete follow-up
 to death or year end.
+
+</div>
+
+<div class="section level2">
 
 ## Recap
 
@@ -285,3 +290,7 @@ counts, denominators, rates and uncertainty together.
 
 **Next:** [20. Case study: celecoxib versus
 diclofenac](https://isglobal-brge.github.io/dsOMOPClient/articles/book-20-case-gibleed.md).
+
+</div>
+
+</div>

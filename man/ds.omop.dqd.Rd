@@ -2,14 +2,15 @@
 % Please edit documentation in R/dqd.R
 \name{ds.omop.dqd}
 \alias{ds.omop.dqd}
-\title{Run protected DataQualityDashboard-style checks}
+\title{Run DataQualityDashboard checks and display the network view}
 \usage{
 ds.omop.dqd(
   check_id = "all",
   table = "all",
   check = "all",
   symbol = "omop",
-  conns = NULL
+  conns = NULL,
+  type = "both"
 )
 }
 \arguments{
@@ -17,24 +18,21 @@ ds.omop.dqd(
 
 \item{table}{One lower-case CDM table, or \code{"all"}.}
 
-\item{check}{One DQD check name (for example \code{"isRequired"}), or
-\code{"all"}.}
+\item{check}{One DQD check name, or \code{"all"}.}
 
 \item{symbol}{CDM handle symbol.}
 
 \item{conns}{DataSHIELD connections.}
+
+\item{type}{Result view: \code{"both"}, \code{"split"}, or \code{"combine"}.}
 }
 \value{
-A \code{dsomop_result} containing protected per-site check results.
+A \code{dsomop_result} with per-site checks and a network view.
 }
 \description{
-Uses the existing analysis endpoint with pinned DQD 5.4 check IDs and
-thresholds. Inspect the available selectors with
-\code{ds.omop.analysis.get("dsomop:dqd.checks")}. Counts are banded and require
-the server's minimum distinct-person support in both the violating and
-complementary groups. Percent bounds and threshold decisions are computed
-from those bands. Suppressed checks have no counts, percentages or decision.
-Structural table/field presence is metadata. Missing schema and checks
-without a person basis are explicitly marked. Individual failures and local
-source values never leave the server. Results remain separate by site.
+Uses pinned check definitions and thresholds. Each centre releases its exact
+two-cell result under nfilter.tab. Suppressed checks have no counts,
+percentage or decision. The network view lists centres in each state and
+labels the pooled violation share as partial when any centre did not release
+the check. Pooling uses only the released counts.
 }

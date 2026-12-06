@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Clinical formulas and reference categories as private numeric declarations
+
+<div class="ref-description section level2">
 
 These versioned constructors expand into existing numeric operations.
 All patient computation stays on the server and final releases use the
@@ -6,7 +10,13 @@ existing release gate. Inputs bind at their presented stage, preserving
 explicit unit conversions. Sources and selection windows must be aligned
 by the protocol.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_formula_ldl_friedewald(
@@ -48,84 +58,98 @@ omop_formula_anaemia_who(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - total\_cholesterol, hdl, triglycerides:
-    
-    Selected lipid variables in matching coordinate:mg\_dl or
-    coordinate:mmol\_l.
+-   total_cholesterol, hdl, triglycerides:
 
-  - version:
-    
+    Selected lipid variables in matching coordinate:mg_dl or
+    coordinate:mmol_l.
+
+-   version:
+
     Installed exact formula version, currently 1.0.0.
 
-  - qt, rr:
-    
+-   qt, rr:
+
     QT and RR intervals in coordinate:milliseconds or
     coordinate:seconds. QTc retains the QT coordinate.
 
-  - method:
-    
+-   method:
+
     QTc: bazett or fridericia. BSA: mosteller or dubois.
 
-  - weight, height:
-    
+-   weight, height:
+
     Weight in coordinate:kg; height in coordinate:cm or
     coordinate:metres.
 
-  - calcium, albumin:
-    
-    Total calcium and albumin: respectively coordinate:mg\_dl and
-    coordinate:g\_dl, or coordinate:mmol\_l and coordinate:g\_l.
+-   calcium, albumin:
 
-  - sodium, chloride, bicarbonate, potassium:
-    
-    Selected electrolyte variables in matching coordinate:mmol\_l or
-    coordinate:meq\_l. NULL potassium omits it.
+    Total calcium and albumin: respectively coordinate:mg_dl and
+    coordinate:g_dl, or coordinate:mmol_l and coordinate:g_l.
 
-  - hba1c:
-    
-    HbA1c in coordinate:hba1c\_percent (NGSP/DCCT) or
-    coordinate:hba1c\_mmol\_mol (IFCC).
+-   sodium, chloride, bicarbonate, potassium:
 
-  - haemoglobin:
-    
-    Selected haemoglobin in coordinate:g\_l or coordinate:g\_dl.
+    Selected electrolyte variables in matching coordinate:mmol_l or
+    coordinate:meq_l. NULL potassium omits it.
 
-  - age:
-    
-    Completed calendar months from omop\_age\_at at the selected
+-   hba1c:
+
+    HbA1c in coordinate:hba1c_percent (NGSP/DCCT) or
+    coordinate:hba1c_mmol_mol (IFCC).
+
+-   haemoglobin:
+
+    Selected haemoglobin in coordinate:g_l or coordinate:g_dl.
+
+-   age:
+
+    Completed calendar months from omop_age_at at the selected
     haemoglobin observation, using a first/last/nth selector with
     missing=keep, or age at index with a day-zero haemoglobin selection.
 
-  - sex:
-    
+-   sex:
+
     Categorical variable explicitly mapped to equation sex by the study.
 
-  - sex\_map:
-    
-    Named list female and male containing disjoint known category
-    identities, as for omop\_formula\_egfr\_ckdepi2021.
+-   sex_map:
 
-  - pregnancy:
-    
+    Named list female and male containing disjoint known category
+    identities, as for omop_formula_egfr_ckdepi2021.
+
+-   pregnancy:
+
     Numeric variable in unit 1: 0 = known not pregnant, 1/2/3 = known
-    trimester. NULL means unknown; the public string "not\_pregnant"
+    trimester. NULL means unknown; the public string "not_pregnant"
     asserts the study excludes pregnancy. Unknown/invalid values produce
     NA for females aged 12 or older. Sex and pregnancy must refer to the
     haemoglobin anchor.
 
-  - result:
-    
-    Anaemia result: category (ordered anaemia/not\_anaemia), threshold
+-   result:
+
+    Anaemia result: category (ordered anaemia/not_anaemia), threshold
     (g/L), or difference (haemoglobin minus threshold, g/L).
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 An ordinary numeric or ordered-category variable with immutable formula
-provenance. Apply omop\_number to numeric results for conversions,
+provenance. Apply omop_number to numeric results for conversions,
 rounding, bins and categories; use ordinary numeric dependencies for
 further formulas.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -159,6 +183,10 @@ unavailability. Numeric results compose with the existing numeric
 presentation and same-event expression facilities. Independently
 selected source values do not imply contemporaneity.
 
+</div>
+
+<div class="section level2">
+
 ## References
 
 ESC/EAS 2016, doi:10.1016/j.atherosclerosis.2016.08.018 (Friedewald).
@@ -170,7 +198,13 @@ doi:10.2215/CJN.03020906 (anion gap). ADA Standards of Care 2026,
 doi:10.2337/dc26-S002, Tables 2.1-2.2 (HbA1c). WHO 2024, ISBN
 9789240088542, Table 2 (anaemia).
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 # Illustrative protocol identifiers: replace concepts and source units with
@@ -223,4 +257,16 @@ anaemia <- omop_formula_anaemia_who(hb, age,
 recipe_to_plan(omop_recipe(variables = list(ldl = ldl, qtc = qtc, bsa = bsa,
   calcium = corrected, gap = gap, glycaemia = glycaemia, anaemia = anaemia)),
   version = 2)
+#> omop_plan (language 2.0)
+#>   events: lab_1, lab_2, lab_3, lab_4, lab_5, lab_6, lab_7, lab_8, lab_9, lab_10, lab_11, lab_12, lab_13, lab_14
+#>   populations: base
+#>   variables: ldl, qtc, bsa, calcium, gap, glycaemia, anaemia
+#>   outputs: output
+#>   publish: output
 ```
+
+</div>
+
+</div>
+
+</div>

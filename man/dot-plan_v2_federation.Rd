@@ -8,7 +8,7 @@
 }
 \description{
 The contract binds the plan's semantic digest (section 4.4: the federation
-harmonisation signature and the DP provenance capsule bind the same
+harmonisation signature and the publication metadata bind the same
 digest), the participating servers and the schema snapshot of every table
 the plan needs. It is stored as the plan's \code{"harmonization"} attribute,
 never inside the wire plan (whose schema is closed).

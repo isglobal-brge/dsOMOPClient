@@ -155,5 +155,5 @@ ds.omop.routes(analysis = "achilles.401", datasources = conns)
 
 `ds.omop.routes()` answers from the package registries. A successful table release
 does not guarantee that its counts, distributions or models can be released.
-The analysis endpoint's gates and the actual result's protection label remain
+The analysis endpoint's gates and the actual result's disclosure rule remain
 authoritative.

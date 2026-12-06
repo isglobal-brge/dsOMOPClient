@@ -1,15 +1,23 @@
-# 23\. Case study: describing the same population across two sites
+<div id="main" class="col-md-9" role="main">
+
+# 23. Case study: describing the same population across two sites
+
+<div class="learn-box">
 
 **What you will learn**
 
 Describe a shared study population with one column per site and a total,
 using baseline values, common categories and explicit missing counts.
 
+</div>
+
 **You need:** the Opal login from [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md)
 and [the lab
 lesson](https://isglobal-brge.github.io/dsOMOPClient/articles/book-14-labs.md).
 This chapter uses the two Synthea sites.
+
+<div class="section level2">
 
 ## Research question
 
@@ -19,6 +27,8 @@ descriptive table that opens most study reports, often called “Table 1”.
 The two Synthea sites contain disjoint halves of the same people, so
 their people can be added without duplication.
 
+<div id="cb1" class="sourceCode">
+
 ``` r
 library(dsOMOPClient)
 two_conns <- ds.omop.login(rep("https://localhost:8443", 2), user = "administrator",
@@ -27,41 +37,40 @@ two_conns <- ds.omop.login(rep("https://localhost:8443", 2), user = "administrat
   resource = c(north = "omop.synthea_north", south = "omop.synthea_south"))$conns
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Confirm the measurement and units at both sites
+
+<div id="cb2" class="sourceCode">
 
 ``` r
 hits <- ds.omop.concept.search("Hemoglobin", domain = "Measurement", datasources = two_conns)$pooled
 selected <- hits[trimws(hits$concept_name) == "Hemoglobin [Mass/volume] in Blood", ]
 selected[c("concept_id", "concept_name", "standard_concept", "vocabulary_id")]
-```
-
-| concept\_id | concept\_name                       | standard\_concept | vocabulary\_id |
-| ----------: | :---------------------------------- | :---------------- | :------------- |
-|     3000963 | Hemoglobin \[Mass/volume\] in Blood | S                 | LOINC          |
-
-``` r
 hb_id <- selected$concept_id
 unit_counts <- ds.omop.value.counts("measurement", "unit_concept_id", concept_id = hb_id,
   datasources = two_conns)$per_site
 do.call(rbind, lapply(names(unit_counts), function(site)
   data.frame(Site = site, unit_counts[[site]][c("value", "concept_name", "n")])))
-```
-
-| Site  | value | concept\_name      |  n |
-| :---- | :---- | :----------------- | -: |
-| north | 8713  | gram per deciliter | 50 |
-| south | 8713  | gram per deciliter | 50 |
-
-``` r
 hb_set <- omop_concept_set(hb_id)
 saveRDS(hb_set, "baseline-haemoglobin.rds")
 ```
 
+</div>
+
 The shared concept is **3000963**, and both sites record **8713**, gram
-per deciliter (g/dL). Each site reports the band 50–54 rows. Adding the
-band floors gives 100; it does not mean there are exactly 100
-measurements. Meaning and units must agree before pooling, not merely
-the displayed name.
+per deciliter (g/dL). Each site’s released counts are exact. Pooling
+adds only released values and reports suppression as unavailable or
+explicitly partial. Meaning and units must agree before pooling, not
+merely the displayed name.
+
+</div>
+
+<div class="section level2">
 
 ## Use only information available at entry
 
@@ -70,6 +79,8 @@ haemoglobin on that date, with no positive tolerance; an all-history
 mean would include future values and would not describe baseline. Sex is
 the recorded female/male category; `omop_sex()` represents it as F/M,
 labelled Female/Male in the report below.
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 hb <- omop_event("measurement", hb_set, unit = omop_unit(8713L))
@@ -85,10 +96,7 @@ age_column <- match("age_band", columns$name)
 data.frame(Age_group = columns$levels[[age_column]]$labels)
 ```
 
-| Age\_group |
-| :--------- |
-| under\_18  |
-| adult      |
+</div>
 
 Both sites use the declared age groups under 18 and adult (published as
 `under_18` and `adult`, labels that every dsBase function can carry),
@@ -97,6 +105,10 @@ for comparable columns. The 90-day lookback cannot add earlier
 haemoglobin here because entry is the first haemoglobin; its selected
 value is the baseline reading itself.
 
+</div>
+
+<div class="section level2">
+
 ## Assemble the descriptive table from released aggregates
 
 For each numeric variable, `ds.mean()` supplies its mean and nonmissing
@@ -104,6 +116,8 @@ count; `ds.var()` supplies variance, whose square root is the standard
 deviation (SD). For categories, percentages use all people in that site,
 with missingness shown as its own row. No patient rows are combined
 locally.
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 describe <- function(connections) {
@@ -135,19 +149,7 @@ data.frame(Characteristic = names(total), north = unname(site_a),
   south = unname(site_b), Total = unname(total))
 ```
 
-| Characteristic                        | north         | south         | Total         |
-| :------------------------------------ | :------------ | :------------ | :------------ |
-| People                                | 14            | 14            | 28            |
-| Age, years: mean (SD)                 | 18.64 (19.44) | 25.36 (20.13) | 22.00 (19.71) |
-| Age missing, n                        | 0             | 0             | 0             |
-| Female, n (%)                         | 4 (28.6%)     | 9 (64.3%)     | 13 (46.4%)    |
-| Male, n (%)                           | 10 (71.4%)    | 5 (35.7%)     | 15 (53.6%)    |
-| Sex missing, n (%)                    | 0 (0.0%)      | 0 (0.0%)      | 0 (0.0%)      |
-| Under 18, n (%)                       | 7 (50.0%)     | 6 (42.9%)     | 13 (46.4%)    |
-| Adult, n (%)                          | 7 (50.0%)     | 8 (57.1%)     | 15 (53.6%)    |
-| Age group missing, n (%)              | 0 (0.0%)      | 0 (0.0%)      | 0 (0.0%)      |
-| Baseline haemoglobin, g/dL: mean (SD) | 14.01 (1.62)  | 13.96 (2.53)  | 13.99 (2.08)  |
-| Haemoglobin missing, n                | 0             | 0             | 0             |
+</div>
 
 Each site contributes 14 people, for 28 total. The sites differ: female
 counts are 4 (28.6%) and 9 (64.3%). Mean completed age is 18.64 and
@@ -160,6 +162,10 @@ The total SD includes both within-site and between-site variation. It is
 not obtained by averaging site SDs. Site columns make population
 differences visible that a pooled column alone would hide.
 
+</div>
+
+<div class="section level2">
+
 ## Exercises
 
 **1. Detect future information.** Replace baseline haemoglobin with the
@@ -167,6 +173,8 @@ mean over all history, keeping the same first-haemoglobin population.
 Quantify the difference.
 
 Solution 1
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 all_history <- omop_study(hb, outputs = "baseline", baseline = list(
@@ -178,9 +186,7 @@ ds.omop.mutate("D_history", difference = history - baseline,
 dsBaseClient::ds.mean("D_history_difference$difference", type = "combine", datasources = two_conns)$Global.Mean
 ```
 
-|                 | EstimatedMean | Nmissing | Nvalid | Ntotal |
-| :-------------- | ------------: | -------: | -----: | -----: |
-| studiesCombined |         0.481 |        0 |     28 |     28 |
+</div>
 
 The mean difference is about 0.481 g/dL. The all-history mean includes
 later readings for 25 people and therefore cannot be used as a baseline
@@ -192,6 +198,8 @@ definitions imply equal counts?
 
 Solution 2
 
+<div id="cb6" class="sourceCode">
+
 ``` r
 bands <- omop_study(hb, outputs = "baseline", baseline = list(
   band = omop_number_bins(omop_value_at_index("measurement", hb_set,
@@ -202,16 +210,16 @@ dsBaseClient::ds.table("D_baseline_bands$band",
   datasources = two_conns)$output.list$TABLE_rvar.by.study_counts
 ```
 
-|               | north | south |
-| :------------ | ----: | ----: |
-| below\_14     |     8 |     7 |
-| 14\_or\_above |     6 |     7 |
-| NA            |     0 |     0 |
+</div>
 
 Both sites use the same boundary and labels. Counts depend on their
 people; sharing a definition makes comparison meaningful without forcing
 distributions to match. The cutoff is a teaching rule, not a clinical
 reference interval.
+
+</div>
+
+<div class="section level2">
 
 ## Recap
 
@@ -221,3 +229,7 @@ missingness and use pooled variance for the total SD.
 
 **Next:** [24. Starting from the recipe
 library](https://isglobal-brge.github.io/dsOMOPClient/articles/book-24-library.md).
+
+</div>
+
+</div>

@@ -1,13 +1,21 @@
-# 13\. Visit dates, one idea at a time
+<div id="main" class="col-md-9" role="main">
+
+# 13. Visit dates, one idea at a time
+
+<div class="learn-box">
 
 **What you will learn**
 
 Measure time since entry, distinguish people from visits, and count
 visits by month and setting.
 
+</div>
+
 **You need:** the client packages and the Opal login from [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md).
 This chapter uses `omop.questionnaire`.
+
+<div id="cb1" class="sourceCode">
 
 ``` r
 library(dsOMOPClient)
@@ -15,11 +23,17 @@ conns <- ds.omop.login("https://localhost:8443", user = "administrator",
   password = "password", resource = "omop.questionnaire", server = "site")$conns
 ```
 
+</div>
+
+<div class="section level2">
+
 ## Measure time from each person’s first visit
 
 An *index* is the event that starts a study episode. Index on each
 person’s first visit, then express first and last visit as days since
 that visit. People without a visit cannot enter this indexed study.
+
+<div id="cb2" class="sourceCode">
 
 ``` r
 visit <- omop_event("visit_occurrence")
@@ -28,25 +42,10 @@ visit_study <- omop_study(visit, outputs = "baseline", baseline = list(
   last_days = omop_last_date("visit_occurrence")))
 recipe_execute(visit_study, out = c(baseline = "D_visit_study"), datasources = conns)
 dsBaseClient::ds.summary("D_visit_study$last_days", datasources = conns)
-```
-
-    #> $site
-    #> $site$class
-    #> [1] "integer"
-    #>
-    #> $site$length
-    #> [1] 36
-    #>
-    #> $site$`quantiles & mean`
-    #>   5%  10%  25%  50%  75%  90%  95% Mean
-    #>    0    0    0  366 1203 1203 1203  523
-
-``` r
 dsBaseClient::ds.numNA("D_visit_study$last_days", datasources = conns)
 ```
 
-    #> $site
-    #> [1] 0
+</div>
 
 The 36 valid values describe visitors. The last visit is 0, 366 or 1,203
 days after entry; zero includes people with only one visit. This is
@@ -58,11 +57,17 @@ back to an exact calendar date. Even a quantile may reveal a shared date
 when values are tied. Use index-relative time for elapsed-time questions
 and month categories for calendar summaries.
 
+</div>
+
+<div class="section level2">
+
 ## Keep calendar dates private and summarise months
 
 `omop_date("first_visit")` assigns an exact Date on the server; it does
 not let you fetch dates. For a calendar summary, explicitly choose month
 precision.
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 months <- omop_recipe(variables = list(visit_month = omop_date("first_visit",
@@ -73,33 +78,38 @@ dsBaseClient::ds.table("D_months$visit_month",
   useNA = "always", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_months$visit_month
-    #> 2020-03 2020-06 2020-07      NA
-    #>      12      12      12      12
+</div>
 
 March, June and July each contain 12 first visitors. Another 12 people
 have no visit. The public range declares the months to include; it is
 not estimated by requesting the earliest and latest patient dates.
+
+</div>
+
+<div class="section level2">
 
 ## Identify the setting
 
 Chapter 4 found **9201, Inpatient Visit**, and **9202, Outpatient
 Visit**. Check their names before selecting them:
 
+<div id="cb4" class="sourceCode">
+
 ``` r
 settings <- ds.omop.concept.lookup(c(9201L, 9202L), datasources = conns)$pooled
 settings[c("concept_id", "concept_name", "domain_id")]
 ```
 
-| concept\_id | concept\_name    | domain\_id |
-| ----------: | :--------------- | :--------- |
-|        9201 | Inpatient Visit  | Visit      |
-|        9202 | Outpatient Visit | Visit      |
+</div>
 
 Both are Visit concepts. They select `visit_concept_id`, the care
 setting. `visit_type_concept_id` instead describes how a record was
 obtained; filtering that column for 9201 would not define inpatient
 care.
+
+</div>
+
+<div class="section level2">
 
 ## Count visit rows by month and setting
 
@@ -107,6 +117,8 @@ A long table keeps one row per visit. Its `start_date` comes from
 `visit_start_date`, and `concept_id` contains the labelled setting.
 Apply month precision to the event dates before asking for a two-way
 table.
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 long_visits <- omop_recipe(
@@ -119,18 +131,16 @@ dsBaseClient::ds.table("D_visits$start_date",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-|         | Inpatient\_Visit | Outpatient\_Visit |
-| :------ | ---------------: | ----------------: |
-| 2020-03 |                0 |                12 |
-| 2020-06 |                0 |                12 |
-| 2020-07 |                0 |                12 |
-| 2021-03 |               12 |                 0 |
-| 2023-10 |               12 |                 0 |
+</div>
 
 The table counts 24 inpatient and 36 outpatient visits: 60 records from
 36 visitors. The outpatient visits are in March, June and July 2020;
 inpatient visits are in March 2021 and October 2023, with 12 in each
 month. These are visit counts, so a person may contribute twice.
+
+</div>
+
+<div class="section level2">
 
 ## Exercises
 
@@ -138,6 +148,8 @@ month. These are visit counts, so a person may contribute twice.
 Explain how the counts relate to the 60 rows in the long table.
 
 Solution 1
+
+<div id="cb6" class="sourceCode">
 
 ``` r
 counts <- omop_recipe(variables = list(visits = omop_variable(event = visit,
@@ -147,17 +159,17 @@ dsBaseClient::ds.table("D_visit_counts$visits",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_visit_counts$visits
-    #>  0  1  2 NA
-    #> 12 12 24  0
+</div>
 
-Twelve people have zero visits, 12 have one and 24 have two. Thus 12 × 0
-+ 12 × 1 + 24 × 2 = 60 visit rows, but only 36 visitors.
+Twelve people have zero visits, 12 have one and 24 have two. Thus 12 ×
+0 + 12 × 1 + 24 × 2 = 60 visit rows, but only 36 visitors.
 
 **2. Change both the selection and precision.** Count people by the
 quarter of their last visit. Would the resulting counts measure visits?
 
 Solution 2
+
+<div id="cb7" class="sourceCode">
 
 ``` r
 last_visit <- omop_anchor(visit, which = "last")
@@ -168,14 +180,16 @@ dsBaseClient::ds.table("D_quarters$last_quarter",
   useNA = "always", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_quarters$last_quarter
-    #> 2020-Q3 2021-Q1 2023-Q4      NA
-    #>      12      12      12      12
+</div>
 
 There are 12 people in each of 2020-Q3, 2021-Q1 and 2023-Q4, and 12 with
 no visit. Unlike the first-visit months above, these are the quarters of
 each person’s last visit. Each person contributes once; this table does
 not count all 60 visits.
+
+</div>
+
+<div class="section level2">
 
 ## Recap
 
@@ -185,3 +199,7 @@ retains visit rows. Always name which of those units your result counts.
 
 **Next:** [14. Working with lab
 values](https://isglobal-brge.github.io/dsOMOPClient/articles/book-14-labs.md).
+
+</div>
+
+</div>

@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Validate an extraction plan
+
+<div class="ref-description section level2">
 
 Sends the plan to each connected server for structural validation,
 checking for missing required fields, invalid table references,
@@ -9,7 +13,13 @@ plan or create any data. Use this to catch errors before calling
 revalidates the same strict schema/semantic harmonization contract used
 by execution.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.plan.validate(
@@ -21,35 +31,45 @@ ds.omop.plan.validate(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - plan:
-    
+-   plan:
+
     An `omop_plan` object.
 
-  - symbol:
-    
+-   symbol:
+
     Character; name of the OMOP session symbol on the server (default
     `"omop"`).
 
-  - conns:
-    
+-   conns:
+
     Deprecated alias of `datasources`, kept for backward compatibility
     (a one-time message names the new argument).
 
-  - type:
-    
+-   type:
+
     Result view: `"split"` (default) or `"both"`. Previews are per
     server: `"both"` returns `pooled = NULL` with `meta$pooling_reason`,
     and `"combine"` stops before contacting the servers. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
 
-  - datasources:
-    
+-   datasources:
+
     DataSHIELD connections (a named list of `DSConnection` objects).
     `NULL` (the default) uses the OMOP session's connections, or
     `DSI::datashield.connections_find()` when no session exists. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
@@ -58,8 +78,12 @@ server) returned by earlier versions; `res$<server>` still reaches one
 server's payload. Each server's result is the preview payload, whose
 `$validation` sub-list reports `valid` (logical), `errors`, `warnings`,
 and `available_tables`. No raw rows or SQL are returned; the shared
-preview payload can include only the optional disclosure-banded person
+preview payload can include only the optional disclosure-released person
 count described in `ds.omop.plan.preview`.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -70,11 +94,25 @@ structure; the difference is only intent. Read the `$validation` element
 `$outputs` element for the per-output detail under
 `ds.omop.plan.preview`.
 
+</div>
+
+<div class="section level2">
+
 ## See also
+
+<div class="dont-index">
 
 `ds.omop.plan.preview`, `ds.omop.plan.execute`
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -85,3 +123,9 @@ result$server1$validation$errors
 result$server1$validation$warnings
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Log in and open an OMOP CDM session in one call
+
+<div class="ref-description section level2">
 
 One-line entry point for first-time users: builds the DataSHIELD login
 (`newDSLoginBuilder` + `datashield.login`), then assigns + initialises
@@ -11,7 +15,13 @@ DataSHIELD connections before propagating the error. Reach for the
 two-step path when you need a custom login builder, multiple resources
 per server, or to reuse connections across several OMOP sessions.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.login(
@@ -28,56 +38,66 @@ ds.omop.login(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - url:
-    
+-   url:
+
     Character; server URL(s). A single URL or one per server.
 
-  - user:
-    
+-   user:
+
     Character; username(s) (recycled if scalar). Ignored for a server
     whose `token` is supplied.
 
-  - password:
-    
+-   password:
+
     Character; password(s) (recycled if scalar). Ignored for a server
     whose `token` is supplied.
 
-  - resource:
-    
+-   resource:
+
     Character; the OMOP CDM resource path(s) (e.g.
     `"project.omop_cdm"`). A single value applies to every server; a
     named vector maps server name to resource; an unnamed vector matches
     positionally.
 
-  - server:
-    
+-   server:
+
     Character; server name(s) (default `"server1"`, or `server1..N` when
     several URLs are given).
 
-  - driver:
-    
+-   driver:
+
     Character; the DSI driver to connect with (default `"OpalDriver"`,
     from the DSOpal package). Recycled if scalar.
 
-  - token:
-    
+-   token:
+
     Character or `NULL`; personal access token(s) used instead of
     `user`/`password` where supplied.
 
-  - profile:
-    
+-   profile:
+
     Character or `NULL`; Opal/Armadillo R server profile(s).
 
-  - symbol:
-    
+-   symbol:
+
     Character; server-side OMOP session symbol (default `"omop"`).
 
-  - ...:
-    
+-   ...:
+
     Further arguments forwarded to `ds.omop.connect` (e.g. `cdm_schema`,
     `strict`).
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
@@ -85,18 +105,36 @@ Invisibly, a list with `conns` (the DSI connections) and `session` (the
 `omop_session`). The session is also stored under `symbol` so every
 other `ds.omop.*` call can default to it.
 
+</div>
+
+<div class="section level2">
+
 ## Details
 
-The single-server common case is one call: `ds.omop.login(url, user,
-password, resource)`. For several servers pass `server`/`url`/`resource`
-(and, if they differ, `user`/`password`) as equal-length vectors;
-scalars are recycled.
+The single-server common case is one call:
+`ds.omop.login(url, user, password, resource)`. For several servers pass
+`server`/`url`/`resource` (and, if they differ, `user`/`password`) as
+equal-length vectors; scalars are recycled.
+
+</div>
+
+<div class="section level2">
 
 ## See also
 
+<div class="dont-index">
+
 `ds.omop.connect`, `ds.omop.disconnect`
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -109,3 +147,9 @@ login$conns     # the DataSHIELD connections
 login$session   # the OMOP session
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

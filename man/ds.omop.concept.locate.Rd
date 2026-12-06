@@ -44,7 +44,7 @@ no session exists. See \link{dsomop_conventions}.}
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is a data
   frame with \code{table_name}, \code{concept_column}, \code{concept_id},
-  \code{n_records} and \code{n_persons} (banded; tables below the
+  \code{n_records} and \code{n_persons} (released; tables below the
   threshold are left out). \code{$pooled} sums the counts per concept,
   table and column.
 }

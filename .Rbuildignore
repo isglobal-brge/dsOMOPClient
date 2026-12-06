@@ -5,3 +5,8 @@
 ^pkgdown$
 ^tools/book$
 ^tools/book/evidence/
+^\.git$
+
+^DISCLOSURE_CONTROL\.md$
+^LICENSE\.md$
+(^|/)__pycache__($|/)

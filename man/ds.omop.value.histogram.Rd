@@ -7,7 +7,7 @@
 ds.omop.value.histogram(
   table,
   value_col,
-  bins = 20L,
+  bins = 10L,
   concept_id = NULL,
   cohort_table = NULL,
   window = NULL,
@@ -23,7 +23,10 @@ ds.omop.value.histogram(
   main = NULL,
   col = "#4C72B0",
   type = "split",
-  datasources = NULL
+  datasources = NULL,
+  method = "smallCellsRule",
+  k = 3L,
+  noise = 0.25
 )
 }
 \arguments{
@@ -84,10 +87,17 @@ and return the result invisibly. Default \code{FALSE}.}
 \code{DSConnection} objects). \code{NULL} (the default) uses the OMOP
 session's connections, or \code{DSI::datashield.connections_find()} when
 no session exists. See \link{dsomop_conventions}.}
+
+\item{method}{dsBase histogram method: smallCellsRule (default), deterministic,
+or probabilistic.}
+
+\item{k}{Neighbour count for deterministic anonymisation (default 3).}
+
+\item{noise}{Noise variance multiplier for probabilistic anonymisation (default 0.25).}
 }
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is a data
-  frame with \code{bin_start}, \code{bin_end} and \code{count} (banded
+  frame with \code{bin_start}, \code{bin_end} and \code{count} (released
   persons; bins below the threshold are left out). \code{$pooled} sums
   \code{count} per bin on the shared edges, matching bins by
   \code{bin_start} and \code{bin_end}; a bin missing on a server is not

@@ -1,21 +1,37 @@
-# 2\. Resources, connections and symbols
+<div id="main" class="col-md-9" role="main">
+
+# 2. Resources, connections and symbols
+
+<div class="learn-box">
 
 **What you will learn**
 
 Distinguish a connection, a resource and a symbol, and change databases
 deliberately.
 
+</div>
+
 **You need:** the client packages and the Opal login from [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md).
 This chapter uses `omop.gibleed` and `omop.synthea`.
 
+<div class="section level2">
+
 ## Start this chapter
+
+<div id="cb1" class="sourceCode">
 
 ``` r
 library(dsOMOPClient)
 conns <- ds.omop.login("https://localhost:8443", user = "administrator",
   password = "password", resource = "omop.gibleed", server = "site")$conns
 ```
+
+</div>
+
+</div>
+
+<div class="section level2">
 
 ## Three names with different jobs
 
@@ -24,47 +40,48 @@ describes how the server opens a database. A **symbol** is an object
 name in that session. Here `site` names the connection, `omop.gibleed`
 selects the resource and `omop` names the attached database handle.
 
+<div id="cb2" class="sourceCode">
+
 ``` r
 DSI::datashield.symbols(conns)
 ```
 
-    #> $site
-    #> [1] "omop"
+</div>
 
 Under `site`, `omop` is the private handle that `ds.omop.login()`
 created. Later, `D_people` will name a table created by a recipe, rather
 than a database handle.
 
+</div>
+
+<div class="section level2">
+
 ## Use a handle explicitly
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 ds.omop.table.stats("person", symbol = "omop", datasources = conns)
 ```
 
-    #> <dsomop_result>
-    #> Servers: site
-    #> Type: both (per-server and pooled results)
-    #>
-    #> $site
-    #> $rows
-    #> [1] 2690
-    #>
-    #> $persons
-    #> [1] 2690
-    #>
-    #>
-    #> $pooled: the same as $site (one server)
+</div>
 
-The request goes to GiBleed through `omop`: its person count is in the
-2,690–2,694 band. Most dsOMOP calls default to `symbol = "omop"`, so you
-can omit it when you have just one attached database.
-`ds.omop.server.version()` is different: it reports the server’s
-installed and available methods, independently of any database handle.
+The request goes to GiBleed through `omop`: its person count is 2,694.
+Most dsOMOP calls default to `symbol = "omop"`, so you can omit it when
+you have just one attached database. `ds.omop.server.version()` reports
+the server’s installed and available methods, independently of any
+database handle.
+
+</div>
+
+<div class="section level2">
 
 ## Switch resources
 
 Release the attached resource, then attach another one through the same
 login:
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 ds.omop.disconnect(datasources = conns)
@@ -72,23 +89,13 @@ ds.omop.connect(resource = "omop.synthea", datasources = conns)
 ds.omop.table.stats("person", datasources = conns)
 ```
 
-    #> <dsomop_result>
-    #> Servers: site
-    #> Type: both (per-server and pooled results)
-    #>
-    #> $site
-    #> $rows
-    #> [1] 25
-    #>
-    #> $persons
-    #> [1] 25
-    #>
-    #>
-    #> $pooled: the same as $site (one server)
+</div>
 
-The person band is now 25–29, containing Synthea27Nj’s 28 people. The
-handle is still called `omop` even though its database changed.
-Switching does not combine the two populations.
+The person count is now 28. The handle is still called `omop` even
+though its database changed. Switching does not combine the two
+populations.
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 ds.omop.disconnect(datasources = conns)
@@ -96,23 +103,15 @@ ds.omop.connect(resource = "omop.gibleed", datasources = conns)
 ds.omop.table.stats("person", datasources = conns)
 ```
 
-    #> <dsomop_result>
-    #> Servers: site
-    #> Type: both (per-server and pooled results)
-    #>
-    #> $site
-    #> $rows
-    #> [1] 2690
-    #>
-    #> $persons
-    #> [1] 2690
-    #>
-    #>
-    #> $pooled: the same as $site (one server)
+</div>
 
-The 2,690–2,694 band confirms that GiBleed is attached again. Choosing
-the resource explicitly prevents running a lab analysis against its
-empty numeric fields.
+The count of 2,694 confirms that GiBleed is attached again. Choosing the
+resource explicitly prevents running a lab analysis against its empty
+numeric fields.
+
+</div>
+
+<div class="section level2">
 
 ## Exercise 1: keep two handles in one session
 
@@ -122,53 +121,34 @@ combine them?
 
 Solution
 
+<div id="cb6" class="sourceCode">
+
 ``` r
 ds.omop.connect(resource = "omop.synthea", symbol = "labs", datasources = conns)
 DSI::datashield.symbols(conns)
 ```
 
-    #> $site
-    #> [1] "labs" "omop"
+</div>
 
 `labs` and `omop` are two distinct handles in the same session.
 
+<div id="cb7" class="sourceCode">
+
 ``` r
 ds.omop.table.stats("person", stats = "persons", symbol = "omop", datasources = conns)
-```
-
-    #> <dsomop_result>
-    #> Servers: site
-    #> Type: both (per-server and pooled results)
-    #>
-    #> $site
-    #> $persons
-    #> [1] 2690
-    #>
-    #>
-    #> $pooled: the same as $site (one server)
-
-``` r
 ds.omop.table.stats("person", stats = "persons", symbol = "labs", datasources = conns)
-```
-
-    #> <dsomop_result>
-    #> Servers: site
-    #> Type: both (per-server and pooled results)
-    #>
-    #> $site
-    #> $persons
-    #> [1] 25
-    #>
-    #>
-    #> $pooled: the same as $site (one server)
-
-``` r
 ds.omop.disconnect(symbol = "labs", datasources = conns)
 ```
 
-`omop` gives 2690 and `labs` gives 25. Each is a separate protected
+</div>
+
+`omop` gives 2,694 and `labs` gives 28. Each is a separate released
 count; the populations were not combined. Disconnecting `labs` leaves
 `omop` available.
+
+</div>
+
+<div class="section level2">
 
 ## Exercise 2: diagnose a wrong name
 
@@ -177,26 +157,39 @@ table name or the handle name?
 
 Solution
 
+<div id="cb8" class="sourceCode">
+
 ``` r
 ds.omop.table.stats("person", symbol = "missing_handle", datasources = conns)
 ```
 
-    #> Error:
-    #> ! No OMOP session 'missing_handle'. Call ds.omop.connect() first.
+</div>
 
 The message identifies a missing session handle. It says nothing about
 whether the database has a person table. Use `omop`, or attach a
 resource under the name you intend to query.
 
+</div>
+
+<div class="section level2">
+
 ## End the session
+
+<div id="cb9" class="sourceCode">
 
 ``` r
 ds.omop.disconnect(datasources = conns)
 DSI::datashield.logout(conns)
 ```
 
+</div>
+
 Disconnect releases the database handle; logout ends the DataSHIELD
 session. The next chapter logs in again.
+
+</div>
+
+<div class="section level2">
 
 ## Recap
 
@@ -206,3 +199,7 @@ analysing it.
 
 **Next:** [3. Exploring the
 CDM](https://isglobal-brge.github.io/dsOMOPClient/articles/book-03-explore.md).
+
+</div>
+
+</div>

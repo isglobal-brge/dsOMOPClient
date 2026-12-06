@@ -148,11 +148,8 @@
     Understand disclosure gates, pseudonym keys and deployment
     boundaries.
 
--   [OHDSI QueryLibrary protected
-    analyses](https://isglobal-brge.github.io/dsOMOPClient/articles/v07_querylibrary_sticky.md):
-
--   [Protected releases and
-    pooling](https://isglobal-brge.github.io/dsOMOPClient/articles/v08_protected_releases.md):
+-   [OHDSI summaries and
+    pooling](https://isglobal-brge.github.io/dsOMOPClient/articles/v08_ohdsi_summaries.md):
 
 -   [Build and save a study
     workflow](https://isglobal-brge.github.io/dsOMOPClient/articles/study-patterns.md):

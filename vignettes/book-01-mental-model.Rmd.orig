@@ -74,9 +74,9 @@ object behind it. Later, a recipe will create a private analysis table such as
 ds.omop.table.stats("person", datasources = conns)
 ```
 
-`2690` is the lower end of a five-person band: 2690–2694 people. This endpoint
-rounds down to a multiple of five by default; it has not told you the exact count.
-For the person table, each row is one person, so the two bands agree.
+The released count is 2,694. Counts are exact when all nonzero cells satisfy
+`nfilter.tab`; a small cell withholds the whole table. For the person table,
+each row is one person, so the record and person counts agree.
 
 <div class="book-flow" role="img" aria-label="Requests go to the server; private rows stay there; checked summaries return.">
 <div><strong>You</strong>Choose events, variables and outputs.</div><span aria-hidden="true">→</span>
@@ -99,9 +99,8 @@ contribute more than one visit?
 ds.omop.table.stats("visit_occurrence", datasources = conns)
 ```
 
-There are 1,035–1,039 visit rows from 890–894 people. Even allowing for banding,
-there are more visits than people: some people have repeated visits. These are
-summaries, not a list of who attended.
+The released visit count exceeds the number of people with visits: some people
+have repeated visits. These are summaries, not a list of who attended.
 
 </details>
 

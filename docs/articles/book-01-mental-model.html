@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,24 +97,29 @@
 
 
 
-<script src="book-01-mental-model_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>1. What DataSHIELD and OMOP mean</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-01-mental-model.Rmd" class="external-link"><code>vignettes/book-01-mental-model.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-01-mental-model.Rmd" class="external-link"><code>vignettes/book-01-mental-model.Rmd</code></a></small>
       <div class="d-none name"><code>book-01-mental-model.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Distinguish a database, a private server object and a released summary.</p>
+<p>Distinguish a database, a private server object and a released
+summary.</p>
 </div>
-<p><strong>You need:</strong> the client packages and the Opal login from <a href="book-00-start.html">Getting started</a>. This chapter uses <code>omop.gibleed</code>.</p>
+<p><strong>You need:</strong> the client packages and the Opal login
+from <a href="book-00-start.html">Getting started</a>. This chapter uses
+<code>omop.gibleed</code>.</p>
 <div class="section level2">
 <h2 id="start-this-chapter">Start this chapter<a class="anchor" aria-label="anchor" href="#start-this-chapter"></a>
 </h2>
@@ -116,79 +131,44 @@
 <div class="section level2">
 <h2 id="a-shared-table-structure">A shared table structure<a class="anchor" aria-label="anchor" href="#a-shared-table-structure"></a>
 </h2>
-<p>OMOP is a common data model (CDM): a shared set of tables and column meanings. <code>person</code> describes people; <code>visit_occurrence</code> describes visits; <code>observation</code> holds other observations, which can include questionnaire answers. A <em>concept</em> is a coded meaning, such as a diagnosis. Its vocabulary supplies a name.</p>
+<p>OMOP is a common data model (CDM): a shared set of tables and column
+meanings. <code>person</code> describes people;
+<code>visit_occurrence</code> describes visits; <code>observation</code>
+holds other observations, which can include questionnaire answers. A
+<em>concept</em> is a coded meaning, such as a diagnosis. Its vocabulary
+supplies a name.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tables</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.tables.html">ds.omop.tables</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">site</span></span>
 <span><span class="va">tables</span><span class="op">[</span><span class="va">tables</span><span class="op">$</span><span class="va">table_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"person"</span>, <span class="st">"visit_occurrence"</span>,</span>
 <span>  <span class="st">"condition_occurrence"</span>, <span class="st">"drug_exposure"</span>, <span class="st">"measurement"</span>, <span class="st">"observation"</span>, <span class="st">"death"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"table_name"</span>, <span class="st">"has_person_id"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">table_name</th>
-<th align="left">has_person_id</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">person</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="even">
-<td align="left">visit_occurrence</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="odd">
-<td align="left">condition_occurrence</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="even">
-<td align="left">drug_exposure</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="odd">
-<td align="left">measurement</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="even">
-<td align="left">observation</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="odd">
-<td align="left">death</td>
-<td align="left">TRUE</td>
-</tr>
-</tbody>
-</table>
-<p>These seven clinical tables have a person field that links records to people. The table names describe structure; they do not show anyone’s records or prove that a table contains data.</p>
+<p>These seven clinical tables have a person field that links records to
+people. The table names describe structure; they do not show anyone’s
+records or prove that a table contains data.</p>
 </div>
 <div class="section level2">
 <h2 id="private-objects-have-names">Private objects have names<a class="anchor" aria-label="anchor" href="#private-objects-have-names"></a>
 </h2>
-<p>DataSHIELD sends approved operations to the server. An <em>assignment</em> creates a private object there; an <em>aggregate</em> returns a checked summary. Connecting has already assigned the database handle under the name <code>omop</code>:</p>
+<p>DataSHIELD sends approved operations to the server. An
+<em>assignment</em> creates a private object there; an
+<em>aggregate</em> returns a checked summary. Connecting has already
+assigned the database handle under the name <code>omop</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">DSI</span><span class="fu">::</span><span class="fu"><a href="https://datashield.github.io/DSI/reference/datashield.symbols.html" class="external-link">datashield.symbols</a></span><span class="op">(</span><span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] "omop"</span></span></code></pre>
-<p><code>omop</code> is a name in the server session. Seeing that name does not download the object behind it. Later, a recipe will create a private analysis table such as <code>D_people</code>, whose name can appear in this same list.</p>
+<p><code>omop</code> is a name in the server session. Seeing that name
+does not download the object behind it. Later, a recipe will create a
+private analysis table such as <code>D_people</code>, whose name can
+appear in this same list.</p>
 </div>
 <div class="section level2">
 <h2 id="send-a-question-to-the-data">Send a question to the data<a class="anchor" aria-label="anchor" href="#send-a-question-to-the-data"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $rows</span></span>
-<span><span class="co">#&gt; [1] 2690</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $persons</span></span>
-<span><span class="co">#&gt; [1] 2690</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
-<p><code>2690</code> is the lower end of a five-person band: 2690–2694 people. This endpoint rounds down to a multiple of five by default; it has not told you the exact count. For the person table, each row is one person, so the two bands agree.</p>
+<p>The released count is 2,694. Counts are exact when all nonzero cells
+satisfy <code>nfilter.tab</code>; a small cell withholds the whole
+table. For the person table, each row is one person, so the record and
+person counts agree.</p>
 <div class="book-flow" role="img" aria-label="Requests go to the server; private rows stay there; checked summaries return.">
 <div>
 <strong>You</strong>Choose events, variables and outputs.
@@ -202,55 +182,48 @@
 <strong>You see</strong>Names of private objects and checked summaries.
 </div>
 </div>
-<p>Person keys, dates and answers stay on the server. Replacing a person identifier with a pseudonym does not make the rows available to download. Your workflow is to define an analysis table there, then ask for summaries of it.</p>
+<p>Person keys, dates and answers stay on the server. Replacing a person
+identifier with a pseudonym does not make the rows available to
+download. Your workflow is to define an analysis table there, then ask
+for summaries of it.</p>
 </div>
 <div class="section level2">
 <h2 id="exercise-1-rows-or-people">Exercise 1: rows or people?<a class="anchor" aria-label="anchor" href="#exercise-1-rows-or-people"></a>
 </h2>
-<p>Request the visit count and the number of people with visits. Can one person contribute more than one visit?</p>
-<details><p><summary>Solution</summary></p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>Request the visit count and the number of people with visits. Can one
+person contribute more than one visit?</p>
+<details><summary>
+Solution
+</summary><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $rows</span></span>
-<span><span class="co">#&gt; [1] 1035</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $persons</span></span>
-<span><span class="co">#&gt; [1] 890</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
-<p>There are 1,035–1,039 visit rows from 890–894 people. Even allowing for banding, there are more visits than people: some people have repeated visits. These are summaries, not a list of who attended.</p>
+<p>The released visit count exceeds the number of people with visits:
+some people have repeated visits. These are summaries, not a list of who
+attended.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="exercise-2-a-refusal-is-not-a-zero">Exercise 2: a refusal is not a zero<a class="anchor" aria-label="anchor" href="#exercise-2-a-refusal-is-not-a-zero"></a>
 </h2>
-<p>Ask for statistics of the death table. Does an unavailable result establish that nobody died?</p>
-<details><p><summary>Solution</summary></p>
-<!-- expected-refusal:start -->
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p>Ask for statistics of the death table. Does an unavailable result
+establish that nobody died?</p>
+<details><summary>
+Solution
+</summary><!-- expected-refusal:start --><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"death"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt; Not pooled: No complete disclosure-safe pooled table statistics were available.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; list()</span></span></code></pre>
 <!-- expected-refusal:end -->
-<p>The empty response contains no released statistics: there are too few supporting people. GiBleed’s public source has an empty death table, but the analyst response alone cannot distinguish an empty table from a small withheld count. Do not replace a refusal with zero.</p>
+<p>The empty response contains no released statistics: there are too few
+supporting people. GiBleed’s public source has an empty death table, but
+the analyst response alone cannot distinguish an empty table from a
+small withheld count. Do not replace a refusal with zero.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>OMOP supplies familiar table meanings. DataSHIELD keeps rows at the server; you receive names, metadata and checked summaries.</p>
-<p><strong>Next:</strong> <a href="book-02-connect.html">2. Resources, connections and symbols</a>.</p>
+<p>OMOP supplies familiar table meanings. DataSHIELD keeps rows at the
+server; you receive names, metadata and checked summaries.</p>
+<p><strong>Next:</strong> <a href="book-02-connect.html">2. Resources,
+connections and symbols</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -259,7 +232,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

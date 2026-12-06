@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,24 +97,33 @@
 
 
 
-<script src="book-17-reproduce_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>17. Checking and recording a study</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-17-reproduce.Rmd" class="external-link"><code>vignettes/book-17-reproduce.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-17-reproduce.Rmd" class="external-link"><code>vignettes/book-17-reproduce.Rmd</code></a></small>
       <div class="d-none name"><code>book-17-reproduce.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Save a study definition and its data-source information, repeat it at another site, and inspect unsupported cohort rules before running them.</p>
+<p>Save a study definition and its data-source information, repeat it at
+another site, and inspect unsupported cohort rules before running
+them.</p>
 </div>
-<p><strong>You need:</strong> the client packages and the Opal login from <a href="book-00-start.html">Getting started</a>. This chapter uses the two questionnaire sites, <code>omop.questionnaire</code> and <code>omop.questionnaire_site2</code>. They have different education answers and vocabulary dates, so identical recipes need not give identical results.</p>
+<p><strong>You need:</strong> the client packages and the Opal login
+from <a href="book-00-start.html">Getting started</a>. This chapter uses
+the two questionnaire sites, <code>omop.questionnaire</code> and
+<code>omop.questionnaire_site2</code>. They have different education
+answers and vocabulary dates, so identical recipes need not give
+identical results.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, <span class="fl">2</span><span class="op">)</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
@@ -114,68 +133,29 @@
 <div class="section level2">
 <h2 id="record-the-data-actually-used">Record the data actually used<a class="anchor" aria-label="anchor" href="#record-the-data-actually-used"></a>
 </h2>
-<p>Keep the vocabulary and source information returned by these connections. A record for another dataset would not document this study.</p>
+<p>Keep the vocabulary and source information returned by these
+connections. A record for another dataset would not document this
+study.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vocabularies</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.vocab.vocabularies.html">ds.omop.vocab.vocabularies</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">per_site</span></span>
 <span><span class="va">sources</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.cdm.source.html">ds.omop.cdm.source</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">per_site</span></span>
-<span><span class="va">vocabularies</span><span class="op">$</span><span class="va">site</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">vocabulary_id</th>
-<th align="left">vocabulary_version</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">Questionnaire</td>
-<td align="left">2025-01-01</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">vocabularies</span><span class="op">$</span><span class="va">site2</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">vocabulary_id</th>
-<th align="left">vocabulary_version</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">Questionnaire</td>
-<td align="left">2026-01-01</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sources</span><span class="op">$</span><span class="va">site</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cdm_source_name"</span>, <span class="st">"cdm_version"</span>, <span class="st">"source_release_date"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">cdm_source_name</th>
-<th align="left">cdm_version</th>
-<th align="left">source_release_date</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">Synthetic questionnaire dataset</td>
-<td align="left">5.4</td>
-<td align="left">2025-01-01</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sources</span><span class="op">$</span><span class="va">site2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cdm_source_name"</span>, <span class="st">"cdm_version"</span>, <span class="st">"source_release_date"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">cdm_source_name</th>
-<th align="left">cdm_version</th>
-<th align="left">source_release_date</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">Synthetic questionnaire dataset</td>
-<td align="left">5.4</td>
-<td align="left">2025-01-01</td>
-</tr></tbody>
-</table>
-<p>The questionnaire vocabulary dates are 2025-01-01 and 2026-01-01. Retain both: newer wording can change labels even when concept IDs stay the same. Both source records identify the synthetic questionnaire dataset, CDM 5.4 and a source release date of 2025-01-01; these fields identify what the study record saves.</p>
+<span><span class="va">vocabularies</span><span class="op">$</span><span class="va">site</span></span>
+<span><span class="va">vocabularies</span><span class="op">$</span><span class="va">site2</span></span>
+<span><span class="va">sources</span><span class="op">$</span><span class="va">site</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cdm_source_name"</span>, <span class="st">"cdm_version"</span>, <span class="st">"source_release_date"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">sources</span><span class="op">$</span><span class="va">site2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cdm_source_name"</span>, <span class="st">"cdm_version"</span>, <span class="st">"source_release_date"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<p>The questionnaire vocabulary dates are 2025-01-01 and 2026-01-01.
+Retain both: newer wording can change labels even when concept IDs stay
+the same. Both source records identify the synthetic questionnaire
+dataset, CDM 5.4 and a source release date of 2025-01-01; these fields
+identify what the study record saves.</p>
 </div>
 <div class="section level2">
 <h2 id="define-and-inspect-the-study">Define and inspect the study<a class="anchor" aria-label="anchor" href="#define-and-inspect-the-study"></a>
 </h2>
-<p>Education question <strong>900001</strong> was found in <a href="book-04-vocabulary.html">chapter 4</a>. Include education so that a repeated run can reveal differences between sites. Death year is an ordered calendar category; age is completed age at death.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>Education question <strong>900001</strong> was found in <a href="book-04-vocabulary.html">chapter 4</a>. Include education so that
+a repeated run can reveal differences between sites. Death year is an
+ordered calendar category; age is completed age at death.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">education</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"observation"</span>, <span class="fl">900001L</span><span class="op">)</span>,</span>
 <span>  reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span>, value <span class="op">=</span> <span class="st">"value_as_concept_id"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>education <span class="op">=</span> <span class="va">education</span>,</span>
@@ -185,47 +165,19 @@
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">check</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>people <span class="op">=</span> <span class="st">"D_documented"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">[</span><span class="st">"site"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">published</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_codebook.html">recipe_codebook</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span>
 <span><span class="va">published</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">columns</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"semantic_type"</span>, <span class="st">"r_type"</span>, <span class="st">"unit"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">name</th>
-<th align="left">semantic_type</th>
-<th align="left">r_type</th>
-<th align="left">unit</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">person_id</td>
-<td align="left">key</td>
-<td align="left">character</td>
-<td align="left">not_applicable</td>
-</tr>
-<tr class="even">
-<td align="left">education</td>
-<td align="left">concept</td>
-<td align="left">factor</td>
-<td align="left">not_applicable</td>
-</tr>
-<tr class="odd">
-<td align="left">age</td>
-<td align="left">numeric</td>
-<td align="left">integer</td>
-<td align="left">years</td>
-</tr>
-<tr class="even">
-<td align="left">death_period</td>
-<td align="left">date</td>
-<td align="left">ordered_factor</td>
-<td align="left">not_applicable</td>
-</tr>
-</tbody>
-</table>
-<p>Read <code>r_type</code>: age is numeric, while education and death period are factors. Keep this codebook to interpret the assigned columns later; it does not report how many people have missing values.</p>
+<p>Read <code>r_type</code>: age is numeric, while education and death
+period are factors. Keep this codebook to interpret the assigned columns
+later; it does not report how many people have missing values.</p>
 </div>
 <div class="section level2">
 <h2 id="save-the-study-record">Save the study record<a class="anchor" aria-label="anchor" href="#save-the-study-record"></a>
 </h2>
-<p>The recipe stores the selection rules. Its explanation makes those rules readable, and its digest identifies the definition. Save the codebook, software information, and both sites’ source metadata alongside it. These files contain definitions and metadata, not patient rows.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>The recipe stores the selection rules. Its explanation makes those
+rules readable, and its digest identifies the definition. Save the
+codebook, software information, and both sites’ source metadata
+alongside it. These files contain definitions and metadata, not patient
+rows.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">record_dir</span> <span class="op">&lt;-</span> <span class="st">"questionnaire-study"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">record_dir</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_save.html">recipe_save</a></span><span class="op">(</span><span class="va">check</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">record_dir</span>, <span class="st">"recipe.json"</span><span class="op">)</span><span class="op">)</span></span>
@@ -241,138 +193,125 @@
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">record_dir</span>, <span class="st">"client-packages.csv"</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="../reference/ds.omop.server.version.html">ds.omop.server.version</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">record_dir</span>, <span class="st">"server-packages.rds"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">record_dir</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; [1] "client-packages.csv" "codebook-site.rds"   "explanation.txt"</span></span>
-<span><span class="co">#&gt; [4] "plan-digest.txt"     "recipe.json"         "server-packages.rds"</span></span>
-<span><span class="co">#&gt; [7] "sources.rds"         "vocabularies.rds"</span></span></code></pre>
-<p>The filenames identify the definition, software and data sources needed to repeat the study. Matching digests establish matching rules; they cannot establish that a database has stayed unchanged.</p>
+<p>The filenames identify the definition, software and data sources
+needed to repeat the study. Matching digests establish matching rules;
+they cannot establish that a database has stayed unchanged.</p>
 </div>
 <div class="section level2">
 <h2 id="run-the-saved-definition-at-the-second-site">Run the saved definition at the second site<a class="anchor" aria-label="anchor" href="#run-the-saved-definition-at-the-second-site"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">restored</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_load.html">recipe_load</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">record_dir</span>, <span class="st">"recipe.json"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">second_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">restored</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>people <span class="op">=</span> <span class="st">"D_repeated"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">[</span><span class="st">"site2"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="../reference/recipe_codebook.html">recipe_codebook</a></span><span class="op">(</span><span class="va">second_result</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">record_dir</span>, <span class="st">"codebook-site2.rds"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_repeated$death_period"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">[</span><span class="st">"site2"</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_repeated$death_period</span></span>
-<span><span class="co">#&gt; 2023 2024   NA</span></span>
-<span><span class="co">#&gt;   18   18   12</span></span></code></pre>
-<p>The second site has 18 deaths in 2023, 18 in 2024, and 12 people without a death year. The counts describe its data; the saved recipe describes how those categories were obtained.</p>
+<p>The second site has 18 deaths in 2023, 18 in 2024, and 12 people
+without a death year. The counts describe its data; the saved recipe
+describes how those categories were obtained.</p>
 </div>
 <div class="section level2">
 <h2 id="exercises">Exercises<a class="anchor" aria-label="anchor" href="#exercises"></a>
 </h2>
-<p><strong>1. Compare data, not just definitions.</strong> Tabulate education at each site after the separate runs. What changed?</p>
-<details><p><summary>Solution 1</summary></p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<p><strong>1. Compare data, not just definitions.</strong> Tabulate
+education at each site after the separate runs. What changed?</p>
+<details><summary>
+Solution 1
+</summary><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_documented$education"</span>,</span>
-<span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">[</span><span class="st">"site"</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_documented$education</span></span>
-<span><span class="co">#&gt;  Secondary_education University_education                   NA</span></span>
-<span><span class="co">#&gt;                   12                   12                   24</span></span></code></pre>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_repeated$education"</span>,</span>
+<span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">[</span><span class="st">"site"</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_repeated$education"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">[</span><span class="st">"site2"</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_repeated$education</span></span>
-<span><span class="co">#&gt; University_qualification                       NA</span></span>
-<span><span class="co">#&gt;                       24                       24</span></span></code></pre>
-<p>Site has 12 Secondary and 12 University answers; site2 has 24 University answers. Both have 24 missing answers. The newer catalogue calls University education “University qualification”. Because these were separate executions, their labels were resolved separately; a joint execution reconciles them as shown in chapter 10.</p>
-</details><p><strong>2. Inspect an unsupported cohort rule.</strong> Circe JSON describes an OHDSI cohort. Does a successful strict import establish the intended clinical meaning?</p>
-<details><p><summary>Solution 2</summary></p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<p>Site has 12 Secondary and 12 University answers; site2 has 24
+University answers. Both have 24 missing answers. The newer catalogue
+calls University education “University qualification”. Because these
+were separate executions, their labels were resolved separately; a joint
+execution reconciles them as shown in chapter 10.</p>
+</details><p><strong>2. Inspect an unsupported cohort rule.</strong> Circe JSON
+describes an OHDSI cohort. Does a successful strict import establish the
+intended clinical meaning?</p>
+<details><summary>
+Solution 2
+</summary><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">circe_json</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">toJSON</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>AdditionalCriteria <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Type <span class="op">=</span> <span class="st">"ALL"</span>,</span>
 <span>  CriteriaList <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>unsupported <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, auto_unbox <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">circe_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_circe_check.html">recipe_circe_check</a></span><span class="op">(</span><span class="va">circe_json</span><span class="op">)</span></span>
 <span><span class="va">circe_check</span><span class="op">$</span><span class="va">issues</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"path"</span>, <span class="st">"remedy"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="31%">
-<col width="68%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">path</th>
-<th align="left">remedy</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">$.AdditionalCriteria.CriteriaList[1].Criteria</td>
-<td align="left">CustomEra and LocationRegion have no protected table-event equivalent; use a supported CDM event type.</td>
-</tr>
-<tr class="even">
-<td align="left">$.AdditionalCriteria.CriteriaList[1][field:1]</td>
-<td align="left">This field has no protected translation; retain the complete source definition.</td>
-</tr>
-<tr class="odd">
-<td align="left">$.PrimaryCriteria</td>
-<td align="left">Use the documented object fields.</td>
-</tr>
-<tr class="even">
-<td align="left">$.PrimaryCriteria.CriteriaList</td>
-<td align="left">Supply at least one entry event.</td>
-</tr>
-</tbody>
-</table>
-<p>This example deliberately omits the entry definition and includes an unrecognised clause. The check identifies those structural problems, so it is not ready for extraction. Attempt the strict import and read its refusal:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<p>This example deliberately omits the entry definition and includes an
+unrecognised clause. The check identifies those structural problems, so
+it is not ready for extraction. Attempt the strict import and read its
+refusal:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/recipe_import_circe.html">recipe_import_circe</a></span><span class="op">(</span><span class="va">circe_json</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error:</span></span>
-<span><span class="co">#&gt; ! unsupported_circe_construct: $.AdditionalCriteria.CriteriaList[1].Criteria; CustomEra and LocationRegion have no protected table-event equivalent; use a supported CDM event type. Inspect recipe_circe_check() for all structural issues.</span></span></code></pre>
-<p><code>unsupported_circe_construct</code> points inside the malformed <code>AdditionalCriteria</code> clause; it does not mean that all additional criteria are unsupported. <a href="book-26-ohdsi.html">Chapter 26</a> works through a complete supported definition. For a real cohort, retain the complete definition and implement any required unsupported rule in a reviewed native recipe before extracting. A successful strict import means every construct had an adapter; you must still compare the translated population with the intended inclusion and exclusion rules. Never delete a scientific criterion merely to make an import succeed.</p>
-</details><p><strong>3. Read the actual calendar levels.</strong> Which years can the assigned death-period column represent, and are they ordered?</p>
-<details><p><summary>Solution 3</summary></p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<p><code>unsupported_circe_construct</code> points inside the malformed
+<code>AdditionalCriteria</code> clause; it does not mean that all
+additional criteria are unsupported. <a href="book-26-ohdsi.html">Chapter 26</a> works through a complete
+supported definition. For a real cohort, retain the complete definition
+and implement any required unsupported rule in a reviewed native recipe
+before extracting. A successful strict import means every construct had
+an adapter; you must still compare the translated population with the
+intended inclusion and exclusion rules. Never delete a scientific
+criterion merely to make an import succeed.</p>
+</details><p><strong>3. Read the actual calendar levels.</strong> Which years can
+the assigned death-period column represent, and are they ordered?</p>
+<details><summary>
+Solution 3
+</summary><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_codebook.html">recipe_codebook</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">columns</span></span>
 <span><span class="va">period</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="st">"death_period"</span>, <span class="va">columns</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
-<span><span class="va">columns</span><span class="op">$</span><span class="va">levels</span><span class="op">[[</span><span class="va">period</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">labels</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; [1] "2023" "2024"</span></span></code></pre>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">columns</span><span class="op">$</span><span class="va">r_type</span><span class="op">[[</span><span class="va">period</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; [1] "ordered_factor"</span></span></code></pre>
-<p>The levels are 2023 and 2024 in chronological order. A column called “year” could instead be numeric or a Date under a different declaration; its name alone is insufficient.</p>
+<span><span class="va">columns</span><span class="op">$</span><span class="va">levels</span><span class="op">[[</span><span class="va">period</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">labels</span></span>
+<span><span class="va">columns</span><span class="op">$</span><span class="va">r_type</span><span class="op">[[</span><span class="va">period</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<p>The levels are 2023 and 2024 in chronological order. A column called
+“year” could instead be numeric or a Date under a different declaration;
+its name alone is insufficient.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="exercise-4-preserve-a-required-clean-period">Exercise 4: preserve a required clean period<a class="anchor" aria-label="anchor" href="#exercise-4-preserve-a-required-clean-period"></a>
 </h2>
-<p>A prebuilt analysis is a named catalogue procedure that returns an aggregate; a recipe instead lets you choose populations, variables and output tables. Each analysis declares its supported settings, so inspect its definition with <code><a href="../reference/ds.omop.analysis.get.html">ds.omop.analysis.get()</a></code> before using it for a study.</p>
-<p>For a small successful example, the person-count analysis needs no settings:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<p>A prebuilt analysis is a named catalogue procedure that returns an
+aggregate; a recipe instead lets you choose populations, variables and
+output tables. Each analysis declares its supported settings, so inspect
+its definition with <code><a href="../reference/ds.omop.analysis.get.html">ds.omop.analysis.get()</a></code> before using it
+for a study.</p>
+<p>For a small successful example, the person-count analysis needs no
+settings:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">person_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.analysis.run.html">ds.omop.analysis.run</a></span><span class="op">(</span><span class="st">"dsomop:demo.person_count_by_gender"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">[</span><span class="st">"site"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">person_counts</span><span class="op">$</span><span class="va">pooled</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gender_name"</span>, <span class="st">"n_persons"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">gender_name</th>
-<th align="right">n_persons</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">MALE</td>
-<td align="right">25</td>
-</tr>
-<tr class="even">
-<td align="left">FEMALE</td>
-<td align="right">20</td>
-</tr>
-</tbody>
-</table>
-<p>The default run describes all people at this site. Its male count of 25 and female count of 20 are rounded down to five-person bands: 25–29 and 20–24, respectively. They are not exact counts to sum for a study denominator.</p>
-<p>The incidence-rate analysis is a different catalogue procedure: it describes first-episode incidence over a follow-up window, with no clean period by default. Suppose a study requires 365 observed days without the outcome before entry. Can the incidence-rate analysis below implement that requirement? If it refuses, which scientific rule must the alternative preserve?</p>
-<details><p><summary>Solution: keep the outcome-free observation period</summary></p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<p>The default run describes all people at this site. The synthetic
+questionnaire has 28 men and 20 women. Released counts are exact;
+suppression withholds the whole table if any nonzero cell fails the
+threshold.</p>
+<p>The incidence-rate analysis is a different catalogue procedure: it
+describes first-episode incidence over a follow-up window, with no clean
+period by default. Suppose a study requires 365 observed days without
+the outcome before entry. Can the incidence-rate analysis below
+implement that requirement? If it refuses, which scientific rule must
+the alternative preserve?</p>
+<details><summary>
+Solution: keep the outcome-free observation period
+</summary><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.analysis.run.html">ds.omop.analysis.run</a></span><span class="op">(</span><span class="st">"dsomop:incidence.rate"</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>clean_window <span class="op">=</span> <span class="fl">365</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error:</span></span>
-<span><span class="co">#&gt; ! unsupported_clean_window: params.clean_window; zero selects the descriptive first-episode/full-window estimand; use a validated native risk recipe when a clean period is required</span></span></code></pre>
-<p><code>unsupported_clean_window</code> means this analysis cannot implement the required clean period. Preserve continuous prior observation, the outcome-free period and the specified follow-up in a reviewed recipe. The <a href="book-07-populations.html">population lessons</a> and <a href="book-20-case-gibleed.html">drug comparison</a> show the relevant rules; setting the clean period to zero would change the scientific question.</p>
+<p><code>unsupported_clean_window</code> means this analysis cannot
+implement the required clean period. Preserve continuous prior
+observation, the outcome-free period and the specified follow-up in a
+reviewed recipe. The <a href="book-07-populations.html">population
+lessons</a> and <a href="book-20-case-gibleed.html">drug comparison</a>
+show the relevant rules; setting the clean period to zero would change
+the scientific question.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>Keep the rules, codebook, software and actual source metadata together. Repeating a definition at another site is an opportunity to check data differences, not a reason to assume identical answers.</p>
-<p><strong>Next:</strong> <a href="book-18-capstone.html">18. Capstone: a cause-of-death wide table</a>.</p>
+<p>Keep the rules, codebook, software and actual source metadata
+together. Repeating a definition at another site is an opportunity to
+check data differences, not a reason to assume identical answers.</p>
+<p><strong>Next:</strong> <a href="book-18-capstone.html">18. Capstone:
+a cause-of-death wide table</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -381,7 +320,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

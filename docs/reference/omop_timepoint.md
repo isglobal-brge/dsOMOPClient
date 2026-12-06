@@ -1,8 +1,18 @@
+<div id="main" class="col-md-9" role="main">
+
 # Prespecified repeated-measure columns
+
+<div class="ref-description section level2">
 
 Prespecified repeated-measure columns
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_timepoint(
@@ -28,76 +38,90 @@ omop_repeated(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - offset:
-    
+-   offset:
+
     Signed integer offset from the original anchor.
 
-  - unit:
-    
+-   unit:
+
     days, weeks, months or years.
 
-  - tolerance:
-    
+-   tolerance:
+
     Inclusive lower/upper day offsets around each target.
 
-  - anchor:
-    
+-   anchor:
+
     Typed anchor or fixed date; NULL inherits the grid anchor.
 
-  - select:
-    
+-   select:
+
     closest, first or last.
 
-  - points:
-    
+-   points:
+
     Named ordered list of time points.
 
-  - reuse:
-    
+-   reuse:
+
     Allow one event to serve overlapping time points.
 
-  - numbers:
-    
+-   numbers:
+
     Unique positive visit ordinals, in output order.
 
-  - source:
-    
-    Registered visit\_occurrence event.
+-   source:
 
-  - window:
-    
+    Registered visit_occurrence event.
+
+-   window:
+
     Optional visit-start window.
 
-  - event:
-    
+-   event:
+
     One typed event or registered event name.
 
-  - values:
-    
+-   values:
+
     Named list of same-event numeric/category row projections.
 
-  - timepoints:
-    
+-   timepoints:
+
     A time-point grid.
 
-  - visits:
-    
+-   visits:
+
     A visit grid; exactly one grid is required.
 
-  - missing:
-    
-    keep, skip\_all or skip\_any for canonical operands.
+-   missing:
 
-  - category\_spec:
-    
+    keep, skip_all or skip_any for canonical operands.
+
+-   category_spec:
+
     Bundle category defaults.
 
-  - broadcast:
-    
+-   broadcast:
+
     Explicit scalar broadcast to long event rows.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 A time/visit declaration or named bundle of scalar variables.
+
+</div>
+
+</div>

@@ -1,4 +1,8 @@
-# 27\. Scores and clinical formulas
+<div id="main" class="col-md-9" role="main">
+
+# 27. Scores and clinical formulas
+
+<div class="learn-box">
 
 **What you will learn**
 
@@ -6,11 +10,15 @@ Align formula inputs, declare physical units, preserve invalid or
 missing results, and distinguish a condition-history score from an
 adjudicated score.
 
+</div>
+
 **You need:** an existing localhost Opal login,
 `omop.questionnaire_clinical` attached, and `conns`. This teaching
 resource extends the questionnaire with same-day lipid measurements,
 coded conditions and adjudicated score components. The following IDs are
 local teaching concepts, not portable clinical definitions.
+
+<div class="section level2">
 
 ## Define the assessment and align its inputs
 
@@ -19,6 +27,8 @@ The assessment is the first total-cholesterol measurement, concept
 three are recorded in mg/dL, unit **8840**, on the same day. Choose a
 day-zero window so that a remote measurement cannot silently supply an
 input.
+
+<div id="cb1" class="sourceCode">
 
 ``` r
 assessment <- omop_event("measurement", 980001L, unit = omop_unit(8840L))
@@ -30,10 +40,14 @@ triglycerides <- omop_value_at_index("measurement", 980003L,
   tolerance = c(0, 0), unit = omop_unit(8840L))
 ```
 
-The constructor needs physical coordinates, as in
-[chapter 15](https://isglobal-brge.github.io/dsOMOPClient/articles/book-15-formulas.md).
+</div>
+
+The constructor needs physical coordinates, as in [chapter
+15](https://isglobal-brge.github.io/dsOMOPClient/articles/book-15-formulas.md).
 A conversion factor of one declares that the selected OMOP unit already
 matches the formula’s mg/dL coordinate.
+
+<div id="cb2" class="sourceCode">
 
 ``` r
 lipid_units <- omop_number_spec(unit =
@@ -44,9 +58,15 @@ tg_mg_dl <- omop_number(triglycerides, lipid_units)
 ldl <- omop_formula_ldl_friedewald(total_mg_dl, hdl_mg_dl, tg_mg_dl)
 ```
 
+</div>
+
 This estimate is total cholesterol minus HDL minus triglycerides/5 in
 mg/dL. The mmol/L form uses triglycerides/2.2. The constructor requires
 matching coordinates; writing a unit label cannot convert a measurement.
+
+</div>
+
+<div class="section level2">
 
 ## Predict valid and missing results
 
@@ -56,28 +76,26 @@ missing and missing: the equation excludes triglycerides at or above 400
 mg/dL. A missing input is not zero. Negative estimates also become
 missing.
 
+<div id="cb3" class="sourceCode">
+
 ``` r
 lipids <- omop_study(assessment, outputs = "baseline", baseline = list(ldl = ldl))
 recipe_execute(lipids, out = c(baseline = "D_lipids"), datasources = conns)
 dsBaseClient::ds.mean("D_lipids$ldl", type = "combine", datasources = conns)$Global.Mean
-```
-
-|                 | EstimatedMean | Nmissing | Nvalid | Ntotal |
-| :-------------- | ------------: | -------: | -----: | -----: |
-| studiesCombined |           115 |       24 |     24 |     48 |
-
-``` r
 dsBaseClient::ds.numNA("D_lipids$ldl", datasources = conns)
 ```
 
-    #> $site
-    #> [1] 24
+</div>
 
 The mean is 115 mg/dL among the 24 valid estimates; 24 are missing.
 Averaging after replacing missing estimates by zero would answer a
 different question. The study must establish assay comparability and the
 clinical suitability of the equation. Passing its arithmetic checks
 alone does not establish those.
+
+</div>
+
+<div class="section level2">
 
 ## Choose the formula and its assumptions
 
@@ -87,7 +105,7 @@ required inputs so you can choose the appropriate definition before
 building a recipe.
 
 | Constructor                                                           | Inputs and choice                                                                                 | Interpretation or missingness                                                                                                 |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+|-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
 | `omop_formula_qtc(qt, rr, method)`                                    | QT and RR in `coordinate:seconds` or `coordinate:milliseconds`; `bazett` or `fridericia`          | Output keeps QT’s unit; nonpositive RR is missing. Both intervals must describe the same assessment.                          |
 | `omop_formula_bsa(weight, height, method)`                            | `coordinate:kg` and `coordinate:cm` or `coordinate:metres`; `mosteller` or `dubois`               | Output is m²; nonpositive inputs are missing.                                                                                 |
 | `omop_formula_corrected_calcium(calcium, albumin)`                    | mg/dL with g/dL, or mmol/L with g/L coordinates                                                   | Conventional albumin-adjusted estimate, not measured ionized calcium.                                                         |
@@ -104,11 +122,17 @@ Smoking or altitude adjustments are not inferred. See the [formula
 reference](https://isglobal-brge.github.io/dsOMOPClient/reference/omop_formula_ldl_friedewald.md)
 for the exact equations, reference boundaries and supported age domains.
 
+</div>
+
+<div class="section level2">
+
 ## A score from condition history
 
 An Elixhauser score can be declared directly. The teaching vocabulary
 maps three condition categories, giving four groups scores −4, 11, −3
 and 0 at the assessment date.
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 comorbidity <- omop_study(assessment, outputs = "baseline",
@@ -118,9 +142,7 @@ dsBaseClient::ds.mean("D_comorbidity$elixhauser", type = "combine",
   datasources = conns)$Global.Mean
 ```
 
-|                 | EstimatedMean | Nmissing | Nvalid | Ntotal |
-| :-------------- | ------------: | -------: | -----: | -----: |
-| studiesCombined |             1 |        0 |     48 |     48 |
+</div>
 
 The mean is 1. Negative weights are retained. The score uses condition
 history on or before the index, with mapped ICD10/ICD10CM categories and
@@ -130,6 +152,10 @@ condition-history adaptation does not implement inpatient
 present-on-admission or diagnosis-related-group exclusions. Other
 `omop_score()` choices include `charlson`, `chads2`, `chadsvasc`, `dcsi`
 and `hfrs`; inspect each definition before substituting it.
+
+</div>
+
+<div class="section level2">
 
 ## A score from explicit clinical components
 
@@ -144,11 +170,17 @@ Use the same reducer for each component. `missing = "keep"` prevents a
 missing selected answer from being replaced by an earlier one. The unit
 is dimensionless.
 
+<div id="cb5" class="sourceCode">
+
 ``` r
 at_assessment <- omop_reduce("last_value", value = "value_as_number",
   missing = "keep", window = omop_window(0, 0))
 binary_units <- omop_number_spec(unit = omop_number_unit("unit:989001", "1", factor = 1))
 ```
+
+</div>
+
+<div id="cb6" class="sourceCode">
 
 ``` r
 components <- list(
@@ -173,33 +205,34 @@ components <- list(
 bled <- omop_has_bled(components)
 ```
 
+</div>
+
 All nine names are required. During execution, the server checks private
 component values: missing or nonbinary inputs produce a missing total,
 not a smaller score. The source’s adjudication criteria and assessment
 date belong in the protocol.
+
+<div id="cb7" class="sourceCode">
 
 ``` r
 bleeding <- omop_study(assessment, outputs = "baseline", baseline = list(has_bled = bled))
 recipe_execute(bleeding, out = c(baseline = "D_bleeding"), datasources = conns)
 dsBaseClient::ds.mean("D_bleeding$has_bled", type = "combine",
   datasources = conns)$Global.Mean
-```
-
-|                 | EstimatedMean | Nmissing | Nvalid | Ntotal |
-| :-------------- | ------------: | -------: | -----: | -----: |
-| studiesCombined |      2.666667 |       12 |     36 |     48 |
-
-``` r
 dsBaseClient::ds.numNA("D_bleeding$has_bled", datasources = conns)
 ```
 
-    #> $site
-    #> [1] 12
+</div>
 
 Two components are present for everyone; renal status is 1, 0, missing
 and 1 in the four groups. The valid totals are 3, 2 and 3, with mean
-8/3, and twelve totals remain missing. `omop_score("has_bled",
-components = components)` is an equivalent declaration.
+8/3, and twelve totals remain missing.
+`omop_score("has_bled", components = components)` is an equivalent
+declaration.
+
+</div>
+
+<div class="section level2">
 
 ## Exercise: retain the equation’s provenance
 
@@ -207,20 +240,14 @@ Which record should accompany the assigned LDL column?
 
 Solution
 
+<div id="cb8" class="sourceCode">
+
 ``` r
 recipe_codebook(lipids)[[1]]$columns[c("name", "semantic_type", "r_type")]
-```
-
-| name            | semantic\_type | r\_type   |
-| :-------------- | :------------- | :-------- |
-| row\_id         | key            | character |
-| cohort\_row\_id | key            | character |
-| person\_id      | key            | character |
-| ldl             | numeric        | double    |
-
-``` r
 recipe_save(lipids, "lipid-definition.json")
 ```
+
+</div>
 
 The codebook describes the output types. The saved recipe retains the
 formula, unit conversions, selections and provenance; the full codebook
@@ -230,3 +257,7 @@ day-zero selections.
 
 **Next:** [28. Timed kidney injury and growth
 scores](https://isglobal-brge.github.io/dsOMOPClient/articles/book-28-timed-clinical.md).
+
+</div>
+
+</div>

@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Windows, bounds and anchors
+
+<div class="ref-description section level2">
 
 `omop_window(start, end, anchor)` is an inclusive range of whole days
 relative to an anchor (default the index date). `NULL` (or `-Inf` for
@@ -7,7 +11,13 @@ may instead be an `omop_bound(anchor, offset)` with its own anchor, so
 start and end can be anchored independently (e.g. on-treatment follow-up
 ending 30 days after the treatment course).
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_window(start = NULL, end = NULL, anchor = "index")
@@ -24,47 +34,61 @@ omop_anchor(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - start, end:
-    
+-   start, end:
+
     Day offsets, `NULL`/`-Inf`/`Inf`, or `omop_bound()`.
 
-  - anchor:
-    
+-   anchor:
+
     Anchor of integer offsets (default `"index"`).
 
-  - offset:
-    
+-   offset:
+
     Integer day offset of a bound.
 
-  - event:
-    
+-   event:
+
     An `omop_event`, `omop_era` or registry name.
 
-  - which:
-    
+-   which:
+
     `"first"`, `"last"`, `"nth"` or `"latest_end"`.
 
-  - n:
-    
+-   n:
+
     Row number for `which = "nth"`.
 
-  - field:
-    
+-   field:
+
     `"start"` or `"end"` of the selected row.
 
-  - scope:
-    
+-   scope:
+
     `"person"` (default, may precede the index) or `"episode"`.
 
-  - search:
-    
+-   search:
+
     `NULL` or an `omop_window()` restricting candidates.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 `omop_window`, `omop_bound` or `omop_anchor` objects.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -77,9 +101,23 @@ episode's observed span; `search` is a window restricting the candidate
 rows. A missing anchor makes a window undefined (criteria UNKNOWN,
 reducers NA).
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 omop_window(-365, -1)
+#> omop_window: [-365, -1] days from index
 omop_window(omop_bound("index", 1), omop_bound("index_end", 30))
+#> omop_window: [index+1, index_end+30] days from index
 ```
+
+</div>
+
+</div>
+
+</div>

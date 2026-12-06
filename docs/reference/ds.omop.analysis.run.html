@@ -29,7 +29,7 @@ return per-server assignment confirmations."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,6 +75,14 @@ return per-server assignment confirmations."></head><body>
     <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -89,7 +97,7 @@ return per-server assignment confirmations."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Run a unified analysis catalog entry</h1>
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/R/analysis.R" class="external-link"><code>R/analysis.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/R/analysis.R" class="external-link"><code>R/analysis.R</code></a></small>
       <div class="d-none name"><code>ds.omop.analysis.run.Rd</code></div>
     </div>
 
@@ -242,19 +250,8 @@ no session exists. See <a href="dsomop_conventions.html">dsomop_conventions</a>.
   server-side symbol name is recorded in the result metadata. When
   <code>plot = TRUE</code> and the entry ships a plot recipe, the built <code>ggplot</code>
   is attached as the <code>"plot"</code> attribute (and <code>meta$plot</code>).
-  <code>meta$protection</code> holds each server's protection label and estimand.
-  <code>meta$pooling</code> names how the pooled result was formed;
-  <code>meta$pooling_contract</code> is the contract that governed it (for
-  protected releases, the one their <code>meta$release_pooling</code> selected).
-  On dsOMOP 2.10.3, <code>"fixed_synopsis"</code> declares a bounded-vector
-  epsilon and delta zero before exact support gates; <code>"realised_sticky"</code>
-  is heuristic and declares neither. A <code>"mixed"</code> frame identifies its
-  standard and protected blocks without a frame-level epsilon or delta.
-  No route claims an API-transcript guarantee. <code>"standard"</code>,
-  <code>"standard_fallback"</code> and <code>"unavailable"</code> carry no protected
-  guarantee. Older servers may return the legacy <code>"dp"</code> label under
-  their own contract, with an upgrade warning. The server's
-  <code>dsomop.tools.mode</code> (default <code>"auto"</code>) decides it per question.</p>
+  <code>meta$pooling</code> names the pooling rule;
+  <code>meta$pooling_contract</code> contains its typed column contract.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -288,52 +285,46 @@ ambiguous shorthand errors with the candidate ids.</p>
     catalog analysis fits. The complete, declarative query surface.</p></li>
 </ul></div>
     <div class="section level2">
-    <h2 id="safety-client-side-plotting-">Safety (client-side plotting)<a class="anchor" aria-label="anchor" href="#safety-client-side-plotting-"></a></h2>
-    <p>The server may advertise only an
-  allowlisted plot type and declarative column mappings. The client dispatches
-  to installed local renderers over already-gated pooled data; it never parses
-  or evaluates source code received from a server.</p>
-    </div>
-    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="ds.omop.analysis.list.html">ds.omop.analysis.list</a></code>, <code><a href="ds.omop.analysis.get.html">ds.omop.analysis.get</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
-<span><span class="co"># Discover, inspect, then run an entry scoped to a cohort.</span></span>
-<span><span class="va">catalog</span> <span class="op">&lt;-</span> <span class="fu"><a href="ds.omop.analysis.list.html">ds.omop.analysis.list</a></span><span class="op">(</span>domain <span class="op">=</span> <span class="st">"condition"</span><span class="op">)</span></span>
-<span><span class="va">entry</span>   <span class="op">&lt;-</span> <span class="va">catalog</span><span class="op">$</span><span class="va">pooled</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
-<span><span class="va">meta</span>    <span class="op">&lt;-</span> <span class="fu"><a href="ds.omop.analysis.get.html">ds.omop.analysis.get</a></span><span class="op">(</span><span class="va">entry</span><span class="op">)</span></span>
-<span><span class="va">meta</span><span class="op">$</span><span class="va">pooled</span><span class="op">$</span><span class="va">params</span></span>
-<span></span>
-<span><span class="va">diabetes</span> <span class="op">&lt;-</span> <span class="fu"><a href="ds.omop.cohort.create.html">ds.omop.cohort.create</a></span><span class="op">(</span>spec <span class="op">=</span> <span class="va">...</span>, cohort_id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">ds.omop.analysis.run</span><span class="op">(</span></span>
-<span>  <span class="va">entry</span>,</span>
-<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>top_n <span class="op">=</span> <span class="fl">25</span><span class="op">)</span>,</span>
-<span>  cohort <span class="op">=</span> <span class="va">diabetes</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">res</span><span class="op">$</span><span class="va">pooled</span></span>
-<span></span>
-<span><span class="co"># Scope by one or more workspace omop.table symbols, intersected.</span></span>
-<span><span class="va">res2</span> <span class="op">&lt;-</span> <span class="fu">ds.omop.analysis.run</span><span class="op">(</span></span>
-<span>  <span class="va">entry</span>,</span>
-<span>  tables  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"my_cohort"</span>, <span class="st">"my_other_cohort"</span><span class="op">)</span>,</span>
-<span>  scope_combine <span class="op">=</span> <span class="st">"intersect"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Build the entry's client-side plot over the pooled, gate-passed data.</span></span>
-<span><span class="va">res3</span> <span class="op">&lt;-</span> <span class="fu">ds.omop.analysis.run</span><span class="op">(</span><span class="va">entry</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>top_n <span class="op">=</span> <span class="fl">25</span><span class="op">)</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">res3</span>, <span class="st">"plot"</span><span class="op">)</span>   <span class="co"># the ggplot (NULL if the entry ships no plot recipe)</span></span>
-<span><span class="op">}</span> <span class="co"># }</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># Discover, inspect, then run an entry scoped to a cohort.</span></span></span>
+<span class="r-in"><span><span class="va">catalog</span> <span class="op">&lt;-</span> <span class="fu"><a href="ds.omop.analysis.list.html">ds.omop.analysis.list</a></span><span class="op">(</span>domain <span class="op">=</span> <span class="st">"condition"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">entry</span>   <span class="op">&lt;-</span> <span class="va">catalog</span><span class="op">$</span><span class="va">pooled</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">meta</span>    <span class="op">&lt;-</span> <span class="fu"><a href="ds.omop.analysis.get.html">ds.omop.analysis.get</a></span><span class="op">(</span><span class="va">entry</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">meta</span><span class="op">$</span><span class="va">pooled</span><span class="op">$</span><span class="va">params</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">diabetes</span> <span class="op">&lt;-</span> <span class="fu"><a href="ds.omop.cohort.create.html">ds.omop.cohort.create</a></span><span class="op">(</span>spec <span class="op">=</span> <span class="va">...</span>, cohort_id <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">ds.omop.analysis.run</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">entry</span>,</span></span>
+<span class="r-in"><span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>top_n <span class="op">=</span> <span class="fl">25</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  cohort <span class="op">=</span> <span class="va">diabetes</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">res</span><span class="op">$</span><span class="va">pooled</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Scope by one or more workspace omop.table symbols, intersected.</span></span></span>
+<span class="r-in"><span><span class="va">res2</span> <span class="op">&lt;-</span> <span class="fu">ds.omop.analysis.run</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">entry</span>,</span></span>
+<span class="r-in"><span>  tables  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"my_cohort"</span>, <span class="st">"my_other_cohort"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  scope_combine <span class="op">=</span> <span class="st">"intersect"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Build the entry's client-side plot over the pooled, gate-passed data.</span></span></span>
+<span class="r-in"><span><span class="va">res3</span> <span class="op">&lt;-</span> <span class="fu">ds.omop.analysis.run</span><span class="op">(</span><span class="va">entry</span>, params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>top_n <span class="op">=</span> <span class="fl">25</span><span class="op">)</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">res3</span>, <span class="st">"plot"</span><span class="op">)</span>   <span class="co"># the ggplot (NULL if the entry ships no plot recipe)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

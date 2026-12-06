@@ -68,8 +68,8 @@ support are checked separately.
 ds.omop.table.stats("observation", datasources = conns)
 ```
 
-The row band begins at 70 while the person band begins at 20. A person can
-contribute several answers. These are bands, not exact counts.
+One person can contribute several answers, so the record count exceeds the
+person count. Released counts are exact after the whole table passes the checks.
 
 Most aggregate readers return a `dsomop_result`, with `$per_site`, an optional
 `$pooled` result (`type = "combine"` or `"both"`) and `$meta`. A split
@@ -116,8 +116,8 @@ ds.omop.concept.prevalence("observation", metric = "persons", top_n = 5L,
   datasources = conns)
 ```
 
-The server suppresses small cells before sorting by released count bands and
-the public concept key. Ties within a band do not reveal exact rankings.
+The server checks the whole table before sorting by released counts and the
+public concept key. Ties are resolved by that public key.
 For demographics, name the person concept column explicitly:
 
 ```{r demographics}
@@ -172,7 +172,7 @@ ds.omop.value.histogram("measurement", "value_as_number",
   concept_id = 950002L, bins = 3L, datasources = conns)
 ```
 
-The histogram is its own protected release. Do not reconstruct hidden bins
+The histogram is its own aggregate result. Do not reconstruct hidden bins
 from an unrelated total or replace a withheld response with zero.
 
 ## Scope exploration to a cohort

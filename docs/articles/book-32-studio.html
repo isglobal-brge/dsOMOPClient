@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,45 +97,88 @@
 
 
 
-<script src="book-32-studio_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>32. Working in OMOP Studio</h1>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-32-studio.Rmd" class="external-link"><code>vignettes/book-32-studio.Rmd</code></a></small>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-32-studio.Rmd" class="external-link"><code>vignettes/book-32-studio.Rmd</code></a></small>
       <div class="d-none name"><code>book-32-studio.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Open the graphical interface on an existing session, move from a question to a recipe and retain reproducible calls and protected-result explanations.</p>
+<p>Open the graphical interface on an existing session, move from a
+question to a recipe and retain reproducible calls and protected-result
+explanations.</p>
 </div>
-<p><strong>You need:</strong> the existing localhost Opal login, an attached OMOP resource and its connections in <code>conns</code>. The examples below use <code>omop.questionnaire</code>. Studio requires Shiny, bslib and dsBaseClient &gt;= 6.3.0 on your computer (<code>install.packages(c("shiny", "bslib", "dsBaseClient"))</code>), and its published factor tables need dsBase methods on every selected server, whose availability appears in Settings and Overview (Unknown when method listings cannot be read).</p>
+<p><strong>You need:</strong> the existing localhost Opal login, an
+attached OMOP resource and its connections in <code>conns</code>. The
+examples below use <code>omop.questionnaire</code>. Studio requires
+Shiny, bslib and dsBaseClient &gt;= 6.3.0 on your computer
+(<code>install.packages(c("shiny", "bslib", "dsBaseClient"))</code>),
+and its published factor tables need dsBase methods on every selected
+server, whose availability appears in Settings and Overview (Unknown
+when method listings cannot be read).</p>
 <div class="section level2">
 <h2 id="open-studio">Open Studio<a class="anchor" aria-label="anchor" href="#open-studio"></a>
 </h2>
-<p>OMOP Studio is a Shiny interface to the same public functions used throughout this book. It explores protected summaries, finds concepts, builds recipes and executes them on your existing DataSHIELD connections.</p>
+<p>OMOP Studio is a Shiny interface to the same public functions used
+throughout this book. It explores protected summaries, finds concepts,
+builds recipes and executes them on your existing DataSHIELD
+connections.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.studio.html">ds.omop.studio</a></span><span class="op">(</span><span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<p>Run this in your interactive R session; the app opens in a browser. If your resource uses a symbol other than <code>omop</code>, supply that name, for example <code>ds.omop.studio(conns, symbol = "study_omop")</code>. Launching the interface does not create a different database session or relax any disclosure rule.</p>
-<p>Closing Studio leaves the supplied connections open. You can continue with the R calls from earlier chapters. End the DataSHIELD login explicitly when you finish the analysis.</p>
+<p>Run this in your interactive R session; the app opens in a browser.
+If your resource uses a symbol other than <code>omop</code>, supply that
+name, for example
+<code>ds.omop.studio(conns, symbol = "study_omop")</code>. Launching the
+interface does not create a different database session or relax any
+disclosure rule.</p>
+<p>Closing Studio leaves the supplied connections open. You can continue
+with the R calls from earlier chapters. End the DataSHIELD login
+explicitly when you finish the analysis.</p>
 </div>
 <div class="section level2">
 <h2 id="follow-a-question-through-the-interface">Follow a question through the interface<a class="anchor" aria-label="anchor" href="#follow-a-question-through-the-interface"></a>
 </h2>
-<p>Use the explicit load or run buttons. A useful first exercise is to find the education question and plan a first-visit baseline characteristic.</p>
+<p>Use the explicit load or run buttons. A useful first exercise is to
+find the education question and plan a first-visit baseline
+characteristic.</p>
 <ol style="list-style-type: decimal">
-<li>In <strong>Settings</strong>, check which supplied connections are selected. Changing that selection clears displayed remote results, so an earlier table is not mistaken for a result from the new selection.</li>
-<li>In <strong>Concepts</strong>, search for education, inspect concept 900001 and add it to the basket. A vocabulary hit describes a concept; it does not establish patient support. Use <strong>Explore</strong> when you need an approved summary of its occurrence.</li>
-<li>In <strong>Builder</strong>, load the <code>socioeconomic.education</code> recipe from the library. Read the description, bind the outpatient entry event and education concept, and inspect the population, baseline window and missing-value policy.</li>
-<li>Read the explanation and generated R code. Use the complete JSON/YAML editor for constructs beyond the dedicated form controls. The diagram shows explicit references; the full explanation and plan carry the remaining semantics.</li>
-<li>In <strong>Execute</strong>, validate or preview, then publish to an explicit output name. The returned handle identifies a server-side table. In <strong>Explore</strong>, request a protected factor table to analyse its education categories.</li>
-<li>Save the recipe through <strong>Builder → Full recipe</strong>, and the generated R script through <strong>Builder → Plan and code</strong>. Save the public call log from <strong>Settings</strong>. The call log refers to <code>conns</code> symbolically; it does not serialize your login credentials.</li>
+<li>In <strong>Settings</strong>, check which supplied connections are
+selected. Changing that selection clears displayed remote results, so an
+earlier table is not mistaken for a result from the new selection.</li>
+<li>In <strong>Concepts</strong>, search for education, inspect concept
+900001 and add it to the basket. A vocabulary hit describes a concept;
+it does not establish patient support. Use <strong>Explore</strong> when
+you need an approved summary of its occurrence.</li>
+<li>In <strong>Builder</strong>, load the
+<code>socioeconomic.education</code> recipe from the library. Read the
+description, bind the outpatient entry event and education concept, and
+inspect the population, baseline window and missing-value policy.</li>
+<li>Read the explanation and generated R code. Use the complete
+JSON/YAML editor for constructs beyond the dedicated form controls. The
+diagram shows explicit references; the full explanation and plan carry
+the remaining semantics.</li>
+<li>In <strong>Execute</strong>, validate or preview, then publish to an
+explicit output name. The returned handle identifies a server-side
+table. In <strong>Explore</strong>, request a protected factor table to
+analyse its education categories.</li>
+<li>Save the recipe through <strong>Builder → Full recipe</strong>, and
+the generated R script through <strong>Builder → Plan and code</strong>.
+Save the public call log from <strong>Settings</strong>. The call log
+refers to <code>conns</code> symbolically; it does not serialize your
+login credentials.</li>
 </ol>
-<p>The education template and its R equivalent are taught in <a href="book-24-library.html">chapter 24</a>. Validation checks a definition and its capabilities. A preview is protected metadata; neither is a patient-row viewer or a promise that final publication will pass.</p>
+<p>The education template and its R equivalent are taught in <a href="book-24-library.html">chapter 24</a>. Validation checks a
+definition and its capabilities. A preview is protected metadata;
+neither is a patient-row viewer or a promise that final publication will
+pass.</p>
 </div>
 <div class="section level2">
 <h2 id="choose-the-view-for-the-task">Choose the view for the task<a class="anchor" aria-label="anchor" href="#choose-the-view-for-the-task"></a>
@@ -142,27 +195,33 @@
 <tbody>
 <tr class="odd">
 <td>Overview</td>
-<td>Explicitly requested person, sex and domain summaries; cohort-entry age when a cohort is supplied</td>
+<td>Explicitly requested person, sex and domain summaries; cohort-entry
+age when a cohort is supplied</td>
 </tr>
 <tr class="even">
 <td>Explore</td>
-<td>Table/column discovery, prevalence, statistics, missingness, distributions, date summaries and published factor tables</td>
+<td>Table/column discovery, prevalence, statistics, missingness,
+distributions, date summaries and published factor tables</td>
 </tr>
 <tr class="odd">
 <td>Concepts</td>
-<td>Public vocabulary search, lookup, hierarchy, relationships and a concept basket</td>
+<td>Public vocabulary search, lookup, hierarchy, relationships and a
+concept basket</td>
 </tr>
 <tr class="even">
 <td>Builder</td>
-<td>Recipe composition, library templates, full document editing, explanations, code and checked ATLAS exchange</td>
+<td>Recipe composition, library templates, full document editing,
+explanations, code and checked ATLAS exchange</td>
 </tr>
 <tr class="odd">
 <td>Execute</td>
-<td>Validation, protected previews, publication and returned output status</td>
+<td>Validation, protected previews, publication and returned output
+status</td>
 </tr>
 <tr class="even">
 <td>Queries</td>
-<td>Unified analysis discovery, definitions, parameters and supported runs</td>
+<td>Unified analysis discovery, definitions, parameters and supported
+runs</td>
 </tr>
 <tr class="odd">
 <td>OHDSI tools</td>
@@ -170,27 +229,49 @@
 </tr>
 <tr class="even">
 <td>Settings</td>
-<td>Connection selection, effective disclosure settings and reproducible public calls</td>
+<td>Connection selection, effective disclosure settings and reproducible
+public calls</td>
 </tr>
 </tbody>
 </table>
-<p>The full recipe editor preserves advanced declarations that have no individual form control. ATLAS exchange uses the same checked Circe bridge as <a href="book-26-ohdsi.html">chapter 26</a>; unsupported expressions are refused. Use the R APIs for workflows without a dedicated panel, such as study bundles, DQD checks or Strategus coverage inspection.</p>
+<p>The full recipe editor preserves advanced declarations that have no
+individual form control. ATLAS exchange uses the same checked Circe
+bridge as <a href="book-26-ohdsi.html">chapter 26</a>; unsupported
+expressions are refused. Use the R APIs for workflows without a
+dedicated panel, such as study bundles, DQD checks or Strategus coverage
+inspection.</p>
 </div>
 <div class="section level2">
 <h2 id="read-unavailable-results-carefully">Read unavailable results carefully<a class="anchor" aria-label="anchor" href="#read-unavailable-results-carefully"></a>
 </h2>
-<p>Studio preserves the public per-site and pooled views, protection labels, warnings and refusal reasons. A missing pooled table can mean that the registered contract does not permit pooling. A missing cell can reflect suppression or an unavailable estimate. Neither means zero.</p>
-<p>Published factor tables can contain zeros after an earlier publication masked categories. Studio labels these <strong>Zero / possibly suppressed</strong> because the display cannot determine which zeros were masked. It does not reconstruct withheld counts or compute a new local pool. The rules from <a href="book-12-privacy.html">chapter 12</a> and <a href="book-25-analyses.html">chapter 25</a> apply equally to a button click and an R call.</p>
+<p>Studio preserves the public per-site and pooled views, disclosure
+rules, warnings and refusal reasons. A missing pooled table can mean
+that the registered contract does not permit pooling. A missing cell can
+reflect suppression or an unavailable estimate. Neither means zero.</p>
+<p>Published factor tables can contain zeros after an earlier
+publication masked categories. Studio labels these <strong>Zero /
+possibly suppressed</strong> because the display cannot determine which
+zeros were masked. It does not reconstruct withheld counts or compute a
+new local pool. The rules from <a href="book-12-privacy.html">chapter
+12</a> and <a href="book-25-analyses.html">chapter 25</a> apply equally
+to a button click and an R call.</p>
 </div>
 <div class="section level2">
 <h2 id="exercise-prepare-an-app-without-opening-the-browser">Exercise: prepare an app without opening the browser<a class="anchor" aria-label="anchor" href="#exercise-prepare-an-app-without-opening-the-browser"></a>
 </h2>
-<p>This is useful when embedding Studio in an existing Shiny workflow.</p>
-<details><p><summary>Solution</summary></p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>This is useful when embedding Studio in an existing Shiny
+workflow.</p>
+<details><summary>
+Solution
+</summary><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.studio.html">ds.omop.studio</a></span><span class="op">(</span><span class="va">conns</span>, run <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p><code>app</code> is a Shiny app object. Constructing it makes no server calls; results are loaded when the interface requests them. In ordinary interactive use, the one-line launcher at the start of this chapter is sufficient.</p>
-</details><p>Continue with the <a href="book-showcase.html">capability tour</a> or return to the <a href="book-30-study.html">study record</a> to assemble the definitions for your analysis.</p>
+<p><code>app</code> is a Shiny app object. Constructing it makes no
+server calls; results are loaded when the interface requests them. In
+ordinary interactive use, the one-line launcher at the start of this
+chapter is sufficient.</p>
+</details><p>Continue with the <a href="book-showcase.html">capability tour</a> or
+return to the <a href="book-30-study.html">study record</a> to assemble
+the definitions for your analysis.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -199,7 +280,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

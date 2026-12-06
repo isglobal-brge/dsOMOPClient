@@ -43,11 +43,6 @@ names the attached database handle.
 DSI::datashield.symbols(conns)
 ```
 
-```
-#> $site
-#> [1] "omop"
-```
-
 Under `site`, `omop` is the private handle that `ds.omop.login()` created. Later,
 `D_people` will name a table created by a recipe, rather than a database handle.
 
@@ -58,27 +53,10 @@ Under `site`, `omop` is the private handle that `ds.omop.login()` created. Later
 ds.omop.table.stats("person", symbol = "omop", datasources = conns)
 ```
 
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: both (per-server and pooled results)
-#>
-#> $site
-#> $rows
-#> [1] 2690
-#>
-#> $persons
-#> [1] 2690
-#>
-#>
-#> $pooled: the same as $site (one server)
-```
-
-The request goes to GiBleed through `omop`: its person count is in the
-2,690–2,694 band. Most dsOMOP calls default to `symbol = "omop"`, so you can
-omit it when you have just one attached database.
-`ds.omop.server.version()` is different: it reports the server's installed and
-available methods, independently of any database handle.
+The request goes to GiBleed through `omop`: its person count is 2,694.
+Most dsOMOP calls default to `symbol = "omop"`, so you can omit it when you
+have just one attached database. `ds.omop.server.version()` reports the
+server's installed and available methods, independently of any database handle.
 
 ## Switch resources
 
@@ -91,25 +69,8 @@ ds.omop.connect(resource = "omop.synthea", datasources = conns)
 ds.omop.table.stats("person", datasources = conns)
 ```
 
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: both (per-server and pooled results)
-#>
-#> $site
-#> $rows
-#> [1] 25
-#>
-#> $persons
-#> [1] 25
-#>
-#>
-#> $pooled: the same as $site (one server)
-```
-
-The person band is now 25–29, containing Synthea27Nj's 28 people. The handle is
-still called `omop` even though its database changed. Switching does not combine
-the two populations.
+The person count is now 28. The handle is still called `omop` even though its
+database changed. Switching does not combine the two populations.
 
 
 ``` r
@@ -118,23 +79,7 @@ ds.omop.connect(resource = "omop.gibleed", datasources = conns)
 ds.omop.table.stats("person", datasources = conns)
 ```
 
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: both (per-server and pooled results)
-#>
-#> $site
-#> $rows
-#> [1] 2690
-#>
-#> $persons
-#> [1] 2690
-#>
-#>
-#> $pooled: the same as $site (one server)
-```
-
-The 2,690–2,694 band confirms that GiBleed is attached again. Choosing the
+The count of 2,694 confirms that GiBleed is attached again. Choosing the
 resource explicitly prevents running a lab analysis against its empty numeric fields.
 
 ## Exercise 1: keep two handles in one session
@@ -150,53 +95,16 @@ ds.omop.connect(resource = "omop.synthea", symbol = "labs", datasources = conns)
 DSI::datashield.symbols(conns)
 ```
 
-```
-#> $site
-#> [1] "labs" "omop"
-```
-
 `labs` and `omop` are two distinct handles in the same session.
 
 
 ``` r
 ds.omop.table.stats("person", stats = "persons", symbol = "omop", datasources = conns)
-```
-
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: both (per-server and pooled results)
-#>
-#> $site
-#> $persons
-#> [1] 2690
-#>
-#>
-#> $pooled: the same as $site (one server)
-```
-
-``` r
 ds.omop.table.stats("person", stats = "persons", symbol = "labs", datasources = conns)
-```
-
-```
-#> <dsomop_result>
-#> Servers: site
-#> Type: both (per-server and pooled results)
-#>
-#> $site
-#> $persons
-#> [1] 25
-#>
-#>
-#> $pooled: the same as $site (one server)
-```
-
-``` r
 ds.omop.disconnect(symbol = "labs", datasources = conns)
 ```
 
-`omop` gives 2690 and `labs` gives 25. Each is a separate protected count; the
+`omop` gives 2,694 and `labs` gives 28. Each is a separate released count; the
 populations were not combined. Disconnecting `labs` leaves `omop` available.
 
 </details>
@@ -212,11 +120,6 @@ name or the handle name?
 
 ``` r
 ds.omop.table.stats("person", symbol = "missing_handle", datasources = conns)
-```
-
-```
-#> Error:
-#> ! No OMOP session 'missing_handle'. Call ds.omop.connect() first.
 ```
 <!-- expected-refusal:end -->
 

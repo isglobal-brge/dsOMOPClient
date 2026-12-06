@@ -2,12 +2,13 @@
 % Please edit documentation in R/interop_controls.R
 \name{omop_calibration_inputs}
 \alias{omop_calibration_inputs}
-\title{Select calibration inputs from released physical CohortMethod results}
+\title{Select calibration inputs from existing effect estimates}
 \usage{
 omop_calibration_inputs(result, controls)
 }
 \arguments{
-\item{result}{A dsomop_result returned by ds.omop.ohdsi.results("cm_result").}
+\item{result}{A dsomop_result containing previously released or analyst-supplied
+effect estimates with complete study identities.}
 
 \item{controls}{Declared negative controls.}
 }
@@ -16,5 +17,6 @@ Named per-site data frames preserving database and study identities,
   with true_log_rr = 0. Unavailable estimates stay NA.
 }
 \description{
-Select calibration inputs from released physical CohortMethod results
+This is client-side post-processing of supplied data. Stored model tables
+remain closed on the server.
 }

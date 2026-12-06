@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Get concept drilldown profile
+
+<div class="ref-description section level2">
 
 Returns a comprehensive drilldown profile for a single concept within an
 OMOP CDM table. The profile includes summary statistics (record count,
@@ -7,7 +11,13 @@ breakdown, date coverage range, and missingness rates for associated
 columns. All results are disclosure-controlled on the server side before
 being returned.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.concept.drilldown(
@@ -24,62 +34,72 @@ ds.omop.concept.drilldown(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - table:
-    
+-   table:
+
     Character; the CDM table name (e.g., `"condition_occurrence"`,
     `"measurement"`).
 
-  - concept\_id:
-    
+-   concept_id:
+
     Integer; the OMOP concept ID to drill into.
 
-  - concept\_col:
-    
+-   concept_col:
+
     Character; the concept column to drill into, or NULL for automatic
     detection based on the table's standard concept column (default:
     NULL).
 
-  - scope:
-    
+-   scope:
+
     Deprecated alias of `type` (`"per_site"` or `"pooled"`).
 
-  - pooling\_policy:
-    
-    Character; `"strict"` (default) or `"pooled_only_ok"`. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+-   pooling_policy:
 
-  - symbol:
-    
+    Character; `"strict"` (default) or `"pooled_only_ok"`. See
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+
+-   symbol:
+
     Character; the session symbol (default: `"omop"`).
 
-  - conns:
-    
+-   conns:
+
     Deprecated alias of `datasources`, kept for backward compatibility
     (a one-time message names the new argument).
 
-  - execute:
-    
+-   execute:
+
     Logical; if `FALSE`, return a dry-run result containing only the
     generated call code (default: `TRUE`).
 
-  - type:
-    
-    Result view: `"split"` (default), `"both"`, or `"combine"`. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+-   type:
 
-  - datasources:
-    
+    Result view: `"split"` (default), `"both"`, or `"combine"`. See
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+
+-   datasources:
+
     DataSHIELD connections (a named list of `DSConnection` objects).
     `NULL` (the default) uses the OMOP session's connections, or
     `DSI::datashield.connections_find()` when no session exists. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 A `dsomop_result`. Each `$per_site` entry is a list with `summary`
-(`concept_id`, `concept_name`, banded `n_records` and `n_persons`,
+(`concept_id`, `concept_name`, released `n_records` and `n_persons`,
 `records_per_person_mean`, `pct_persons_multi`), `numeric_summary`
 (`quantiles`, `histogram`), `categorical_values` (`value_as_concept_id`,
 `concept_name`, `n`), `date_range` (`column`, `min_month_safe`,
@@ -93,7 +113,13 @@ server is unavailable to strict pooling; it is never silently pooled
 over fewer servers. `as.data.frame()` keeps the nested parts in list
 columns.
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -103,3 +129,9 @@ profile$per_site$server1$summary
 profile$per_site$server1$numeric
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

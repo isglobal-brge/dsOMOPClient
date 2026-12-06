@@ -1,4 +1,8 @@
-# 28\. Timed kidney injury and growth scores
+<div id="main" class="col-md-9" role="main">
+
+# 28. Timed kidney injury and growth scores
+
+<div class="learn-box">
 
 **What you will learn**
 
@@ -6,10 +10,14 @@ Keep the history needed for creatinine-based AKI, distinguish timestamps
 from dates, and align a child’s age, sex and measurement for a WHO
 growth score.
 
+</div>
+
 **You need:** an existing localhost Opal login with
 `omop.questionnaire_clinical` and `conns`. Later we switch the attached
 resource to `omop.questionnaire_growth`. Both contain synthetic teaching
 measurements.
+
+<div class="section level2">
 
 ## Keep serial creatinine as event rows
 
@@ -17,6 +25,8 @@ Concept **970001** is the teaching serum creatinine, in mg/dL
 (**8840**). Unlike a single-value formula, AKI needs each sample and its
 earlier baselines. Do not take the maximum creatinine before asking for
 the stages.
+
+<div id="cb1" class="sourceCode">
 
 ``` r
 creatinine_event <- omop_event("measurement", 970001L, unit = omop_unit(8840L))
@@ -26,6 +36,8 @@ creatinine <- omop_number(omop_number_rows(creatinine_event),
 aki <- omop_kdigo_aki(creatinine, reducer = omop_reduce("max"),
   time_precision = "datetime")
 ```
+
+</div>
 
 The server stages each sample against strictly earlier samples, then
 takes the maximum stage. Its creatinine rules use a rise of at least 0.3
@@ -39,12 +51,18 @@ renal replacement therapy or a paediatric eGFR branch. Zero means no
 qualifying rise in the observed samples; no prior sample gives missing,
 not stage zero.
 
+</div>
+
+<div class="section level2">
+
 ## Publish a maximum stage and request its distribution
 
 The resource has two measurements exactly 48 hours apart. Everyone
 starts at 1 mg/dL; groups of twelve finish at 1, 1.3, 2 or 3. Expect
 maximum stages 0, 1, 2 and 3. The second sample at exactly 48 hours is
 included.
+
+<div id="cb2" class="sourceCode">
 
 ``` r
 kidney <- omop_recipe(variables = list(aki = aki),
@@ -53,9 +71,7 @@ recipe_execute(kidney, out = c(kidney = "D_kidney"), datasources = conns)
 dsBaseClient::ds.table("D_kidney$aki", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_kidney$aki
-    #>  0  1  2  3 NA
-    #> 12 12 12 12  0
+</div>
 
 The stages have twelve people each. Those counts passed the tabulation
 check; the individual stages and sample timestamps remain on the server.
@@ -66,10 +82,16 @@ date as midnight. Two calendar dates cannot establish an exact elapsed
 48-hour interval. Use that approximation only when the protocol permits
 it.
 
+</div>
+
+<div class="section level2">
+
 ## Restrict assessment without discarding the baseline
 
 To assess only the entry day, put the window on the stage reducer. Keep
 the creatinine event broad enough to retain earlier baseline samples.
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 assessment <- omop_population("assessment", index = omop_index(creatinine_event,
@@ -83,14 +105,16 @@ recipe_execute(at_entry, out = c(assessment = "D_entry_aki"), datasources = conn
 dsBaseClient::ds.table("D_entry_aki$aki", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_entry_aki$aki
-    #>  0  1  2  3 NA
-    #> 12 12 12 12  0
+</div>
 
 The stages agree here because the last sample is each person’s maximum
 stage. Filtering the source event to index day would remove the baseline
 and change the answer. Samples at the same timestamp do not count as
 earlier baselines.
+
+</div>
+
+<div class="section level2">
 
 ## Switch to the children’s assessment resource
 
@@ -100,10 +124,16 @@ local measurement **980004** is recumbent length, in centimetres
 group illustrates an implausibility flag; it is deliberately not
 corrected during analysis.
 
+<div id="cb4" class="sourceCode">
+
 ``` r
 ds.omop.disconnect(datasources = conns)
 ds.omop.connect(resource = "omop.questionnaire_growth", datasources = conns)
 ```
+
+</div>
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 length_event <- omop_event("measurement", 980004L, unit = omop_unit(8582L))
@@ -116,10 +146,14 @@ sex <- omop_variable(table = "person", column = "gender_concept_id")
 sex_map <- list(male = "concept:8507", female = "concept:8532")
 ```
 
+</div>
+
 Age belongs to the selected measurement date, not today’s date. The sex
 map uses stable concept identities rather than factor positions.
 `measure = "length"` records the measurement position; it is not an
 output label.
+
+<div id="cb6" class="sourceCode">
 
 ``` r
 z <- omop_growth_zscore("height_for_age", age_days, sex, height = length_cm,
@@ -132,9 +166,7 @@ recipe_execute(growth, out = c(growth = "D_growth"), datasources = conns)
 dsBaseClient::ds.table("D_growth$height_flag", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_growth$height_flag
-    #>  0  1 NA
-    #> 36 12  0
+</div>
 
 Twelve measurements are flagged. A flagged z-score remains a private
 value; the flag does not automatically delete it. Request the companion
@@ -142,10 +174,14 @@ flag, decide the study’s exclusion policy, and retain that decision in
 the recipe or record. Unknown sex or unsupported ages produce missing
 values and flags.
 
+</div>
+
+<div class="section level2">
+
 ## Select the reference deliberately
 
 | Reference | Supported age domain                                         | Indicators                                                                      |
-| --------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+|-----------|--------------------------------------------------------------|---------------------------------------------------------------------------------|
 | `who2006` | Below 60 months, with age in days by default                 | Height/length-for-age, weight-for-age, weight-for-height/length and BMI-for-age |
 | `who2007` | From 60 to below 229 months; weight-for-age below 121 months | Height-for-age, weight-for-age and BMI-for-age                                  |
 
@@ -158,9 +194,13 @@ expression with scalar operands also needs explicit broadcasting.
 The server calls the WHO packages’ exported calculations. The
 reference’s length/height adjustments and rounding apply; at this age
 recumbent length is adjusted to standing height. Height-for-age flags
-values outside −6 to 6; other indicators have their own limits. `output
-= "position_flag"` separately checks standing height below nine months
-under `who2006`.
+values outside −6 to 6; other indicators have their own limits.
+`output = "position_flag"` separately checks standing height below nine
+months under `who2006`.
+
+</div>
+
+<div class="section level2">
 
 ## Exercise: reject an undefined reference
 
@@ -175,3 +215,7 @@ not a z-score of zero.
 
 **Next:** [29. Medicines, pregnancy episodes and
 attrition](https://isglobal-brge.github.io/dsOMOPClient/articles/book-29-derived-studies.md).
+
+</div>
+
+</div>

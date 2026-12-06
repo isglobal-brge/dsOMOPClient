@@ -1,15 +1,23 @@
-# 17\. Checking and recording a study
+<div id="main" class="col-md-9" role="main">
+
+# 17. Checking and recording a study
+
+<div class="learn-box">
 
 **What you will learn**
 
 Save a study definition and its data-source information, repeat it at
 another site, and inspect unsupported cohort rules before running them.
 
+</div>
+
 **You need:** the client packages and the Opal login from [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md).
 This chapter uses the two questionnaire sites, `omop.questionnaire` and
 `omop.questionnaire_site2`. They have different education answers and
 vocabulary dates, so identical recipes need not give identical results.
+
+<div id="cb1" class="sourceCode">
 
 ``` r
 library(dsOMOPClient)
@@ -19,44 +27,27 @@ conns <- ds.omop.login(rep("https://localhost:8443", 2), user = "administrator",
   resource = c(site = "omop.questionnaire", site2 = "omop.questionnaire_site2"))$conns
 ```
 
+</div>
+
+<div class="section level2">
+
 ## Record the data actually used
 
 Keep the vocabulary and source information returned by these
 connections. A record for another dataset would not document this study.
 
+<div id="cb2" class="sourceCode">
+
 ``` r
 vocabularies <- ds.omop.vocab.vocabularies(datasources = conns)$per_site
 sources <- ds.omop.cdm.source(datasources = conns)$per_site
 vocabularies$site
-```
-
-| vocabulary\_id | vocabulary\_version |
-| :------------- | :------------------ |
-| Questionnaire  | 2025-01-01          |
-
-``` r
 vocabularies$site2
-```
-
-| vocabulary\_id | vocabulary\_version |
-| :------------- | :------------------ |
-| Questionnaire  | 2026-01-01          |
-
-``` r
 sources$site[c("cdm_source_name", "cdm_version", "source_release_date")]
-```
-
-| cdm\_source\_name               | cdm\_version | source\_release\_date |
-| :------------------------------ | :----------- | :-------------------- |
-| Synthetic questionnaire dataset | 5.4          | 2025-01-01            |
-
-``` r
 sources$site2[c("cdm_source_name", "cdm_version", "source_release_date")]
 ```
 
-| cdm\_source\_name               | cdm\_version | source\_release\_date |
-| :------------------------------ | :----------- | :-------------------- |
-| Synthetic questionnaire dataset | 5.4          | 2025-01-01            |
+</div>
 
 The questionnaire vocabulary dates are 2025-01-01 and 2026-01-01. Retain
 both: newer wording can change labels even when concept IDs stay the
@@ -64,13 +55,19 @@ same. Both source records identify the synthetic questionnaire dataset,
 CDM 5.4 and a source release date of 2025-01-01; these fields identify
 what the study record saves.
 
+</div>
+
+<div class="section level2">
+
 ## Define and inspect the study
 
-Education question **900001** was found in
-[chapter 4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.md).
+Education question **900001** was found in [chapter
+4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.md).
 Include education so that a repeated run can reveal differences between
 sites. Death year is an ordered calendar category; age is completed age
 at death.
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 education <- omop_variable(event = omop_event("observation", 900001L),
@@ -84,16 +81,15 @@ published <- recipe_codebook(result)
 published[[1]]$columns[c("name", "semantic_type", "r_type", "unit")]
 ```
 
-| name          | semantic\_type | r\_type         | unit            |
-| :------------ | :------------- | :-------------- | :-------------- |
-| person\_id    | key            | character       | not\_applicable |
-| education     | concept        | factor          | not\_applicable |
-| age           | numeric        | integer         | years           |
-| death\_period | date           | ordered\_factor | not\_applicable |
+</div>
 
 Read `r_type`: age is numeric, while education and death period are
 factors. Keep this codebook to interpret the assigned columns later; it
 does not report how many people have missing values.
+
+</div>
+
+<div class="section level2">
 
 ## Save the study record
 
@@ -101,6 +97,8 @@ The recipe stores the selection rules. Its explanation makes those rules
 readable, and its digest identifies the definition. Save the codebook,
 software information, and both sites’ source metadata alongside it.
 These files contain definitions and metadata, not patient rows.
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 record_dir <- "questionnaire-study"
@@ -120,15 +118,19 @@ saveRDS(ds.omop.server.version(datasources = conns), file.path(record_dir, "serv
 list.files(record_dir)
 ```
 
-    #> [1] "client-packages.csv" "codebook-site.rds"   "explanation.txt"
-    #> [4] "plan-digest.txt"     "recipe.json"         "server-packages.rds"
-    #> [7] "sources.rds"         "vocabularies.rds"
+</div>
 
 The filenames identify the definition, software and data sources needed
 to repeat the study. Matching digests establish matching rules; they
 cannot establish that a database has stayed unchanged.
 
+</div>
+
+<div class="section level2">
+
 ## Run the saved definition at the second site
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 restored <- recipe_load(file.path(record_dir, "recipe.json"))
@@ -138,13 +140,15 @@ dsBaseClient::ds.table("D_repeated$death_period",
   useNA = "always", datasources = conns["site2"])$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_repeated$death_period
-    #> 2023 2024   NA
-    #>   18   18   12
+</div>
 
 The second site has 18 deaths in 2023, 18 in 2024, and 12 people without
 a death year. The counts describe its data; the saved recipe describes
 how those categories were obtained.
+
+</div>
+
+<div class="section level2">
 
 ## Exercises
 
@@ -153,23 +157,16 @@ site after the separate runs. What changed?
 
 Solution 1
 
+<div id="cb6" class="sourceCode">
+
 ``` r
 dsBaseClient::ds.table("D_documented$education",
   useNA = "always", datasources = conns["site"])$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-    #> D_documented$education
-    #>  Secondary_education University_education                   NA
-    #>                   12                   12                   24
-
-``` r
 dsBaseClient::ds.table("D_repeated$education",
   useNA = "always", datasources = conns["site2"])$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_repeated$education
-    #> University_qualification                       NA
-    #>                       24                       24
+</div>
 
 Site has 12 Secondary and 12 University answers; site2 has 24 University
 answers. Both have 24 missing answers. The newer catalogue calls
@@ -183,6 +180,8 @@ meaning?
 
 Solution 2
 
+<div id="cb7" class="sourceCode">
+
 ``` r
 circe_json <- jsonlite::toJSON(list(AdditionalCriteria = list(Type = "ALL",
   CriteriaList = list(list(unsupported = TRUE)))), auto_unbox = TRUE)
@@ -190,29 +189,25 @@ circe_check <- recipe_circe_check(circe_json)
 circe_check$issues[c("path", "remedy")]
 ```
 
-| path                                              | remedy                                                                                                 |
-| :------------------------------------------------ | :----------------------------------------------------------------------------------------------------- |
-| $.AdditionalCriteria.CriteriaList\[1\].Criteria   | CustomEra and LocationRegion have no protected table-event equivalent; use a supported CDM event type. |
-| $.AdditionalCriteria.CriteriaList\[1\]\[field:1\] | This field has no protected translation; retain the complete source definition.                        |
-| $.PrimaryCriteria                                 | Use the documented object fields.                                                                      |
-| $.PrimaryCriteria.CriteriaList                    | Supply at least one entry event.                                                                       |
+</div>
 
 This example deliberately omits the entry definition and includes an
 unrecognised clause. The check identifies those structural problems, so
 it is not ready for extraction. Attempt the strict import and read its
 refusal:
 
+<div id="cb8" class="sourceCode">
+
 ``` r
 recipe_import_circe(circe_json)
 ```
 
-    #> Error:
-    #> ! unsupported_circe_construct: $.AdditionalCriteria.CriteriaList[1].Criteria; CustomEra and LocationRegion have no protected table-event equivalent; use a supported CDM event type. Inspect recipe_circe_check() for all structural issues.
+</div>
 
 `unsupported_circe_construct` points inside the malformed
 `AdditionalCriteria` clause; it does not mean that all additional
-criteria are unsupported.
-[Chapter 26](https://isglobal-brge.github.io/dsOMOPClient/articles/book-26-ohdsi.md)
+criteria are unsupported. [Chapter
+26](https://isglobal-brge.github.io/dsOMOPClient/articles/book-26-ohdsi.md)
 works through a complete supported definition. For a real cohort, retain
 the complete definition and implement any required unsupported rule in a
 reviewed native recipe before extracting. A successful strict import
@@ -225,23 +220,24 @@ death-period column represent, and are they ordered?
 
 Solution 3
 
+<div id="cb9" class="sourceCode">
+
 ``` r
 columns <- recipe_codebook(result)[[1]]$columns
 period <- match("death_period", columns$name)
 columns$levels[[period]]$labels
-```
-
-    #> [1] "2023" "2024"
-
-``` r
 columns$r_type[[period]]
 ```
 
-    #> [1] "ordered_factor"
+</div>
 
 The levels are 2023 and 2024 in chronological order. A column called
-“year” could instead be numeric or a Date under a different
-declaration; its name alone is insufficient.
+“year” could instead be numeric or a Date under a different declaration;
+its name alone is insufficient.
+
+</div>
+
+<div class="section level2">
 
 ## Exercise 4: preserve a required clean period
 
@@ -254,21 +250,20 @@ study.
 For a small successful example, the person-count analysis needs no
 settings:
 
+<div id="cb10" class="sourceCode">
+
 ``` r
 person_counts <- ds.omop.analysis.run("dsomop:demo.person_count_by_gender",
   datasources = conns["site"])
 person_counts$pooled[c("gender_name", "n_persons")]
 ```
 
-| gender\_name | n\_persons |
-| :----------- | ---------: |
-| MALE         |         25 |
-| FEMALE       |         20 |
+</div>
 
-The default run describes all people at this site. Its male count of 25
-and female count of 20 are rounded down to five-person bands: 25–29 and
-20–24, respectively. They are not exact counts to sum for a study
-denominator.
+The default run describes all people at this site. The synthetic
+questionnaire has 28 men and 20 women. Released counts are exact;
+suppression withholds the whole table if any nonzero cell fails the
+threshold.
 
 The incidence-rate analysis is a different catalogue procedure: it
 describes first-episode incidence over a follow-up window, with no clean
@@ -279,13 +274,14 @@ the alternative preserve?
 
 Solution: keep the outcome-free observation period
 
+<div id="cb11" class="sourceCode">
+
 ``` r
 ds.omop.analysis.run("dsomop:incidence.rate",
   params = list(clean_window = 365), datasources = conns)
 ```
 
-    #> Error:
-    #> ! unsupported_clean_window: params.clean_window; zero selects the descriptive first-episode/full-window estimand; use a validated native risk recipe when a clean period is required
+</div>
 
 `unsupported_clean_window` means this analysis cannot implement the
 required clean period. Preserve continuous prior observation, the
@@ -297,6 +293,10 @@ comparison](https://isglobal-brge.github.io/dsOMOPClient/articles/book-20-case-g
 show the relevant rules; setting the clean period to zero would change
 the scientific question.
 
+</div>
+
+<div class="section level2">
+
 ## Recap
 
 Keep the rules, codebook, software and actual source metadata together.
@@ -305,3 +305,7 @@ differences, not a reason to assume identical answers.
 
 **Next:** [18. Capstone: a cause-of-death wide
 table](https://isglobal-brge.github.io/dsOMOPClient/articles/book-18-capstone.md).
+
+</div>
+
+</div>

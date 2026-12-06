@@ -41,48 +41,18 @@ conns <- ds.omop.login("https://localhost:8443", user = "administrator",
 ``` r
 hits <- ds.omop.concept.search("Glucose", domain = "Measurement", vocabulary = "LOINC", datasources = conns)$pooled
 hits[c("concept_id", "concept_name", "standard_concept")]
-```
-
-
-
-| concept_id|concept_name                                 |standard_concept |
-|----------:|:--------------------------------------------|:----------------|
-|    3000483|Glucose [Mass/volume] in Blood               |S                |
-|    3004501|Glucose [Mass/volume] in Serum or Plasma     |S                |
-|    3009261|Glucose [Presence] in Urine by Test strip    |S                |
-|    3024629|Glucose [Mass/volume] in Urine by Test strip |S                |
-
-``` r
 glucose_id <- hits$concept_id[trimws(hits$concept_name) == "Glucose [Mass/volume] in Blood"]
 ds.omop.concept.locate(glucose_id, type = "both", datasources = conns)$pooled
-```
-
-
-
-| concept_id|table_name  |concept_column         | n_records| n_persons|
-|----------:|:-----------|:----------------------|---------:|---------:|
-|    3000483|measurement |measurement_concept_id |       225|        10|
-
-``` r
 ds.omop.value.counts("measurement", "unit_concept_id", concept_id = glucose_id,
   type = "both", datasources = conns)$pooled[c("value", "concept_name", "n")]
-```
-
-
-
-|value |concept_name            |   n|
-|:-----|:-----------------------|---:|
-|8840  |milligram per deciliter | 225|
-
-``` r
 glucose_set <- omop_concept_set(glucose_id)
 saveRDS(glucose_set, "glucose-concept.rds")
 ```
 
 Blood glucose is **3000483**, recorded in **8840**, milligram per deciliter
-(mg/dL). The locator shows a band of 225–229 rows and 10–14 people. The separate
-Serum or Plasma concept has records from only one person in the public synthetic
-source; its occurrence cannot support a released analysis. Do not combine
+(mg/dL). The locator reports exact counts when its complete table passes the
+checks. The separate Serum or Plasma concept has records from only one person
+in this public source, so a table including it is withheld. Do not combine
 specimens merely to increase the sample.
 
 ## Select a baseline and a genuine later value
@@ -112,19 +82,6 @@ sapply(c("first", "last", "change", "per_year", "followup_days"), function(colum
   dsBaseClient::ds.quantileMean(paste0("D_glucose$", column), datasources = conns))
 ```
 
-
-
-|     |  first|   last|  change| per_year| followup_days|
-|:----|------:|------:|-------:|--------:|-------------:|
-|5%   | 68.320| 67.575| -25.715|   -0.882|       3357.55|
-|10%  | 69.940| 69.150| -23.330|   -0.722|       4860.10|
-|25%  | 78.275| 73.350| -15.275|   -0.014|       5423.25|
-|50%  | 84.550| 92.200|   9.050|    0.221|       6562.50|
-|75%  | 90.050| 95.225|  18.900|    0.575|       6872.50|
-|90%  | 92.980| 98.660|  23.130|    1.996|       7008.50|
-|95%  | 96.040| 99.380|  25.965|    2.077|       7028.75|
-|Mean | 83.400| 85.980|   2.580|    0.397|       5915.20|
-
 All ten people have later values, with median follow-up about 18 years.
 First and last means are 83.40 and 85.98 mg/dL; mean change is 2.58 mg/dL.
 Mean slope is 0.397 mg/dL per year (median 0.221). A change over many years is not a short-term treatment response, and a
@@ -136,12 +93,6 @@ straight-line slope can miss fluctuations between readings.
 ``` r
 dsBaseClient::ds.table("D_glucose$control",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_glucose$control
-#>    below_90 90_or_above          NA 
-#>           4           6           0
 ```
 
 Four people are below 90 and six are at least 90 mg/dL.
@@ -157,28 +108,7 @@ as withheld, not avoided by changing the cutoff.
 
 ``` r
 dsBaseClient::ds.summary("D_glucose$target_days", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#> 
-#> $site$length
-#> [1] 10
-#> 
-#> $site$`quantiles & mean`
-#>     5%    10%    25%    50%    75%    90%    95%   Mean 
-#>  259.7  519.4  986.5 1169.0 2693.5 4769.8 5555.9 2101.5
-```
-
-``` r
 dsBaseClient::ds.numNA("D_glucose$target_days", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 2
 ```
 
 Eight people have an observed attainment and two are missing. The median among
@@ -205,12 +135,6 @@ data.frame(N = fit$Nvalid, df = fit$df, Estimate = b, Lower_95 = b - qt(.975, fi
   Upper_95 = b + qt(.975, fit$df) * se, P_t = 2 * pt(-abs(b / se), df = fit$df))
 ```
 
-
-
-|  N| df| Estimate| Lower_95| Upper_95|   P_t|
-|--:|--:|--------:|--------:|--------:|-----:|
-| 10|  8|   -0.748|   -1.616|    0.119| 0.082|
-
 The coefficient is about −0.75: a 1 mg/dL higher first value is associated with
 about 0.75 mg/dL lower last value. The t-based interval includes zero: the
 95% interval is −1.616 to 0.119 and the t-based p-value is 0.082. Regression to the mean, unequal follow-up and the sample
@@ -229,28 +153,7 @@ retain the number with missing attainment.
 ds.omop.mutate("D_glucose", target_years = target_days / 365.25,
   newobj = "D_glucose_years", datasources = conns)
 dsBaseClient::ds.summary("D_glucose_years$target_years", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 10
-#> 
-#> $site$`quantiles & mean`
-#>         5%        10%        25%        50%        75%        90%        95%       Mean 
-#>  0.7110198  1.4220397  2.7008898  3.2005476  7.3744011 13.0590007 15.2112252  5.7535934
-```
-
-``` r
 dsBaseClient::ds.numNA("D_glucose_years$target_years", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 2
 ```
 
 The median becomes 3.20 years and the mean 5.75 years. Divide the day summary
@@ -269,19 +172,6 @@ server and compare with the native change summary. Does agreement prove a steady
 ds.omop.mutate("D_glucose", difference = last - first,
   newobj = "D_difference", datasources = conns)
 dsBaseClient::ds.summary("D_difference$difference", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 10
-#> 
-#> $site$`quantiles & mean`
-#>      5%     10%     25%     50%     75%     90%     95%    Mean 
-#> -25.715 -23.330 -15.275   9.050  18.900  23.130  25.965   2.580
 ```
 
 The difference agrees with native change because both calculate last minus

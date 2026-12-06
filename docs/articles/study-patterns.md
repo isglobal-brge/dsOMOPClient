@@ -1,3 +1,5 @@
+<div id="main" class="col-md-9" role="main">
+
 # Build and save a study workflow
 
 These workflows create ordinary recipes on your computer. Replace the
@@ -5,12 +7,17 @@ illustrative concept definitions and units with your study protocol.
 Building, explaining, saving and loading a recipe does not run it or
 retrieve patient rows.
 
+<div id="baseline-and-follow-up-on-the-same-roster"
+class="section level2">
+
 ## Baseline and follow-up on the same roster
 
 Select the last measurement before entry and the first measurement in a
 declared follow-up window. The output contains both values, their
 difference, ratio and percentage change. Here the visit is the index and
 the numeric event has an explicit unit policy.
+
+<div id="cb1" class="sourceCode">
 
 ``` r
 index <- omop_event("visit_occurrence", 9201L)
@@ -26,14 +33,18 @@ recipe_explain(change)
 #> Use detail = "semantics" for variables, time windows and all rules.
 ```
 
+</div>
+
 For baseline 10 and follow-up 15, the outputs are difference 5, ratio
 1.5 and percentage change 50. Baseline zero keeps a defined difference
 but makes the ratio and percentage change missing. A missing selected
 measurement remains missing; the workflow does not silently choose
 another observation. Negative denominators are allowed. The windows are
 inclusive, and do not require complete observation of every day. Add a
-population observation rule if your protocol requires it. `select =
-"all"` retains separate index episodes.
+population observation rule if your protocol requires it.
+`select = "all"` retains separate index episodes.
+
+<div id="cb2" class="sourceCode">
 
 ``` r
 book <- recipe_codebook(change)
@@ -93,11 +104,17 @@ columns$interoperability[[match("difference", columns$stable_key)]]$time_window
 #> [1] "Declared selection bounds; never observed dates or proof of coverage."
 ```
 
+</div>
+
 Every column has one interoperability declaration. It describes
 selection and production, not observed dates, occurrence or site
 support. An unconnected recipe cannot claim a site’s CDM version. After
 execution, the codebook uses the already admitted schema and cached
 connection versions, without another server call.
+
+</div>
+
+<div id="cohort-comparison-and-survival" class="section level2">
 
 ## Cohort comparison and survival
 
@@ -106,6 +123,8 @@ The library’s names describe the output and study pattern. Inspect
 active-comparator workflow uses the library’s new-user and
 baseline/survival definitions on a common roster. The example drug and
 outcome IDs below are placeholders, not clinical definitions.
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 outcome <- omop_event("condition_occurrence", 990005L)
@@ -116,13 +135,22 @@ survival <- recipe_library_instantiate("survival.first_event",
 invisible(recipe_to_plan(comparison, version = 2L))
 ```
 
+</div>
+
 Use `survival.competing_risk` for declared competing outcomes and
 `survival.recurrent_events` for repeated events. These create analysis
 tables; the eventual model has its own disclosure rules. A chosen cohort
 definition does not establish exchangeability or a causal treatment
 effect.
 
+</div>
+
+<div id="adherence-and-longitudinal-measurements"
+class="section level2">
+
 ## Adherence and longitudinal measurements
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 adherence <- recipe_library_instantiate("drug.adherence_components",
@@ -136,6 +164,8 @@ events <- recipe_library_instantiate("longitudinal.event_log",
   index = index, source_a = measure, source_b = outcome)
 ```
 
+</div>
+
 The adherence template supplies covered-day and denominator components;
 consult its documented observation and overlap policies before defining
 a ratio. Panel carry-forward has explicit lookback and expiry limits.
@@ -143,11 +173,17 @@ a ratio. Panel carry-forward has explicit lookback and expiry limits.
 patterns. Repeated records do not increase distinct-person support at
 release.
 
+</div>
+
+<div id="add-a-derived-variable" class="section level2">
+
 ## Add a derived variable
 
 Use a pinned formula when its definition fits the protocol, and explicit
 units and selection windows for its inputs. This example expresses a
 selected weight and height in the coordinates the BMI formula requires.
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 selected <- function(event) omop_variable(event = event,
@@ -163,12 +199,21 @@ clinical <- omop_recipe(variables = list(bmi = omop_formula_bmi(weight, height))
   outputs = list(omop_output("clinical", rows = "study", columns = "bmi")))
 ```
 
+</div>
+
 Separate last measurements need not be contemporaneous. Add an
 appropriate alignment rule if the study requires it. Formula definitions
 and expanded inputs remain in the recipe and codebook. Score workflows
 are discoverable with `recipe_library_list(category = "comorbidity")`.
 
+</div>
+
+<div id="save-the-study-and-choose-a-release-route"
+class="section level2">
+
 ## Save the study and choose a release route
+
+<div id="cb6" class="sourceCode">
 
 ``` r
 template <- recipe_library_instantiate("demographics.baseline")
@@ -192,16 +237,20 @@ ds.omop.routes("longitudinal")
 #> Execution applies the current checks; this guide does not approve a release.
 ```
 
+</div>
+
 The bundle preserves customised definitions and unbound parameters,
 checks artifact and bound-plan digests, and checks installed client and
-library versions. An integrity mismatch stops loading. `version_check =
-"warn"` allows inspection across version mismatches but still checks
-digests. Checksums do not authenticate the file’s author. Only
-explicitly supplied public study material belongs in the bundle.
+library versions. An integrity mismatch stops loading.
+`version_check = "warn"` allows inspection across version mismatches but
+still checks digests. Checksums do not authenticate the file’s author.
+Only explicitly supplied public study material belongs in the bundle.
 
 With a connected study, the following commands publish the private table
 and inspect its codebook. They do not retrieve the patient rows to your
 computer.
+
+<div id="cb7" class="sourceCode">
 
 ``` r
 result <- recipe_execute(restored$recipes$change, out = c(change = "StudyChange"),
@@ -211,7 +260,13 @@ recipe_codebook(result)
 ds.omop.routes(analysis = "achilles.401", datasources = conns)
 ```
 
+</div>
+
 `ds.omop.routes()` answers from the package registries. A successful
 table release does not guarantee that its counts, distributions or
 models can be released. The analysis endpoint’s gates and the actual
-result’s protection label remain authoritative.
+result’s disclosure rule remain authoritative.
+
+</div>
+
+</div>

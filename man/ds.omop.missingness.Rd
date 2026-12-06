@@ -52,7 +52,7 @@ no session exists. See \link{dsomop_conventions}.}
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is a data
   frame with \code{column_name} and \code{missing_rate}; dsOMOP 2.10.9
-  servers add the banded counts behind the rate, \code{n_total} and
+  servers add the released counts behind the rate, \code{n_total} and
   \code{n_missing}. \code{$pooled} has \code{column_name}, \code{n_total},
   \code{n_missing} and \code{missing_rate} = summed \code{n_missing} /
   summed \code{n_total}. Older servers return rates only; their results

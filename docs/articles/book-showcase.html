@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,24 +97,29 @@
 
 
 
-<script src="book-showcase_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>What you can do with dsOMOP</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-showcase.Rmd" class="external-link"><code>vignettes/book-showcase.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-showcase.Rmd" class="external-link"><code>vignettes/book-showcase.Rmd</code></a></small>
       <div class="d-none name"><code>book-showcase.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
 <p>See six useful results, then choose a workflow for your study.</p>
 </div>
-<p>Read the cards as a tour, or run them in order after the Opal login in <a href="book-00-start.html">Getting started</a>. The first four cards use the 48-person synthetic questionnaire study on two sites; the last two use Synthea27Nj labs.</p>
+<p>Read the cards as a tour, or run them in order after the Opal login
+in <a href="book-00-start.html">Getting started</a>. The first four
+cards use the 48-person synthetic questionnaire study on two sites; the
+last two use Synthea27Nj labs.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, <span class="fl">2</span><span class="op">)</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
@@ -114,7 +129,10 @@
 <div class="section level2 capability-card">
 <h2 id="named-concepts-across-sites">Named concepts across sites<a class="anchor" aria-label="anchor" href="#named-concepts-across-sites"></a>
 </h2>
-<p>The education question is <strong>900001</strong>, found in <a href="book-04-vocabulary.html#find-the-questionnaire-questions-answers-and-causes">chapter 4’s catalogue</a>. The recipe takes each person’s latest answer. By default, the same concept ID gets the same name across sites, using the newest available vocabulary wording.</p>
+<p>The education question is <strong>900001</strong>, found in <a href="book-04-vocabulary.html#find-the-questionnaire-questions-answers-and-causes">chapter
+4’s catalogue</a>. The recipe takes each person’s latest answer. By
+default, the same concept ID gets the same name across sites, using the
+newest available vocabulary wording.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">education</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"observation"</span>, <span class="fl">900001L</span><span class="op">)</span>,</span>
 <span>  reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span>, value <span class="op">=</span> <span class="st">"value_as_concept_id"</span><span class="op">)</span><span class="op">)</span></span>
@@ -123,31 +141,11 @@
 <span><span class="va">education_counts</span> <span class="op">&lt;-</span> <span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_tour_named$education"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">education_counts</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLE_rvar.by.study_counts</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">site</th>
-<th align="right">site2</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Secondary_education</td>
-<td align="right">12</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">University_qualification</td>
-<td align="right">12</td>
-<td align="right">24</td>
-</tr>
-<tr class="odd">
-<td align="left">NA</td>
-<td align="right">24</td>
-<td align="right">24</td>
-</tr>
-</tbody>
-</table>
-<p>Site 1 has 12 Secondary and 12 University answers; site 2 has 0 and 24. Both use “University qualification”, the newer name for concept <strong>900102</strong>. Each site also has 24 missing answers. A shared label does not imply equal counts. These two teaching sites are related copies for comparison, not independent study samples. <a href="book-10-harmonise.html">Learn concepts and harmonisation →</a></p>
+<p>Site 1 has 12 Secondary and 12 University answers; site 2 has 0 and
+24. Both use “University qualification”, the newer name for concept
+<strong>900102</strong>. Each site also has 24 missing answers. A shared
+label does not imply equal counts. These two teaching sites are related
+copies for comparison, not independent study samples. <a href="book-10-harmonise.html">Learn concepts and harmonisation →</a></p>
 </div>
 <p>The next three cards use one questionnaire site:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -158,20 +156,27 @@
 <div class="section level2 capability-card">
 <h2 id="dates-and-completed-ages">Dates and completed ages<a class="anchor" aria-label="anchor" href="#dates-and-completed-ages"></a>
 </h2>
-<p>Completed age at death counts birthdays reached, using the available birth and death dates. Incomplete dates stay missing by default.</p>
+<p>Completed age at death counts birthdays reached, using the available
+birth and death dates. Incomplete dates stay missing by default.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dates</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="../reference/omop_date_spec.html">omop_age_at</a></span><span class="op">(</span><span class="st">"death"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">dates</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>output <span class="op">=</span> <span class="st">"D_tour_dates"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.quantileMean</span><span class="op">(</span><span class="st">"D_tour_dates$age"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt;    5%   10%   25%   50%   75%   90%   95%  Mean</span></span>
-<span><span class="co">#&gt; 32.00 32.00 32.75 37.50 42.25 43.00 43.00 37.50</span></span></code></pre>
-<p>The 24 complete ages are 32, 33, 42 and 43, with mean and median 37.5 years. The median is the midpoint of the middle two ages, 33 and 42; it is not an observed age. The other 24 people lack a complete birth date or a death record. Missing age at death is not an age of zero. Dates can also be grouped by month, quarter or year. <a href="book-09-dates.html">Learn dates and ages →</a></p>
+<p>The 24 complete ages are 32, 33, 42 and 43, with mean and median 37.5
+years. The median is the midpoint of the middle two ages, 33 and 42; it
+is not an observed age. The other 24 people lack a complete birth date
+or a death record. Missing age at death is not an age of zero. Dates can
+also be grouped by month, quarter or year. <a href="book-09-dates.html">Learn dates and ages →</a></p>
 </div>
 <div class="section level2 capability-card">
 <h2 id="choose-the-output-shape">Choose the output shape<a class="anchor" aria-label="anchor" href="#choose-the-output-shape"></a>
 </h2>
-<p>A wide table has one row per participant; long retains visits; a panel repeats time bins; survival records follow-up until an outcome or censoring. Visit settings <strong>9201</strong> (inpatient) and <strong>9202</strong> (outpatient) come from <a href="book-04-vocabulary.html#find-inpatient-and-outpatient-visits">chapter 4</a>.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>A wide table has one row per participant; long retains visits; a
+panel repeats time bins; survival records follow-up until an outcome or
+censoring. Visit settings <strong>9201</strong> (inpatient) and
+<strong>9202</strong> (outpatient) come from <a href="book-04-vocabulary.html#find-inpatient-and-outpatient-visits">chapter
+4</a>.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">visits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9201L</span>, <span class="fl">9202L</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"visits"</span><span class="op">)</span></span>
 <span><span class="va">visitors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_population.html">omop_population</a></span><span class="op">(</span><span class="st">"visitors"</span>, index <span class="op">=</span> <span class="fu"><a href="../reference/omop_index.html">omop_index</a></span><span class="op">(</span><span class="va">visits</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">shapes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -193,37 +198,18 @@
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Shape <span class="op">=</span> <span class="va">shape</span>, Rows <span class="op">=</span> <span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.dim</span><span class="op">(</span><span class="va">targets</span><span class="op">[[</span><span class="va">shape</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>    datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">[[</span><span class="fl">1L</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">1L</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">shape_sizes</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Shape</th>
-<th align="right">Rows</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">wide</td>
-<td align="right">36</td>
-</tr>
-<tr class="even">
-<td align="left">long</td>
-<td align="right">60</td>
-</tr>
-<tr class="odd">
-<td align="left">panel</td>
-<td align="right">108</td>
-</tr>
-<tr class="even">
-<td align="left">survival</td>
-<td align="right">36</td>
-</tr>
-</tbody>
-</table>
-<p>All four use the same 36 visitors. Long has 60 visits; the panel has 108 rows (36 people × three 30-day bins). Wide and survival each have 36 rows. Repeated rows are not independent participants. <a href="book-08-outputs.html">Learn output formats →</a></p>
+<p>All four use the same 36 visitors. Long has 60 visits; the panel has
+108 rows (36 people × three 30-day bins). Wide and survival each have 36
+rows. Repeated rows are not independent participants. <a href="book-08-outputs.html">Learn output formats →</a></p>
 </div>
 <div class="section level2 capability-card">
 <h2 id="a-cause-of-death-wide-table">A cause-of-death wide table<a class="anchor" aria-label="anchor" href="#a-cause-of-death-wide-table"></a>
 </h2>
-<p>Give every person one row with their coded cause of death, then count the causes. The capstone adds age, education, fever and visit periods to the same table; the cause concepts come from <a href="book-04-vocabulary.html#find-the-questionnaire-questions-answers-and-causes">chapter 4</a>.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>Give every person one row with their coded cause of death, then count
+the causes. The capstone adds age, education, fever and visit periods to
+the same table; the cause concepts come from <a href="book-04-vocabulary.html#find-the-questionnaire-questions-answers-and-causes">chapter
+4</a>.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cause</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"death"</span><span class="op">)</span>,</span>
 <span>  reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"first_value"</span>, value <span class="op">=</span> <span class="st">"cause_concept_id"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">causes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cause <span class="op">=</span> <span class="va">cause</span><span class="op">)</span>,</span>
@@ -231,20 +217,23 @@
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">causes</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>people <span class="op">=</span> <span class="st">"D_tour_causes"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_tour_causes$cause"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_tour_causes$cause</span></span>
-<span><span class="co">#&gt; Myocardial_infarction             Pneumonia                    NA</span></span>
-<span><span class="co">#&gt;                    24                    12                    12</span></span></code></pre>
-<p>There are 24 myocardial infarction deaths, 12 pneumonia deaths and 12 people without a death record. The person key and individual answers stay private. <a href="book-18-capstone.html">Build and analyse this table →</a></p>
+<p>There are 24 myocardial infarction deaths, 12 pneumonia deaths and 12
+people without a death record. The person key and individual answers
+stay private. <a href="book-18-capstone.html">Build and analyse this
+table →</a></p>
 </div>
 <p>Switch to Synthea27Nj for numeric values:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.connect.html">ds.omop.connect</a></span><span class="op">(</span>resource <span class="op">=</span> <span class="st">"omop.synthea"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2 capability-card">
 <h2 id="numbers-and-their-groupings">Numbers and their groupings<a class="anchor" aria-label="anchor" href="#numbers-and-their-groupings"></a>
 </h2>
-<p>Take each person’s mean haemoglobin, then compare means within three teaching bands. Measurement <strong>3000963</strong> and g/dL unit <strong>8713</strong> are identified in <a href="book-04-vocabulary.html#find-haemoglobin-glucose-and-their-units-in-synthea">chapter 4</a>.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<p>Take each person’s mean haemoglobin, then compare means within three
+teaching bands. Measurement <strong>3000963</strong> and g/dL unit
+<strong>8713</strong> are identified in <a href="book-04-vocabulary.html#find-haemoglobin-glucose-and-their-units-in-synthea">chapter
+4</a>.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">3000963L</span>,</span>
 <span>  unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8713L</span><span class="op">)</span><span class="op">)</span>, reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"mean"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">band_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"below 14"</span>, <span class="st">"14 to below 15"</span>, <span class="st">"15 or above"</span><span class="op">)</span></span>
@@ -256,55 +245,27 @@
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>`Band (g/dL)` <span class="op">=</span> <span class="va">band_names</span>,</span>
 <span>  People <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">groups</span><span class="op">$</span><span class="va">Nvalid_gp</span><span class="op">)</span>, `Mean (g/dL)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">groups</span><span class="op">$</span><span class="va">Mean_gp</span><span class="op">)</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Band (g/dL)</th>
-<th align="right">People</th>
-<th align="right">Mean (g/dL)</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">below 14</td>
-<td align="right">9</td>
-<td align="right">13.34</td>
-</tr>
-<tr class="even">
-<td align="left">14 to below 15</td>
-<td align="right">9</td>
-<td align="right">14.32</td>
-</tr>
-<tr class="odd">
-<td align="left">15 or above</td>
-<td align="right">10</td>
-<td align="right">15.61</td>
-</tr>
-</tbody>
-</table>
-<p>The groups contain 9, 9 and 10 people, with means 13.34, 14.32 and 15.61 g/dL respectively. These are actual within-band means of person-level means. The breaks are teaching choices, not clinical reference ranges. <a href="book-14-labs.html">Learn lab values, units and groupings →</a></p>
+<p>The groups contain 9, 9 and 10 people, with means 13.34, 14.32 and
+15.61 g/dL respectively. These are actual within-band means of
+person-level means. The breaks are teaching choices, not clinical
+reference ranges. <a href="book-14-labs.html">Learn lab values, units
+and groupings →</a></p>
 </div>
 <div class="section level2 capability-card">
 <h2 id="derive-and-filter-without-downloading-rows">Derive and filter without downloading rows<a class="anchor" aria-label="anchor" href="#derive-and-filter-without-downloading-rows"></a>
 </h2>
-<p>Convert the person means to g/L, then keep people at or above the teaching cutoff of 14 g/dL. Find the target unit by its exact name:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<p>Convert the person means to g/L, then keep people at or above the
+teaching cutoff of 14 g/dL. Find the target unit by its exact name:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">target_units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"gram per liter"</span>, domain <span class="op">=</span> <span class="st">"Unit"</span>,</span>
 <span>  standard_only <span class="op">=</span> <span class="cn">FALSE</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">target_unit</span> <span class="op">&lt;-</span> <span class="va">target_units</span><span class="op">[</span><span class="va">target_units</span><span class="op">$</span><span class="va">concept_name</span> <span class="op">==</span> <span class="st">"gram per liter"</span>, <span class="op">]</span></span>
-<span><span class="va">target_unit</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">8636</td>
-<td align="left">gram per liter</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gl_id</span> <span class="op">&lt;-</span> <span class="va">target_unit</span><span class="op">$</span><span class="va">concept_id</span></span></code></pre></div>
-<p>The selected unit is <strong>8636</strong>, gram per liter. One g/dL is ten g/L; the conversion changes the scale, while the filter below changes which people are included.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<span><span class="va">target_unit</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">gl_id</span> <span class="op">&lt;-</span> <span class="va">target_unit</span><span class="op">$</span><span class="va">concept_id</span></span></code></pre></div>
+<p>The selected unit is <strong>8636</strong>, gram per liter. One g/dL
+is ten g/L; the conversion changes the scale, while the filter below
+changes which people are included.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">converted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hb <span class="op">=</span> <span class="va">hb</span>,</span>
 <span>  hb_gl <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number</a></span><span class="op">(</span><span class="va">hb</span>, <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_spec</a></span><span class="op">(</span></span>
 <span>    unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_unit</a></span><span class="op">(</span><span class="st">"unit:8713"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"unit:"</span>, <span class="va">gl_id</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -314,27 +275,20 @@
 <span><span class="fu"><a href="../reference/ds.omop.filter.html">ds.omop.filter</a></span><span class="op">(</span><span class="st">"D_tour_flagged"</span>, expr <span class="op">=</span> <span class="fu"><a href="../reference/omop_where.html">omop_where</a></span><span class="op">(</span><span class="va">above_cutoff</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_tour_selected"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.mean</span><span class="op">(</span><span class="st">"D_tour_selected$hb_gl"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">Mean.by.Study</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">EstimatedMean</th>
-<th align="right">Nmissing</th>
-<th align="right">Nvalid</th>
-<th align="right">Ntotal</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">150</td>
-<td align="right">0</td>
-<td align="right">19</td>
-<td align="right">19</td>
-</tr></tbody>
-</table>
-<p>The selected group has 19 people with no missing haemoglobin means. Its mean is 150.00 g/L (15.00 g/dL), higher than the all-person mean of 144.67 g/L because the nine people below 14 g/dL were excluded. This is a teaching rule, not a diagnosis. <a href="book-11-parameters.html">Learn derived columns and filters →</a></p>
+<p>The selected group has 19 people with no missing haemoglobin means.
+Its mean is 150.00 g/L (15.00 g/dL), higher than the all-person mean of
+144.67 g/L because the nine people below 14 g/dL were excluded. This is
+a teaching rule, not a diagnosis. <a href="book-11-parameters.html">Learn derived columns and filters
+→</a></p>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>Choose meanings, time, units and table shape; compute at the server and interpret the released summaries. Each linked chapter develops one of these decisions.</p>
-<p><strong>Next:</strong> <a href="book-00-start.html">0. Getting started</a>.</p>
+<p>Choose meanings, time, units and table shape; compute at the server
+and interpret the released summaries. Each linked chapter develops one
+of these decisions.</p>
+<p><strong>Next:</strong> <a href="book-00-start.html">0. Getting
+started</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="continue-from-a-result-to-a-study">Continue from a result to a study<a class="anchor" aria-label="anchor" href="#continue-from-a-result-to-a-study"></a>
@@ -367,11 +321,13 @@
 </tr>
 <tr class="odd">
 <td>Stage timed creatinine or calculate growth scores</td>
-<td><a href="book-28-timed-clinical.html">28. Timed clinical variables</a></td>
+<td><a href="book-28-timed-clinical.html">28. Timed clinical
+variables</a></td>
 </tr>
 <tr class="even">
 <td>Derive medication use, pregnancy episodes and attrition</td>
-<td><a href="book-29-derived-studies.html">29. Derived study variables</a></td>
+<td><a href="book-29-derived-studies.html">29. Derived study
+variables</a></td>
 </tr>
 <tr class="odd">
 <td>Compare baseline with follow-up and save the definitions</td>
@@ -379,7 +335,8 @@
 </tr>
 <tr class="even">
 <td>Retain covariate IDs, risk conventions and result keys</td>
-<td><a href="book-31-interoperability.html">31. Interoperability</a></td>
+<td><a href="book-31-interoperability.html">31.
+Interoperability</a></td>
 </tr>
 <tr class="odd">
 <td>Use the graphical interface on the same connections</td>
@@ -395,7 +352,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

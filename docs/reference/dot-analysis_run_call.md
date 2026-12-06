@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Build the (possibly scope-bearing) server-side analysis run call
+
+<div class="ref-description section level2">
 
 Constructs the unevaluated DataSHIELD call for `omopAnalysisRunDS` /
 `omopAnalysisRunAssignDS`. `params` is JSON/base64-encoded for Opal
@@ -7,7 +11,13 @@ arguments. Table scopes are bare symbols, never nested calls. `combine`
 is passed by name so absent scope arguments cannot shift it into the
 wrong positional slot.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 .analysis_run_call(
@@ -21,33 +31,47 @@ wrong positional slot.
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - fn:
-    
+-   fn:
+
     Character; the server method name.
 
-  - res\_symbol:
-    
+-   res_symbol:
+
     Character; the server-side handle symbol.
 
-  - name:
-    
+-   name:
+
     Character; the catalog entry name.
 
-  - params:
-    
+-   params:
+
     Named list of parameter values.
 
-  - scope\_args:
-    
+-   scope_args:
+
     `NULL` or the closed named argument list returned by
     `.analysis_scope_expr`.
 
-  - combine:
-    
+-   combine:
+
     Character; `"union"` or `"intersect"`.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 An unevaluated `call`.
+
+</div>
+
+</div>

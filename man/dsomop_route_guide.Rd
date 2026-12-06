@@ -5,13 +5,13 @@
 \title{Choose an analysis route}
 \description{
 Start with \code{ds.omop.routes()} or select a question family. The returned
-table names the API, the protection route, its condition and its reason.
+table names the API, the disclosure controls, their condition and its reason.
 Printing the table with \code{detail = "full"} expands the short guide.
 }
 \details{
 Counts, distributions and crosstabs use their registered aggregate readers;
-ordinary readers apply support checks, suppression and count banding.
-Bounded statistics also have a dedicated protected route. Models,
+readers apply the dsBase support and small-cell rules. Typed summaries
+expose the reviewed statistics of private tables. Models,
 longitudinal panels, survival rows and derived variables start with private
 server tables and a final distinct-person release gate. The downstream
 modelling package applies its own disclosure rules.
@@ -19,12 +19,10 @@ modelling package applies its own disclosure rules.
 For a catalogue or OHDSI analysis, pass its id in \code{analysis}. Each
 server's current declaration determines the guide. \code{scoped = TRUE}
 describes a proposed cohort/table scope without sending any cohort data.
-Fixed-synopsis DP and heuristic realised-sticky noise are separate routes;
-DP-only mode refuses requests requiring the latter or standard statistics.
 Unsupported metadata is reported as unavailable guidance. The actual
-release's protection label and execution checks always take precedence.
+release's disclosure rule and execution checks always take precedence.
 }
 \seealso{
 \code{\link{ds.omop.routes}}, \code{\link{ds.omop.analysis.list}},
-  \code{\link{recipe_explain}}, \code{\link{omop_privacy}}
+  \code{\link{recipe_explain}}, \code{\link{omop_summary}}
 }

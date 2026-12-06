@@ -1,11 +1,21 @@
+<div id="main" class="col-md-9" role="main">
+
 # Category identity, ordering and presentation
+
+<div class="ref-description section level2">
 
 These declarations use public typed keys, never factor storage codes or
 observed category discovery. Explicit variable fields override recipe
 defaults. Nested declarations are replaced atomically. Values remain on
 the server and existing metadata and publication policies still apply.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_category_spec(
@@ -57,135 +67,149 @@ omop_category_missing(
 omop_category_binary(as = "integer", labels = c("no", "yes"))
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - levels:
-    
+-   levels:
+
     Complete declared category keys, including unused categories. For a
     concept column, `omop_concept_levels()` builds them from the public
     vocabulary; declared levels need no discovery, so no factor-level
     limit applies to them.
 
-  - order:
-    
+-   order:
+
     An order declaration.
 
-  - ordered:
-    
+-   ordered:
+
     Whether the resulting factor is ordered.
 
-  - reference:
-    
+-   reference:
+
     Treatment reference key; independent of display order.
 
-  - recode:
-    
+-   recode:
+
     A finite nominal recode declaration.
 
-  - rollup:
-    
+-   rollup:
+
     A vocabulary-only hierarchy declaration.
 
-  - label\_style:
-    
-    name, code, code\_name, vocabulary\_code or source\_code.
+-   label_style:
 
-  - language:
-    
+    name, code, code_name, vocabulary_code or source_code.
+
+-   language:
+
     A language declaration, or en for English fallback.
 
-  - missing:
-    
+-   missing:
+
     A missing/unknown declaration.
 
-  - binary:
-    
+-   binary:
+
     A semantic flag representation declaration.
 
-  - variable:
-    
+-   variable:
+
     An existing typed variable declaration.
 
-  - category\_spec:
-    
+-   category_spec:
+
     A category specification.
 
-  - broadcast:
-    
+-   broadcast:
+
     Explicit scalar broadcast, or NULL to preserve the input.
 
-  - keys:
-    
+-   keys:
+
     Unique canonical category keys.
 
-  - metadata:
-    
+-   metadata:
+
     identity, producer, or public id/version/sha256/keys metadata.
 
-  - map:
-    
+-   map:
+
     Named vector mapping input keys to nominal category keys.
 
-  - labels:
-    
+-   labels:
+
     Public labels, in declared order.
 
-  - unmatched:
-    
+-   unmatched:
+
     keep or missing for unmapped inputs.
 
-  - kind:
-    
+-   kind:
+
     none, atc, icd10, snomed or ancestors.
 
-  - level:
-    
+-   level:
+
     ATC class 1..5, or ICD10 chapter/block.
 
-  - ancestors:
-    
+-   ancestors:
+
     Public ancestor concept keys.
 
-  - separation:
-    
+-   separation:
+
     Exact nonnegative hierarchy separation.
 
-  - distance:
-    
+-   distance:
+
     min or max separation, only with separation.
 
-  - vocabulary:
-    
+-   vocabulary:
+
     Explicit vocabulary for ICD10 or named ancestors.
 
-  - domain:
-    
+-   domain:
+
     Public input concept keys.
 
-  - multiple:
-    
+-   multiple:
+
     error, priority or all for ambiguous targets.
 
-  - priority:
-    
+-   priority:
+
     Complete public target priority order.
 
-  - language\_concept\_id:
-    
+-   language_concept_id:
+
     Positive vocabulary language concept ID.
 
-  - na:
-    
+-   na:
+
     keep or level for ordinary available missing values.
 
-  - unknown:
-    
+-   unknown:
+
     keep, level or missing for concept zero.
 
-  - as:
-    
+-   as:
+
     integer, logical or factor for semantic flags.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 A closed category declaration or a copy of a variable.
+
+</div>
+
+</div>

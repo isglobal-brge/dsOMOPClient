@@ -61,7 +61,7 @@ Person, episode and set keys and protected columns can be neither read nor
 written. Class-1 source and assignment names are also refused, even when
 the administrator permits their direct projection. The result is a released object: its distinct persons must reach
 the server's \code{nfilter.subset} (the server refuses it otherwise, with
-its constant message) and it carries no differential-privacy provenance.
+its constant message).
 With \code{newobj = x} the target is replaced in place on every server; a
 rollback copy is kept until every server has succeeded, so a failure on
 one server restores the original everywhere. If restoration cannot be

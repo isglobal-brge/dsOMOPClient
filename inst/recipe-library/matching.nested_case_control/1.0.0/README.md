@@ -43,8 +43,7 @@ publish <- "matched"
 Output: `matched`, `K + set_id, is_case, sampling_weight, age, sex,
 exposure_history`. Cases have weight 1; a sampled control has eligible-pool
 size divided by sampled controls in that case set. The weight encodes that
-pool information; it is assigned data under the existing support rule, not a
-DP guarantee. A case with no controls is retained. Reused controls have
+pool information; it remains private assigned data under the existing support rule. A case with no controls is retained. Reused controls have
 distinct episode identities across sets. `set_id` is a protected synthetic
 analysis key, never a person count or a cross-execution join promise.
 

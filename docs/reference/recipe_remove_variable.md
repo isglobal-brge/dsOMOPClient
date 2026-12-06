@@ -1,27 +1,59 @@
+<div id="main" class="col-md-9" role="main">
+
 # Remove a variable from the recipe
+
+<div class="ref-description section level2">
 
 Removes a variable by name from the recipe's variable list.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 recipe_remove_variable(recipe, name)
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - recipe:
-    
+-   recipe:
+
     An `omop_recipe` object.
 
-  - name:
-    
+-   name:
+
     Character; variable name to remove.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 The modified `omop_recipe` object.
 
+</div>
+
+<div class="section level2">
+
 ## See also
 
+<div class="dont-index">
+
 `omop_recipe`
+
+</div>
+
+</div>
+
+</div>

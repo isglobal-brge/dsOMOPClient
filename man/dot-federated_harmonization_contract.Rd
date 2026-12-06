@@ -2,7 +2,7 @@
 % Please edit documentation in R/session.R
 \name{.federated_harmonization_contract}
 \alias{.federated_harmonization_contract}
-\title{Build the common disclosure/harmonisation contract for a federation}
+\title{Release counts under the DataSHIELD small-cell rule}
 \usage{
 .federated_harmonization_contract(
   settings,
@@ -21,10 +21,6 @@
 A named harmonisation-contract list.
 }
 \description{
-The contract is deliberately a coarsening contract, not a "first server
-wins" rule. Age boundaries are intersected across every node, minimum age
-and date windows take the largest (most restrictive) value, and count bands
-must be identical because sums of differently rounded site counts do not
-have one documented release granularity.
+Release counts under the DataSHIELD small-cell rule
 }
 \keyword{internal}

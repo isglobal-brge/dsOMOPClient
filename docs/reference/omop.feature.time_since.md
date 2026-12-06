@@ -1,11 +1,21 @@
+<div id="main" class="col-md-9" role="main">
+
 # Create a time-since-event feature specification
+
+<div class="ref-description section level2">
 
 Produces a feature spec that computes the elapsed time between the most
 recent matching event and a reference date. The result is expressed in
 the specified `unit` (days or months). Useful for calculating recency of
 diagnoses, procedures, or measurements.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop.feature.time_since(
@@ -16,39 +26,63 @@ omop.feature.time_since(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - concept\_set:
-    
+-   concept_set:
+
     Numeric vector of concept IDs, or an `omop_concept_set` object
     defining the concepts to match.
 
-  - reference\_date:
-    
+-   reference_date:
+
     Character/Date; fixed ISO 8601 date used as the reference point. It
     is required: cohort-index recency is episode-specific and is not
     supported by the person-level feature reducer.
 
-  - unit:
-    
+-   unit:
+
     Character; time unit for the result. One of `"day"` or `"month"`;
     months mean complete calendar months rather than fixed 30-day
     intervals.
 
-  - name:
-    
+-   name:
+
     Character; optional custom name for the feature column. If `NULL`,
     auto-generated from the concept and table context.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 An `omop_feature_spec` object with `type = "time_since"`.
 
+</div>
+
+<div class="section level2">
+
 ## See also
+
+<div class="dont-index">
 
 `ds.omop.plan.features`, `omop.feature.boolean`, `omop.feature.count`
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -59,3 +93,9 @@ plan <- ds.omop.plan.features(plan, "recency",
   specs = list(days_since_diabetes = spec))
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

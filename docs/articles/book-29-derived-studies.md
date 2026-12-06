@@ -1,4 +1,8 @@
-# 29\. Medicines, pregnancy episodes and attrition
+<div id="main" class="col-md-9" role="main">
+
+# 29. Medicines, pregnancy episodes and attrition
+
+<div class="learn-box">
 
 **What you will learn**
 
@@ -6,10 +10,14 @@ Derive dose and polypharmacy privately, supply a DDD reference, read
 protected treatment pathways, index pregnancy episodes and interpret
 attrition counts.
 
+</div>
+
 **You need:** an existing localhost Opal login,
 `omop.questionnaire_medicines` attached, and `conns`. This teaching
 resource has 48 people, synthetic strengths and quantities, and
 pregnancy evidence for its 20 recorded female participants.
+
+<div class="section level2">
 
 ## Derive dose from strength, quantity and time
 
@@ -19,31 +27,24 @@ ingredient **984001** at 500 mg per tablet. Twenty tablets cover January
 predict the result: 15,000 mg over 15 exposed days, or 1,000 mg per
 exposed day.
 
+<div id="cb1" class="sourceCode">
+
 ``` r
 dose <- ds.omop.dose(start_date = "2020-01-01", end_date = "2020-01-15",
   newobj = "D_dose", datasources = conns)
-```
-
-    #> Warning: analysis catalog: some entries depend on resources not present: tables
-    #> {care_site, provider, condition_era, device_exposure, cost, drug_era, payer_plan_period,
-    #> location}
-
-``` r
 dsBaseClient::ds.mean("D_dose$average_daily_dose", type = "combine",
   datasources = conns)$Global.Mean
 ```
 
-|                 | EstimatedMean | Nmissing | Nvalid | Ntotal |
-| :-------------- | ------------: | -------: | -----: | -----: |
-| studiesCombined |          1000 |        0 |     48 |     48 |
+</div>
 
 The table stays on the server, with one row per person and ingredient. A
 catalogue warning about optional domains absent from this teaching
 resource does not mean that this dose computation failed; read the
 released result. Overlapping prescriptions add their dose; their days
 are counted as a union. This calculation does not stockpile supplies.
-The adherence example in
-[chapter 22](https://isglobal-brge.github.io/dsOMOPClient/articles/book-22-case-drug.md)
+The adherence example in [chapter
+22](https://isglobal-brge.github.io/dsOMOPClient/articles/book-22-case-drug.md)
 asks a different question.
 
 Recorded ends are inclusive. Positive whole `days_supply` can supply a
@@ -59,6 +60,10 @@ follow OMOP’s quantity convention; `quantity_unit` can instead declare
 an appropriate physical amount. Inspect those conventions before
 analysing mixtures of product types.
 
+</div>
+
+<div class="section level2">
+
 ## Supply the DDD reference explicitly
 
 A defined daily dose is a reference amount, not the prescribed dose. The
@@ -70,20 +75,22 @@ The following **invented teaching value** is 0.75 g for ingredient
 984001 and recorded route 0. It is not a WHO DDD value. Route 0 matches
 only route 0; it is not a wildcard for any route.
 
+<div id="cb2" class="sourceCode">
+
 ``` r
 reference <- omop_ddd_reference(ingredient_concept_id = 984001L,
   route_concept_id = 0L, ddd = 0.75, unit = "g")
 reference
 ```
 
-| ingredient\_concept\_id | route\_concept\_id |  ddd | unit |
-| ----------------------: | -----------------: | ---: | :--- |
-|                  984001 |                  0 | 0.75 | g    |
+</div>
 
 One row is allowed per ingredient/route pair. An equivalent data frame
 has columns `ingredient_concept_id`, `route_concept_id`, `ddd` and
 `unit`. Amounts must be positive, with an accepted mass, volume,
 activity or molar unit.
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 ddd <- ds.omop.dose(start_date = "2020-01-01", end_date = "2020-01-15",
@@ -92,18 +99,22 @@ dsBaseClient::ds.mean("D_ddd$cumulative_ddd", type = "combine",
   datasources = conns)$Global.Mean
 ```
 
-|                 | EstimatedMean | Nmissing | Nvalid | Ntotal |
-| :-------------- | ------------: | -------: | -----: | -----: |
-| studiesCombined |            20 |        0 |     48 |     48 |
+</div>
 
 15,000 mg / 750 mg gives 20 DDD. Daily DDD would be 20/15 per exposed
 day. An absent route match or dimension-incompatible reference produces
 missing DDD, not zero or a guessed reference.
 
+</div>
+
+<div class="section level2">
+
 ## Count treatments over a window
 
 Half the people also receive medicine B, ingredient **984002**, on
 January 20–21.
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 polypharmacy <- ds.omop.polypharmacy(start_date = "2020-01-01", end_date = "2020-01-31",
@@ -112,9 +123,7 @@ dsBaseClient::ds.table("D_polypharmacy$n_treatments",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_polypharmacy$n_treatments
-    #>  1  2 NA
-    #> 24 24  0
+</div>
 
 Twenty-four people have one distinct ingredient and twenty-four have
 two. Repeated prescriptions do not increase that number. This is **any
@@ -127,7 +136,13 @@ People without mapped exposure receive zero. The assigned categories are
 ancestors instead. Vocabulary coverage therefore matters to the
 interpretation of zero.
 
+</div>
+
+<div class="section level2">
+
 ## Read treatment pathways as protected aggregates
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 paths <- ds.omop.treatment_pathways(start_date = "2020-01-01", end_date = "2020-01-31",
@@ -135,24 +150,11 @@ paths <- ds.omop.treatment_pathways(start_date = "2020-01-01", end_date = "2020-
 paths
 ```
 
-    #> <dsomop_result>
-    #> Servers: site
-    #> Type: both (per-server and pooled results)
-    #>
-    #> $site
-    #>                 pathway person_count
-    #> 1                984001           20
-    #> 2 984001 > gap > 984002           20
-    #>
-    #> $pooled: the same as $site (one server)
-    #>
-    #> Protection:
-    #>   all servers: standard DataSHIELD controls
-    #>   Standard DataSHIELD disclosure controls: small cells are removed, counts are banded and statistics need enough persons.
+</div>
 
 The pathway labels use treatment IDs. One group has ingredient 984001
 alone; the other has `984001 > gap > 984002`. Both groups contain 24
-people, so their five-person count bands begin at 20. Unlike dose and
+people, and their released counts are exactly 24. Unlike dose and
 polypharmacy, this API returns only pathway counts; it has no
 individual-path assignment route.
 
@@ -171,6 +173,10 @@ threshold. An omitted path is not a known zero. This implements the
 stated era/gap/combination rules, not every option of an external
 treatment-patterns workflow.
 
+</div>
+
+<div class="section level2">
+
 ## Infer pregnancy episodes, then choose the index
 
 The resource has 30-week evidence at day 210 and a live-birth outcome at
@@ -178,17 +184,15 @@ day 280 for each of its 20 recorded female participants. The HIP route
 infers episodes from coded outcome and gestation evidence across
 condition, procedure, observation and measurement tables.
 
+<div id="cb6" class="sourceCode">
+
 ``` r
 episodes <- ds.omop.pregnancy_episodes(start_date = "2020-01-01", end_date = "2020-12-31",
   outcome = "LB", newobj = "D_pregnancy", datasources = conns)
 dsBaseClient::ds.dim("D_pregnancy", datasources = conns)
 ```
 
-    #> $`dimensions of D_pregnancy in site`
-    #> [1] 20  2
-    #>
-    #> $`dimensions of D_pregnancy in combined studies`
-    #> [1] 20  2
+</div>
 
 The private table has 20 episodes. Default eligibility uses recorded
 female sex and ages 15–55. The evidence window is applied **before
@@ -199,6 +203,8 @@ algorithmic construct, not an observed conception date.
 
 For an indexed recipe, retain the private inferred start and end
 directly:
+
+<div id="cb7" class="sourceCode">
 
 ``` r
 pregnancies <- omop_recipe(
@@ -212,9 +218,7 @@ dsBaseClient::ds.mean("D_pregnancy_duration$duration", type = "combine",
   datasources = conns)$Global.Mean
 ```
 
-|                 | EstimatedMean | Nmissing | Nvalid | Ntotal |
-| :-------------- | ------------: | -------: | -----: | -----: |
-| studiesCombined |           280 |        0 |     20 |     20 |
+</div>
 
 The mean inferred duration is 280 elapsed days. No individual dates
 return. For membership scoping rather than episode indexing,
@@ -223,10 +227,16 @@ temporary cohort handle. The assigned covariate table uses the ordinary
 date policy; changing its date presentation does not change the private
 index computation.
 
+</div>
+
+<div class="section level2">
+
 ## Count people through eligibility steps
 
 Attrition counts people, even when a population has multiple episodes
 per person. Build the criteria in the intended order.
+
+<div id="cb8" class="sourceCode">
 
 ``` r
 eligible <- omop_recipe(
@@ -239,32 +249,15 @@ eligible <- omop_recipe(
 recipe_attrition(eligible, population = "eligible", datasources = conns)
 ```
 
-    #> <dsomop_result>
-    #> Servers: site
-    #> Type: both (per-server and pooled results)
-    #>
-    #> $site
-    #>   step   inclusion person_count   status
-    #> 1    0     initial           45 released
-    #> 2    1 inclusion_1           20 released
-    #> 3    2 inclusion_2           10 released
-    #> 4    3 inclusion_3            0 released
-    #>
-    #> $pooled: the same as $site (one server)
-    #>
-    #> Protection:
-    #>   all servers: standard DataSHIELD controls
-    #>   Standard DataSHIELD disclosure controls: small cells are removed, counts are banded and statistics need enough persons.
+</div>
 
 The initial row starts before these eligibility criteria, while
 retaining any index, parent and coverage rules. The education criterion
 retains 24 people; recorded female sex retains ten; the final public
 teaching group contains four. This resource’s tabulation threshold is
-three, so four passes and is released as the **0–4 band**, displayed as
-`0` with status `released`. That zero does not mean an empty group. A
-step below the threshold instead retains its public label with a missing
-count and `suppressed` status. Do not subtract neighboring bands to
-reconstruct withheld counts or exact losses.
+three, so four passes and is released exactly. A small nonzero step or
+loss between steps withholds the whole sequence, keeping the public step
+labels and marking the counts unavailable.
 
 Recipe attrition uses the selected population’s top-level AND children
 as steps; an OR or NOT tree is one step. For a cohort specification, the
@@ -273,11 +266,17 @@ using its ordered `inclusion_criteria`. Intermediate populations stay
 private. A pooled step is missing if any contributing site’s required
 count is unavailable.
 
+</div>
+
+<div class="section level2">
+
 ## Exercise: shorten the dose window
 
 Predict the dose per exposed day for January 6–10, then run it.
 
 Solution
+
+<div id="cb9" class="sourceCode">
 
 ``` r
 overlap <- ds.omop.dose(start_date = "2020-01-06", end_date = "2020-01-10",
@@ -286,9 +285,7 @@ dsBaseClient::ds.mean("D_overlap_dose$average_daily_dose", type = "combine",
   datasources = conns)$Global.Mean
 ```
 
-|                 | EstimatedMean | Nmissing | Nvalid | Ntotal |
-| :-------------- | ------------: | -------: | -----: | -----: |
-| studiesCombined |          1500 |        0 |     48 |     48 |
+</div>
 
 Half of each ten-day prescription contributes: 5,000 + 2,500 mg over
 five days, giving 1,500 mg/day. The larger daily amount follows the
@@ -297,3 +294,7 @@ ingestion.
 
 **Next:** [30. A complete study
 record](https://isglobal-brge.github.io/dsOMOPClient/articles/book-30-study.md).
+
+</div>
+
+</div>

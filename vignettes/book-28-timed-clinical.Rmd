@@ -60,12 +60,6 @@ recipe_execute(kidney, out = c(kidney = "D_kidney"), datasources = conns)
 dsBaseClient::ds.table("D_kidney$aki", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-```
-#> D_kidney$aki
-#>  0  1  2  3 NA
-#> 12 12 12 12  0
-```
-
 The stages have twelve people each. Those counts passed the tabulation check;
 the individual stages and sample timestamps remain on the server.
 
@@ -90,12 +84,6 @@ at_entry <- omop_recipe(populations = list(assessment),
   outputs = omop_output("assessment", rows = "assessment"))
 recipe_execute(at_entry, out = c(assessment = "D_entry_aki"), datasources = conns)
 dsBaseClient::ds.table("D_entry_aki$aki", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_entry_aki$aki
-#>  0  1  2  3 NA
-#> 12 12 12 12  0
 ```
 
 The stages agree here because the last sample is each person's maximum stage.
@@ -143,12 +131,6 @@ growth <- omop_recipe(variables = list(height_z = z, height_flag = flag),
   outputs = omop_output("growth", format = "wide", grain = "person"))
 recipe_execute(growth, out = c(growth = "D_growth"), datasources = conns)
 dsBaseClient::ds.table("D_growth$height_flag", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_growth$height_flag
-#>  0  1 NA
-#> 36 12  0
 ```
 
 Twelve measurements are flagged. A flagged z-score remains a private value;

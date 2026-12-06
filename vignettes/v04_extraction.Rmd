@@ -274,11 +274,9 @@ ds.omop.filter("D_profile_derived", expr = omop_where(has_cause == TRUE),
                 newobj = "D_deaths", conns = conns)
 ```
 
-Fresh names may differ when destinations already exist. Verbs publish a new
-patient object and recheck its own support; mutations cannot read or write
-person, episode or set keys. They use a closed expression language, not
-arbitrary R. In-place mutation (`newobj = x`) keeps a rollback copy until
-federation commit is verified and invalidates DP provenance.
+All OHDSI summaries use the server nfilter controls: distinct-person support,
+whole-table small-cell suppression and dsBase distribution controls. See
+[OHDSI summaries](v08_ohdsi_summaries.html) and the disclosure contract.
 
 Staged mode writes private server-local Parquet (CSV fallback) and returns
 validated descriptors, not download URLs. A server-side consumer resolves a
@@ -289,7 +287,7 @@ predicting component suffixes.
 Exact birth components and exact age may be assigned on request. Assigned
 age bands accept any increasing integer grid starting at zero, including
 `c(0, 18, 19, 65)`, without per-band suppression. Aggregate endpoints retain
-their existing admission, banding and suppression rules; a permitted assigned
+their existing admission, tabulation and suppression rules; a permitted assigned
 column does not grant an unrestricted aggregate release.
 
 ## Numeric presentation and recorded-day reduction in 2.10.5

@@ -176,11 +176,9 @@ rewrite or filter them. Use the declared population and join operations instead.
 measurements, rather than identifiers. It does not mean “safe to download”:
 these values still remain private and their aggregates face release checks.
 The recipe and dsBase examples in this chapter use release gates and
-small-cell controls. Other analysis routes can band counts, return intervals
-or add deterministic noise. Repeating an equivalent protected request does not
-provide fresh independent draws. The returned protection metadata identifies
-the route actually used; a catalogue disclosure flag is not a promise of one
-universal privacy mechanism. [Chapter 25](book-25-analyses.html) shows how to
+small-cell controls. dsOMOP uses those same controls: admitted counts are exact,
+quantiles follow ds.quantileMean, and histograms use dsBase methods. Closed
+items cannot be re-enabled by a server setting. [Chapter 25](book-25-analyses.html) shows how to
 inspect a definition and its released answer, and
 [chapter 30](book-30-study.html) introduces route guidance.
 

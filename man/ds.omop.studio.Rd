@@ -37,7 +37,7 @@ connections. Initialise the OMOP resource with \code{\link[=ds.omop.connect]{ds.
 }
 \details{
 Studio uses the same public client functions as an R analyst. Results retain
-their per-site and pooled views, protection metadata and refusal messages.
+their per-site and pooled views, disclosure metadata and refusal messages.
 Missing or suppressed releases are never replaced with zero. Executed data
 stay on the servers; Studio displays the returned output handles and previews.
 

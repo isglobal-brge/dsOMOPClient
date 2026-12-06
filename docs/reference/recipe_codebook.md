@@ -1,30 +1,54 @@
+<div id="main" class="col-md-9" role="main">
+
 # Describe output tables without querying patient data
+
+<div class="ref-description section level2">
 
 Describe output tables without querying patient data
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 recipe_codebook(x, output = NULL, component = NULL)
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - x:
-    
+-   x:
+
     A bound recipe or execution result carrying release metadata.
 
-  - output:
-    
+-   output:
+
     Optional exact output name.
 
-  - component:
-    
+-   component:
+
     Optional exact component name.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 An ordered named list of codebook-1 records, with a columns data frame.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -39,3 +63,7 @@ vocabulary. Unversioned primitives report the recipe semantic version
 and cached server package versions. Published CDM versions are copied
 from connection metadata already held by the client; prospective or
 older receipts explicitly remain unresolved.
+
+</div>
+
+</div>

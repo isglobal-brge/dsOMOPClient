@@ -103,19 +103,8 @@ A \code{dsomop_result} object. For aggregate entries, \code{per_site}
   server-side symbol name is recorded in the result metadata. When
   \code{plot = TRUE} and the entry ships a plot recipe, the built \code{ggplot}
   is attached as the \code{"plot"} attribute (and \code{meta$plot}).
-  \code{meta$protection} holds each server's protection label and estimand.
-  \code{meta$pooling} names how the pooled result was formed;
-  \code{meta$pooling_contract} is the contract that governed it (for
-  protected releases, the one their \code{meta$release_pooling} selected).
-  On dsOMOP 2.10.3, \code{"fixed_synopsis"} declares a bounded-vector
-  epsilon and delta zero before exact support gates; \code{"realised_sticky"}
-  is heuristic and declares neither. A \code{"mixed"} frame identifies its
-  standard and protected blocks without a frame-level epsilon or delta.
-  No route claims an API-transcript guarantee. \code{"standard"},
-  \code{"standard_fallback"} and \code{"unavailable"} carry no protected
-  guarantee. Older servers may return the legacy \code{"dp"} label under
-  their own contract, with an upgrade warning. The server's
-  \code{dsomop.tools.mode} (default \code{"auto"}) decides it per question.
+  \code{meta$pooling} names the pooling rule;
+  \code{meta$pooling_contract} contains its typed column contract.
 }
 \description{
 Executes one catalog entry across every connected server through the server's
@@ -162,13 +151,6 @@ Three layers, simplest first — reach for the lowest one that does the job:
     — choose populations, variables, filters, and output shape — when no single
     catalog analysis fits. The complete, declarative query surface.
 }
-}
-
-\section{Safety (client-side plotting)}{
- The server may advertise only an
-  allowlisted plot type and declarative column mappings. The client dispatches
-  to installed local renderers over already-gated pooled data; it never parses
-  or evaluates source code received from a server.
 }
 
 \examples{

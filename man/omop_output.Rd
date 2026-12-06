@@ -84,7 +84,7 @@ feature matrix). Outputs are passed to \code{\link{omop_recipe}} via its
 produced by \code{\link{recipe_to_plan}}.
 }
 \details{
-The \code{baseline} preset reports age as the banded legacy
+The \code{baseline} preset reports age as the released legacy
   \code{age_group} (the server's default grid), while a \code{wide} output
   with \code{omop_age()} reports exact annual age; \code{omop_age(bands =
   TRUE/FALSE, age_breaks =)} chooses explicitly in every format, and

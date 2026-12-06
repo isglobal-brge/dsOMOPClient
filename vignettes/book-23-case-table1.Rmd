@@ -45,38 +45,19 @@ two_conns <- ds.omop.login(rep("https://localhost:8443", 2), user = "administrat
 hits <- ds.omop.concept.search("Hemoglobin", domain = "Measurement", datasources = two_conns)$pooled
 selected <- hits[trimws(hits$concept_name) == "Hemoglobin [Mass/volume] in Blood", ]
 selected[c("concept_id", "concept_name", "standard_concept", "vocabulary_id")]
-```
-
-
-
-| concept_id|concept_name                      |standard_concept |vocabulary_id |
-|----------:|:---------------------------------|:----------------|:-------------|
-|    3000963|Hemoglobin [Mass/volume] in Blood |S                |LOINC         |
-
-``` r
 hb_id <- selected$concept_id
 unit_counts <- ds.omop.value.counts("measurement", "unit_concept_id", concept_id = hb_id,
   datasources = two_conns)$per_site
 do.call(rbind, lapply(names(unit_counts), function(site)
   data.frame(Site = site, unit_counts[[site]][c("value", "concept_name", "n")])))
-```
-
-
-
-|Site  |value |concept_name       |  n|
-|:-----|:-----|:------------------|--:|
-|north |8713  |gram per deciliter | 50|
-|south |8713  |gram per deciliter | 50|
-
-``` r
 hb_set <- omop_concept_set(hb_id)
 saveRDS(hb_set, "baseline-haemoglobin.rds")
 ```
 
 The shared concept is **3000963**, and both sites record **8713**, gram per
-deciliter (g/dL). Each site reports the band 50–54 rows. Adding the band floors
-gives 100; it does not mean there are exactly 100 measurements. Meaning and units
-must agree before pooling, not merely the displayed name.
+deciliter (g/dL). Each site's released counts are exact. Pooling adds only
+released values and reports suppression as unavailable or explicitly partial.
+Meaning and units must agree before pooling, not merely the displayed name.
 
 ## Use only information available at entry
 
@@ -99,13 +80,6 @@ columns <- recipe_codebook(result)[[1]]$columns
 age_column <- match("age_band", columns$name)
 data.frame(Age_group = columns$levels[[age_column]]$labels)
 ```
-
-
-
-|Age_group |
-|:---------|
-|under_18  |
-|adult     |
 
 Both sites use the declared age groups under 18 and adult (published as `under_18` and
 `adult`, labels that every dsBase function can carry), including any unused
@@ -151,22 +125,6 @@ data.frame(Characteristic = names(total), north = unname(site_a),
   south = unname(site_b), Total = unname(total))
 ```
 
-
-
-|Characteristic                        |north         |south         |Total         |
-|:-------------------------------------|:-------------|:-------------|:-------------|
-|People                                |14            |14            |28            |
-|Age, years: mean (SD)                 |18.64 (19.44) |25.36 (20.13) |22.00 (19.71) |
-|Age missing, n                        |0             |0             |0             |
-|Female, n (%)                         |4 (28.6%)     |9 (64.3%)     |13 (46.4%)    |
-|Male, n (%)                           |10 (71.4%)    |5 (35.7%)     |15 (53.6%)    |
-|Sex missing, n (%)                    |0 (0.0%)      |0 (0.0%)      |0 (0.0%)      |
-|Under 18, n (%)                       |7 (50.0%)     |6 (42.9%)     |13 (46.4%)    |
-|Adult, n (%)                          |7 (50.0%)     |8 (57.1%)     |15 (53.6%)    |
-|Age group missing, n (%)              |0 (0.0%)      |0 (0.0%)      |0 (0.0%)      |
-|Baseline haemoglobin, g/dL: mean (SD) |14.01 (1.62)  |13.96 (2.53)  |13.99 (2.08)  |
-|Haemoglobin missing, n                |0             |0             |0             |
-
 Each site contributes 14 people, for 28 total. The sites differ: female counts are
 4 (28.6%) and 9 (64.3%). Mean completed age is 18.64 and 25.36 years, with pooled
 mean 22.00. Pooled baseline haemoglobin is **13.99 g/dL**, not the all-history
@@ -195,12 +153,6 @@ ds.omop.mutate("D_history", difference = history - baseline,
 dsBaseClient::ds.mean("D_history_difference$difference", type = "combine", datasources = two_conns)$Global.Mean
 ```
 
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |         0.481|        0|     28|     28|
-
 The mean difference is about 0.481 g/dL. The all-history mean includes later
 readings for 25 people and therefore cannot be used as a baseline characteristic.
 
@@ -221,14 +173,6 @@ recipe_execute(bands, out = c(baseline = "D_baseline_bands"), datasources = two_
 dsBaseClient::ds.table("D_baseline_bands$band",
   datasources = two_conns)$output.list$TABLE_rvar.by.study_counts
 ```
-
-
-
-|            | north| south|
-|:-----------|-----:|-----:|
-|below_14    |     8|     7|
-|14_or_above |     6|     7|
-|NA          |     0|     0|
 
 Both sites use the same boundary and labels. Counts depend on their people;
 sharing a definition makes comparison meaningful without forcing distributions

@@ -15,7 +15,7 @@ of an ordinary private omop_output(format = "survival", ...).'></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,6 +61,14 @@ of an ordinary private omop_output(format = "survival", ...).'></head><body>
     <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -75,7 +83,7 @@ of an ordinary private omop_output(format = "survival", ...).'></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Exchange OHDSI time-at-risk definitions</h1>
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/R/interop_tar.R" class="external-link"><code>R/interop_tar.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/R/interop_tar.R" class="external-link"><code>R/interop_tar.R</code></a></small>
       <div class="d-none name"><code>omop_time_at_risk.Rd</code></div>
     </div>
 
@@ -202,19 +210,131 @@ upstream representation cannot express rather than silently dropping them.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="va">tar</span> <span class="op">&lt;-</span> <span class="fu">omop_import_time_at_risk</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>riskWindowStart <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  riskWindowEnd <span class="op">=</span> <span class="fl">30</span>, endAnchor <span class="op">=</span> <span class="st">"cohort start"</span><span class="op">)</span>, <span class="st">"CohortMethod"</span><span class="op">)</span></span>
-<span><span class="fu">omop_export_time_at_risk</span><span class="op">(</span><span class="va">tar</span>, <span class="st">"CohortMethod"</span><span class="op">)</span></span>
-<span><span class="fu">omop_time_at_risk_options</span><span class="op">(</span><span class="va">tar</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>outcome <span class="op">=</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"condition_occurrence"</span>, <span class="fl">4329847</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">omop_import_time_at_risk</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="cn">Inf</span><span class="op">)</span>, <span class="st">"IncidencePrevalence"</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">tar</span> <span class="op">&lt;-</span> <span class="fu">omop_import_time_at_risk</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>riskWindowStart <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>  riskWindowEnd <span class="op">=</span> <span class="fl">30</span>, endAnchor <span class="op">=</span> <span class="st">"cohort start"</span><span class="op">)</span>, <span class="st">"CohortMethod"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">omop_export_time_at_risk</span><span class="op">(</span><span class="va">tar</span>, <span class="st">"CohortMethod"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $removeSubjectsWithPriorOutcome</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $priorOutcomeLookback</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 99999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $minDaysAtRisk</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $maxDaysAtRisk</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 99999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $riskWindowStart</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $startAnchor</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "cohort start"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $riskWindowEnd</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 30</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $endAnchor</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "cohort start"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $censorAtNewRiskWindow</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="fu">omop_time_at_risk_options</span><span class="op">(</span><span class="va">tar</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>outcome <span class="op">=</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"condition_occurrence"</span>, <span class="fl">4329847</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $outcomes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $outcomes$outcome</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> omop_event : condition_occurrence </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   concepts: 4329847 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $tar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> omop_window: [index+1, index+30] days from index </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $censor</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $censor[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "observation_end"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $min_days_at_risk</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $next_risk_window</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "none"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $observation_anchor</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "index"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $day_count</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "inclusive"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $format</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "survival"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $event_order</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "first"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $same_day_priority</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "event"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $max_days_at_risk</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 100000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $prior_outcome</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $prior_outcome$action</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "exclude"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $prior_outcome$window</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> omop_window: [index-99998, index+0] days from index </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="fu">omop_import_time_at_risk</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="cn">Inf</span><span class="op">)</span>, <span class="st">"IncidencePrevalence"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $window</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> omop_window: [0, Inf] days from index </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $censor</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $censor[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "observation_end"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $censor[[2]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "index_end"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $min_days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $max_days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $next_window</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "none"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $observation_anchor</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "index"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $prior_outcome</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "omop_time_at_risk" "list"             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"upstream")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"upstream")$package</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "IncidencePrevalence"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"upstream")$version</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1.2.1"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"upstream")$commit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1bbb79f5f1f61ed51da107e5edb061d0d852150f"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

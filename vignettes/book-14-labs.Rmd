@@ -36,34 +36,15 @@ conns <- ds.omop.login("https://localhost:8443", user = "administrator",
 ``` r
 hits <- ds.omop.concept.search("Hemoglobin", domain = "Measurement", datasources = conns)$pooled
 hits[c("concept_id", "concept_name", "standard_concept")]
-```
-
-
-
-| concept_id|concept_name                                                                          |standard_concept |
-|----------:|:-------------------------------------------------------------------------------------|:----------------|
-|    3001643|Hemoglobin and Hematocrit panel - Blood                                               |S                |
-|    3004410|Hemoglobin A1c/Hemoglobin.total in Blood                                              |S                |
-|   40761014|Hemoglobin.gastrointestinal.lower [Presence] in Stool by Immunoassay \-\-1st specimen |S                |
-|    3011397|Hemoglobin [Presence] in Urine by Test strip                                          |S                |
-|    3000963|Hemoglobin [Mass/volume] in Blood                                                     |S                |
-
-``` r
 lab_id <- hits$concept_id[trimws(hits$concept_name) == "Hemoglobin [Mass/volume] in Blood"]
 units <- ds.omop.value.counts("measurement", "unit_concept_id", concept_id = lab_id,
   type = "both", datasources = conns)$pooled
 units[c("value", "concept_name", "n")]
 ```
 
-
-
-|value |concept_name       |   n|
-|:-----|:------------------|---:|
-|8713  |gram per deciliter | 105|
-
 Choose **3000963**, Hemoglobin [Mass/volume] in Blood. The recorded unit is
 **8713**, gram per deciliter (g/dL); `value` holds that unit ID, and `n` is a
-record count rounded down to a multiple of five. Other haemoglobin concepts
+record count released exactly after the small-cell checks. Other haemoglobin concepts
 need not measure the same quantity.
 
 ## Choose what one person's number means
@@ -90,16 +71,6 @@ reducer_means <- do.call(rbind, lapply(c("first", "last", "mean", "minimum", "ma
 }))
 reducer_means
 ```
-
-
-
-|Reducer | Mean_g_dl| Valid| Missing|
-|:-------|---------:|-----:|-------:|
-|first   |    13.986|    28|       0|
-|last    |    14.893|    28|       0|
-|mean    |    14.467|    28|       0|
-|minimum |    12.746|    28|       0|
-|maximum |    16.104|    28|       0|
 
 The first-value mean is 13.986 g/dL and the last-value mean 14.893 g/dL.
 The mean of person means is 14.467 g/dL: each of the 28 people contributes once,
@@ -131,15 +102,6 @@ comparison <- lapply(c("first", "last"), function(column) {
 do.call(rbind, comparison)
 ```
 
-
-
-|Number |Category      | People| Mean_g_dl|
-|:------|:-------------|------:|---------:|
-|first  |below 14.5    |     16|    12.650|
-|first  |14.5 or above |     12|    15.767|
-|last   |below 14.5    |     10|    13.120|
-|last   |14.5 or above |     18|    15.878|
-
 Read People as each mean's denominator: one first or last reading per person
 within that category. Each pair of categories accounts for all 28 people.
 These cutoffs illustrate presentation; they are not clinical reference limits.
@@ -157,28 +119,7 @@ indexed <- omop_study(omop_index(lab, offset = 7L), outputs = "baseline",
     tolerance = c(-7, 0), unit = omop_unit(8713L))))
 recipe_execute(indexed, out = c(baseline = "D_index"), datasources = conns)
 dsBaseClient::ds.summary("D_index$at_index", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>     5%    10%    25%    50%    75%    90%    95%   Mean 
-#> 11.810 12.480 12.975 13.700 15.425 16.190 16.855 14.150
-```
-
-``` r
 dsBaseClient::ds.numNA("D_index$at_index", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 0
 ```
 
 All 28 values are present. The mean becomes 14.150 g/dL because one person's
@@ -200,47 +141,8 @@ changes <- omop_recipe(variables = list(
     op = "ge", reference = "first", time_unit = "days")))
 recipe_execute(changes, out = "D_change", datasources = conns)
 dsBaseClient::ds.summary("D_change$change", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>     5%    10%    25%    50%    75%    90%    95%   Mean 
-#> -2.940 -2.580 -1.400  1.600  2.400  3.200  3.760  1.016
-```
-
-``` r
 dsBaseClient::ds.numNA("D_change$change", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 3
-```
-
-``` r
 dsBaseClient::ds.summary("D_change$per_year", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>          5%         10%         25%         50%         75%         90%         95% 
-#> -0.26315218 -0.22388661 -0.05065106  0.08067385  0.15150943  0.28608626  0.40257901 
-#>        Mean 
-#>  0.05215555
 ```
 
 There are 25 valid changes and three missing: single-reading people do not have
@@ -274,25 +176,8 @@ band_means <- dsBaseClient::ds.meanSdGp("D_flags$mean", "D_flags$band",
   type = "combine", datasources = conns)
 data.frame(Band = band_labels, People = as.numeric(band_means$Nvalid_gp),
   Mean_g_dl = as.numeric(band_means$Mean_gp))
-```
-
-
-
-|Band           | People| Mean_g_dl|
-|:--------------|------:|---------:|
-|below 14       |      9|    13.341|
-|14 to below 15 |      9|    14.325|
-|15 or above    |     10|    15.607|
-
-``` r
 dsBaseClient::ds.table("D_flags$converted_band",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_flags$converted_band
-#>        below_140 140_to_below_150     150_or_above               NA 
-#>                9                9               10                0
 ```
 
 Both presentations give category counts 9, 9 and 10 here. The within-band means
@@ -312,12 +197,6 @@ data.frame(Input_g_dl = x, Converted_g_l = 10 * x,
   Rounded_g_l = round(10 * x, 1), Before = "below 140", After = "140 to below 150")
 ```
 
-
-
-| Input_g_dl| Converted_g_l| Rounded_g_l|Before    |After            |
-|----------:|-------------:|-----------:|:---------|:----------------|
-|     13.996|        139.96|         140|below 140 |140 to below 150 |
-
 139.96 rounds to 140.0 and crosses the cutoff. At an exact halfway value,
 rounding chooses an even final retained digit: 140.25 rounds to 140.2 at one
 decimal, whereas 140.75 rounds to 140.8. Classifying before rounding would answer
@@ -327,23 +206,8 @@ a different question.
 ``` r
 dsBaseClient::ds.table("D_flags$control",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_flags$control
-#>    low normal   high     NA 
-#>      9      9     10      0
-```
-
-``` r
 dsBaseClient::ds.table("D_flags$high",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_flags$high
-#>  0  1 NA 
-#> 18 10  0
 ```
 
 The high flag is one for 10 people. The category thresholds define low <14,
@@ -382,23 +246,12 @@ pooled_mean <- dsBaseClient::ds.mean("D_pool$mean", type = "combine", datasource
 pooled_mean
 ```
 
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |        14.467|        0|     28|     28|
-
 The pooled mean remains 14.467 g/dL across 28 people. Each nonmissing person
 receives equal weight; opening two connections to the same people would double-count them.
 
 
 ``` r
 dsBaseClient::ds.quantileMean("D_pool$mean", type = "combine", datasources = two_conns)
-```
-
-```
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 13.02050 13.29000 13.85104 14.28917 15.30625 15.72500 15.91000 14.46679
 ```
 
 These are weighted averages of site quantiles, not exact quantiles of all people
@@ -417,43 +270,7 @@ minimum and maximum.
 
 ``` r
 dsBaseClient::ds.summary("D_pool$followup_days", datasources = two_conns)
-```
-
-```
-#> $north
-#> $north$class
-#> [1] "integer"
-#> 
-#> $north$length
-#> [1] 14
-#> 
-#> $north$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 4056.500 4081.000 4340.000 5565.000 5853.500 5957.000 6100.500 5112.818 
-#> 
-#> 
-#> $south
-#> $south$class
-#> [1] "integer"
-#> 
-#> $south$length
-#> [1] 14
-#> 
-#> $south$`quantiles & mean`
-#>      5%     10%     25%     50%     75%     90%     95%    Mean 
-#> 2177.00 2636.90 4630.50 5565.00 5570.25 6108.90 6284.95 5012.00
-```
-
-``` r
 dsBaseClient::ds.numNA("D_pool$followup_days", datasources = two_conns)
-```
-
-```
-#> $north
-#> [1] 3
-#> 
-#> $south
-#> [1] 0
 ```
 
 
@@ -464,12 +281,6 @@ se <- fit$coefficients["first", "Std. Error"]
 data.frame(N = fit$Nvalid, df = fit$df, Estimate = b, Lower_95 = b - qt(.975, fit$df) * se,
   Upper_95 = b + qt(.975, fit$df) * se)
 ```
-
-
-
-|  N| df| Estimate| Lower_95| Upper_95|
-|--:|--:|--------:|--------:|--------:|
-| 25| 23|   -0.159|   -0.454|    0.136|
 
 The slope is about −0.159: a 1 g/dL higher first reading is associated with a
 0.159 g/dL lower last reading in this small sample. Its 95% t interval, −0.454 to 0.136, includes zero. Variable follow-up and regression to the mean limit this
@@ -490,19 +301,6 @@ recipe_execute(logged, out = "D_log", datasources = conns)
 dsBaseClient::ds.summary("D_log$log_mean", datasources = conns)
 ```
 
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 2.557554 2.576166 2.623579 2.661968 2.730164 2.753634 2.767809 2.669345
-```
-
 The median is about 2.662, the log of the median person mean, 14.325.
 Reduction precedes the transform: log of a mean generally differs from mean of logs.
 
@@ -516,28 +314,7 @@ haemoglobin ≥14. How do zero and missing differ?
 
 ``` r
 dsBaseClient::ds.summary("D_change$target_days", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#>    0.000    0.000    0.000  185.500 2192.750 3052.000 4166.750 1274.808
-```
-
-``` r
 dsBaseClient::ds.numNA("D_change$target_days", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 2
 ```
 
 There are 26 observed attainments and two missing; median time among observed
@@ -560,19 +337,6 @@ copy <- omop_recipe(variables = list(mean = average),
       number_spec = omop_number_spec(rounding = omop_number_round("decimals", 1))))))
 recipe_execute(copy, out = "D_copy", datasources = conns)
 dsBaseClient::ds.summary("D_copy$rounded", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 12.90500 13.17000 13.77500 14.30000 15.32500 15.69000 15.96500 14.45714
 ```
 
 The overall rounded mean is 14.457 g/dL. Each person's copy has one decimal, but averaging those values can produce more

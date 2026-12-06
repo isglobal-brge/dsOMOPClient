@@ -1,4 +1,8 @@
-# 15\. Derived numeric formulas
+<div id="main" class="col-md-9" role="main">
+
+# 15. Derived numeric formulas
+
+<div class="learn-box">
 
 **What you will learn**
 
@@ -6,13 +10,17 @@ Bind measurements at a common date, derive BMI, mean arterial pressure
 and a ratio, and check the inputs needed for eGFR and duplicate
 handling.
 
+</div>
+
 **You need:** the Opal login from [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md)
-and the recipe basics from
-[chapter 6](https://isglobal-brge.github.io/dsOMOPClient/articles/book-06-events.md).
+and the recipe basics from [chapter
+6](https://isglobal-brge.github.io/dsOMOPClient/articles/book-06-events.md).
 Run the sections in order: each uses objects defined immediately above
 it. This chapter uses `omop.synthea`, then
 `omop.questionnaire_formulas`.
+
+<div class="section level2">
 
 ## Find the inputs before calculating
 
@@ -20,34 +28,36 @@ Use the same Synthea resource as the lab chapter. A formula does not
 make inputs comparable: check the measurement meaning, units and date
 before combining them.
 
+<div id="cb1" class="sourceCode">
+
 ``` r
 library(dsOMOPClient)
 conns <- ds.omop.login("https://localhost:8443", user = "administrator",
   password = "password", resource = "omop.synthea", server = "site")$conns
 ```
 
+</div>
+
 Search weight and height separately and inspect their standard status.
 Select an exact name, not the first search hit.
+
+<div id="cb2" class="sourceCode">
 
 ``` r
 weight_hits <- ds.omop.concept.search("Body weight", domain = "Measurement", datasources = conns)$pooled
 height_hits <- ds.omop.concept.search("Body height", domain = "Measurement", datasources = conns)$pooled
 rbind(weight_hits, height_hits)[c("concept_id", "concept_name", "standard_concept", "vocabulary_id")]
-```
-
-| concept\_id | concept\_name | standard\_concept | vocabulary\_id |
-| ----------: | :------------ | :---------------- | :------------- |
-|     3025315 | Body weight   | S                 | LOINC          |
-|     3036277 | Body height   | S                 | LOINC          |
-
-``` r
 weight_id <- weight_hits$concept_id[trimws(weight_hits$concept_name) == "Body weight"]
 height_id <- height_hits$concept_id[trimws(height_hits$concept_name) == "Body height"]
 body_sets <- list(weight = omop_concept_set(weight_id), height = omop_concept_set(height_id))
 ```
 
+</div>
+
 Body weight is **3025315** and Body height is **3036277**. Choosing the
 exact name avoids mixing measurements with similar wording.
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 weight_units <- ds.omop.value.counts("measurement", "unit_concept_id", concept_id = weight_id,
@@ -55,23 +65,18 @@ weight_units <- ds.omop.value.counts("measurement", "unit_concept_id", concept_i
 height_units <- ds.omop.value.counts("measurement", "unit_concept_id", concept_id = height_id,
   type = "both", datasources = conns)$pooled
 weight_units[c("value", "concept_name", "n")]
-```
-
-| value | concept\_name |   n |
-| :---- | :------------ | --: |
-| 9529  | kilogram      | 510 |
-
-``` r
 height_units[c("value", "concept_name", "n")]
 ```
 
-| value | concept\_name |   n |
-| :---- | :------------ | --: |
-| 8582  | centimeter    | 495 |
+</div>
 
 The inventories identify **9529**, kilogram, for weight and **8582**,
 centimetre, for height. The `value` column holds the unit concept ID;
-`n` is a record count rounded down to a multiple of five.
+`n` is a record count released exactly after the small-cell checks.
+
+</div>
+
+<div class="section level2">
 
 ## Bind weight and height on the same day
 
@@ -80,11 +85,19 @@ that date. An absent height stays missing; choosing a distant height
 silently would change the formula’s meaning. Synthea includes children,
 so do not apply adult BMI bands.
 
+<div id="cb4" class="sourceCode">
+
 ``` r
 weight_event <- omop_event("measurement", body_sets$weight)
 weight <- omop_value_at_index("measurement", body_sets$weight, tolerance = c(0, 0), unit = omop_unit(9529L))
 height <- omop_value_at_index("measurement", body_sets$height, tolerance = c(0, 0), unit = omop_unit(8582L))
 ```
+
+</div>
+
+</div>
+
+<div class="section level2">
 
 ## Declare a named BMI formula
 
@@ -92,6 +105,8 @@ The formula requires kilograms and metres. Declare the conversion from
 each recorded unit into the physical unit the formula expects (called a
 *coordinate* in the formula API). A factor of 0.01 converts centimetres
 to metres; it is not a display-only rename.
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 weight_kg <- omop_number(weight, omop_number_spec(unit =
@@ -105,16 +120,7 @@ recipe_execute(body, out = c(baseline = "D_formula_body"), datasources = conns)
 dsBaseClient::ds.summary("D_formula_body$bmi", datasources = conns)
 ```
 
-    #> $site
-    #> $site$class
-    #> [1] "numeric"
-    #>
-    #> $site$length
-    #> [1] 28
-    #>
-    #> $site$`quantiles & mean`
-    #>       5%      10%      25%      50%      75%      90%      95%     Mean
-    #> 11.53374 13.62216 15.88957 23.86380 27.93787 30.20849 30.36386 22.11315
+</div>
 
 The mean BMI is about 22.11 kg/m². BMI is kg divided by metres squared.
 The formula uses the presented coordinates, requires positive finite
@@ -127,6 +133,8 @@ the unrounded formula available.
 
 Solution 1
 
+<div id="cb6" class="sourceCode">
+
 ``` r
 body_rounded <- omop_study(weight_event, outputs = "baseline",
   baseline = list(bmi = bmi, rounded = omop_number(bmi,
@@ -135,19 +143,14 @@ recipe_execute(body_rounded, out = c(baseline = "D_formula_rounded"), datasource
 dsBaseClient::ds.summary("D_formula_rounded$rounded", datasources = conns)
 ```
 
-    #> $site
-    #> $site$class
-    #> [1] "numeric"
-    #>
-    #> $site$length
-    #> [1] 28
-    #>
-    #> $site$`quantiles & mean`
-    #>       5%      10%      25%      50%      75%      90%      95%     Mean
-    #> 11.52000 13.60000 15.85000 23.85000 27.90000 30.19000 30.40000 22.10357
+</div>
 
 The rounded BMI mean is about 22.1 kg/m². The final presentation
 changes; the canonical BMI expression still uses its unrounded inputs.
+
+</div>
+
+<div class="section level2">
 
 ## Mean arterial pressure and a ratio
 
@@ -156,22 +159,21 @@ bind both to the same systolic measurement date. The familiar
 approximate MAP formula is (SBP + 2 × DBP) / 3; it is a derived
 estimate, not a separately measured pressure.
 
+<div id="cb7" class="sourceCode">
+
 ``` r
 sbp_hits <- ds.omop.concept.search("Systolic blood pressure", domain = "Measurement", datasources = conns)$pooled
 dbp_hits <- ds.omop.concept.search("Diastolic blood pressure", domain = "Measurement", datasources = conns)$pooled
 rbind(sbp_hits, dbp_hits)[c("concept_id", "concept_name", "standard_concept", "vocabulary_id")]
 ```
 
-| concept\_id | concept\_name                         | standard\_concept | vocabulary\_id |
-| ----------: | :------------------------------------ | :---------------- | :------------- |
-|    40758413 | Blood pressure systolic and diastolic | S                 | LOINC          |
-|     3004249 | Systolic blood pressure               | S                 | LOINC          |
-|    40758413 | Blood pressure systolic and diastolic | S                 | LOINC          |
-|     3012888 | Diastolic blood pressure              | S                 | LOINC          |
+</div>
 
 Both pressure searches also return panel **40758413**, Blood pressure
 systolic and diastolic. Select the separate systolic (**3004249**) and
 diastolic (**3012888**) measurements for the formula.
+
+<div id="cb8" class="sourceCode">
 
 ``` r
 sbp_id <- sbp_hits$concept_id[trimws(sbp_hits$concept_name) == "Systolic blood pressure"]
@@ -182,13 +184,12 @@ pressure_units <- lapply(c(Systolic = sbp_id, Diastolic = dbp_id), function(id)
 do.call(rbind, pressure_units)
 ```
 
-|           | value | concept\_name             |   n |
-| :-------- | :---- | :------------------------ | --: |
-| Systolic  | 8876  | millimeter mercury column | 725 |
-| Diastolic | 8876  | millimeter mercury column | 725 |
+</div>
 
 Both pressures use **8876**, millimeter mercury (mmHg). Check both
 inputs: a shared name for the result would not repair mismatched units.
+
+<div id="cb9" class="sourceCode">
 
 ``` r
 sbp_event <- omop_event("measurement", omop_concept_set(sbp_id))
@@ -205,16 +206,7 @@ recipe_execute(pressure, out = c(baseline = "D_formula_pressure"), datasources =
 dsBaseClient::ds.summary("D_formula_pressure$map", datasources = conns)
 ```
 
-    #> $site
-    #> $site$class
-    #> [1] "numeric"
-    #>
-    #> $site$length
-    #> [1] 28
-    #>
-    #> $site$`quantiles & mean`
-    #>       5%      10%      25%      50%      75%      90%      95%     Mean
-    #> 85.70000 87.23333 90.08333 93.50000 95.75000 96.96667 99.40000 93.53571
+</div>
 
 The MAP summary describes the same-day formula, in mmHg; its mean is
 about 93.54. This is an approximation from two pressure readings.
@@ -224,24 +216,21 @@ its unit mmHg?
 
 Solution 2
 
+<div id="cb10" class="sourceCode">
+
 ``` r
 dsBaseClient::ds.summary("D_formula_pressure$ratio", datasources = conns)
 ```
 
-    #> $site
-    #> $site$class
-    #> [1] "numeric"
-    #>
-    #> $site$length
-    #> [1] 28
-    #>
-    #> $site$`quantiles & mean`
-    #>       5%      10%      25%      50%      75%      90%      95%     Mean
-    #> 1.220452 1.291128 1.316157 1.516234 1.612708 1.639932 1.726477 1.487598
+</div>
 
 The mean ratio is about 1.5. Its unit is not mmHg: the identical
 numerator and denominator units cancel. That does not make ratios from
 different measurement definitions interchangeable.
+
+</div>
+
+<div class="section level2">
 
 ## eGFR: validate the prerequisites before deriving
 
@@ -256,19 +245,12 @@ Do not use urine measurements in place of serum measurements just to
 obtain a released result. This check distinguishes vocabulary
 availability from observed use:
 
+<div id="cb11" class="sourceCode">
+
 ``` r
 creatinine_hits <- ds.omop.concept.search("Creatinine", domain = "Measurement",
   vocabulary = "LOINC", datasources = conns)$pooled
 creatinine_hits[c("concept_id", "concept_name", "standard_concept")]
-```
-
-| concept\_id | concept\_name                                   | standard\_concept |
-| ----------: | :---------------------------------------------- | :---------------- |
-|     3001802 | Microalbumin/Creatinine \[Mass Ratio\] in Urine | S                 |
-|     3016723 | Creatinine \[Mass/volume\] in Serum or Plasma   | S                 |
-|     3051825 | Creatinine \[Mass/volume\] in Blood             | S                 |
-
-``` r
 serum_id <- creatinine_hits$concept_id[trimws(creatinine_hits$concept_name) ==
   "Creatinine [Mass/volume] in Serum or Plasma"]
 serum_set <- omop_concept_set(serum_id)
@@ -276,8 +258,7 @@ serum_locations <- ds.omop.concept.locate(serum_id, type = "both", datasources =
 serum_locations$per_site[[1]]
 ```
 
-| table\_name | concept\_column | concept\_id | n\_records | n\_persons |
-| ----------- | --------------- | ----------- | ---------- | ---------- |
+</div>
 
 The serum locator returns no releasable row. An empty locator result can
 mean no records or too few people to release; it does not establish
@@ -294,6 +275,8 @@ creatinine and unmapped sex. Save the intended serum definition in a
 named project file before moving to the separate questionnaire example.
 Saving lets later work reuse exactly the same concept definitions.
 
+<div id="cb12" class="sourceCode">
+
 ``` r
 formula_file <- "formula-concepts.rds"
 formula_concepts <- list(body = body_sets, systolic = omop_concept_set(sbp_id),
@@ -301,13 +284,21 @@ formula_concepts <- list(body = body_sets, systolic = omop_concept_set(sbp_id),
 saveRDS(formula_concepts, formula_file)
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Collapse repeated episodes deliberately
 
 With `select = "all"`, every eligible weight reading starts a population
 episode. A person can therefore have several episodes. Requesting person
-grain requires an explicit collapse rule: first\_episode, last\_episode
-or any. This collapses repeated population episodes, not duplicate
-source measurements.
+grain requires an explicit collapse rule: first_episode, last_episode or
+any. This collapses repeated population episodes, not duplicate source
+measurements.
+
+<div id="cb13" class="sourceCode">
 
 ``` r
 episodes <- omop_population("weights", index = omop_index(weight_event, select = "all"))
@@ -318,16 +309,7 @@ recipe_execute(collapsed, out = c(people = "D_collapsed_weights"), datasources =
 dsBaseClient::ds.summary("D_collapsed_weights$weight", datasources = conns)
 ```
 
-    #> $site
-    #> $site$class
-    #> [1] "numeric"
-    #>
-    #> $site$length
-    #> [1] 28
-    #>
-    #> $site$`quantiles & mean`
-    #>       5%      10%      25%      50%      75%      90%      95%     Mean
-    #>  2.71000  3.73000 11.05000 70.90000 75.72500 80.94000 84.83500 50.44643
+</div>
 
 The first-episode weight mean is 50.45 kg. Selecting the closest reading
 chooses one reading; averaging combines all eligible readings. A
@@ -338,6 +320,8 @@ compares record counts with distinct-day counts.
 
 Compare the last eligible episode with the first one.
 
+<div id="cb14" class="sourceCode">
+
 ``` r
 last_episode <- omop_recipe(populations = list(episodes), variables = list(weight = weight),
   outputs = omop_output("people", rows = "weights", format = "wide", grain = "person",
@@ -346,22 +330,17 @@ recipe_execute(last_episode, out = c(people = "D_last_weights"), datasources = c
 dsBaseClient::ds.summary("D_last_weights$weight", datasources = conns)
 ```
 
-    #> $site
-    #> $site$class
-    #> [1] "numeric"
-    #>
-    #> $site$length
-    #> [1] 28
-    #>
-    #> $site$`quantiles & mean`
-    #>     5%    10%    25%    50%    75%    90%    95%   Mean
-    #> 12.630 16.850 64.325 75.000 82.300 89.630 94.365 66.600
+</div>
 
 The last-episode weight mean is 66.60 kg, compared with 50.45 kg at the
 first episode. The Synthea population includes children growing across
 years, which helps explain this large difference. Each person
 contributes their selected episode; this is not an average over all
 measurements or episodes.
+
+</div>
+
+<div class="section level2">
 
 ## Execute eGFR with declared synthetic inputs
 
@@ -371,41 +350,33 @@ This is formula practice, separate from the Synthea data. Its partial
 birth dates remain incomplete so that missing age still produces missing
 eGFR.
 
+<div id="cb15" class="sourceCode">
+
 ``` r
 ds.omop.disconnect(datasources = conns)
 ds.omop.connect(resource = "omop.questionnaire_formulas", datasources = conns)
 ```
+
+</div>
+
+<div id="cb16" class="sourceCode">
 
 ``` r
 formula_hits <- ds.omop.concept.search("Teaching standardized serum creatinine",
   domain = "Measurement", datasources = conns)$pooled
 sex_hits <- ds.omop.concept.search(NULL, domain = "Gender", datasources = conns)$pooled
 rbind(formula_hits, sex_hits)[c("concept_id", "concept_name", "standard_concept", "vocabulary_id")]
-```
-
-| concept\_id | concept\_name                          | standard\_concept | vocabulary\_id |
-| ----------: | :------------------------------------- | :---------------- | :------------- |
-|      970001 | Teaching standardized serum creatinine | S                 | Questionnaire  |
-|        8532 | FEMALE                                 | S                 | Gender         |
-|        8507 | MALE                                   | S                 | Gender         |
-
-``` r
 formula_id <- formula_hits$concept_id
 formula_set <- omop_concept_set(formula_id)
 
 ds.omop.value.counts("measurement", "unit_concept_id", concept_id = formula_id,
   type = "both", datasources = conns)$pooled[c("value", "concept_name", "n")]
-```
-
-| value | concept\_name           |  n |
-| :---- | :---------------------- | -: |
-| 8840  | milligram per deciliter | 45 |
-
-``` r
 sex_ids <- setNames(sex_hits$concept_id, sex_hits$concept_name)
 formula_concepts$questionnaire <- list(creatinine = formula_set, sex = sex_ids)
 saveRDS(formula_concepts, formula_file)
 ```
+
+</div>
 
 Creatinine **970001** is a local teaching concept with no external
 mappings. The equation branches use Female **8532** and Male **8507**.
@@ -414,6 +385,8 @@ in mg/dL. The clinical equivalents would require assay and source
 validation. With `missing = "keep"`, the first selected missing reading
 stays missing rather than being skipped. With `scope = "episode"`, the
 age anchor is selected within the current episode.
+
+<div id="cb17" class="sourceCode">
 
 ``` r
 serum_event <- omop_event("measurement", formula_set, unit = omop_unit(8840L))
@@ -432,25 +405,10 @@ egfr_recipe <- omop_recipe(
   outputs = omop_output("people", rows = "measurements", format = "wide"))
 egfr_result <- recipe_execute(egfr_recipe, out = "D_egfr", datasources = conns)
 dsBaseClient::ds.summary("D_egfr$egfr", datasources = conns)
-```
-
-    #> $site
-    #> $site$class
-    #> [1] "numeric"
-    #>
-    #> $site$length
-    #> [1] 48
-    #>
-    #> $site$`quantiles & mean`
-    #>        5%       10%       25%       50%       75%       90%       95%      Mean
-    #>  34.53919  34.53919  46.14291  99.23431 116.37404 118.71584 118.71584  86.11545
-
-``` r
 dsBaseClient::ds.numNA("D_egfr$egfr", datasources = conns)
 ```
 
-    #> $site
-    #> [1] 12
+</div>
 
 Mean eGFR is 86.12 mL/min/1.73 m². There are 36 valid estimates and 12
 missing because of incomplete birth dates. The output is an adult
@@ -464,20 +422,22 @@ table.
 
 Solution: retain the equation and its eligibility rules
 
+<div id="cb18" class="sourceCode">
+
 ``` r
 formula_record <- recipe_codebook(egfr_result)[[1]]$formulas[[1]]
 formula_record[c("equation", "unit")]
 ```
 
-    #> $equation
-    #> [1] "142*min(Scr/k,1)^alpha*max(Scr/k,1)^(-1.200)*0.9938^age*sex_factor"
-    #>
-    #> $unit
-    #> [1] "coordinate:ml_min_1_73m2"
+</div>
 
 The equation and unit identify what was calculated. Keep the full
 formula record with the saved codebook, including its adult eligibility
 rules.
+
+</div>
+
+<div class="section level2">
 
 ## Collapse duplicate readings within a day
 
@@ -489,18 +449,19 @@ later. For them, daily mean then mean is 66 kg; daily max then mean is
 people have no weight. Synthea weights have no same-day duplicates, so
 they cannot demonstrate this difference.
 
+<div id="cb19" class="sourceCode">
+
 ``` r
 weight_info <- ds.omop.concept.lookup(c(950002L, 9529L), datasources = conns)$pooled
 weight_info[c("concept_id", "concept_name")]
 ```
 
-| concept\_id | concept\_name               |
-| ----------: | :-------------------------- |
-|      950002 | Body weight (questionnaire) |
-|        9529 | kilogram                    |
+</div>
 
 The lookup confirms the questionnaire weight and kilogram IDs used
 below.
+
+<div id="cb20" class="sourceCode">
 
 ``` r
 rows <- omop_number_rows(omop_event("measurement", 950002L, unit = omop_unit(9529L)))
@@ -509,25 +470,20 @@ daily <- omop_recipe(variables = list(
   daily_max = omop_number_daily(rows, reducer = omop_reduce("mean"), within_day = "max")))
 recipe_execute(daily, out = "D_daily", datasources = conns)
 dsBaseClient::ds.mean("D_daily$daily_mean", datasources = conns)$Mean.by.Study
-```
-
-| EstimatedMean | Nmissing | Nvalid | Ntotal |
-| ------------: | -------: | -----: | -----: |
-|            82 |       12 |     36 |     48 |
-
-``` r
 dsBaseClient::ds.mean("D_daily$daily_max", datasources = conns)$Mean.by.Study
 ```
 
-| EstimatedMean | Nmissing | Nvalid | Ntotal |
-| ------------: | -------: | -----: | -----: |
-|            83 |       12 |     36 |     48 |
+</div>
 
 The overall means are **82 and 83 kg**, each based on 36 people, with 12
 missing. Only the first group’s values change. Each observed day
 contributes once after within-day reduction; absent days are not filled.
 Choose the rule for the study question, because repeated readings can
 otherwise give a day extra weight.
+
+</div>
+
+<div class="section level2">
 
 ## Recap
 
@@ -539,3 +495,7 @@ readings.
 
 **Next:** [16. Longitudinal data: from events to
 analysis](https://isglobal-brge.github.io/dsOMOPClient/articles/book-16-longitudinal.md).
+
+</div>
+
+</div>

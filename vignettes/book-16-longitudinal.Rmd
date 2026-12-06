@@ -107,14 +107,7 @@ visit_counts <- dsBaseClient::ds.table("D_visit_long$concept_id", datasources = 
 visit_counts$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-```
-#> D_visit_long$concept_id
-#> Inpatient_Visit              NA 
-#>            1037               0
-```
-
-The table counts exactly 1,037 admission rows; chapter 4's locator count was
-floored to the five-row band starting at 1,035. To count people separately,
+The table counts exactly 1,037 admission rows. To count people separately,
 reduce each visitor's records to a count and distinguish single from repeat visitors.
 
 
@@ -126,12 +119,6 @@ ds.omop.mutate("D_visitors", pattern = ifelse(admissions == 1,
   "One admission", "Repeated admissions"), newobj = "D_visit_patterns", datasources = conns)
 dsBaseClient::ds.table("D_visit_patterns$pattern",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_visit_patterns$pattern
-#>       One admission Repeated admissions                  NA 
-#>                 756                 134                   0
 ```
 
 There are 890 visitors: 756 with one admission and 134 with repeated admissions. A long table does not guarantee repeated visits for every person.
@@ -146,12 +133,6 @@ Summarise time since entry without fetching event rows.
 visit_time <- dsBaseClient::ds.mean("D_visit_long$days_from_index", type = "combine", datasources = conns)
 visit_time$Global.Mean
 ```
-
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |       1272.55|        0|   1037|   1037|
 
 The mean is about 1273 days: the first admission contributes zero,
 and subsequent admissions contribute positive offsets. Some people still have
@@ -216,14 +197,6 @@ window_results <- lapply(1:3, function(period) {
 do.call(rbind, window_results)
 ```
 
-
-
-| Period|  First|   Last| Observed| Missing|
-|------:|------:|------:|--------:|-------:|
-|      1| 13.986| 14.286|       28|       0|
-|      2| 15.300| 15.300|       10|      18|
-|      3| 14.567| 14.567|       15|      13|
-
 In periods 2 and 3, first equals last (15.30 and 14.57 g/dL): each observed
 person has only one reading in those windows. In period 1, some have repeated
 readings. These means use the observed people in each period; changing means can therefore
@@ -243,34 +216,10 @@ ds.omop.mutate("D_windows",
   newobj = "D_missing", datasources = conns)
 dsBaseClient::ds.table("D_missing$missing1",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_missing$missing1
-#> observed       NA 
-#>       28        0
-```
-
-``` r
 dsBaseClient::ds.table("D_missing$missing2",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_missing$missing2
-#>  missing observed       NA 
-#>       18       10        0
-```
-
-``` r
 dsBaseClient::ds.table("D_missing$missing3",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_missing$missing3
-#>  missing observed       NA 
-#>       13       15        0
 ```
 
 The tables show 28, 10 and 15 observed people: therefore 0, 18 and 13
@@ -300,12 +249,6 @@ repeated_result <- recipe_execute(repeated_recipe, out = "D_timepoints", datasou
 dsBaseClient::ds.colnames("D_timepoints", datasources = conns)
 ```
 
-```
-#> $site
-#> [1] "row_id"                   "cohort_row_id"            "person_id"               
-#> [4] "measurements_hb_baseline" "measurements_hb_year5"
-```
-
 The generated names retain the measurement and time-point names. `closest` is
 the default selection; `first` or `last` would choose differently within the
 inclusive tolerance. `reuse = FALSE` prevents an event from filling two points.
@@ -320,28 +263,7 @@ lab a year away represents a clinical five-year visit.
 ``` r
 dsBaseClient::ds.summary(
   "D_timepoints$measurements_hb_year5", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 12.59000 12.88000 13.25000 16.00000 16.75000 17.20000 17.29000 15.15333
-```
-
-``` r
 dsBaseClient::ds.numNA("D_timepoints$measurements_hb_year5", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 13
 ```
 
 The five-year point has 15 observed and 13 missing values, with a mean of
@@ -358,16 +280,6 @@ The five-year point has 15 observed and 13 missing values, with a mean of
 ``` r
 recipe_codebook(repeated_result)[[1]]$columns[c("name", "r_type")]
 ```
-
-
-
-|name                     |r_type    |
-|:------------------------|:---------|
-|row_id                   |character |
-|cohort_row_id            |character |
-|person_id                |character |
-|measurements_hb_baseline |double    |
-|measurements_hb_year5    |double    |
 
 Use the numeric columns in a model only after choosing how to handle missing
 scheduled readings. A codebook does not expose their missingness frequency.
@@ -389,37 +301,10 @@ for (period in 1:3) {
 }
 dsBaseClient::ds.dataFrame(c("D_windows$person_id", "first.1", "first.2", "first.3"),
   newobj = "D_for_reshape", datasources = conns)
-```
-
-```
-#> $is.object.created
-#> [1] "A data object <D_for_reshape> has been created in all specified data sources"
-#> 
-#> $validity.check
-#> [1] "<D_for_reshape> appears valid in all sources"
-```
-
-``` r
 dsBaseClient::ds.reShape("D_for_reshape", varying = c("first.1", "first.2", "first.3"),
   timevar.name = "period", idvar.name = "person_id", direction = "long",
   newobj = "D_reshaped", datasources = conns)
-```
-
-```
-#> $is.object.created
-#> [1] "A data object <D_reshaped> has been created in all specified data sources"
-#> 
-#> $validity.check
-#> [1] "<D_reshaped> appears valid in all sources"
-```
-
-``` r
 dsBaseClient::ds.colnames("D_reshaped", datasources = conns)
-```
-
-```
-#> $site
-#> [1] "person_id" "period"    "first"
 ```
 
 This gives each person three period rows, including missing first values.
@@ -443,12 +328,6 @@ recipe_execute(panel, out = c(panel = "D_panel"), datasources = conns)
 dsBaseClient::ds.colnames("D_panel", datasources = conns)
 ```
 
-```
-#> $site
-#> [1] "row_id"            "cohort_row_id"     "person_id"         "period_start_days"
-#> [5] "period_end_days"   "days"              "hb_count"          "hb_last"
-```
-
 The panel respects observation coverage and retains empty observed bins: a zero
 count and a missing last value describe different things. It can omit time outside
 coverage, so it need not have the same roster as the wide-window reshape. Requesting
@@ -462,12 +341,6 @@ the right shape keeps keys, windows, coverage and event semantics in one checked
 ``` r
 period_counts <- dsBaseClient::ds.table("D_reshaped$period", datasources = conns)
 period_counts$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_reshaped$period
-#>  1  2  3 NA 
-#> 28 28 28  0
 ```
 
 There are 28 rows in each period, including rows with missing measurements.
@@ -542,12 +415,6 @@ hazard_counts <- dsBaseClient::ds.table("D_hazard$event", datasources = two_conn
 hazard_counts$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-```
-#> D_hazard$event
-#>     0     1    NA 
-#> 48535    25     0
-```
-
 Each row is one observed day at risk. More than one lab on that day is still one
 outcome. Time in years is a predictor; the outcome probability remains **per day**.
 The binomial GLM models log odds with a linear time trend. A study would assess
@@ -561,13 +428,6 @@ hazard_table <- as.data.frame(hazard_fit$coefficients[, 1:4, drop = FALSE])
 hazard_table[["p-value"]] <- format.pval(hazard_table[["p-value"]], digits = 3, eps = 1e-16)
 hazard_table
 ```
-
-
-
-|            | Estimate| Std. Error|  z-value|p-value  |
-|:-----------|--------:|----------:|--------:|:--------|
-|(Intercept) | -12.9553|     1.2056| -10.7463|\< 1e-16 |
-|years       |   1.2945|     0.2344|   5.5221|3.35e-08 |
 
 The event table has 25 first repeats among 28 people. The positive time
 coefficient means a repeat becomes more likely on a given day among those still
@@ -589,12 +449,6 @@ se <- hazard_fit$coefficients["years", 2]
 data.frame(Daily_odds_ratio = exp(b), Lower_95 = exp(b - 1.96 * se),
   Upper_95 = exp(b + 1.96 * se))
 ```
-
-
-
-| Daily_odds_ratio| Lower_95| Upper_95|
-|----------------:|--------:|--------:|
-|            3.649|    2.305|    5.777|
 
 The daily odds ratio is 3.65 (95% CI 2.31–5.78) per additional year since entry. It compares the odds of a repeat **on the current day**, conditional on having
 remained at risk, for a one-year difference in time since entry. It is not a causal
@@ -625,24 +479,6 @@ recipe_execute(repeated, out = c(long = "D_long"), datasources = two_conns, symb
 dsBaseClient::ds.colnames("D_long", datasources = two_conns)
 ```
 
-```
-#> $north
-#>  [1] "row_id"                      "cohort_row_id"              
-#>  [3] "person_id"                   "concept_id"                 
-#>  [5] "start_date"                  "end_date"                   
-#>  [7] "measurement_type_concept_id" "value_as_concept_id"        
-#>  [9] "meas_event_field_concept_id" "days_since_previous"        
-#> [11] "value"                       "unit_concept_id"            
-#> 
-#> $south
-#>  [1] "row_id"                      "cohort_row_id"              
-#>  [3] "person_id"                   "concept_id"                 
-#>  [5] "start_date"                  "end_date"                   
-#>  [7] "measurement_type_concept_id" "value_as_concept_id"        
-#>  [9] "meas_event_field_concept_id" "days_since_previous"        
-#> [11] "value"                       "unit_concept_id"
-```
-
 `start_date` is days since first BMI under the default relative-date policy.
 The person key, all readings and their dates stay on the servers. Preserve actual
 time; coding visit numbers as equally spaced would misrepresent these records.
@@ -662,13 +498,6 @@ data.frame(Band = c("below 25", "25 or above"),
   Readings = as.numeric(repeat_groups$Nvalid_gp),
   Mean_BMI = as.numeric(repeat_groups$Mean_gp))
 ```
-
-
-
-|Band        | Readings| Mean_BMI|
-|:-----------|--------:|--------:|
-|below 25    |      123|   19.130|
-|25 or above |      315|   28.362|
 
 The 438 readings split into 123 below and 315 at or above 25. Each mean's
 denominator is the number of readings in that band, not the number of people.
@@ -694,26 +523,9 @@ site_slopes <- data.frame(Site = names(two_conns),
   Estimate = as.numeric(linear_mixed$betamatrix.all["years", ]),
   SE = as.numeric(linear_mixed$sematrix.all["years", ]))
 site_slopes
-```
-
-
-
-|Site  | Estimate|     SE|
-|:-----|--------:|------:|
-|north |   0.2008| 0.0211|
-|south |   0.0938| 0.0224|
-
-``` r
 pooled <- linear_mixed$SLMA.pooled.ests.matrix
 pooled[, c("pooled.FE", "se.FE", "pooled.REML", "se.REML"), drop = FALSE]
 ```
-
-
-
-|            | pooled.FE|  se.FE| pooled.REML| se.REML|
-|:-----------|---------:|------:|-----------:|-------:|
-|(Intercept) |   23.3505| 0.9636|     23.3462|  1.3860|
-|years       |    0.1507| 0.0154|      0.1476|  0.0535|
 
 The site slopes are about 0.201 and 0.094 BMI units per year. They differ strongly
 (I² about 92%); a common-effect standard error understates this disagreement.
@@ -729,12 +541,6 @@ se <- pooled["years", "se.REML"]
 data.frame(BMI_units_per_year = b, Lower_95 = b - 1.96 * se,
   Upper_95 = b + 1.96 * se)
 ```
-
-
-
-| BMI_units_per_year| Lower_95| Upper_95|
-|------------------:|--------:|--------:|
-|              0.148|    0.043|    0.252|
 
 The average slope is 0.148 BMI units per year (95% normal interval 0.043–0.252).
 The interval expresses uncertainty about the average site slope under the
@@ -758,13 +564,6 @@ binary_sites <- data.frame(Site = names(two_conns),
     function(x) as.data.frame(x$varcor)$sdcor[1], numeric(1)))
 binary_sites
 ```
-
-
-
-|Site  | Intercept| Time_coefficient| Random_intercept_SD|
-|:-----|---------:|----------------:|-------------------:|
-|north |     -9.38|             1.28|               17.32|
-|south |      9.25|             0.00|               12.43|
 
 Site intercepts near −9.4 and +9.2 and random-intercept standard deviations near
 17 and 12 logits indicate extreme separation between people. Even an optimizer

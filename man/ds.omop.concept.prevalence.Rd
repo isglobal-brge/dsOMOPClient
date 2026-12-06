@@ -78,7 +78,7 @@ no session exists. See \link{dsomop_conventions}.}
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is a data
   frame with \code{concept_id}, \code{concept_name}, \code{n_persons} and
-  \code{n_records} (banded), plus \code{source_table} for a global
+  \code{n_records} (released), plus \code{source_table} for a global
   ranking. \code{$pooled} sums \code{n_persons} and \code{n_records} per
   concept (and source table) over the servers, ranks by \code{metric}
   and keeps the first \code{top_n}; a concept must be released by every

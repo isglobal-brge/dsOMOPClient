@@ -1,4 +1,8 @@
-# 32\. Working in OMOP Studio
+<div id="main" class="col-md-9" role="main">
+
+# 32. Working in OMOP Studio
+
+<div class="learn-box">
 
 **What you will learn**
 
@@ -6,13 +10,18 @@ Open the graphical interface on an existing session, move from a
 question to a recipe and retain reproducible calls and protected-result
 explanations.
 
+</div>
+
 **You need:** the existing localhost Opal login, an attached OMOP
 resource and its connections in `conns`. The examples below use
 `omop.questionnaire`. Studio requires Shiny, bslib and dsBaseClient \>=
-6.3.0 on your computer (`install.packages(c("shiny", "bslib",
-"dsBaseClient"))`), and its published factor tables need dsBase methods
-on every selected server, whose availability appears in Settings and
-Overview (Unknown when method listings cannot be read).
+6.3.0 on your computer
+(`install.packages(c("shiny", "bslib", "dsBaseClient"))`), and its
+published factor tables need dsBase methods on every selected server,
+whose availability appears in Settings and Overview (Unknown when method
+listings cannot be read).
+
+<div class="section level2">
 
 ## Open Studio
 
@@ -21,9 +30,13 @@ throughout this book. It explores protected summaries, finds concepts,
 builds recipes and executes them on your existing DataSHIELD
 connections.
 
+<div id="cb1" class="sourceCode">
+
 ``` r
 ds.omop.studio(conns)
 ```
+
+</div>
 
 Run this in your interactive R session; the app opens in a browser. If
 your resource uses a symbol other than `omop`, supply that name, for
@@ -34,6 +47,10 @@ disclosure rule.
 Closing Studio leaves the supplied connections open. You can continue
 with the R calls from earlier chapters. End the DataSHIELD login
 explicitly when you finish the analysis.
+
+</div>
+
+<div class="section level2">
 
 ## Follow a question through the interface
 
@@ -64,16 +81,20 @@ the education question and plan a first-visit baseline characteristic.
     log from **Settings**. The call log refers to `conns` symbolically;
     it does not serialize your login credentials.
 
-The education template and its R equivalent are taught in
-[chapter 24](https://isglobal-brge.github.io/dsOMOPClient/articles/book-24-library.md).
+The education template and its R equivalent are taught in [chapter
+24](https://isglobal-brge.github.io/dsOMOPClient/articles/book-24-library.md).
 Validation checks a definition and its capabilities. A preview is
 protected metadata; neither is a patient-row viewer or a promise that
 final publication will pass.
 
+</div>
+
+<div class="section level2">
+
 ## Choose the view for the task
 
 | View        | Use it for                                                                                                             |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+|-------------|------------------------------------------------------------------------------------------------------------------------|
 | Overview    | Explicitly requested person, sex and domain summaries; cohort-entry age when a cohort is supplied                      |
 | Explore     | Table/column discovery, prevalence, statistics, missingness, distributions, date summaries and published factor tables |
 | Concepts    | Public vocabulary search, lookup, hierarchy, relationships and a concept basket                                        |
@@ -85,28 +106,36 @@ final publication will pass.
 
 The full recipe editor preserves advanced declarations that have no
 individual form control. ATLAS exchange uses the same checked Circe
-bridge as
-[chapter 26](https://isglobal-brge.github.io/dsOMOPClient/articles/book-26-ohdsi.md);
+bridge as [chapter
+26](https://isglobal-brge.github.io/dsOMOPClient/articles/book-26-ohdsi.md);
 unsupported expressions are refused. Use the R APIs for workflows
 without a dedicated panel, such as study bundles, DQD checks or
 Strategus coverage inspection.
 
+</div>
+
+<div class="section level2">
+
 ## Read unavailable results carefully
 
-Studio preserves the public per-site and pooled views, protection
-labels, warnings and refusal reasons. A missing pooled table can mean
-that the registered contract does not permit pooling. A missing cell can
-reflect suppression or an unavailable estimate. Neither means zero.
+Studio preserves the public per-site and pooled views, disclosure rules,
+warnings and refusal reasons. A missing pooled table can mean that the
+registered contract does not permit pooling. A missing cell can reflect
+suppression or an unavailable estimate. Neither means zero.
 
 Published factor tables can contain zeros after an earlier publication
 masked categories. Studio labels these **Zero / possibly suppressed**
 because the display cannot determine which zeros were masked. It does
 not reconstruct withheld counts or compute a new local pool. The rules
-from
-[chapter 12](https://isglobal-brge.github.io/dsOMOPClient/articles/book-12-privacy.md)
-and
-[chapter 25](https://isglobal-brge.github.io/dsOMOPClient/articles/book-25-analyses.md)
+from [chapter
+12](https://isglobal-brge.github.io/dsOMOPClient/articles/book-12-privacy.md)
+and [chapter
+25](https://isglobal-brge.github.io/dsOMOPClient/articles/book-25-analyses.md)
 apply equally to a button click and an R call.
+
+</div>
+
+<div class="section level2">
 
 ## Exercise: prepare an app without opening the browser
 
@@ -114,9 +143,13 @@ This is useful when embedding Studio in an existing Shiny workflow.
 
 Solution
 
+<div id="cb2" class="sourceCode">
+
 ``` r
 app <- ds.omop.studio(conns, run = FALSE)
 ```
+
+</div>
 
 `app` is a Shiny app object. Constructing it makes no server calls;
 results are loaded when the interface requests them. In ordinary
@@ -128,3 +161,7 @@ tour](https://isglobal-brge.github.io/dsOMOPClient/articles/book-showcase.md)
 or return to the [study
 record](https://isglobal-brge.github.io/dsOMOPClient/articles/book-30-study.md)
 to assemble the definitions for your analysis.
+
+</div>
+
+</div>

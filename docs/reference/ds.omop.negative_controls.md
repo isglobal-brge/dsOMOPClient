@@ -1,14 +1,22 @@
-# Compute protected negative-control estimates at each site
+<div id="main" class="col-md-9" role="main">
 
-Uses the existing CohortMethod effect-estimate protection route
-separately for each declared outcome. The result retains one log
-estimate and standard error per site and outcome, including NA when
-protection prevents estimation. It does not pool sites or fit a
-calibration distribution. Pass finite rows from one site's analysis to
-EmpiricalCalibration on the client. Protection changes the
-estimand/uncertainty; calibration does not undo that change.
+# Compute negative-control estimates at each site
+
+<div class="ref-description section level2">
+
+Applies the native CohortMethod analysis and its dsBase disclosure
+controls separately to each declared outcome. Each centre retains its
+log estimate and standard error, or NA when its support checks withhold
+the result. Use compatible released estimates from one centre and
+analysis as inputs to EmpiricalCalibration on the client.
+
+</div>
+
+<div class="section level2">
 
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.negative_controls(
@@ -22,33 +30,47 @@ ds.omop.negative_controls(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - controls:
-    
-    One or more omop\_negative\_control definitions.
+-   controls:
 
-  - target\_id, comparator\_id:
-    
+    One or more omop_negative_control definitions.
+
+-   target_id, comparator_id:
+
     Existing exposure cohort IDs.
 
-  - analysis\_id:
-    
+-   analysis_id:
+
     Analyst-declared analysis identifier.
 
-  - params:
-    
+-   params:
+
     CohortMethod native parameters, including model and TAR settings.
 
-  - symbol:
-    
+-   symbol:
+
     Resource symbol.
 
-  - datasources:
-    
+-   datasources:
+
     DataSHIELD connections.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
-dsomop\_result with per-site calibration input frames; protection labels
-and outcome definitions are retained in meta.
+dsomop_result with per-site calibration input frames and outcome
+definitions in meta.
+
+</div>
+
+</div>

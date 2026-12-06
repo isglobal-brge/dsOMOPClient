@@ -47,7 +47,7 @@ never the clinical rows at a site. Discovery cannot estimate support.
 Execution checks the capabilities required by the actual bound plan at every
 site. Defaults remain memory output and `on_small_site = "error"`. Staging and
 small-site skipping are explicit execution options. Only publication roots
-are support-gated; no library per-feature/per-arm gates, budgets or state are
+are support-gated; no library per-feature/per-arm gates, runtime state are
 introduced. Intermediate tables and patient rows stay on the server.
 
 The immutable identity is `(id, template_version)`. A NULL version resolves

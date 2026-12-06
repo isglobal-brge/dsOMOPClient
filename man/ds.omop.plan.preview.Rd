@@ -2,7 +2,7 @@
 % Please edit documentation in R/plan.R
 \name{ds.omop.plan.preview}
 \alias{ds.omop.plan.preview}
-\title{Preview a plan (server-side dry run)}
+\title{Release counts under the DataSHIELD small-cell rule}
 \usage{
 ds.omop.plan.preview(
   plan,
@@ -36,39 +36,20 @@ A \code{dsomop_result} whose \code{$per_site} is the named list
   (one element per server) returned by earlier versions;
   \code{res$<server>} still reaches one server's payload. Each server's result holds
   \code{$validation} (see \code{\link{ds.omop.plan.validate}}),
-  \code{$band_width} (the count-banding granularity), and \code{$outputs},
   a per-output list with \code{columns}, \code{missing_columns},
-  \code{n_persons} (banded when available),
+  \code{n_persons} (released when available),
   \code{n_persons_available}, \code{n_persons_unavailable_reason},
-  \code{n_persons_banded}, \code{disclosive}, and \code{representation}.
+  \code{n_persons_released}, \code{disclosive}, and \code{representation}.
 }
 \description{
-Sends the plan to each connected server for a dry-run preview that, per
-output, reports its expected/resolvable columns and any requested-but-missing
-source columns without creating output data. A disclosure-banded
-distinct-person count is included only when it can be computed honestly from
-an unscoped, unfiltered, unreduced source. Cohort-, population-, filter-,
-temporal- or feature-scoped outputs instead return \code{n_persons = NA},
-\code{n_persons_available = FALSE}, and a reason; they are never labelled
-with the whole source table's population. Available counts are banded down to
-a multiple of the server's \code{band_width} and suppressed below the
-disclosure floor. Raw row counts, min/max and SQL are never returned.
-Multi-server preview first establishes or revalidates the same strict
-schema/semantic harmonization contract used by execution.
-}
-\details{
-Note: \code{ds.omop.plan.preview} and \code{\link{ds.omop.plan.validate}}
-call the same server endpoint (\code{omopPlanPreviewDS}) and return the
-same structure; the distinction is only intent. Read \code{$outputs} here
-for per-output detail, and \code{$validation} under
-\code{\link{ds.omop.plan.validate}} for the pass/fail check.
+Release counts under the DataSHIELD small-cell rule
 }
 \examples{
 \dontrun{
 preview <- ds.omop.plan.preview(my_plan)
 # Resolvable columns for the "baseline" output on one server
 preview$server1$outputs$baseline$columns
-# Disclosure-banded count, or NA plus a reason for scoped outputs
+# Disclosure-released count, or NA plus a reason for scoped outputs
 preview$server1$outputs$baseline$n_persons
 preview$server1$outputs$baseline$n_persons_available
 preview$server1$outputs$baseline$n_persons_unavailable_reason

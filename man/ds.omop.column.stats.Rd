@@ -59,9 +59,9 @@ no session exists. See \link{dsomop_conventions}.}
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is a list with
   \code{n_total}, \code{n_missing}, \code{n_distinct} and, for person
-  tables, \code{n_persons} (counts banded; a suppressed value is
+  tables, \code{n_persons} (counts released; a suppressed value is
   \code{NA}), plus \code{mean} and \code{sd} for numeric columns.
-  \code{$pooled} retains the fields for that column type, sums the banded
+  \code{$pooled} retains the fields for that column type, sums the released
   counts, weights numeric means by contributing persons and pools the SD.
   Unavailable statistics are typed \code{NA}. Cross-site overlap is unknown:
   \code{n_distinct} is \code{NA}; \code{n_distinct_max} (maximum of site
@@ -72,7 +72,7 @@ A \code{dsomop_result}. Each \code{$per_site} entry is a list with
   returns one row per summary (with a server column for split results).
 }
 \description{
-Returns statistics for a single column in an OMOP CDM table: banded row,
+Returns statistics for a single column in an OMOP CDM table: released row,
 person and missing counts, the number of distinct values, and (for numeric
 columns) the mean and standard deviation of one value per person. All
 counts are disclosure-controlled on the server side. Like \code{ds.mean},

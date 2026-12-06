@@ -50,19 +50,6 @@ ce <- ds.omop.concept.search("celecoxib", domain = "Drug", datasources = two_con
 di <- ds.omop.concept.search("diclofenac", domain = "Drug", datasources = two_conns)$pooled
 gi <- ds.omop.concept.search("Gastrointestinal hemorrhage", domain = "Condition", datasources = two_conns)$pooled
 rbind(ce, di, gi)[c("concept_id", "concept_name", "standard_concept", "concept_class_id")]
-```
-
-
-
-| concept_id|concept_name                                        |standard_concept |concept_class_id |
-|----------:|:---------------------------------------------------|:----------------|:----------------|
-|    1118088|celecoxib 200 MG Oral Capsule [Celebrex]            |S                |Branded Drug     |
-|    1118084|celecoxib                                           |S                |Ingredient       |
-|   40162359|Diclofenac Sodium 75 MG Delayed Release Oral Tablet |S                |Clinical Drug    |
-|    1124300|Diclofenac                                          |S                |Ingredient       |
-|     192671|Gastrointestinal hemorrhage                         |S                |Clinical Finding |
-
-``` r
 ceid <- ce$concept_id[trimws(ce$concept_name) == "celecoxib"]
 diid <- di$concept_id[trimws(di$concept_name) == "Diclofenac"]
 giid <- gi$concept_id[trimws(gi$concept_name) == "Gastrointestinal hemorrhage"]
@@ -82,38 +69,16 @@ relationship, which is why only the seed appears below.
 ``` r
 ce_children <- ds.omop.concept.descendants(ceid, datasources = two_conns)$pooled
 ce_children[c("concept_id", "concept_name")]
-```
-
-
-
-| concept_id|concept_name |
-|----------:|:------------|
-|    1118084|celecoxib    |
-
-``` r
 ds.omop.concept.locate(c(ceid, diid, giid), type = "both",
   datasources = two_conns)$pooled
-```
-
-
-
-| concept_id|table_name           |concept_column       | n_records| n_persons|
-|----------:|:--------------------|:--------------------|---------:|---------:|
-|     192671|condition_era        |condition_concept_id |       475|       475|
-|     192671|condition_occurrence |condition_concept_id |       475|       475|
-|    1118084|drug_exposure        |drug_concept_id      |      1840|      1840|
-|    1118084|drug_era             |drug_concept_id      |      1840|      1840|
-|    1124300|drug_exposure        |drug_concept_id      |       850|       850|
-|    1124300|drug_era             |drug_concept_id      |       850|       850|
-
-``` r
 study_sets <- list(celecoxib = omop_concept_set(ceid, descendants = TRUE),
   diclofenac = omop_concept_set(diid, descendants = TRUE),
   bleeding = omop_concept_set(giid, descendants = TRUE))
 ```
 
 The locator shows recorded use of both ingredient IDs and the bleeding concept.
-Counts are bands of five; the analysis below supplies its own exact denominators.
+Counts are exact after disclosure checks; the analysis below defines its own
+study population and denominators.
 
 ## Define entry and washout
 
@@ -191,26 +156,9 @@ ds.omop.mutate("D_comparison", years = follow_up_days / 365.25,
   newobj = "D_comparison_model", datasources = two_conns)
 dsBaseClient::ds.table("D_comparison_model$zero_time",
   datasources = two_conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_comparison_model$zero_time
-#>    0   NA 
-#> 2630    0
-```
-
-``` r
 dsBaseClient::ds.table("D_comparison$celecoxib",
   "D_comparison$event", datasources = two_conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
-
-
-
-|   |    0|   1| NA|
-|:--|----:|---:|--:|
-|0  |  706| 124|  0|
-|1  | 1445| 355|  0|
-|NA |    0|   0|  0|
 
 All 2,630 episodes have positive time. Treatment 0 is diclofenac and 1 is
 celecoxib; event 1 is bleeding and 0 is censoring. The event counts are 124 and
@@ -235,13 +183,6 @@ arm_summary <- do.call(rbind, lapply(0:1, function(arm) {
 arm_summary
 ```
 
-
-
-|Arm        | People| Events| Person_years| Rate_per_1000| Mean_followup_days| Mean_age|
-|:----------|------:|------:|------------:|-------------:|------------------:|--------:|
-|Diclofenac |    830|    124|       710.05|        174.64|             312.46|    38.10|
-|Celecoxib  |   1800|    355|      1470.74|        241.37|             298.44|    38.17|
-
 Celecoxib contributes 1,800 people, 355 events and 1,470.74 person-years; diclofenac
 contributes 830 people, 124 events and 710.05 person-years. The crude rates are
 about 241 and 175 per 1,000 person-years. Read the age and follow-up columns too:
@@ -265,12 +206,6 @@ data.frame(Hazard_ratio = exp(beta),
   Lower_95 = exp(beta - 1.96 * se), Upper_95 = exp(beta + 1.96 * se))
 ```
 
-
-
-| Hazard_ratio| Lower_95| Upper_95|
-|------------:|--------:|--------:|
-|         1.38|    1.124|    1.692|
-
 After age adjustment, celecoxib starters have about 1.38 times the bleeding
 hazard of diclofenac starters (95% CI about 1.12–1.69), under the constant-hazard
 assumption. Age adjustment alone cannot remove confounding by indication,
@@ -289,12 +224,6 @@ data.frame(Crude_rate_ratio = arm_summary$Rate_per_1000[2] /
   arm_summary$Rate_per_1000[1], Adjusted_hazard_ratio = exp(beta))
 ```
 
-
-
-| Crude_rate_ratio| Adjusted_hazard_ratio|
-|----------------:|---------------------:|
-|            1.382|                  1.38|
-
 Both ratios are about 1.38. Similar estimates only show that this age adjustment
 changes little here; they do not rule out other confounding.
 
@@ -310,12 +239,6 @@ ds.omop.mutate("D_comparison", early_censor = ifelse(event == 0 & follow_up_days
   newobj = "D_censor", datasources = two_conns)
 dsBaseClient::ds.table("D_censor$early_censor",
   datasources = two_conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_censor$early_censor
-#>    0    1   NA 
-#> 2578   52    0
 ```
 
 The 52 early censored episodes end at observation end; GiBleed has no recorded

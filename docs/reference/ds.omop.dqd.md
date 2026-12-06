@@ -1,17 +1,22 @@
-# Run protected DataQualityDashboard-style checks
+<div id="main" class="col-md-9" role="main">
 
-Uses the existing analysis endpoint with pinned DQD 5.4 check IDs and
-thresholds. Inspect the available selectors with
-`ds.omop.analysis.get("dsomop:dqd.checks")`. Counts are banded and
-require the server's minimum distinct-person support in both the
-violating and complementary groups. Percent bounds and threshold
-decisions are computed from those bands. Suppressed checks have no
-counts, percentages or decision. Structural table/field presence is
-metadata. Missing schema and checks without a person basis are
-explicitly marked. Individual failures and local source values never
-leave the server. Results remain separate by site.
+# Run DataQualityDashboard checks and display the network view
+
+<div class="ref-description section level2">
+
+Uses pinned check definitions and thresholds. Each centre releases its
+exact two-cell result under nfilter.tab. Suppressed checks have no
+counts, percentage or decision. The network view lists centres in each
+state and labels the pooled violation share as partial when any centre
+did not release the check. Pooling uses only the released counts.
+
+</div>
+
+<div class="section level2">
 
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.dqd(
@@ -19,32 +24,51 @@ ds.omop.dqd(
   table = "all",
   check = "all",
   symbol = "omop",
-  conns = NULL
+  conns = NULL,
+  type = "both"
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - check\_id:
-    
+-   check_id:
+
     One pinned DQD ID, or `"all"`.
 
-  - table:
-    
+-   table:
+
     One lower-case CDM table, or `"all"`.
 
-  - check:
-    
-    One DQD check name (for example `"isRequired"`), or `"all"`.
+-   check:
 
-  - symbol:
-    
+    One DQD check name, or `"all"`.
+
+-   symbol:
+
     CDM handle symbol.
 
-  - conns:
-    
+-   conns:
+
     DataSHIELD connections.
+
+-   type:
+
+    Result view: `"both"`, `"split"`, or `"combine"`.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
-A `dsomop_result` containing protected per-site check results.
+A `dsomop_result` with per-site checks and a network view.
+
+</div>
+
+</div>

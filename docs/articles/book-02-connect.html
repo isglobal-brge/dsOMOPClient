@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,24 +97,29 @@
 
 
 
-<script src="book-02-connect_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>2. Resources, connections and symbols</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-02-connect.Rmd" class="external-link"><code>vignettes/book-02-connect.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-02-connect.Rmd" class="external-link"><code>vignettes/book-02-connect.Rmd</code></a></small>
       <div class="d-none name"><code>book-02-connect.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Distinguish a connection, a resource and a symbol, and change databases deliberately.</p>
+<p>Distinguish a connection, a resource and a symbol, and change
+databases deliberately.</p>
 </div>
-<p><strong>You need:</strong> the client packages and the Opal login from <a href="book-00-start.html">Getting started</a>. This chapter uses <code>omop.gibleed</code> and <code>omop.synthea</code>.</p>
+<p><strong>You need:</strong> the client packages and the Opal login
+from <a href="book-00-start.html">Getting started</a>. This chapter uses
+<code>omop.gibleed</code> and <code>omop.synthea</code>.</p>
 <div class="section level2">
 <h2 id="start-this-chapter">Start this chapter<a class="anchor" aria-label="anchor" href="#start-this-chapter"></a>
 </h2>
@@ -116,141 +131,104 @@
 <div class="section level2">
 <h2 id="three-names-with-different-jobs">Three names with different jobs<a class="anchor" aria-label="anchor" href="#three-names-with-different-jobs"></a>
 </h2>
-<p>A <strong>connection</strong> is a logged-in DataSHIELD session. A <strong>resource</strong> describes how the server opens a database. A <strong>symbol</strong> is an object name in that session. Here <code>site</code> names the connection, <code>omop.gibleed</code> selects the resource and <code>omop</code> names the attached database handle.</p>
+<p>A <strong>connection</strong> is a logged-in DataSHIELD session. A
+<strong>resource</strong> describes how the server opens a database. A
+<strong>symbol</strong> is an object name in that session. Here
+<code>site</code> names the connection, <code>omop.gibleed</code>
+selects the resource and <code>omop</code> names the attached database
+handle.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">DSI</span><span class="fu">::</span><span class="fu"><a href="https://datashield.github.io/DSI/reference/datashield.symbols.html" class="external-link">datashield.symbols</a></span><span class="op">(</span><span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] "omop"</span></span></code></pre>
-<p>Under <code>site</code>, <code>omop</code> is the private handle that <code><a href="../reference/ds.omop.login.html">ds.omop.login()</a></code> created. Later, <code>D_people</code> will name a table created by a recipe, rather than a database handle.</p>
+<p>Under <code>site</code>, <code>omop</code> is the private handle that
+<code><a href="../reference/ds.omop.login.html">ds.omop.login()</a></code> created. Later, <code>D_people</code> will
+name a table created by a recipe, rather than a database handle.</p>
 </div>
 <div class="section level2">
 <h2 id="use-a-handle-explicitly">Use a handle explicitly<a class="anchor" aria-label="anchor" href="#use-a-handle-explicitly"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, symbol <span class="op">=</span> <span class="st">"omop"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $rows</span></span>
-<span><span class="co">#&gt; [1] 2690</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $persons</span></span>
-<span><span class="co">#&gt; [1] 2690</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
-<p>The request goes to GiBleed through <code>omop</code>: its person count is in the 2,690–2,694 band. Most dsOMOP calls default to <code>symbol = "omop"</code>, so you can omit it when you have just one attached database. <code><a href="../reference/ds.omop.server.version.html">ds.omop.server.version()</a></code> is different: it reports the server’s installed and available methods, independently of any database handle.</p>
+<p>The request goes to GiBleed through <code>omop</code>: its person
+count is 2,694. Most dsOMOP calls default to
+<code>symbol = "omop"</code>, so you can omit it when you have just one
+attached database. <code><a href="../reference/ds.omop.server.version.html">ds.omop.server.version()</a></code> reports the
+server’s installed and available methods, independently of any database
+handle.</p>
 </div>
 <div class="section level2">
 <h2 id="switch-resources">Switch resources<a class="anchor" aria-label="anchor" href="#switch-resources"></a>
 </h2>
-<p>Release the attached resource, then attach another one through the same login:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>Release the attached resource, then attach another one through the
+same login:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.connect.html">ds.omop.connect</a></span><span class="op">(</span>resource <span class="op">=</span> <span class="st">"omop.synthea"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $rows</span></span>
-<span><span class="co">#&gt; [1] 25</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $persons</span></span>
-<span><span class="co">#&gt; [1] 25</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
-<p>The person band is now 25–29, containing Synthea27Nj’s 28 people. The handle is still called <code>omop</code> even though its database changed. Switching does not combine the two populations.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>The person count is now 28. The handle is still called
+<code>omop</code> even though its database changed. Switching does not
+combine the two populations.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.connect.html">ds.omop.connect</a></span><span class="op">(</span>resource <span class="op">=</span> <span class="st">"omop.gibleed"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $rows</span></span>
-<span><span class="co">#&gt; [1] 2690</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $persons</span></span>
-<span><span class="co">#&gt; [1] 2690</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
-<p>The 2,690–2,694 band confirms that GiBleed is attached again. Choosing the resource explicitly prevents running a lab analysis against its empty numeric fields.</p>
+<p>The count of 2,694 confirms that GiBleed is attached again. Choosing
+the resource explicitly prevents running a lab analysis against its
+empty numeric fields.</p>
 </div>
 <div class="section level2">
 <h2 id="exercise-1-keep-two-handles-in-one-session">Exercise 1: keep two handles in one session<a class="anchor" aria-label="anchor" href="#exercise-1-keep-two-handles-in-one-session"></a>
 </h2>
-<p>Attach <code>omop.synthea</code> as <code>labs</code>, keeping <code>omop</code> attached to GiBleed. List the names and count people through each. Does attaching <code>labs</code> combine them?</p>
-<details><p><summary>Solution</summary></p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<p>Attach <code>omop.synthea</code> as <code>labs</code>, keeping
+<code>omop</code> attached to GiBleed. List the names and count people
+through each. Does attaching <code>labs</code> combine them?</p>
+<details><summary>
+Solution
+</summary><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.connect.html">ds.omop.connect</a></span><span class="op">(</span>resource <span class="op">=</span> <span class="st">"omop.synthea"</span>, symbol <span class="op">=</span> <span class="st">"labs"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">DSI</span><span class="fu">::</span><span class="fu"><a href="https://datashield.github.io/DSI/reference/datashield.symbols.html" class="external-link">datashield.symbols</a></span><span class="op">(</span><span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] "labs" "omop"</span></span></code></pre>
-<p><code>labs</code> and <code>omop</code> are two distinct handles in the same session.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, stats <span class="op">=</span> <span class="st">"persons"</span>, symbol <span class="op">=</span> <span class="st">"omop"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $persons</span></span>
-<span><span class="co">#&gt; [1] 2690</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, stats <span class="op">=</span> <span class="st">"persons"</span>, symbol <span class="op">=</span> <span class="st">"labs"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; &lt;dsomop_result&gt;</span></span>
-<span><span class="co">#&gt; Servers: site</span></span>
-<span><span class="co">#&gt; Type: both (per-server and pooled results)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $persons</span></span>
-<span><span class="co">#&gt; [1] 25</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; $pooled: the same as $site (one server)</span></span></code></pre>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>symbol <span class="op">=</span> <span class="st">"labs"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<p><code>omop</code> gives 2690 and <code>labs</code> gives 25. Each is a separate protected count; the populations were not combined. Disconnecting <code>labs</code> leaves <code>omop</code> available.</p>
+<p><code>labs</code> and <code>omop</code> are two distinct handles in
+the same session.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, stats <span class="op">=</span> <span class="st">"persons"</span>, symbol <span class="op">=</span> <span class="st">"omop"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, stats <span class="op">=</span> <span class="st">"persons"</span>, symbol <span class="op">=</span> <span class="st">"labs"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>symbol <span class="op">=</span> <span class="st">"labs"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<p><code>omop</code> gives 2,694 and <code>labs</code> gives 28. Each is
+a separate released count; the populations were not combined.
+Disconnecting <code>labs</code> leaves <code>omop</code> available.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="exercise-2-diagnose-a-wrong-name">Exercise 2: diagnose a wrong name<a class="anchor" aria-label="anchor" href="#exercise-2-diagnose-a-wrong-name"></a>
 </h2>
-<p>Ask for a person count through <code>missing_handle</code>. What needs fixing: the table name or the handle name?</p>
-<details><p><summary>Solution</summary></p>
-<!-- expected-refusal:start -->
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<p>Ask for a person count through <code>missing_handle</code>. What
+needs fixing: the table name or the handle name?</p>
+<details><summary>
+Solution
+</summary><!-- expected-refusal:start --><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.stats.html">ds.omop.table.stats</a></span><span class="op">(</span><span class="st">"person"</span>, symbol <span class="op">=</span> <span class="st">"missing_handle"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; Error:</span></span>
-<span><span class="co">#&gt; ! No OMOP session 'missing_handle'. Call ds.omop.connect() first.</span></span></code></pre>
 <!-- expected-refusal:end -->
-<p>The message identifies a missing session handle. It says nothing about whether the database has a person table. Use <code>omop</code>, or attach a resource under the name you intend to query.</p>
+<p>The message identifies a missing session handle. It says nothing
+about whether the database has a person table. Use <code>omop</code>, or
+attach a resource under the name you intend to query.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="end-the-session">End the session<a class="anchor" aria-label="anchor" href="#end-the-session"></a>
 </h2>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">DSI</span><span class="fu">::</span><span class="fu"><a href="https://datashield.github.io/DSI/reference/datashield.logout.html" class="external-link">datashield.logout</a></span><span class="op">(</span><span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<p>Disconnect releases the database handle; logout ends the DataSHIELD session. The next chapter logs in again.</p>
+<p>Disconnect releases the database handle; logout ends the DataSHIELD
+session. The next chapter logs in again.</p>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>A resource selects a database, a connection carries requests, and a symbol names a private server object. Check the selected resource before analysing it.</p>
-<p><strong>Next:</strong> <a href="book-03-explore.html">3. Exploring the CDM</a>.</p>
+<p>A resource selects a database, a connection carries requests, and a
+symbol names a private server object. Check the selected resource before
+analysing it.</p>
+<p><strong>Next:</strong> <a href="book-03-explore.html">3. Exploring
+the CDM</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -259,7 +237,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

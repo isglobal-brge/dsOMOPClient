@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Add a regular episode-by-period panel to an extraction plan
+
+<div class="ref-description section level2">
 
 Declares the regular relative-time bins that intersect the unique OMOP
 observation period covering each cohort index date. Event covariates are
@@ -11,7 +15,13 @@ or source event identifiers. It is a descriptive panel, not an inferred
 risk set: use survival/counting-process output when cohort end, death,
 or another censoring rule must define time at risk.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.plan.person_period(
@@ -28,49 +38,71 @@ ds.omop.plan.person_period(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - plan:
-    
+-   plan:
+
     An `omop_plan` object.
 
-  - table:
-    
+-   table:
+
     OMOP event table used for covariates.
 
-  - concept\_set:
-    
+-   concept_set:
+
     Optional concept IDs or an OHDSI-style concept-set spec. `NULL`
     requests all observed concepts subject to the server cap.
 
-  - bin\_width:
-    
+-   bin_width:
+
     Positive integer bin width in days.
 
-  - window\_start, window\_end:
-    
+-   window_start, window_end:
+
     Inclusive integer days from index.
 
-  - analyses:
-    
+-   analyses:
+
     Unique subset of `"binary"` and `"count"`.
 
-  - grain:
-    
+-   grain:
+
     Must be `"episode"`.
 
-  - time\_origin:
-    
+-   time_origin:
+
     Must be `"index"`.
 
-  - name:
-    
+-   name:
+
     Output name.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 The modified `omop_plan`.
 
+</div>
+
+<div class="section level2">
+
 ## See also
 
+<div class="dont-index">
+
 `ds.omop.plan.temporal_covariates`
+
+</div>
+
+</div>
+
+</div>

@@ -80,7 +80,7 @@ no session exists. See \link{dsomop_conventions}.}
 \value{
 A \code{dsomop_result}. Each \code{$per_site} entry is the server's
   cross-tab: \code{row_col}, \code{col_col}, \code{count_mode},
-  \code{row_levels}, \code{col_levels} and \code{counts} (banded matrix,
+  \code{row_levels}, \code{col_levels} and \code{counts} (released matrix,
   \code{NA} = suppressed), or for a stratified call
   \code{stratified = TRUE}, \code{stratify_by} and \code{strata} (one such
   slice per level). \code{$pooled} has the same shape with cell-wise sums

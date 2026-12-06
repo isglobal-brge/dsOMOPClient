@@ -35,7 +35,7 @@ Each later row applies one more criterion. Counts are distinct persons,
 never episode counts. No output table is published while counting.
 }
 \details{
-Every count passes the existing minimum-person and banding rule. Publicly
+Every count passes the existing minimum-person and small-cell suppression rule. Publicly
 specified steps that fail the gate remain present with an NA count and
 \code{status = "suppressed"}; zero and small steps are indistinguishable.
 Per-site and pooled displays retain suppressed steps. A pooled count requires
@@ -47,7 +47,7 @@ missing counts are never inferred from other steps.
 spec <- list(type = "drug", concept_set = 1124300,
   inclusion_criteria = list(list(table = "condition_occurrence", concept_set = 201826)))
 ds.omop.cohort.attrition(spec)
-# A 20-person initial cohort narrowed to 12 then 2 persons returns banded
+# A 20-person initial cohort narrowed to 12 then 2 persons returns released
 # supported counts and a final suppressed row, never the number 2.
 recipe <- recipe_library_instantiate("cohort.new_users", drug = 1124300L)
 recipe_attrition(recipe, population = "new_users")

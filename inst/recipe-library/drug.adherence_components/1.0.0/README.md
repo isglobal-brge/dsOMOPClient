@@ -53,8 +53,7 @@ ds.omop.mutate(x = "analysis_adherence",
 ```
 
 This is not automatically run by instantiation/execution of a library entry.
-It is a separate protected final assignment under A-23, invalidates DP
-provenance as specified there, and neither retrieves rows nor changes keys.
+It is a separate final assignment under A-23; rows and keys remain private.
 One-plan calculated ratios remain gap G1.
 
 

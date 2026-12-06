@@ -1,12 +1,22 @@
+<div id="main" class="col-md-9" role="main">
+
 # Explain what a recipe produces
 
+<div class="ref-description section level2">
+
 By default, gives a short explanation of the outputs, their source data,
-the selected population and the main privacy consequence. Use `detail =
-"summary"` for the original technical overview or `detail = "semantics"`
-for every node, default and rule. No counts or SQL are shown.
-Explanation does not compile or execute an output.
+the selected population and the main privacy consequence. Use
+`detail = "summary"` for the original technical overview or
+`detail = "semantics"` for every node, default and rule. No counts or
+SQL are shown. Explanation does not compile or execute an output.
+
+</div>
+
+<div class="section level2">
 
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 recipe_explain(
@@ -19,40 +29,50 @@ recipe_explain(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - recipe:
-    
+-   recipe:
+
     An `omop_recipe`.
 
-  - detail:
-    
+-   detail:
+
     `"short"` (default, a beginner-friendly overview), `"summary"` (the
     original technical overview), or `"semantics"` (every default and
     rule spelled out).
 
-  - conns:
-    
+-   conns:
+
     Deprecated alias of `datasources`, kept for backward compatibility
     (a one-time message names the new argument).
 
-  - symbol:
-    
+-   symbol:
+
     OMOP session symbol used with `conns`.
 
-  - offline:
-    
+-   offline:
+
     Logical or `NULL`. `TRUE` explains the recipe without contacting any
     server; `FALSE` asks the servers (through `datasources`, or the
     default connections when it is `NULL`). `NULL` (the default) keeps
     the earlier behaviour: offline unless connections are given.
 
-  - datasources:
-    
+-   datasources:
+
     DataSHIELD connections (a named list of `DSConnection` objects).
     `NULL` (the default) uses the OMOP session's connections, or
     `DSI::datashield.connections_find()` when no session exists. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
@@ -64,9 +84,13 @@ normalised plan, or `NULL` for an offline v1 explanation),
 frame of the defaults relied on), `$digest` (the semantic digest, or
 `NULL` when unavailable), `$server` (per-server explain payloads, when
 `conns` is given) and `$refusal` (why execution on these servers would
-be refused, if it would). Printing it shows the selected text. `print(x,
-detail = "semantics")` shows the full explanation without contacting the
-servers again.
+be refused, if it would). Printing it shows the selected text.
+`print(x, detail = "semantics")` shows the full explanation without
+contacting the servers again.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -97,11 +121,25 @@ metadata already admitted for each retained component; explain does not
 query category occurrence. Before publication those names are
 unresolved.
 
+</div>
+
+<div class="section level2">
+
 ## See also
+
+<div class="dont-index">
 
 `recipe_lint`, `recipe_to_plan`
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -111,3 +149,9 @@ explanation <- recipe_explain(recipe)
 print(explanation, detail = "semantics")
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

@@ -101,14 +101,6 @@ wide_result <- recipe_execute(base, out = c(wide = "D_fmt_wide"), datasources = 
 dsBaseClient::ds.dim("D_fmt_wide", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_fmt_wide in site`
-#> [1] 28  6
-#>
-#> $`dimensions of D_fmt_wide in combined studies`
-#> [1] 28  6
-```
-
 There are 28 rows, one per first-visit episode, and one column per requested variable. A person's
 pseudonym and episode keys are supplied by the server.
 
@@ -126,14 +118,6 @@ recipe_execute(long, out = c(long = "D_fmt_long"), datasources = conns)
 dsBaseClient::ds.dim("D_fmt_long", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_fmt_long in site`
-#> [1] 1735    9
-#>
-#> $`dimensions of D_fmt_long in combined studies`
-#> [1] 1735    9
-```
-
 The long output has 1,735 rows, one per selected visit. Its columns include
 `concept_id` and `start_date`. Dates default to offsets from the index. One source makes the event-row meaning clear; multiple sources need an explicit event-log design.
 
@@ -141,12 +125,6 @@ The long output has 1,735 rows, one per selected visit. Its columns include
 ``` r
 dsBaseClient::ds.table("D_fmt_long$concept_id",
   useNA = "no", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_fmt_long$concept_id
-#>  Inpatient_Visit Outpatient_Visit
-#>               13             1722
 ```
 
 The 13 inpatient and 1,722 outpatient visits sum to 1,735 records. These are
@@ -164,14 +142,6 @@ features <- omop_recipe(events = list(visits, spans, inpatient),
   outputs = omop_output("features", rows = "visitors", type = "features"))
 recipe_execute(features, out = c(features = "D_fmt_features"), datasources = conns)
 dsBaseClient::ds.dim("D_fmt_features", datasources = conns)
-```
-
-```
-#> $`dimensions of D_fmt_features in site`
-#> [1] 28  6
-#>
-#> $`dimensions of D_fmt_features in combined studies`
-#> [1] 28  6
 ```
 
 The features table has 28 rows, one per visitor, with the same values as wide.
@@ -194,14 +164,6 @@ recipe_execute(baseline, out = c(baseline = "D_fmt_baseline"), datasources = con
 dsBaseClient::ds.dim("D_fmt_baseline", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_fmt_baseline in site`
-#> [1] 28  6
-#>
-#> $`dimensions of D_fmt_baseline in combined studies`
-#> [1] 28  6
-```
-
 The baseline preset also has 28 rows. Here we explicitly changed the variables
 to a visit count during days −365 to 0 and hemoglobin closest to entry within
 days −90 to 0. The preset itself neither restricts all-history values nor bands
@@ -222,14 +184,6 @@ recipe_execute(panel, out = c(panel = "D_fmt_panel"), datasources = conns)
 dsBaseClient::ds.dim("D_fmt_panel", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_fmt_panel in site`
-#> [1] 84  8
-#>
-#> $`dimensions of D_fmt_panel in combined studies`
-#> [1] 84  8
-```
-
 The panel has 84 rows: 28 visitors × three bins. A dense panel retains empty
 bins with zero event counts. `bins = list(calendar = "month")` instead aligns to calendar months, whose lengths vary. Account for repeated rows per person in downstream analysis.
 
@@ -237,19 +191,6 @@ bins with zero event counts. `bins = list(calendar = "month")` instead aligns to
 ``` r
 dsBaseClient::ds.summary("D_fmt_panel$visits_outpatient_visit_count",
   datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#>
-#> $site$length
-#> [1] 84
-#>
-#> $site$`quantiles & mean`
-#>        5%       10%       25%       50%       75%       90%       95%      Mean
-#> 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000 1.0000000 1.0000000 0.1904762
 ```
 
 The mean is 0.19 outpatient visits per person and 30-day bin, and the median
@@ -270,27 +211,7 @@ temporal <- omop_recipe(events = list(visits, spans, inpatient),
     window = omop_window(0, 89), analyses = "count")))
 temporal_result <- recipe_execute(temporal, out = c(temporal = "D_fmt_temporal"), datasources = conns)
 DSI::datashield.symbols(conns)
-```
-
-```
-#> $site
-#> [1] "D_fmt_baseline"              "D_fmt_features"
-#> [3] "D_fmt_long"                  "D_fmt_panel"
-#> [5] "D_fmt_temporal"              "D_fmt_temporal.covariateRef"
-#> [7] "D_fmt_temporal.timeRef"      "D_fmt_wide"
-#> [9] "omop"
-```
-
-``` r
 dsBaseClient::ds.dim("D_fmt_temporal", datasources = conns)
-```
-
-```
-#> $`dimensions of D_fmt_temporal in site`
-#> [1] 36  6
-#>
-#> $`dimensions of D_fmt_temporal in combined studies`
-#> [1] 36  6
 ```
 
 The server now also holds `D_fmt_temporal.covariateRef` and `D_fmt_temporal.timeRef`.
@@ -313,14 +234,6 @@ recipe_execute(survival, out = c(survival = "D_fmt_survival"), datasources = con
 dsBaseClient::ds.dim("D_fmt_survival", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_fmt_survival in site`
-#> [1] 28  8
-#>
-#> $`dimensions of D_fmt_survival in combined studies`
-#> [1] 28  8
-```
-
 The survival output has 28 rows, one per person for this single outcome.
 Only the named censor sources cap follow-up: observation end and death here. The window also limits follow-up when its upper bound is finite. An episode end is not an extra censor unless requested. A censor is not a “no outcome ever” assertion. Always state the window: omitting it would use the default 730-day window.
 
@@ -330,31 +243,12 @@ survival_result <- dsBaseClient::ds.table("D_fmt_survival$event", useNA = "no", 
 survival_result$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-```
-#> D_fmt_survival$event
-#>  0  1
-#> 21  7
-```
-
 Seven people have `event = 1` (an observed admission); 21 have `event = 0`
 (follow-up ended without an admission in the risk window).
 
 
 ``` r
 dsBaseClient::ds.summary("D_fmt_survival$follow_up_days", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#>
-#> $site$length
-#> [1] 28
-#>
-#> $site$`quantiles & mean`
-#>        5%       10%       25%       50%       75%       90%       95%      Mean
-#>   993.350  1913.500  3821.250  7462.000 14257.500 18489.000 21647.200  9291.571
 ```
 
 Median follow-up is 7,462 days and the mean is 9,291.6 days. This spans much
@@ -376,14 +270,6 @@ recipe_execute(intervals, out = c(intervals = "D_fmt_intervals"), datasources = 
 dsBaseClient::ds.dim("D_fmt_intervals", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_fmt_intervals in site`
-#> [1] 1735    7
-#>
-#> $`dimensions of D_fmt_intervals in combined studies`
-#> [1] 1735    7
-```
-
 The 1,735 interval rows represent recorded visit spans, with a start and an end.
 Both bounds remain private, normally as index-relative days. Overlapping intervals are not automatically a union of covered days; define an era or a coverage reducer for that question.
 
@@ -399,29 +285,7 @@ sparse <- omop_recipe(events = list(visits, spans, inpatient),
   options = list(sources = list(visits), analyses = c("binary", "count"))))
 sparse_result <- recipe_execute(sparse, out = c(sparse = "D_fmt_sparse"), datasources = conns)
 DSI::datashield.symbols(conns)
-```
-
-```
-#> $site
-#>  [1] "D_fmt_baseline"              "D_fmt_features"
-#>  [3] "D_fmt_intervals"             "D_fmt_long"
-#>  [5] "D_fmt_panel"                 "D_fmt_sparse"
-#>  [7] "D_fmt_sparse.covariateRef"   "D_fmt_survival"
-#>  [9] "D_fmt_temporal"              "D_fmt_temporal.covariateRef"
-#> [11] "D_fmt_temporal.timeRef"      "D_fmt_wide"
-#> [13] "omop"
-```
-
-``` r
 dsBaseClient::ds.dim("D_fmt_sparse", datasources = conns)
-```
-
-```
-#> $`dimensions of D_fmt_sparse in site`
-#> [1] 70  5
-#>
-#> $`dimensions of D_fmt_sparse in combined studies`
-#> [1] 70  5
 ```
 
 `D_fmt_sparse` comes with its reference table `D_fmt_sparse.covariateRef`.
@@ -441,14 +305,6 @@ recipe_execute(membership, out = c(membership = "D_fmt_membership"), datasources
 dsBaseClient::ds.dim("D_fmt_membership", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_fmt_membership in site`
-#> [1] 28  6
-#>
-#> $`dimensions of D_fmt_membership in combined studies`
-#> [1] 28  6
-```
-
 The membership output has 28 rows, one for each first-visit episode.
 This is still a patient-linked private object. It is not a public list of participants.
 
@@ -465,14 +321,6 @@ dictionary <- omop_recipe(events = list(visits), populations = list(visitors),
     options = list(source_outputs = "counts"))), publish = "dictionary")
 recipe_execute(dictionary, out = c(dictionary = "D_fmt_dictionary"), datasources = conns)
 dsBaseClient::ds.dim("D_fmt_dictionary", datasources = conns)
-```
-
-```
-#> $`dimensions of D_fmt_dictionary in site`
-#> [1] 2 6
-#>
-#> $`dimensions of D_fmt_dictionary in combined studies`
-#> [1] 2 6
 ```
 
 The two dictionary rows describe the two visit-setting concepts, not patients
@@ -504,14 +352,6 @@ joined_result <- recipe_execute(joined, out = c(joined = "D_fmt_joined"), dataso
 dsBaseClient::ds.dim("D_fmt_joined", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_fmt_joined in site`
-#> [1] 28  5
-#>
-#> $`dimensions of D_fmt_joined in combined studies`
-#> [1] 28  5
-```
-
 The joined table retains 28 rows. A left join retains the first input's rows. Here each episode has exactly one
 counts row and one ages row. Repeated event rows would require a different,
 explicit cardinality; do not silently multiply a study population.
@@ -531,15 +371,6 @@ do.call(rbind, lapply(books, function(x) data.frame(
   Grain = x$row_grain, Columns = nrow(x$columns))))
 ```
 
-
-
-|                    |Output |Component    |Status    |Grain   | Columns|
-|:-------------------|:------|:------------|:---------|:-------|-------:|
-|wide/wide           |wide   |wide         |published |episode |       6|
-|sparse/sparse       |sparse |sparse       |published |episode |       5|
-|sparse/covariateRef |sparse |covariateRef |published |none    |       5|
-|joined/joined       |joined |joined       |published |episode |       5|
-
 This is a local metadata operation. It does not count patient rows. Use the same
 call for long, period, survival or interval results; multi-component outputs
 return one entry per published table.
@@ -555,16 +386,6 @@ reference_key <- grep("covariateRef$", names(sparse_books), value = TRUE)
 sparse_books[[reference_key]]$columns[c("name", "r_type", "semantic_type")]
 ```
 
-
-
-|name         |r_type    |semantic_type |
-|:------------|:---------|:-------------|
-|covariate_id |integer   |numeric       |
-|source       |character |character     |
-|concept_id   |factor    |concept       |
-|concept_name |character |character     |
-|analysis     |character |character     |
-
 The covariate reference describes feature identities. It is distinct from the
 matrix of private person-linked values and from an observed-frequency table.
 Read `r_type` as the R representation: text descriptions are character columns.
@@ -578,19 +399,6 @@ Summarise the visit-count column of the joined output. Why is it the same as the
 
 ``` r
 dsBaseClient::ds.summary("D_fmt_joined$visits", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#>
-#> $site$length
-#> [1] 28
-#>
-#> $site$`quantiles & mean`
-#>        5%       10%       25%       50%       75%       90%       95%      Mean
-#>  11.75000  16.40000  23.75000  45.00000  75.25000 117.60000 152.20000  61.96429
 ```
 
 The mean is 61.96 visits per person across 28 people. Both outputs use the
@@ -608,19 +416,6 @@ of a long table's measurement rows give each person equal weight?
 
 ``` r
 dsBaseClient::ds.summary("D_fmt_wide$hemoglobin", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#>
-#> $site$length
-#> [1] 28
-#>
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean
-#> 12.90500 13.14667 13.78500 14.32500 15.33542 15.70000 15.92375 14.46679
 ```
 
 The overall mean is 14.47 g/dL across 28 person-level means. The wide table

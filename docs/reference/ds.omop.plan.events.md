@@ -1,11 +1,21 @@
+<div id="main" class="col-md-9" role="main">
+
 # Add an event-level extraction to the plan
+
+<div class="ref-description section level2">
 
 Extracts rows from a single OMOP clinical data table, optionally
 filtered by concept set, time window, temporal specification, and custom
 filters. The output format is controlled by the `representation`
 parameter (long, wide, or features).
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.plan.events(
@@ -24,48 +34,54 @@ ds.omop.plan.events(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - plan:
-    
+-   plan:
+
     An `omop_plan` object.
 
-  - name:
-    
+-   name:
+
     Character; output name used as a key in the plan's outputs list.
 
-  - table:
-    
+-   table:
+
     Character; source OMOP table name (e.g. `"condition_occurrence"`,
     `"drug_exposure"`).
 
-  - columns:
-    
+-   columns:
+
     Character vector; columns to include from the table. If `NULL`, the
     server selects default columns.
 
-  - concept\_set:
-    
+-   concept_set:
+
     Numeric vector or concept set spec; concept IDs used to filter rows
     via the standard concept ID column of the table.
 
-  - time\_window:
-    
+-   time_window:
+
     Named list with `start_date` and `end_date` for calendar-based
     filtering.
 
-  - temporal:
-    
+-   temporal:
+
     An `omop_temporal_spec` object or list; temporal filtering relative
     to a cohort index date. See `omop.temporal`.
 
-  - date\_handling:
-    
+-   date_handling:
+
     A list; date handling specification controlling how date columns are
     transformed. See `omop.date_handling`.
 
-  - filters:
-    
+-   filters:
+
     Named list; additional custom filter DSL expressions (nested
     `and`/`or` of leaves, each `list(var=, op=, value=)`). Validated
     fail-closed server-side: leaves on identifier or blocked columns,
@@ -73,33 +89,51 @@ ds.omop.plan.events(
     filter by `unit_concept_id` or a `*_type_concept_id` for unit/type
     scoping.
 
-  - visit\_filter:
-    
+-   visit_filter:
+
     Named list `list(concept_ids = ...)`; restrict events to visits of
     those `visit_concept_id` values via the `visit_occurrence_id` link.
 
-  - concept\_col:
-    
+-   concept_col:
+
     Character; override the concept column the `concept_set` scopes
     (default: the table's domain concept), e.g. `"unit_concept_id"` to
     extract one unit for harmonization.
 
-  - representation:
-    
+-   representation:
+
     Named list with `format` (one of `"long"`, `"wide"`, `"features"`,
     or `"sparse"`) and optional format-specific settings.
     Wide/features/sparse may set `grain` to `"person"` (default) or
     `"episode"`; an index-relative window requires episode grain.
 
+</div>
+
+<div class="section level2">
+
 ## Value
 
 The modified `omop_plan` with the event-level output appended.
 
+</div>
+
+<div class="section level2">
+
 ## See also
+
+<div class="dont-index">
 
 `omop.temporal`, `omop.date_handling`, `ds.omop.plan.features`
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -113,3 +147,9 @@ plan <- ds.omop.plan.events(plan,
 )
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

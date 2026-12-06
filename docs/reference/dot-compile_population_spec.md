@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Serialize one population for the server's multi-population plan
+
+<div class="ref-description section level2">
 
 Each `omop_population` compiles to a transport-safe spec the server
 materializes and gates independently. A set-op population carries its
@@ -11,19 +15,39 @@ reuses its existing `.buildCohortFromFilters` path, and carries any
 `filter_tree`/`cohort_definition_id`/`episode_policy` are included only
 when set so a bare population stays compact.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 .compile_population_spec(pop)
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - pop:
-    
+-   pop:
+
     An `omop_population` object.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 A named list spec with `id`, `label`, `kind` (`"setop"` or
 `"criteria"`), and the kind-specific fields.
+
+</div>
+
+</div>

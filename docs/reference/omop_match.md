@@ -1,15 +1,25 @@
+<div id="main" class="col-md-9" role="main">
+
 # Matched and nested case-control sampling
 
-A bounded, private, server-side risk-set sampler: for every case episode
-(case time = the case's index date) eligible controls are the persons
-satisfying the `controls` criteria population evaluated *at the case
-time*, alive, at risk (no outcome on or before the case time under
+<div class="ref-description section level2">
+
+A bounded, private, server-side risk-set selection: for every case
+episode (case time = the case's index date) eligible controls are the
+persons satisfying the `controls` criteria population evaluated *at the
+case time*, alive, at risk (no outcome on or before the case time under
 `prior_outcome = "exclude"`), in the same strata; controls are taken in
-a seeded hash order. The result population has the episodes `(person,
-index = case time)` with `set_id`, `is_case` and `sampling_weight`
-(`omop_population_column`).
+a seeded hash order. The result population has the episodes
+`(person, index = case time)` with `set_id`, `is_case` and
+`sampling_weight` (`omop_population_column`).
+
+</div>
+
+<div class="section level2">
 
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_match(
@@ -33,63 +43,77 @@ omop_age_band(width = 5L)
 omop_strata(event, before = NULL, window = NULL)
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - cases:
-    
+-   cases:
+
     Population id (or object) whose episodes are cases.
 
-  - controls:
-    
+-   controls:
+
     Criteria population id (or object) used as a template.
 
-  - outcome:
-    
+-   outcome:
+
     Event giving the complete outcome history.
 
-  - at:
-    
+-   at:
+
     `"index"`.
 
-  - match:
-    
+-   match:
+
     List of `"sex"`, `"calendar_year"`, `omop_age_band()` and
     `omop_strata()` items.
 
-  - controls\_per\_case:
-    
+-   controls_per_case:
+
     Controls per case.
 
-  - prior\_outcome, future\_cases, replacement, insufficient,
-    missing\_strata:
-    
+-   prior_outcome, future_cases, replacement, insufficient,
+    missing_strata:
+
     Sampling policies (see the design).
 
-  - seed:
-    
+-   seed:
+
     Non-negative integer seed.
 
-  - max\_candidates:
-    
+-   max_candidates:
+
     Cap on the candidate pairs (exceeding it is a typed refusal, never a
     truncation).
 
-  - width:
-    
+-   width:
+
     Age band width (years) at case time.
 
-  - event:
-    
+-   event:
+
     An event (strata presence before case time).
 
-  - before:
-    
+-   before:
+
     Strata: presence in the `before` days up to case time.
 
-  - window:
-    
+-   window:
+
     Strata: an explicit window around case time.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 `omop_match`, or a match item for `match`.
+
+</div>
+
+</div>

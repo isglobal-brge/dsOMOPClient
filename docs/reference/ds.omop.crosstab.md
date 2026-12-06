@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Disclosure-safe two-way cross-tabulation
+
+<div class="ref-description section level2">
 
 Returns a small-cell-suppressed contingency table cross-tabulating two
 categorical columns of an OMOP CDM table. The server applies primary
@@ -12,7 +16,13 @@ When `stratify_by` is supplied, the result is a named list of
 independent protected 2-way slices (one per stratum level) rather than a
 single table; the unstratified total is never returned.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.crosstab(
@@ -35,98 +45,112 @@ ds.omop.crosstab(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - table:
-    
+-   table:
+
     Character; the CDM table name (e.g., `"person"`).
 
-  - row:
-    
+-   row:
+
     Character; the column for table rows (e.g., `"gender_concept_id"`).
 
-  - col:
-    
+-   col:
+
     Character; the column for table columns (e.g., `"race_concept_id"`).
 
-  - by:
-    
+-   by:
+
     Character; `"persons"` (default, distinct person counts) or
     `"records"` (row counts).
 
-  - row\_concept\_id:
-    
+-   row_concept_id:
+
     Integer/vector or NULL; optional concept ID(s) to restrict the row
     axis. Default: NULL.
 
-  - col\_concept\_id:
-    
+-   col_concept_id:
+
     Integer/vector or NULL; optional concept ID(s) to restrict the
     column axis. Default: NULL.
 
-  - cohort\_table:
-    
+-   cohort_table:
+
     Character or NULL; optional cohort table to scope the population
     (inner join on `subject_id`). Default: NULL.
 
-  - stratify\_by:
-    
+-   stratify_by:
+
     Character or NULL; optional third categorical column to produce a
     named list of independent stratified 2-way slices. Default: NULL.
 
-  - cohort:
-    
+-   cohort:
+
     Cohort reference (a `dsomop_cohort_handle`, a
     `cohort_definition_id`, or a server-side cohort table name), or
     NULL. Takes precedence over `cohort_table`.
 
-  - scope:
-    
+-   scope:
+
     Deprecated alias of `type`: `"per_site"` means `type = "split"`,
     `"pooled"` means `type = "both"`.
 
-  - pooling\_policy:
-    
+-   pooling_policy:
+
     Character; `"strict"` (default) or `"pooled_only_ok"`. Under both
     policies a cell absent or suppressed on any contributing server is
     `NA` in the pooled table; `"pooled_only_ok"` only leaves out servers
     whose whole cross-tab was suppressed or empty. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
 
-  - symbol:
-    
+-   symbol:
+
     Character; the session symbol (default: `"omop"`).
 
-  - conns:
-    
+-   conns:
+
     Deprecated alias of `datasources`, kept for backward compatibility
     (a one-time message names the new argument).
 
-  - execute:
-    
+-   execute:
+
     Logical; if `FALSE`, return a dry-run result containing only the
     generated call code (default: `TRUE`).
 
-  - type:
-    
-    Result view: `"both"` (default), `"split"`, or `"combine"`. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+-   type:
 
-  - datasources:
-    
+    Result view: `"both"` (default), `"split"`, or `"combine"`. See
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+
+-   datasources:
+
     DataSHIELD connections (a named list of `DSConnection` objects).
     `NULL` (the default) uses the OMOP session's connections, or
     `DSI::datashield.connections_find()` when no session exists. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 A `dsomop_result`. Each `$per_site` entry is the server's cross-tab:
 `row_col`, `col_col`, `count_mode`, `row_levels`, `col_levels` and
-`counts` (banded matrix, `NA` = suppressed), or for a stratified call
+`counts` (released matrix, `NA` = suppressed), or for a stratified call
 `stratified = TRUE`, `stratify_by` and `strata` (one such slice per
 level). `$pooled` has the same shape with cell-wise sums and a
 `suppressed` flag.
+
+</div>
+
+<div class="section level2">
 
 ## Cross-tab is descriptive, not inferential
 
@@ -137,7 +161,13 @@ or estimating an association while controlling for confounders), route
 to `ds.glm` instead of building higher-dimensional cell tables, which
 are disclosure-unsafe and lose utility on small data.
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -145,3 +175,9 @@ ct <- ds.omop.crosstab("person", "gender_concept_id", "race_concept_id")
 ct$pooled$counts
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

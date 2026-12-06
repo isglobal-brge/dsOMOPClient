@@ -79,14 +79,6 @@ Membership keeps private keys and episode dates. Count its rows:
 dsBaseClient::ds.dim("D_members", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_members in site`
-#> [1] 36  6
-#>
-#> $`dimensions of D_members in combined studies`
-#> [1] 36  6
-```
-
 There are 36 rows: one first-visit episode for each visitor. The 12 people
 without visits do not enter. Later, selecting every visit will make a row count
 different from a person count.
@@ -124,25 +116,8 @@ The count includes visits through the chosen index day.
 
 ``` r
 dsBaseClient::ds.dim("D_eligible", datasources = conns)
-```
-
-```
-#> $`dimensions of D_eligible in site`
-#> [1] 24  4
-#>
-#> $`dimensions of D_eligible in combined studies`
-#> [1] 24  4
-```
-
-``` r
 dsBaseClient::ds.table("D_eligible$visits",
   useNA = "no", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_eligible$visits
-#>  2
-#> 24
 ```
 
 There are 24 eligible people, each with two visits through entry. Their first
@@ -178,14 +153,6 @@ recipe_execute(cohort_recipe, out = c(members = "D_cohort"), datasources = conns
 dsBaseClient::ds.dim("D_cohort", datasources = conns)
 ```
 
-```
-#> $`dimensions of D_cohort in site`
-#> [1] 24  6
-#>
-#> $`dimensions of D_cohort in combined studies`
-#> [1] 24  6
-```
-
 The 24 rows are the saved cohort episodes. This reads existing membership
 without writing a cohort to the database.
 Use `omop_in_cohort(1L)` as a criterion when you want membership alone while
@@ -206,12 +173,6 @@ before selecting it:
 medicine <- ds.omop.concept.lookup(950001L, datasources = conns)
 medicine$pooled[c("concept_id", "concept_name")]
 ```
-
-
-
-| concept_id|concept_name                 |
-|----------:|:----------------------------|
-|     950001|Questionnaire study medicine |
 
 This is a teaching medicine concept. We will group its records by concept ID.
 
@@ -235,12 +196,6 @@ dsBaseClient::ds.table("D_new_users$prior_fills",
   useNA = "no", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-```
-#> D_new_users$prior_fills
-#>  0
-#> 36
-```
-
 All 36 new users have zero prior fills in days −365 to −1. That is an
 eligibility requirement, not a result to discover after admitting people.
 
@@ -259,7 +214,7 @@ controls <- omop_population("controls",
   filters = list(omop_observed(before = 365)))
 ```
 
-The control criteria are evaluated at the case's date. The sampler also checks
+The control criteria are evaluated at the case's date. The matching routine also checks
 that a control is alive and has not had the outcome on or before that date.
 
 ## Match at case time
@@ -299,13 +254,6 @@ dsBaseClient::ds.table("D_matched$is_case", "D_matched$sex",
   useNA = "no", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-
-
-|   |  F|  M|
-|:--|--:|--:|
-|0  | 14| 22|
-|1  | 14| 22|
-
 Rows 1 and 0 represent cases and controls. Each has 14 females and 22 males:
 36 case rows and 36 control rows in total. Controls can recur
 between sets, so these are sampled rows, not 72 different people. They are
@@ -327,14 +275,6 @@ all_recipe <- omop_recipe(populations = list(all_visitors),
   outputs = omop_output("members", rows = "visitors", format = "membership"))
 recipe_execute(all_recipe, out = c(members = "D_all_visitors"), datasources = conns)
 dsBaseClient::ds.dim("D_all_visitors", datasources = conns)
-```
-
-```
-#> $`dimensions of D_all_visitors in site`
-#> [1] 60  6
-#>
-#> $`dimensions of D_all_visitors in combined studies`
-#> [1] 60  6
 ```
 
 There are 60 episodes from 36 visitors: 24 people have two visits and 12 have one.
@@ -361,11 +301,6 @@ first_only <- omop_population("first_only",
 first_recipe <- omop_recipe(populations = list(first_only),
   outputs = omop_output("members", rows = "first_only", format = "membership"))
 recipe_execute(first_recipe, out = c(members = "D_first_only"), datasources = conns)
-```
-
-```
-#> Error:
-#> ! Plan publication refused: site:members [insufficient_support]. Execution-owned artifacts were revoked and removed.
 ```
 
 Every first visit in the teaching data is outpatient, so nobody meets the

@@ -34,14 +34,6 @@ local: it describes definitions, without estimating support at your sites.
 recipe_library_list(category = "socioeconomic")[c("id", "title")]
 ```
 
-
-
-|id                                |title               |
-|:---------------------------------|:-------------------|
-|socioeconomic.education           |Education           |
-|socioeconomic.employment          |Employment          |
-|socioeconomic.numeric_observation |Numeric observation |
-
 Choose education for a coded answer. Numeric observations require a numeric
 event and an explicit unit or scale policy; an education concept ID is a
 category, not a numeric score. Search across categories with a literal phrase:
@@ -51,33 +43,12 @@ category, not a numeric score. Search across categories with a literal phrase:
 recipe_library_list(query = "survival")[c("id", "title")]
 ```
 
-
-
-|id                        |title            |
-|:-------------------------|:----------------|
-|survival.competing_risk   |Competing risk   |
-|survival.first_event      |First event      |
-|survival.recurrent_events |Recurrent events |
-
 ## Read the assumptions before binding inputs
 
 
 ``` r
 definition <- recipe_library_describe("socioeconomic.education")
 definition
-```
-
-```
-#> socioeconomic.education / 1.1.0
-#> Assign the last recorded coded education answer before index and the number of education records in the lookback window. A missing last answer stays missing rather than being replaced by an older answer. This does not infer highest educational attainment or order education concepts.
-#>
-#> Required inputs: index, education
-#> Defaults:
-#>   select = "first_eligible"
-#>   lookback = 365L
-#> Publishes: education
-#> Inspect $documentation and $shared_semantics for policies,
-#> $expanded_template for the recipe, and $output_schema for columns.
 ```
 
 The required inputs are the entry event and the education concept set.
@@ -113,16 +84,6 @@ published <- recipe_execute(education, out = c(education = "D_education"),
 recipe_codebook(published)[[1]]$columns[c("name", "semantic_type", "r_type")]
 ```
 
-
-
-|name                 |semantic_type |r_type    |
-|:--------------------|:-------------|:---------|
-|row_id               |key           |character |
-|cohort_row_id        |key           |character |
-|person_id            |key           |character |
-|education_concept_id |concept       |factor    |
-|education_records    |numeric       |integer   |
-
 Publication assigns the table on the server. It does not download the rows.
 The codebook describes the assigned columns; a concept-valued column is a
 factor, and its internal factor positions are not OMOP concept IDs.
@@ -131,20 +92,6 @@ factor, and its internal factor positions are not OMOP concept IDs.
 ``` r
 ds.omop.table("D_education", "education_concept_id", useNA = "always",
   datasources = conns)
-```
-
-```
-#> Combined (all valid sites): education_concept_id
-#> D_education$education_concept_id
-#>  Secondary_education University_education                   NA
-#>                   12                   12                   12
-#>
-#> By site:
-#>                                 study
-#> D_education$education_concept_id site
-#>             Secondary_education    12
-#>             University_education   12
-#>             NA                     12
 ```
 
 There are 12 Secondary answers, 12 University answers and 12 missing answers.
@@ -166,10 +113,6 @@ and must be reported as such.
 recipe_save(education, "education-study.json")
 restored <- recipe_load("education-study.json")
 identical(recipe_to_plan(restored), recipe_to_plan(education))
-```
-
-```
-#> [1] TRUE
 ```
 
 The saved recipe retains its inputs and library provenance. It can be edited
@@ -197,12 +140,6 @@ dsBaseClient::ds.mean("D_recent_education$education_records", type = "combine",
   datasources = conns)$Global.Mean
 ```
 
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |             0|        0|     36|     36|
-
 All 36 selected episodes remain. The mean source-record count is zero: the
 answers now fall outside the window, leaving their education category missing.
 Changing a variable's window does not add an eligibility filter. An unavailable
@@ -222,17 +159,6 @@ numeric_template <- recipe_library_instantiate("socioeconomic.numeric_observatio
 recipe_params(numeric_template)
 ```
 
-```
-#> $select
-#> omop_param 'select' (string, default first_eligible): Selection among index candidates
-#>
-#> $measure
-#> omop_param 'measure' (event)
-#>
-#> $lookback
-#> omop_param 'lookback' (integer, default 365)
-```
-
 `measure` still needs an event. Bind the questionnaire weight and its kilogram
 unit explicitly; this defines a scale without guessing from patient records.
 
@@ -245,12 +171,6 @@ recipe_execute(weight, out = c(numeric_observation = "D_baseline_weight"),
 dsBaseClient::ds.mean("D_baseline_weight$numeric_value", type = "combine",
   datasources = conns)$Global.Mean
 ```
-
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |            80|        0|     36|     36|
 
 The mean baseline weight is 80 kg: each group contributes 12 values at 60, 80
 or 100 kg. The later 66 kg measurement does not enter the baseline window.

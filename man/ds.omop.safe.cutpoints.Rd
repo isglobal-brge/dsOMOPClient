@@ -55,7 +55,7 @@ no session exists. See \link{dsomop_conventions}.}
 }
 \value{
 A \code{dsomop_result} object with \code{$per_site} (named list
-  where each element contains public \code{breaks}, banded \code{counts}, a
+  where each element contains public \code{breaks}, released \code{counts}, a
   session \code{contract}, and clipping/grid metadata),
   \code{$pooled} (always NULL for cutpoints), and \code{$meta}.
 }

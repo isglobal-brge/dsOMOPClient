@@ -1,8 +1,18 @@
+<div id="main" class="col-md-9" role="main">
+
 # WHO growth z-scores and implausibility flags
+
+<div class="ref-description section level2">
 
 WHO growth z-scores and implausibility flags
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_growth_zscore(
@@ -22,65 +32,78 @@ omop_growth_zscore(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - indicator:
-    
-    One of height\_for\_age, weight\_for\_age, weight\_for\_height,
-    bmi\_for\_age. Height-for-age includes recumbent length before 731
+-   indicator:
+
+    One of height_for_age, weight_for_age, weight_for_height,
+    bmi_for_age. Height-for-age includes recumbent length before 731
     days.
 
-  - age:
-    
+-   age:
+
     Typed numeric age at the measurement, in days or months.
 
-  - sex:
-    
-    Typed numeric variable in unit 1 with WHO codes 1=male, 2=female, or
-    a categorical variable with an explicit sex\_map.
+-   sex:
 
-  - weight, height:
-    
+    Typed numeric variable in unit 1 with WHO codes 1=male, 2=female, or
+    a categorical variable with an explicit sex_map.
+
+-   weight, height:
+
     Typed numeric variables in coordinate:kg and coordinate:cm.
 
-  - sex\_map:
-    
+-   sex_map:
+
     Optional disjoint female/male stable category keys.
 
-  - reference:
-    
+-   reference:
+
     who2006 or who2007. No automatic reference switching.
 
-  - age\_unit:
-    
+-   age_unit:
+
     days or months; defaults to days for 2006, months for 2007.
 
-  - measure:
-    
+-   measure:
+
     Recorded position: height (standing) or length (recumbent).
 
-  - oedema:
-    
+-   oedema:
+
     Optional unit-1 indicator, 0 absent, 1 present; unknown propagates
     for weight indicators. NULL explicitly assumes no oedema.
 
-  - output:
-    
-    zscore, flag (WHO z-score limits), or position\_flag (standing
-    height below 9 months, WHO 2006); flags are 0/1, missing when
-    undefined.
+-   output:
 
-  - reducer:
-    
+    zscore, flag (WHO z-score limits), or position_flag (standing height
+    below 9 months, WHO 2006); flags are 0/1, missing when undefined.
+
+-   reducer:
+
     Optional numeric reducer for aligned event operands.
 
-  - number\_spec:
-    
+-   number_spec:
+
     Optional ordinary numeric presentation.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 An ordinary numeric variable, computed privately on each server.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -98,7 +121,7 @@ months (weight-for-age below 121 months). Months are 30.4375 days when
 converting. There is no 2007 weight-for-height reference. Length/height
 outside the weight-for-length 45–110 cm or weight-for-height 65–120 cm
 tables is missing. WHO 2006 marks standing height below 9 months as an
-implausible position (position\_flag=1) and uses the unadjusted
+implausible position (position_flag=1) and uses the unadjusted
 measurement, matching anthro. From 9 months it adds 0.7 cm to standing
 height below 731 days, or subtracts 0.7 cm from recumbent length
 thereafter; WHO 2007 uses standing height. BMI is calculated from this
@@ -110,13 +133,19 @@ and measurements in the recipe; scalar operands in event expressions
 need explicit broadcast.
 
 The server automatically installs WHO's CRAN packages anthro and
-anthroplus and calls their exported anthro\_zscores() and
-anthroplus\_zscores() functions. Reference tables remain in those
+anthroplus and calls their exported anthro_zscores() and
+anthroplus_zscores() functions. Reference tables remain in those
 dependencies. See the WHO documentation:
 <https://www.who.int/tools/child-growth-standards/software> and
 <https://www.who.int/tools/growth-reference-data-for-5to19-years/application-tools>.
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 # Bind each operand to the same child's assessment in a real recipe.
@@ -133,3 +162,9 @@ z <- omop_growth_zscore("height_for_age", age, sex, height = height,
   reference = "who2006", measure = "length")
 # At age 0 days, a boy's length 49.8842 cm has z=0 and flag=0.
 ```
+
+</div>
+
+</div>
+
+</div>

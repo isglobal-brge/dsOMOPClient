@@ -206,9 +206,9 @@ person_counts <- ds.omop.analysis.run("dsomop:demo.person_count_by_gender",
 person_counts$pooled[c("gender_name", "n_persons")]
 ```
 
-The default run describes all people at this site. Its male count of 25 and
-female count of 20 are rounded down to five-person bands: 25–29 and 20–24,
-respectively. They are not exact counts to sum for a study denominator.
+The default run describes all people at this site. The synthetic questionnaire
+has 28 men and 20 women. Released counts are exact; suppression withholds the
+whole table if any nonzero cell fails the threshold.
 
 The incidence-rate analysis is a different catalogue procedure: it describes
 first-episode incidence over a follow-up window, with no clean period by default.

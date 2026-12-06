@@ -27,7 +27,7 @@ are kept as given.}
 
 \item{schema}{Per-site prototypes for the pooled output, defaulting to
 \code{per_site}. Use an empty list for a derived display whose schema
-differs from the server wire payload (for example a DP release).}
+differs from the server wire payload (for example a statistical release).}
 }
 \value{
 A \code{dsomop_result} object (a list with class

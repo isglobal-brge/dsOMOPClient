@@ -14,7 +14,7 @@
 \item{conns}{DSI connections of the execution.}
 
 \item{server_method}{The assign method the execution calls
-(\code{omopPlanExecuteDS} or \code{omopDpPlanExecuteDS}).}
+(\code{omopPlanExecuteDS}).}
 
 \item{harmonizes}{Whether the execution harmonises concept factors
 afterwards (\code{omopFactorLevelsDS}, \code{omopAsFactorColumnsDS}).}

@@ -13,7 +13,7 @@ arithmetic occur privately on the server when the recipe is executed."></head><b
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,14 @@ arithmetic occur privately on the server when the recipe is executed."></head><b
     <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -73,7 +81,7 @@ arithmetic occur privately on the server when the recipe is executed."></head><b
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Compare baseline and follow-up measurements in one indexed study</h1>
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/R/study_patterns.R" class="external-link"><code>R/study_patterns.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/R/study_patterns.R" class="external-link"><code>R/study_patterns.R</code></a></small>
       <div class="d-none name"><code>recipe_study_change.Rd</code></div>
     </div>
 
@@ -140,19 +148,119 @@ cohort, survival, adherence and longitudinal workflows; see <a href="study_patte
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu">recipe_study_change</span><span class="op">(</span></span>
-<span>  index <span class="op">=</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span>, <span class="fl">9201</span><span class="op">)</span>,</span>
-<span>  measure <span class="op">=</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">3025315</span>, unit <span class="op">=</span> <span class="fu"><a href="omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">9529</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  followup <span class="op">=</span> <span class="fu"><a href="omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">30L</span>, <span class="fl">90L</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="recipe_explain.html">recipe_explain</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span></span>
-<span><span class="fu"><a href="recipe_codebook.html">recipe_codebook</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu">recipe_study_change</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  index <span class="op">=</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span>, <span class="fl">9201</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  measure <span class="op">=</span> <span class="fu"><a href="omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="fl">3025315</span>, unit <span class="op">=</span> <span class="fu"><a href="omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">9529</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  followup <span class="op">=</span> <span class="fu"><a href="omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">30L</span>, <span class="fl">90L</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="recipe_explain.html">recipe_explain</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Recipe overview</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Produces: 'change': a table of variables per indexed episode.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Data: measurement; visit_occurrence.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Population: 'study': people indexed by event 'visit_occurrence_9201' (first eligible).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Privacy: patient rows stay on each server. Final outputs must pass its minimum-person rule; small results may be refused or suppressed. Further summaries keep their own disclosure checks.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Use detail = "semantics" for variables, time windows and all rules.</span>
+<span class="r-in"><span><span class="fu"><a href="recipe_codebook.html">recipe_codebook</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$schema_version</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "codebook-1"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$plan_digest</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "d11c4d5f8f274688c87c97edf99032e5ebbd4af66a062b93d2de2764f6b82a8f"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$output</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "change"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$component</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "change"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$status</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "prospective"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$formulas</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$row_grain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "episode"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$row_keys</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$row_keys[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "row_id"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$row_keys[[2]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "cohort_row_id"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$row_keys[[3]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "person_id"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$release_contract_digest</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`change/change`$columns</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       stable_key           name                          meaning semantic_type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         row_id         row_id           Output key role row_id           key</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  cohort_row_id  cohort_row_id    Output key role cohort_row_id           key</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      person_id      person_id        Output key role person_id           key</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       baseline       baseline       Declared variable baseline       numeric</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       followup       followup       Declared variable followup       numeric</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     difference     difference     Declared variable difference       numeric</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7          ratio          ratio          Declared variable ratio       numeric</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 percent_change percent_change Declared variable percent_change       numeric</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      r_type storage_type           unit privacy_class</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 character   unresolved not_applicable    unresolved</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 character   unresolved not_applicable    unresolved</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 character   unresolved not_applicable    unresolved</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    double   unresolved      unit:9529    unresolved</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    double   unresolved      unit:9529    unresolved</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    double   unresolved      unit:9529    unresolved</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7    double   unresolved              1    unresolved</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8    double   unresolved        percent    unresolved</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                    aggregate_policy</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Existing endpoint admission; unresolved for unrequested endpoints</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Existing endpoint admission; unresolved for unrequested endpoints</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Existing endpoint admission; unresolved for unrequested endpoints</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Existing endpoint admission; unresolved for unrequested endpoints</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Existing endpoint admission; unresolved for unrequested endpoints</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Existing endpoint admission; unresolved for unrequested endpoints</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 Existing endpoint admission; unresolved for unrequested endpoints</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 Existing endpoint admission; unresolved for unrequested endpoints</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                               missing_policy</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Ordinary available NA follows the declaration; unavailable and undefined anchors remain NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Ordinary available NA follows the declaration; unavailable and undefined anchors remain NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Ordinary available NA follows the declaration; unavailable and undefined anchors remain NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Ordinary available NA follows the declaration; unavailable and undefined anchors remain NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Ordinary available NA follows the declaration; unavailable and undefined anchors remain NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Ordinary available NA follows the declaration; unavailable and undefined anchors remain NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 Ordinary available NA follows the declaration; unavailable and undefined anchors remain NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 Ordinary available NA follows the declaration; unavailable and undefined anchors remain NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   completeness levels aliases ordered reference contrasts   derivation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   unresolved                                            NULL, list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   unresolved                                            NULL, list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   unresolved                                            NULL, list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   unresolved                                            list(sou....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   unresolved                                            list(sou....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   unresolved                                            list(der....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   unresolved                                            list(der....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   unresolved                                            list(der....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     provenance interoperability</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 public p....     ohdsi-de....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 public p....     ohdsi-de....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 public p....     ohdsi-de....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 public p....     ohdsi-de....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 public p....     ohdsi-de....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 public p....     ohdsi-de....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 public p....     ohdsi-de....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 public p....     ohdsi-de....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

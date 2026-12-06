@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # List tables in the OMOP CDM database
+
+<div class="ref-description section level2">
 
 Queries each connected server for the list of OMOP CDM tables present in
 the database. Returns metadata including the schema category (`"CDM"`,
@@ -6,7 +10,13 @@ the database. Returns metadata including the schema category (`"CDM"`,
 `person_id` column. An optional filter allows restricting results to a
 single schema category.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 ds.omop.tables(
@@ -18,35 +28,45 @@ ds.omop.tables(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - schema\_category:
-    
+-   schema_category:
+
     Character; optional filter to restrict results to a specific
     category: `"CDM"`, `"Vocabulary"`, or `"Results"`. NULL returns all
     tables (default: NULL).
 
-  - symbol:
-    
+-   symbol:
+
     Character; the session symbol (default: `"omop"`).
 
-  - conns:
-    
+-   conns:
+
     Deprecated alias of `datasources`, kept for backward compatibility
     (a one-time message names the new argument).
 
-  - type:
-    
+-   type:
+
     Result view: `"both"` (default), `"split"`, or `"combine"`. The
     pooled view lists the tables present on every server. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
 
-  - datasources:
-    
+-   datasources:
+
     DataSHIELD connections (a named list of `DSConnection` objects).
     `NULL` (the default) uses the OMOP session's connections, or
     `DSI::datashield.connections_find()` when no session exists. See
-    [dsomop\_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+    [dsomop_conventions](https://isglobal-brge.github.io/dsOMOPClient/reference/dsomop_conventions.md).
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
@@ -59,7 +79,13 @@ answer). All released metadata columns are retained; a field that
 differs between servers or is absent on one server is `NA` in the pooled
 row.
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 if (FALSE) { # \dontrun{
@@ -70,3 +96,9 @@ tables$pooled$table_name   # tables present everywhere
 cdm_only <- ds.omop.tables(schema_category = "CDM")
 } # }
 ```
+
+</div>
+
+</div>
+
+</div>

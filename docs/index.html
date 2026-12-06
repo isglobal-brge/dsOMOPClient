@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="articles/v01_workflows.html">Workflow contracts and result views</a></li>
-    <li><a class="dropdown-item" href="articles/v08_protected_releases.html">Protected releases and pooling</a></li>
+    <li><a class="dropdown-item" href="articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
     <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
     <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
     <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
@@ -100,7 +100,7 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="dsomopclient">dsOMOPClient<a class="anchor" aria-label="anchor" href="#dsomopclient"></a>
 </h1></div>
-<p><code>dsOMOPClient</code> is the analyst interface to <a href="https://www.ohdsi.org/data-standardization/" class="external-link">OMOP Common Data Model</a> databases in <a href="https://www.datashield.org/" class="external-link">DataSHIELD</a>. It builds typed plans and recipes for exploration, cohorts, study tables and reviewed analyses, and sends them to <a href="https://github.com/isglobal-brge/dsOMOP" class="external-link">dsOMOP</a> on each server. Individual records stay on the servers; the client receives protected summaries and metadata about assigned objects.</p>
+<p><code>dsOMOPClient</code> is the analyst interface to <a href="https://ohdsi.github.io/CommonDataModel/" class="external-link">OMOP Common Data Model</a> databases in <a href="https://datashield.org/" class="external-link">DataSHIELD</a>. It builds typed plans and recipes for exploration, cohorts, study tables and reviewed analyses, and sends them to <a href="https://github.com/isglobal-brge/dsOMOP" class="external-link">dsOMOP</a> on each server. Individual records stay on the servers; the client receives protected summaries and metadata about assigned objects.</p>
 <div class="section level2">
 <h2 id="installation-and-matching-versions">Installation and matching versions<a class="anchor" aria-label="anchor" href="#installation-and-matching-versions"></a>
 </h2>
@@ -119,13 +119,13 @@
 <tr class="odd">
 <td>Analyst</td>
 <td>dsOMOPClient on your computer</td>
-<td>dsOMOPClient <strong>2.10.14</strong>
+<td>dsOMOPClient <strong>2.11.0</strong>
 </td>
 </tr>
 <tr class="even">
 <td>DataSHIELD administrator</td>
 <td>dsOMOP in the server’s R environment</td>
-<td>dsOMOP <strong>2.10.14</strong>
+<td>dsOMOP <strong>2.11.0</strong>
 </td>
 </tr>
 </tbody>
@@ -133,8 +133,8 @@
 <p>Use R 4.3 or later (the current DSI and DSOpal require it) and matching client/server versions at every site. Install the released client by tag; DSOpal supplies the driver for the Opal quick start.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remotes"</span>, <span class="st">"DSOpal"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"isglobal-brge/dsOMOPClient"</span>, ref <span class="op">=</span> <span class="st">"2.10.14"</span><span class="op">)</span></span></code></pre></div>
-<p>Administrators install the <strong>server</strong> package from tag <code>2.10.14</code> through Opal’s DataSHIELD package UI or <code>opalr::dsadmin.install_github_package()</code>, then publish its methods and options into the selected profile after installation or upgrade. See the <a href="https://github.com/isglobal-brge/dsOMOP#datashield-administrators" class="external-link">server installation instructions</a> for Opal/Rock clusters, Armadillo profiles, database drivers and resource setup. The client does not install or configure the server.</p>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"isglobal-brge/dsOMOPClient"</span>, ref <span class="op">=</span> <span class="st">"2.11.0"</span><span class="op">)</span></span></code></pre></div>
+<p>Administrators install the <strong>server</strong> package from tag <code>2.11.0</code> through Opal’s DataSHIELD package UI or <code>opalr::dsadmin.install_github_package()</code>, then publish its methods and options into the selected profile after installation or upgrade. See the <a href="https://github.com/isglobal-brge/dsOMOP#datashield-administrators" class="external-link">server installation instructions</a> for Opal/Rock clusters, Armadillo profiles, database drivers and resource setup. The client does not install or configure the server.</p>
 </div>
 <div class="section level2">
 <h2 id="analyst-quick-start">Analyst quick start<a class="anchor" aria-label="anchor" href="#analyst-quick-start"></a>
@@ -142,7 +142,7 @@
 <p>An administrator must supply an account and an accessible OMOP resource. Set <code>OPAL_URL</code> and <code>OPAL_TOKEN</code> locally, then replace <code>project.omop</code> with the project-qualified resource name. These are DataSHIELD credentials; database credentials stay on the server.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/datashield/DSOpal/" class="external-link">DSOpal</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">dsOMOPClient</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span></span>
 <span>  url <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPAL_URL"</span><span class="op">)</span>, token <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPAL_TOKEN"</span><span class="op">)</span>,</span>
 <span>  resource <span class="op">=</span> <span class="st">"project.omop"</span>, server <span class="op">=</span> <span class="st">"site1"</span></span>
@@ -154,7 +154,7 @@
 <span><span class="fu"><a href="reference/ds.omop.columns.html">ds.omop.columns</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"person"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/ds.omop.disconnect.html">ds.omop.disconnect</a></span><span class="op">(</span>datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">DSI</span><span class="fu">::</span><span class="fu">datashield.logout</span><span class="op">(</span><span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">DSI</span><span class="fu">::</span><span class="fu"><a href="https://datashield.github.io/DSI/reference/datashield.logout.html" class="external-link">datashield.logout</a></span><span class="op">(</span><span class="va">conns</span><span class="op">)</span></span></code></pre></div>
 <p>For existing DSI connections, attach the resource with <code>ds.omop.connect(resource = "project.omop", datasources = conns)</code>. The version check reports installed and published server versions and missing methods. Continue with the <a href="https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.html">tutorial book</a> for recipes, study outputs and analyses.</p>
 </div>
 <div class="section level2">
@@ -169,21 +169,8 @@
 <div class="section level2">
 <h2 id="documentation-and-privacy">Documentation and privacy<a class="anchor" aria-label="anchor" href="#documentation-and-privacy"></a>
 </h2>
-<ul>
-<li>
-<a href="https://isglobal-brge.github.io/dsOMOPClient/">Tutorials and package site</a>, <a href="https://isglobal-brge.github.io/dsOMOPClient/articles/book-showcase.html">worked examples</a> and <a href="https://isglobal-brge.github.io/dsOMOPClient/reference/index.html">function reference</a>
-</li>
-<li>
-<a href="https://isglobal-brge.github.io/dsOMOPClient/articles/v01_workflows.html">Workflow contracts and result views</a>, <a href="https://isglobal-brge.github.io/dsOMOPClient/articles/v04_extraction.html">extraction</a> and <a href="https://isglobal-brge.github.io/dsOMOPClient/articles/v06_security.html">security</a>
-</li>
-<li>
-<a href="https://isglobal-brge.github.io/dsOMOPClient/articles/v08_protected_releases.html">Protected releases and pooling</a> and the server’s <a href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md" class="external-link">DISCLOSURE_CONTROL</a>
-</li>
-<li>
-<a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/NEWS.md" class="external-link">NEWS</a> and <a href="https://github.com/isglobal-brge/dsOMOPClient/releases" class="external-link">GitHub releases</a>
-</li>
-</ul>
-<p>The server’s method allowlist, options and database permissions determine what can be released. Downstream analysis methods need their own disclosure controls; protected-release guarantees apply to their declared routes, not the whole history of analyses. Consult the privacy guides when interpreting suppressed, per-site or pooled results.</p>
+<p>All OHDSI summaries use the server nfilter controls: distinct-person support, whole-table small-cell suppression and dsBase distribution controls. See <a href="v08_ohdsi_summaries.html">OHDSI summaries</a> and the disclosure contract.</p>
+<p>The server’s method allowlist, options and database permissions determine what can be released. Downstream analysis methods need their own disclosure controls; Endpoint disclosure controls apply to their declared results within the history of analyses. Consult the privacy guides when interpreting suppressed, per-site or pooled results.</p>
 </div>
 <div class="section level2">
 <h2 id="licence-citation-and-support">Licence, citation and support<a class="anchor" aria-label="anchor" href="#licence-citation-and-support"></a>
@@ -202,9 +189,8 @@
 <div class="license">
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
-<li>
-<a href="https://opensource.org/licenses/mit-license.php" class="external-link">MIT</a> + file <a href="LICENSE-text.html">LICENSE</a>
-</li>
+<li><a href="LICENSE.html">Full license</a></li>
+<li><small><a href="https://opensource.org/licenses/mit-license.php" class="external-link">MIT</a> + file <a href="LICENSE-text.html">LICENSE</a></small></li>
 </ul>
 </div>
 

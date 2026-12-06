@@ -82,7 +82,8 @@ study_sets <- list(celecoxib = omop_concept_set(ceid, descendants = TRUE),
 ```
 
 The locator shows recorded use of both ingredient IDs and the bleeding concept.
-Counts are bands of five; the analysis below supplies its own exact denominators.
+Counts are exact after disclosure checks; the analysis below defines its own
+study population and denominators.
 
 ## Define entry and washout
 

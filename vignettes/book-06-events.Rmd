@@ -148,28 +148,7 @@ aggregate at a time:
 
 ``` r
 dsBaseClient::ds.summary("D_reducers$first", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 11.29000 12.48000 12.97500 13.70000 15.42500 16.19000 16.85500 13.98571
-```
-
-``` r
 dsBaseClient::ds.numNA("D_reducers$first", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 0
 ```
 
 All 28 people have a first nonmissing measurement. Their mean is 13.99 g/dL;
@@ -180,38 +159,12 @@ this gives each person one observation regardless of how often they were tested.
 dsBaseClient::ds.summary("D_reducers$last", datasources = conns)
 ```
 
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 12.34000 12.74000 13.60000 15.00000 16.25000 16.83000 17.03000 14.89286
-```
-
 The last readings average 14.89 g/dL across the same 28 people. First and last
 can coincide for someone with only one reading.
 
 
 ``` r
 dsBaseClient::ds.summary("D_reducers$days", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 1.000000 1.700000 3.000000 4.000000 4.000000 5.000000 5.650000 3.857143
 ```
 
 The mean is 3.86 measurement days per person, with a median of 4. A frequency table of each
@@ -226,22 +179,12 @@ day_table <- dsBaseClient::ds.table("D_reducers$days", useNA = "no", datasources
 day_table$validity.message
 ```
 
-```
-#> [1] "All studies failed for reasons identified below"
-```
-
 The message withholds the table. It does not say that these people have no measurements.
 
 
 ``` r
 ever_result <- dsBaseClient::ds.table("D_reducers$ever", useNA = "no", datasources = conns)
 ever_result$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_reducers$ever
-#>  1 
-#> 28
 ```
 
 Everyone in this public dataset has a hemoglobin measurement. A person without
@@ -251,12 +194,6 @@ one would have ever = 0 in this defined window.
 ``` r
 any_result <- dsBaseClient::ds.table("D_reducers$any_high", useNA = "always", datasources = conns)
 any_result$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_reducers$any_high
-#>  0  1 NA 
-#>  9 19  0
 ```
 
 The released counts show 19 people with at least one reading at or above 16 g/dL
@@ -269,12 +206,6 @@ all_result <- dsBaseClient::ds.table("D_reducers$all_high", useNA = "always", da
 all_result$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-```
-#> D_reducers$all_high
-#>  0  1 NA 
-#> 24  4  0
-```
-
 Four people have all readings at or above 14 g/dL; 24 do not.
 All distinguishes unknown comparisons from an empty set of records.
 
@@ -283,19 +214,6 @@ All distinguishes unknown comparisons from an empty set of records.
 
 ``` r
 dsBaseClient::ds.summary("D_reducers$mean", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 12.90500 13.14667 13.78500 14.32500 15.33542 15.70000 15.92375 14.46679
 ```
 
 The mean of the 28 person-level means is 14.47 g/dL. Averaging all measurement
@@ -313,12 +231,6 @@ recent_missing <- dsBaseClient::ds.numNA("D_recent$last", datasources = conns)
 data.frame(Mean_g_dL = recent_mean$Global.Mean[1, "EstimatedMean"],
   N_missing = recent_missing$site)
 ```
-
-
-
-| Mean_g_dL| N_missing|
-|---------:|---------:|
-|     14.85|        24|
 
 The mean is 14.85 g/dL, but 24 of the 28 people have no reading in this year.
 Only four contribute, compared with all 28 in the all-history summary. We show
@@ -347,19 +259,6 @@ its default tolerance would include 90 days before and 30 days after.
 dsBaseClient::ds.summary("D_at_index$hemoglobin", datasources = conns)
 ```
 
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 11.29000 12.48000 12.97500 13.70000 15.42500 16.19000 16.85500 13.98571
-```
-
 The mean is again 13.99 g/dL: because the index is the first hemoglobin reading,
 the closest value in [-30, 0] is that same reading. This equality follows from
 the chosen index; an index such as a diagnosis need not coincide with a lab.
@@ -378,13 +277,6 @@ names for the input and target units:
 units <- ds.omop.concept.lookup(c(8713L, 8636L), datasources = conns)
 units$pooled[c("concept_id", "concept_name")]
 ```
-
-
-
-| concept_id|concept_name       |
-|----------:|:------------------|
-|       8713|gram per deciliter |
-|       8636|gram per liter     |
 
 Concept 8636 is gram per liter; 8713 is gram per deciliter. The conversion
 below changes the unit by multiplying by ten.
@@ -410,19 +302,6 @@ recipe_execute(converted, out = c(people = "D_converted"), datasources = conns)
 
 ``` r
 dsBaseClient::ds.summary("D_converted$mean_gl", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 129.0500 131.4667 137.8500 143.2500 153.3542 157.0000 159.2375 144.6679
 ```
 
 The overall mean is 144.67 g/L, ten times 14.47 g/dL. This run uses the dataset's unchanged
@@ -454,12 +333,6 @@ bins_result <- dsBaseClient::ds.table("D_lab_bins$band", useNA = "always", datas
 bins_result$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-```
-#> D_lab_bins$band
-#>       below_14 14_to_below_15    15_or_above             NA 
-#>              9              9             10              0
-```
-
 There are 9 people below 14, 9 from 14 to below 15, and 10 at or above 15 g/dL.
 All nonzero cells meet the release threshold. You see
 the checked counts, never the private rows. A different set of bins can cause
@@ -470,12 +343,6 @@ The left boundary is included and the right boundary excluded in these bins.
 ``` r
 dsBaseClient::ds.table("D_lab_bins$high",
   useNA = "no", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_lab_bins$high
-#>  0  1 
-#> 18 10
 ```
 
 The high flag is 1 for the same 10 people in the top band and 0 for the other 18.
@@ -502,19 +369,6 @@ recipe_execute(row_count, out = c(people = "D_row_count"), datasources = conns)
 dsBaseClient::ds.summary("D_row_count$rows", datasources = conns)
 ```
 
-```
-#> $site
-#> $site$class
-#> [1] "integer"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>       5%      10%      25%      50%      75%      90%      95%     Mean 
-#> 1.000000 1.700000 3.000000 4.000000 4.000000 5.000000 5.650000 3.857143
-```
-
 The row and day summaries are identical here because nobody has two hemoglobin
 records on the same day. With duplicates, row counts would count each record
 while day counts would count that date once.
@@ -533,28 +387,7 @@ for people with at least two readings. Is this the same quantity as a slope?
 change_recipe <- omop_recipe(variables = list(change = omop_number_change(measure)))
 recipe_execute(change_recipe, out = c(output = "D_event_change"), datasources = conns)
 dsBaseClient::ds.summary("D_event_change$change", datasources = conns)
-```
-
-```
-#> $site
-#> $site$class
-#> [1] "numeric"
-#> 
-#> $site$length
-#> [1] 28
-#> 
-#> $site$`quantiles & mean`
-#>     5%    10%    25%    50%    75%    90%    95%   Mean 
-#> -2.940 -2.580 -1.400  1.600  2.400  3.200  3.760  1.016
-```
-
-``` r
 dsBaseClient::ds.numNA("D_event_change$change", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 3
 ```
 
 The mean change is 1.016 g/dL among 25 people; 3 are missing because they have

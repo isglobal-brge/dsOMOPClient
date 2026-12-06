@@ -1,24 +1,48 @@
+<div id="main" class="col-md-9" role="main">
+
 # Create a mean gap (days) feature specification
+
+<div class="ref-description section level2">
 
 Computes the mean number of days between consecutive events per person.
 Returns NA for persons with only one event.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop.feature.gap_mean_days(concept_set, name = NULL)
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - concept\_set:
-    
+-   concept_set:
+
     Numeric vector of concept IDs.
 
-  - name:
-    
+-   name:
+
     Character; optional custom column name.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 An `omop_feature_spec` with `type = "gap_mean_days"`.
+
+</div>
+
+</div>

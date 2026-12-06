@@ -3,7 +3,7 @@
 \name{ds.omop.routes}
 \alias{ds.omop.routes}
 \alias{print.omop_routes}
-\title{Find the protection route for an analysis question}
+\title{Find the disclosure controls for an analysis question}
 \usage{
 ds.omop.routes(
   question = NULL,
@@ -49,16 +49,12 @@ An \code{omop_routes} data frame with registry id, question family,
 Gives a short guide from this client's route and pooling registries. With an
 \code{analysis} id, reads the existing server catalogue metadata and derives
 conditional routes from each server's registered release contract and mode.
-No analysis is run and no support, patient values, noise keys or private
-membership generations are requested. Runtime availability is not tested.
+No analysis or patient data are read. Runtime availability is not tested.
 }
 \details{
-This is prospective guidance. Execution and the protection label
-  on the actual release remain authoritative. Fixed-synopsis DP concerns its
-  bounded vector only; exact support gates and the complete API transcript
-  are outside that guarantee. Realised-sticky noise is heuristic and is
-  never labelled formal DP. Assigning a table does not guarantee that a
-  subsequent model or aggregate will be releasable.
+This is prospective guidance. Execution applies the server's
+  nfilter settings. An assigned table still requires a reviewed aggregate
+  or model method before results can leave the server.
 }
 \examples{
 ds.omop.routes("counts")
@@ -71,5 +67,5 @@ ds.omop.routes(analysis = "cm.effect_estimate", scoped = TRUE,
 }
 \seealso{
 \code{\link{dsomop_route_guide}}, \code{\link{recipe_explain}},
-  \code{\link{ds.omop.analysis.get}}, \code{\link{ds.omop.dp.status}}
+  \code{\link{ds.omop.analysis.get}}, \code{\link{ds.omop.disclosure.settings}}
 }

@@ -19,7 +19,7 @@ never episode counts. No output table is published while counting."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,6 +65,14 @@ never episode counts. No output table is published while counting."></head><body
     <li><a class="dropdown-item" href="../articles/book-31-interoperability.html">31. Interoperable covariates, risk windows and results</a></li>
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -79,7 +87,7 @@ never episode counts. No output table is published while counting."></head><body
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Release an attrition table for a cohort or recipe</h1>
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/R/derived_clinical.R" class="external-link"><code>R/derived_clinical.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/R/derived_clinical.R" class="external-link"><code>R/derived_clinical.R</code></a></small>
       <div class="d-none name"><code>ds.omop.cohort.attrition.Rd</code></div>
     </div>
 
@@ -130,7 +138,7 @@ Convert a workspace-table recipe scope to a cohort with
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Every count passes the existing minimum-person and banding rule. Publicly
+    <p>Every count passes the existing minimum-person and small-cell suppression rule. Publicly
 specified steps that fail the gate remain present with an NA count and
 <code>status = "suppressed"</code>; zero and small steps are indistinguishable.
 Per-site and pooled displays retain suppressed steps. A pooled count requires
@@ -140,22 +148,23 @@ missing counts are never inferred from other steps.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
-<span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"drug"</span>, concept_set <span class="op">=</span> <span class="fl">1124300</span>,</span>
-<span>  inclusion_criteria <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"condition_occurrence"</span>, concept_set <span class="op">=</span> <span class="fl">201826</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">ds.omop.cohort.attrition</span><span class="op">(</span><span class="va">spec</span><span class="op">)</span></span>
-<span><span class="co"># A 20-person initial cohort narrowed to 12 then 2 persons returns banded</span></span>
-<span><span class="co"># supported counts and a final suppressed row, never the number 2.</span></span>
-<span><span class="va">recipe</span> <span class="op">&lt;-</span> <span class="fu"><a href="recipe_library_list.html">recipe_library_instantiate</a></span><span class="op">(</span><span class="st">"cohort.new_users"</span>, drug <span class="op">=</span> <span class="fl">1124300L</span><span class="op">)</span></span>
-<span><span class="fu">recipe_attrition</span><span class="op">(</span><span class="va">recipe</span>, population <span class="op">=</span> <span class="st">"new_users"</span><span class="op">)</span></span>
-<span><span class="op">}</span> <span class="co"># }</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"drug"</span>, concept_set <span class="op">=</span> <span class="fl">1124300</span>,</span></span>
+<span class="r-in"><span>  inclusion_criteria <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"condition_occurrence"</span>, concept_set <span class="op">=</span> <span class="fl">201826</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ds.omop.cohort.attrition</span><span class="op">(</span><span class="va">spec</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># A 20-person initial cohort narrowed to 12 then 2 persons returns released</span></span></span>
+<span class="r-in"><span><span class="co"># supported counts and a final suppressed row, never the number 2.</span></span></span>
+<span class="r-in"><span><span class="va">recipe</span> <span class="op">&lt;-</span> <span class="fu"><a href="recipe_library_list.html">recipe_library_instantiate</a></span><span class="op">(</span><span class="st">"cohort.new_users"</span>, drug <span class="op">=</span> <span class="fl">1124300L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">recipe_attrition</span><span class="op">(</span><span class="va">recipe</span>, population <span class="op">=</span> <span class="st">"new_users"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

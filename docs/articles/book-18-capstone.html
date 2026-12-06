@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,24 +97,28 @@
 
 
 
-<script src="book-18-capstone_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>18. Capstone: a cause-of-death wide table</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-18-capstone.Rmd" class="external-link"><code>vignettes/book-18-capstone.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-18-capstone.Rmd" class="external-link"><code>vignettes/book-18-capstone.Rmd</code></a></small>
       <div class="d-none name"><code>book-18-capstone.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Combine ages, questionnaire answers, visit periods and causes in one private table, then use it to compare causes across age groups.</p>
+<p>Combine ages, questionnaire answers, visit periods and causes in one
+private table, then use it to compare causes across age groups.</p>
 </div>
-<p><strong>You need:</strong> the Opal login from <a href="book-00-start.html">Getting started</a>, plus the date and category lessons. This chapter uses <code>omop.questionnaire</code>.</p>
+<p><strong>You need:</strong> the Opal login from <a href="book-00-start.html">Getting started</a>, plus the date and
+category lessons. This chapter uses <code>omop.questionnaire</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
@@ -116,51 +130,20 @@
 <code class="sourceCode R"><span><span class="va">catalogue</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.lookup.html">ds.omop.concept.lookup</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">900001L</span>, <span class="fl">900002L</span>, <span class="fl">900101L</span>, <span class="fl">900102L</span>,</span>
 <span>  <span class="fl">900201L</span>, <span class="fl">900202L</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
 <span><span class="va">catalogue</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"domain_id"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">domain_id</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">900001</td>
-<td align="left">Education question</td>
-<td align="left">Observation</td>
-</tr>
-<tr class="even">
-<td align="right">900002</td>
-<td align="left">Fever question</td>
-<td align="left">Observation</td>
-</tr>
-<tr class="odd">
-<td align="right">900101</td>
-<td align="left">Secondary education</td>
-<td align="left">Meas Value</td>
-</tr>
-<tr class="even">
-<td align="right">900102</td>
-<td align="left">University education</td>
-<td align="left">Meas Value</td>
-</tr>
-<tr class="odd">
-<td align="right">900201</td>
-<td align="left">Myocardial infarction</td>
-<td align="left">Condition</td>
-</tr>
-<tr class="even">
-<td align="right">900202</td>
-<td align="left">Pneumonia</td>
-<td align="left">Condition</td>
-</tr>
-</tbody>
-</table>
-<p>The questions are Education <strong>900001</strong> and Fever <strong>900002</strong>; answers Secondary <strong>900101</strong> and University <strong>900102</strong> are distinct from the questions. The coded causes are Myocardial infarction <strong>900201</strong> and Pneumonia <strong>900202</strong>. Their occurrence was established in <a href="book-04-vocabulary.html">chapter 4</a>.</p>
+<p>The questions are Education <strong>900001</strong> and Fever
+<strong>900002</strong>; answers Secondary <strong>900101</strong> and
+University <strong>900102</strong> are distinct from the questions. The
+coded causes are Myocardial infarction <strong>900201</strong> and
+Pneumonia <strong>900202</strong>. Their occurrence was established in
+<a href="book-04-vocabulary.html">chapter 4</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="define-one-row-per-person">Define one row per person<a class="anchor" aria-label="anchor" href="#define-one-row-per-person"></a>
 </h2>
-<p>Keep people without visits, answers or deaths. Read the latest nonmissing answer from <code>value_as_concept_id</code>, and the cause from <code>cause_concept_id</code>. These definitions use all recorded history; the exercise below restricts education to before death.</p>
+<p>Keep people without visits, answers or deaths. Read the latest
+nonmissing answer from <code>value_as_concept_id</code>, and the cause
+from <code>cause_concept_id</code>. These definitions use all recorded
+history; the exercise below restricts education to before death.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">education_event</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"observation"</span>, <span class="fl">900001L</span><span class="op">)</span></span>
 <span><span class="va">education</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="va">education_event</span>,</span>
@@ -169,7 +152,10 @@
 <span>  reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span>, value <span class="op">=</span> <span class="st">"value_as_concept_id"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cause</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"death"</span><span class="op">)</span>,</span>
 <span>  reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"first_value"</span>, value <span class="op">=</span> <span class="st">"cause_concept_id"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Completed age uses the full birth date and the chosen anchor. An incomplete birth date or absent anchor gives missing age; it does not silently create a birthday. All calendar presentations below refer to the same first visit.</p>
+<p>Completed age uses the full birth date and the chosen anchor. An
+incomplete birth date or absent anchor gives missing age; it does not
+silently create a birthday. All calendar presentations below refer to
+the same first visit.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">age_at_death</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_date_spec.html">omop_age_at</a></span><span class="op">(</span><span class="st">"death"</span><span class="op">)</span></span>
 <span><span class="va">first_visit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_window.html">omop_anchor</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span><span class="op">)</span>, which <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span></span>
@@ -190,7 +176,9 @@
 <span><span class="va">capstone</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_recipe.html">omop_recipe</a></span><span class="op">(</span>variables <span class="op">=</span> <span class="va">variables</span>,</span>
 <span>  outputs <span class="op">=</span> <span class="fu"><a href="../reference/omop_output.html">omop_output</a></span><span class="op">(</span><span class="st">"people"</span>, format <span class="op">=</span> <span class="st">"wide"</span>, grain <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">capstone</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>people <span class="op">=</span> <span class="st">"D_capstone"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<p>The table stays on the server with a pseudonymous person key. Exact visit dates remain private; we use month and quarter categories for calendar counts.</p>
+<p>The table stays on the server with a pseudonymous person key. Exact
+visit dates remain private; we use month and quarter categories for
+calendar counts.</p>
 </div>
 <div class="section level2">
 <h2 id="check-age-and-missingness">Check age and missingness<a class="anchor" aria-label="anchor" href="#check-age-and-missingness"></a>
@@ -198,101 +186,60 @@
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_capstone$age_at_death"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_capstone$age_at_death</span></span>
-<span><span class="co">#&gt; 32 33 42 43 NA </span></span>
-<span><span class="co">#&gt;  6  6  6  6 24</span></span></code></pre>
-<p>Ages 32, 33, 42 and 43 each occur six times. The 24 missing ages combine 12 deaths with incomplete birth dates and 12 survivors. Missing age is not a fifth age band.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_capstone$age_at_first_visit"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "integer"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 48</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;   5%  10%  25%  50%  75%  90%  95% Mean </span></span>
-<span><span class="co">#&gt;   29   29   29   34   39   39   39   34</span></span></code></pre>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_capstone$age_at_first_visit"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] 24</span></span></code></pre>
-<p>There are 24 valid ages and 24 missing. The valid ages are 29 and 39, with a mean of 34 years. These describe the age at first care, not the later age at death.</p>
+<p>Ages 32, 33, 42 and 43 each occur six times. The 24 missing ages
+combine 12 deaths with incomplete birth dates and 12 survivors. Missing
+age is not a fifth age band.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_capstone$age_at_first_visit"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_capstone$age_at_first_visit"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<p>There are 24 valid ages and 24 missing. The valid ages are 29 and 39,
+with a mean of 34 years. These describe the age at first care, not the
+later age at death.</p>
 </div>
 <div class="section level2">
 <h2 id="read-the-answers-and-calendar-periods">Read the answers and calendar periods<a class="anchor" aria-label="anchor" href="#read-the-answers-and-calendar-periods"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_capstone$education"</span>,</span>
-<span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_capstone$education</span></span>
-<span><span class="co">#&gt;  Secondary_education University_education              Missing                   NA </span></span>
-<span><span class="co">#&gt;                   12                   12                   24                    0</span></span></code></pre>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_capstone$fever"</span>,</span>
+<span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_capstone$fever"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_capstone$fever</span></span>
-<span><span class="co">#&gt; Yes  No  NA </span></span>
-<span><span class="co">#&gt;  12  12  24</span></span></code></pre>
-<p>Education has 12 Secondary, 12 University and 24 Missing answers. Fever has 12 Yes, 12 No and 24 missing answers. No is an observed response; it is not a substitute for missingness.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<p>Education has 12 Secondary, 12 University and 24 Missing answers.
+Fever has 12 Yes, 12 No and 24 missing answers. No is an observed
+response; it is not a substitute for missingness.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_capstone$visit_month"</span>,</span>
+<span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_capstone$visit_quarter"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_capstone$visit_month</span></span>
-<span><span class="co">#&gt; 2020-03 2020-06 2020-07      NA </span></span>
-<span><span class="co">#&gt;      12      12      12      12</span></span></code></pre>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_capstone$visit_quarter"</span>,</span>
-<span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_capstone$visit_quarter</span></span>
-<span><span class="co">#&gt; 2020-Q1 2020-Q2 2020-Q3      NA </span></span>
-<span><span class="co">#&gt;      12      12      12      12</span></span></code></pre>
-<p>March, June and July each contain 12 first visits, with 12 people lacking a visit. They fall in three different quarters, so changing precision leaves these counts unchanged. In other data, several months may merge into one quarter.</p>
+<p>March, June and July each contain 12 first visits, with 12 people
+lacking a visit. They fall in three different quarters, so changing
+precision leaves these counts unchanged. In other data, several months
+may merge into one quarter.</p>
 </div>
 <div class="section level2">
 <h2 id="use-the-table-cause-by-age-at-death">Use the table: cause by age at death<a class="anchor" aria-label="anchor" href="#use-the-table-cause-by-age-at-death"></a>
 </h2>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_capstone$cause"</span>,</span>
 <span>  <span class="st">"D_capstone$age_band"</span>, useNA <span class="op">=</span> <span class="st">"always"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">under_40</th>
-<th align="right">40_and_over</th>
-<th align="right">NA</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Myocardial_infarction</td>
-<td align="right">0</td>
-<td align="right">12</td>
-<td align="right">12</td>
-</tr>
-<tr class="even">
-<td align="left">Pneumonia</td>
-<td align="right">12</td>
-<td align="right">0</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="left">NA</td>
-<td align="right">0</td>
-<td align="right">0</td>
-<td align="right">12</td>
-</tr>
-</tbody>
-</table>
-<p>The 12 pneumonia deaths are under 40. Of 24 myocardial-infarction deaths, 12 are 40 or over and 12 have missing age. The 12 survivors have neither cause nor age at death. These are counts, not age-specific mortality rates: rates require age and person-time for survivors too, which the next chapter supplies. Fine cross-tabulations may be withheld when cells are too small; a withheld cell is not zero.</p>
+<p>The 12 pneumonia deaths are under 40. Of 24 myocardial-infarction
+deaths, 12 are 40 or over and 12 have missing age. The 12 survivors have
+neither cause nor age at death. These are counts, not age-specific
+mortality rates: rates require age and person-time for survivors too,
+which the next chapter supplies. Fine cross-tabulations may be withheld
+when cells are too small; a withheld cell is not zero.</p>
 </div>
 <div class="section level2">
 <h2 id="exercises">Exercises<a class="anchor" aria-label="anchor" href="#exercises"></a>
 </h2>
-<p><strong>1. Use only education recorded by death.</strong> Keep the same people and compare the education counts. Explain what happens to survivors.</p>
-<details><p><summary>Solution 1</summary></p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<p><strong>1. Use only education recorded by death.</strong> Keep the
+same people and compare the education counts. Explain what happens to
+survivors.</p>
+<details><summary>
+Solution 1
+</summary><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">before_death</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="va">education_event</span>,</span>
 <span>  reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span>, value <span class="op">=</span> <span class="st">"value_as_concept_id"</span>,</span>
 <span>    window <span class="op">=</span> <span class="fu"><a href="../reference/omop_window.html">omop_window</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="fl">0</span>, anchor <span class="op">=</span> <span class="fu"><a href="../reference/omop_window.html">omop_anchor</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"death"</span><span class="op">)</span>, which <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -300,55 +247,37 @@
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">restricted</span>, out <span class="op">=</span> <span class="st">"D_before_death"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_before_death$education"</span>,</span>
 <span>  useNA <span class="op">=</span> <span class="st">"always"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_before_death$education</span></span>
-<span><span class="co">#&gt;  Secondary_education University_education                   NA </span></span>
-<span><span class="co">#&gt;                   12                   12                   24</span></span></code></pre>
-<p>The counts remain 12 Secondary, 12 University and 24 missing: all observed answers preceded death. This exercise uses the raw education variable without the category specification, so missing answers have the raw <code>NA</code> label instead of the main table’s “Missing”. A survivor has no death anchor, so this definition cannot supply an answer for that person. The unchanged totals do not make the window irrelevant.</p>
-</details><p><strong>2. Use year as a number.</strong> Find the mean first-visit year and its denominator. Then check how its type differs from the exact date and month category.</p>
-<details><p><summary>Solution 2</summary></p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_capstone$visit_year"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "integer"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 48</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;   5%  10%  25%  50%  75%  90%  95% Mean </span></span>
-<span><span class="co">#&gt; 2020 2020 2020 2020 2020 2020 2020 2020</span></span></code></pre>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_codebook.html">recipe_codebook</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">columns</span></span>
+<p>The counts remain 12 Secondary, 12 University and 24 missing: all
+observed answers preceded death. This exercise uses the raw education
+variable without the category specification, so missing answers have the
+raw <code>NA</code> label instead of the main table’s “Missing”. A
+survivor has no death anchor, so this definition cannot supply an answer
+for that person. The unchanged totals do not make the window
+irrelevant.</p>
+</details><p><strong>2. Use year as a number.</strong> Find the mean first-visit
+year and its denominator. Then check how its type differs from the exact
+date and month category.</p>
+<details><summary>
+Solution 2
+</summary><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_capstone$visit_year"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_codebook.html">recipe_codebook</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">columns</span></span>
 <span><span class="va">columns</span><span class="op">[</span><span class="va">columns</span><span class="op">$</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"visit_date"</span>, <span class="st">"visit_month"</span>, <span class="st">"visit_year"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"r_type"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">name</th>
-<th align="left">r_type</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">visit_date</td>
-<td align="left">Date</td>
-</tr>
-<tr class="even">
-<td align="left">visit_month</td>
-<td align="left">ordered_factor</td>
-</tr>
-<tr class="odd">
-<td align="left">visit_year</td>
-<td align="left">integer</td>
-</tr>
-</tbody>
-</table>
-<p>All 36 visitors have year 2020, so its mean is 2020; 12 people have no value. The codebook distinguishes Date, factor and numeric representations. Averaging calendar years is possible, but it cannot reveal the distribution across months.</p>
+<p>All 36 visitors have year 2020, so its mean is 2020; 12 people have
+no value. The codebook distinguishes Date, factor and numeric
+representations. Averaging calendar years is possible, but it cannot
+reveal the distribution across months.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>One person-level table can combine answers, completed ages and calendar summaries. Its usefulness comes from a question answered with those columns, while retaining missingness and keeping patient rows private.</p>
-<p><strong>Next:</strong> <a href="book-19-case-mortality.html">19. Case study: cause-specific mortality by age, sex and period</a>.</p>
+<p>One person-level table can combine answers, completed ages and
+calendar summaries. Its usefulness comes from a question answered with
+those columns, while retaining missingness and keeping patient rows
+private.</p>
+<p><strong>Next:</strong> <a href="book-19-case-mortality.html">19. Case
+study: cause-specific mortality by age, sex and period</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -357,7 +286,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

@@ -51,14 +51,6 @@ education_counts <- dsBaseClient::ds.table("D_tour_named$education",
 education_counts$output.list$TABLE_rvar.by.study_counts
 ```
 
-
-
-|                         | site| site2|
-|:------------------------|----:|-----:|
-|Secondary_education      |   12|     0|
-|University_qualification |   12|    24|
-|NA                       |   24|    24|
-
 Site 1 has 12 Secondary and 12 University answers; site 2 has 0 and 24.
 Both use “University qualification”, the newer name for concept **900102**.
 Each site also has 24 missing answers. A shared label does not imply equal counts.
@@ -91,11 +83,6 @@ death dates. Incomplete dates stay missing by default.
 dates <- omop_recipe(variables = list(age = omop_age_at("death")))
 recipe_execute(dates, out = c(output = "D_tour_dates"), datasources = conns)
 dsBaseClient::ds.quantileMean("D_tour_dates$age", datasources = conns)
-```
-
-```
-#>    5%   10%   25%   50%   75%   90%   95%  Mean
-#> 32.00 32.00 32.75 37.50 42.25 43.00 43.00 37.50
 ```
 
 The 24 complete ages are 32, 33, 42 and 43, with mean and median 37.5 years. The median is the midpoint
@@ -140,15 +127,6 @@ shape_sizes <- do.call(rbind, lapply(names(targets), function(shape)
 shape_sizes
 ```
 
-
-
-|Shape    | Rows|
-|:--------|----:|
-|wide     |   36|
-|long     |   60|
-|panel    |  108|
-|survival |   36|
-
 All four use the same 36 visitors. Long has 60 visits; the panel has 108 rows
 (36 people × three 30-day bins). Wide and survival each have 36 rows.
 Repeated rows are not independent participants.
@@ -174,12 +152,6 @@ causes <- omop_recipe(variables = list(cause = cause),
 recipe_execute(causes, out = c(people = "D_tour_causes"), datasources = conns)
 dsBaseClient::ds.table("D_tour_causes$cause",
   useNA = "always", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-```
-#> D_tour_causes$cause
-#> Myocardial_infarction             Pneumonia                    NA
-#>                    24                    12                    12
 ```
 
 There are 24 myocardial infarction deaths, 12 pneumonia deaths and 12 people
@@ -221,14 +193,6 @@ data.frame(`Band (g/dL)` = band_names,
   check.names = FALSE)
 ```
 
-
-
-|Band (g/dL)    | People| Mean (g/dL)|
-|:--------------|------:|-----------:|
-|below 14       |      9|       13.34|
-|14 to below 15 |      9|       14.32|
-|15 or above    |     10|       15.61|
-
 The groups contain 9, 9 and 10 people, with means 13.34, 14.32 and 15.61 g/dL
 respectively. These are actual within-band means of person-level means. The
 breaks are teaching choices, not clinical reference ranges.
@@ -249,15 +213,6 @@ target_units <- ds.omop.concept.search("gram per liter", domain = "Unit",
   standard_only = FALSE, datasources = conns)$pooled
 target_unit <- target_units[target_units$concept_name == "gram per liter", ]
 target_unit[c("concept_id", "concept_name")]
-```
-
-
-
-| concept_id|concept_name   |
-|----------:|:--------------|
-|       8636|gram per liter |
-
-``` r
 gl_id <- target_unit$concept_id
 ```
 
@@ -276,12 +231,6 @@ ds.omop.filter("D_tour_flagged", expr = omop_where(above_cutoff == 1L),
   newobj = "D_tour_selected", datasources = conns)
 dsBaseClient::ds.mean("D_tour_selected$hb_gl", datasources = conns)$Mean.by.Study
 ```
-
-
-
-| EstimatedMean| Nmissing| Nvalid| Ntotal|
-|-------------:|--------:|------:|------:|
-|           150|        0|     19|     19|
 
 The selected group has 19 people with no missing haemoglobin means. Its mean is
 150.00 g/L (15.00 g/dL), higher than the all-person mean of 144.67 g/L because

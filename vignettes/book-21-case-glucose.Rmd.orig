@@ -55,9 +55,9 @@ saveRDS(glucose_set, "glucose-concept.rds")
 ```
 
 Blood glucose is **3000483**, recorded in **8840**, milligram per deciliter
-(mg/dL). The locator shows a band of 225–229 rows and 10–14 people. The separate
-Serum or Plasma concept has records from only one person in the public synthetic
-source; its occurrence cannot support a released analysis. Do not combine
+(mg/dL). The locator reports exact counts when its complete table passes the
+checks. The separate Serum or Plasma concept has records from only one person
+in this public source, so a table including it is withheld. Do not combine
 specimens merely to increase the sample.
 
 ## Select a baseline and a genuine later value

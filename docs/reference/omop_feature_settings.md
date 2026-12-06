@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Import FeatureExtraction settings and construct covariates
+
+<div class="ref-description section level2">
 
 Accepts FeatureExtraction 3.14.0 prespecified or detailed settings
 objects, JSON text or a client-side JSON file. Template names are
@@ -16,7 +20,13 @@ retaining the upstream hash ID without selecting an observed-population
 collision winner. This keeps each person's contribution independent of
 other people. Colliding declarations require separate references.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_feature_settings(settings)
@@ -36,59 +46,73 @@ omop_fe_covariate(
 omop_fe_references(variables)
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - settings:
-    
-    FeatureExtraction settings or an omop\_fe\_settings object.
+-   settings:
 
-  - analysis\_id:
-    
+    FeatureExtraction settings or an omop_fe_settings object.
+
+-   analysis_id:
+
     FeatureExtraction analysis ID in this settings namespace.
 
-  - concept\_id:
-    
+-   concept_id:
+
     Vocabulary concept ID (0 for non-concept covariates).
 
-  - unit\_concept\_id:
-    
+-   unit_concept_id:
+
     Unit ID for numeric-value covariates.
 
-  - range\_group:
-    
+-   range_group:
+
     1 below, 2 within, 3 above the recorded reference range.
 
-  - value\_as\_concept\_id:
-    
+-   value_as_concept_id:
+
     Coded measurement/observation result concept ID.
 
-  - value\_id:
-    
+-   value_id:
+
     Category number for age group (floor(age/5)), calendar year, month,
     year\*100+month, or care site. These have conceptId 0 in
     covariateRef.
 
-  - time\_id:
-    
+-   time_id:
+
     Temporal interval number (starting at 1) or upstream sequence
     bucket; demographics have no timeId. Sequence buckets follow
     upstream SQL FLOOR(DATEDIFF(part,event,index)/interval), including
     negative values.
 
-  - event\_year:
-    
+-   event_year:
+
     Event year when temporalAnnual is requested.
 
-  - variables:
-    
-    List of variables constructed by omop\_fe\_covariate.
+-   variables:
+
+    List of variables constructed by omop_fe_covariate.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
-omop\_feature\_settings returns parsed analyses and temporal reference
-definitions. omop\_fe\_covariate returns a native recipe variable whose
-name contains the upstream covariate ID. omop\_fe\_references returns
+omop_feature_settings returns parsed analyses and temporal reference
+definitions. omop_fe_covariate returns a native recipe variable whose
+name contains the upstream covariate ID. omop_fe_references returns
 analysisRef, covariateRef and timeRef for the selected declarations.
 References describe declarations, so observed hash-collision counts are
 not returned. unitConceptId, valueAsConceptId and eventYear preserve the
 declared identities.
+
+</div>
+
+</div>

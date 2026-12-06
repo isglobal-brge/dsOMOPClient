@@ -35,15 +35,6 @@ change <- recipe_study_change(
 recipe_explain(change, offline = TRUE)
 ```
 
-```
-#> Recipe overview
-#> Produces: 'change': a table of variables per indexed episode.
-#> Data: measurement; visit_occurrence.
-#> Population: 'study': people indexed by event 'visit_occurrence_9202' (first eligible).
-#> Privacy: patient rows stay on each server. Final outputs must pass its minimum-person rule; small results may be refused or suppressed. Further summaries keep their own disclosure checks.
-#> Use detail = "semantics" for variables, time windows and all rules.
-```
-
 This is an editable ordinary recipe. It produces `baseline`, `followup`,
 `difference`, `ratio` and `percent_change`, one row per selected episode.
 The selection windows do not require complete observation throughout either
@@ -54,21 +45,7 @@ year. Add that eligibility requirement explicitly when the study needs it.
 published <- recipe_execute(change, out = c(change = "D_change"), datasources = conns)
 dsBaseClient::ds.mean("D_change$difference", type = "combine",
   datasources = conns)$Global.Mean
-```
-
-
-
-|                | EstimatedMean| Nmissing| Nvalid| Ntotal|
-|:---------------|-------------:|--------:|------:|------:|
-|studiesCombined |             6|       24|     12|     36|
-
-``` r
 dsBaseClient::ds.numNA("D_change$difference", datasources = conns)
-```
-
-```
-#> $site
-#> [1] 24
 ```
 
 Twelve episodes have weights 60 then 66 kg, so their mean change is 6 kg.
@@ -90,19 +67,6 @@ columns <- recipe_codebook(published)[[1]]$columns
 columns[c("name", "semantic_type", "r_type")]
 ```
 
-
-
-|name           |semantic_type |r_type    |
-|:--------------|:-------------|:---------|
-|row_id         |key           |character |
-|cohort_row_id  |key           |character |
-|person_id      |key           |character |
-|baseline       |numeric       |double    |
-|followup       |numeric       |double    |
-|difference     |numeric       |double    |
-|ratio          |numeric       |double    |
-|percent_change |numeric       |double    |
-
 The admitted codebook describes the assigned output. Each column also has an
 `interoperability` record for its concept role, inputs, time windows and method.
 
@@ -110,49 +74,8 @@ The admitted codebook describes the assigned output. Each column also has an
 ``` r
 baseline_declaration <- columns$interoperability[[which(columns$name == "baseline")]]
 baseline_declaration$concept_namespace
-```
-
-```
-#> [1] "not_applicable"
-```
-
-``` r
 baseline_declaration$inputs[[1]]$selection
-```
-
-```
-#> $table
-#> [1] "measurement"
-#>
-#> $column
-#> [1] "measurement_concept_id"
-#>
-#> $role
-#> [1] "domain"
-#>
-#> $namespace
-#> [1] "vocabulary"
-#>
-#> $standard
-#> [1] "standard_role"
-#>
-#> $vocabulary_id
-#> [1] "unresolved"
-```
-
-``` r
 baseline_declaration$time_window$windows[["variable/reducer"]]$declaration
-```
-
-```
-#> $start
-#> [1] -365
-#>
-#> $end
-#> [1] -1
-#>
-#> $anchor
-#> [1] "index"
 ```
 
 The baseline numeric value is not a concept ID; its **selection input** uses a
@@ -172,13 +95,6 @@ passed publication. Neither codebook is a patient-data extract.
 ds.omop.routes(question = "distributions")
 ```
 
-```
-#> Analysis routes — client registries (offline)
-#>   distributions: small-cell suppression; DP or heuristic noise, according to the contract.
-#> Use print(x, detail = "full") for APIs, conditions and reasons.
-#> Execution applies the current checks; this guide does not approve a release.
-```
-
 Offline guidance lists registered ways to answer common questions. It does not
 test private support or guarantee that a release will succeed. Downstream model
 functions retain their own disclosure checks.
@@ -189,35 +105,12 @@ registry. This asks for static declarations, not patient counts.
 
 ``` r
 routes <- ds.omop.routes(analysis = "dsomop:achilles.1", datasources = conns)
-```
-
-```
-#> Warning: analysis catalog: some entries depend on resources not present: tables
-#> {care_site, condition_occurrence, provider, condition_era, device_exposure,
-#> procedure_occurrence, cost, drug_era, payer_plan_period, drug_strength, concept_synonym,
-#> concept_relationship, relationship, location}
-```
-
-``` r
 print(routes, detail = "full")
-```
-
-```
-#> Analysis routes — server catalogue declarations (runtime availability unchecked)
-#>                 id question                  api                  route
-#>  dsomop:achilles.1    ohdsi ds.omop.analysis.run small_cell_suppression
-#>                  when
-#>  Current mode is auto
-#>                                                                          why pooling
-#>  The standard route checks support, suppresses small cells and bands counts.
-#>  server
-#>    site
-#> Execution applies the current checks; this guide does not approve a release.
 ```
 
 Read the condition and reason, including any scope or fallback restriction.
 As in chapter 25, the optional-domain warning concerns other catalogue entries.
-The runtime answer's protection label remains authoritative. A route description
+The runtime answer's disclosure rule remains authoritative. A route description
 does not authorize an unavailable field or lower a minimum-person threshold.
 
 ## Put related definitions in a bundle
@@ -236,14 +129,6 @@ bundle <- recipe_study_bundle(
     baseline_days = c(-365L, -1L), followup_days = c(1L, 365L)),
   name = "Weight follow-up study")
 bundle
-```
-
-```
-#> Weight follow-up study: 1 recipe(s), 1 template(s).
-#> Use $recipes, $templates and $parameters to inspect or continue the study.
-```
-
-``` r
 recipe_study_save(bundle, "weight-study.json")
 ```
 
@@ -257,25 +142,7 @@ Save admitted codebooks and source metadata separately, as in
 ``` r
 restored <- recipe_study_load("weight-study.json")
 all.equal(recipe_to_plan(restored$recipes$weight_change), recipe_to_plan(change))
-```
-
-```
-#> [1] TRUE
-```
-
-``` r
 recipe_params(restored$templates$baseline)
-```
-
-```
-#> $index
-#> omop_param 'index' (event): Event or era defining entry
-#>
-#> $select
-#> omop_param 'select' (string, default first_eligible): Selection among index candidates
-#>
-#> $lookback
-#> omop_param 'lookback' (integer, default 365)
 ```
 
 The plans compare equal; JSON can normalize R integer storage to numeric
@@ -302,14 +169,6 @@ expanded <- recipe_study_bundle(
   parameters = c(bundle$parameters, list(early_followup_days = c(1L, 30L))),
   name = "Weight follow-up comparisons")
 expanded
-```
-
-```
-#> Weight follow-up comparisons: 2 recipe(s), 1 template(s).
-#> Use $recipes, $templates and $parameters to inspect or continue the study.
-```
-
-``` r
 recipe_study_save(expanded, "weight-comparisons.json")
 ```
 

@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,6 +72,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -89,23 +99,31 @@
 
 
 
-<script src="v04_extraction_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Events, reducers and analysis outputs</h1>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/v04_extraction.Rmd" class="external-link"><code>vignettes/v04_extraction.Rmd</code></a></small>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/v04_extraction.Rmd" class="external-link"><code>vignettes/v04_extraction.Rmd</code></a></small>
       <div class="d-none name"><code>v04_extraction.Rmd</code></div>
     </div>
 
-    
-    
-<p>These 2.10.5 examples use the integrated recipe API implementation. They are not evaluated during documentation builds because they need live DataSHIELD connections and study-specific vocabulary inputs. Patient tables are assigned beside the data; use reviewed DataSHIELD methods to analyse them. The previous chapter explains populations and index dates.</p>
+
+
+<p>These 2.10.5 examples use the integrated recipe API implementation.
+They are not evaluated during documentation builds because they need
+live DataSHIELD connections and study-specific vocabulary inputs.
+Patient tables are assigned beside the data; use reviewed DataSHIELD
+methods to analyse them. The previous chapter explains populations and
+index dates.</p>
 <div class="section level2">
 <h2 id="choose-rows-then-columns">Choose rows, then columns<a class="anchor" aria-label="anchor" href="#choose-rows-then-columns"></a>
 </h2>
-<p>The simple layer is enough for baseline values around an index. Define concept sets for your vocabulary; the following IDs illustrate a diabetes study.</p>
+<p>The simple layer is enough for baseline values around an index.
+Define concept sets for your vocabulary; the following IDs illustrate a
+diabetes study.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"condition_occurrence"</span>, <span class="fl">201826</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -117,12 +135,22 @@
 <span>    visits <span class="op">=</span> <span class="fu"><a href="../reference/omop_ever.html">omop_count</a></span><span class="op">(</span><span class="st">"visit_occurrence"</span>, before <span class="op">=</span> <span class="fl">365</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  outputs <span class="op">=</span> <span class="st">"baseline"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_to_code.html">recipe_to_code</a></span><span class="op">(</span><span class="va">study</span><span class="op">)</span></span></code></pre></div>
-<p><code>before = 365</code> includes days -365 through 0; <code>after = 30</code> includes days 1 through 30. Choose only one of <code>before</code>, <code>after</code> and <code>window</code>. Without one, shortcuts use all history through index day. A numeric unit restricts rows to that unit; it does not convert values. <code><a href="../reference/omop_unit.html">omop_unit()</a></code> supplies explicit affine conversions, applied before predicates and reducers.</p>
+<p><code>before = 365</code> includes days -365 through 0;
+<code>after = 30</code> includes days 1 through 30. Choose only one of
+<code>before</code>, <code>after</code> and <code>window</code>. Without
+one, shortcuts use all history through index day. A numeric unit
+restricts rows to that unit; it does not convert values.
+<code><a href="../reference/omop_unit.html">omop_unit()</a></code> supplies explicit affine conversions, applied
+before predicates and reducers.</p>
 </div>
 <div class="section level2">
 <h2 id="education-level-and-cause-of-death-in-one-wide-table">Education level and cause of death in one wide table<a class="anchor" aria-label="anchor" href="#education-level-and-cause-of-death-in-one-wide-table"></a>
 </h2>
-<p>An education question is the observation’s <code>observation_concept_id</code>; the answer (primary, secondary, and so on) is <code>value_as_concept_id</code>. Choose the question’s concept ID from the site’s vocabulary. <code>education_question</code> below is that study input, not a universal education code.</p>
+<p>An education question is the observation’s
+<code>observation_concept_id</code>; the answer (primary, secondary, and
+so on) is <code>value_as_concept_id</code>. Choose the question’s
+concept ID from the site’s vocabulary. <code>education_question</code>
+below is that study input, not a universal education code.</p>
 <p>The familiar table/format spelling remains available:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">education</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span></span>
@@ -130,7 +158,9 @@
 <span>  value_source <span class="op">=</span> <span class="st">"value_as_concept_id"</span>, type <span class="op">=</span> <span class="st">"categorical"</span>, format <span class="op">=</span> <span class="st">"last_value"</span><span class="op">)</span></span>
 <span><span class="va">cause</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"cause_of_death"</span>, table <span class="op">=</span> <span class="st">"death"</span>,</span>
 <span>  column <span class="op">=</span> <span class="st">"cause_concept_id"</span>, type <span class="op">=</span> <span class="st">"categorical"</span>, format <span class="op">=</span> <span class="st">"first_value"</span><span class="op">)</span></span></code></pre></div>
-<p>The advanced spelling names an event and reducer. This selects the last coded answer through the index day, avoiding post-index education updates:</p>
+<p>The advanced spelling names an event and reducer. This selects the
+last coded answer through the index day, avoiding post-index education
+updates:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">education_event</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"observation"</span>, concepts <span class="op">=</span> <span class="va">education_question</span><span class="op">)</span></span>
 <span><span class="va">education</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"education"</span>, event <span class="op">=</span> <span class="va">education_event</span>,</span>
@@ -148,34 +178,97 @@
 <span>  options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>translate_concepts <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recipe_explain.html">recipe_explain</a></span><span class="op">(</span><span class="va">recipe</span>, conns <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">recipe</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>profile <span class="op">=</span> <span class="st">"D_profile"</span><span class="op">)</span>, conns <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<p>Translation follows the declared concept type, including renamed wide columns; it does not depend on an <code>_concept_id</code> suffix. The assigned columns are unordered factors with shared permitted levels. Joins and computations use internal IDs; the published labels are presentation. To use concept IDs as factor labels, set <code>options = list(translate_concepts = FALSE)</code> on the recipe. Since 2.10.6, concept columns are always factors with shared levels across retained sites. Compare their labels, for example <code>"4306655"</code>, rather than numeric IDs. <code>cause_of_death</code> is the coded cause, not proof that everyone has died; missing cause stays NA. It is an outcome description and may use future information, so do not treat it as a pre-index predictor.</p>
-<p>For a dataset that stores answers as text, this spelling illustrates the requested alternative, but it is deliberately refused under ordinary policy:</p>
+<p>Translation follows the declared concept type, including renamed wide
+columns; it does not depend on an <code>_concept_id</code> suffix. The
+assigned columns are unordered factors with shared permitted levels.
+Joins and computations use internal IDs; the published labels are
+presentation. To use concept IDs as factor labels, set
+<code>options = list(translate_concepts = FALSE)</code> on the recipe.
+Since 2.10.6, concept columns are always factors with shared levels
+across retained sites. Compare their labels, for example
+<code>"4306655"</code>, rather than numeric IDs.
+<code>cause_of_death</code> is the coded cause, not proof that everyone
+has died; missing cause stays NA. It is an outcome description and may
+use future information, so do not treat it as a pre-index predictor.</p>
+<p>For a dataset that stores answers as text, this spelling illustrates
+the requested alternative, but it is deliberately refused under ordinary
+policy:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">education_text</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"education_text"</span>, table <span class="op">=</span> <span class="st">"observation"</span>,</span>
 <span>  concept_id <span class="op">=</span> <span class="va">education_question</span>, value_source <span class="op">=</span> <span class="st">"value_as_string"</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"categorical"</span>, format <span class="op">=</span> <span class="st">"last_value"</span><span class="op">)</span></span>
 <span><span class="co"># recipe_to_plan() refuses a recipe that releases this class-1 source.</span></span></code></pre></div>
-<p><code>value_as_string</code> holds a source string; <code>cause_source_value</code> retains the original source cause code, such as an ICD-10 code. Both are protected source fields (class 1), even when a source code is structured rather than narrative text. Selecting a categorical type or renaming the column does not make them safe. Use coded <code>value_as_concept_id</code> and <code>cause_concept_id</code> for the portable recipe. An administrator’s existing sensitive-column override is not permission to use text predicates or to alias protected source columns through mutation.</p>
+<p><code>value_as_string</code> holds a source string;
+<code>cause_source_value</code> retains the original source cause code,
+such as an ICD-10 code. Both are protected source fields (class 1), even
+when a source code is structured rather than narrative text. Selecting a
+categorical type or renaming the column does not make them safe. Use
+coded <code>value_as_concept_id</code> and <code>cause_concept_id</code>
+for the portable recipe. An administrator’s existing sensitive-column
+override is not permission to use text predicates or to alias protected
+source columns through mutation.</p>
 </div>
 <div class="section level2">
 <h2 id="declare-labels-and-keep-complete-categories">Declare labels and keep complete categories<a class="anchor" aria-label="anchor" href="#declare-labels-and-keep-complete-categories"></a>
 </h2>
-<p>Use study-reviewed concept IDs as the names of a public <code>labels</code> map. Variable maps override recipe maps; equal labels deliberately combine categories. This example uses illustrative gender IDs, which must be checked for your CDM:</p>
+<p>Use study-reviewed concept IDs as the names of a public
+<code>labels</code> map. Variable maps override recipe maps; equal
+labels deliberately combine categories. This example uses illustrative
+gender IDs, which must be checked for your CDM:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gender</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"gender"</span>, table <span class="op">=</span> <span class="st">"person"</span>,</span>
 <span>  column <span class="op">=</span> <span class="st">"gender_concept_id"</span>, type <span class="op">=</span> <span class="st">"categorical"</span>, format <span class="op">=</span> <span class="st">"raw"</span>,</span>
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>`8507` <span class="op">=</span> <span class="st">"Male"</span>, `8532` <span class="op">=</span> <span class="st">"Female"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><code>column_names</code> maps stable untranslated generated column keys to complete R names. It renames columns without combining them; duplicate target names are refused. Automatic duplicate concept names are disambiguated by ID. Empty labels are refused, while a literal <code>"NA"</code> is a category distinct from missing. <code>factor_concepts = TRUE</code> remains accepted; <code>factor_concepts = FALSE</code> is rejected. Observed levels follow DataSHIELD’s factor-level maximum and density rule in both translation modes; the density rule counts a person’s repeated value once. Declared levels and complete recodes need no discovery. When a site’s observed levels exceed that rule, the servers declare a public vocabulary list that holds them, climbing the hierarchy only as far as the rule needs (up to each server’s <code>dsomop.auto_declared_levels_max</code>, 10000 by default); dates without <code>level_range</code> declare every period of their observed years. A refusal names the column, site and rule; declare the levels (for example with <code><a href="../reference/omop_concept_levels.html">omop_concept_levels()</a></code>), group them with <code><a href="../reference/omop_category_spec.html">omop_category_recode()</a></code> / <code><a href="../reference/omop_category_spec.html">omop_category_rollup()</a></code>, or narrow events with <code>concepts =</code>. Before a pooled model, <code><a href="../reference/ds.omop.drop_empty_levels.html">ds.omop.drop_empty_levels()</a></code> copies a table without the levels that no site uses.</p>
-<p>After publishing the education recipe above, use its committed symbol for a pooled table that retains every permitted category, including unused levels:</p>
+<p><code>column_names</code> maps stable untranslated generated column
+keys to complete R names. It renames columns without combining them;
+duplicate target names are refused. Automatic duplicate concept names
+are disambiguated by ID. Empty labels are refused, while a literal
+<code>"NA"</code> is a category distinct from missing.
+<code>factor_concepts = TRUE</code> remains accepted;
+<code>factor_concepts = FALSE</code> is rejected. Observed levels follow
+DataSHIELD’s factor-level maximum and density rule in both translation
+modes; the density rule counts a person’s repeated value once. Declared
+levels and complete recodes need no discovery. When a site’s observed
+levels exceed that rule, the servers declare a public vocabulary list
+that holds them, climbing the hierarchy only as far as the rule needs
+(up to each server’s <code>dsomop.auto_declared_levels_max</code>, 10000
+by default); dates without <code>level_range</code> declare every period
+of their observed years. A refusal names the column, site and rule;
+declare the levels (for example with
+<code><a href="../reference/omop_concept_levels.html">omop_concept_levels()</a></code>), group them with
+<code><a href="../reference/omop_category_spec.html">omop_category_recode()</a></code> /
+<code><a href="../reference/omop_category_spec.html">omop_category_rollup()</a></code>, or narrow events with
+<code>concepts =</code>. Before a pooled model,
+<code><a href="../reference/ds.omop.drop_empty_levels.html">ds.omop.drop_empty_levels()</a></code> copies a table without the
+levels that no site uses.</p>
+<p>After publishing the education recipe above, use its committed symbol
+for a pooled table that retains every permitted category, including
+unused levels:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.table.html">ds.omop.table</a></span><span class="op">(</span><span class="st">"D_profile"</span>, <span class="st">"education"</span>, conns <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<p>This helper preserves commas and other literal label text and excludes actual missing values. A failed or suppressed site count causes refusal, never a zero substitution. Direct <code>dsBaseClient::ds.table()</code> can omit globally unused levels. Concept factors keep their shared levels during model-frame subsetting; other packages still need their own reviewed methods and model compatibility checks.</p>
-<p>Derived sex uses the public <code>F</code>, <code>M</code> factor domain. Age bands, birth-year bands and calendar categories are ordered factors, including unused declared levels. Ordered factors use ordered contrasts in R models; choose your model coding explicitly. Use <code><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character()</a></code> for labels, not integer factor codes as values. CSV and Parquet staging preserve levels and order; read them through the staged descriptor contract rather than treating the CSV file as an ordinary download.</p>
+<p>This helper preserves commas and other literal label text and
+excludes actual missing values. A failed or suppressed site count causes
+refusal, never a zero substitution. Direct
+<code>dsBaseClient::ds.table()</code> can omit globally unused levels.
+Concept factors keep their shared levels during model-frame subsetting;
+other packages still need their own reviewed methods and model
+compatibility checks.</p>
+<p>Derived sex uses the public <code>F</code>, <code>M</code> factor
+domain. Age bands, birth-year bands and calendar categories are ordered
+factors, including unused declared levels. Ordered factors use ordered
+contrasts in R models; choose your model coding explicitly. Use
+<code><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character()</a></code> for labels, not integer factor codes as
+values. CSV and Parquet staging preserve levels and order; read them
+through the staged descriptor contract rather than treating the CSV file
+as an ordinary download.</p>
 </div>
 <div class="section level2">
 <h2 id="dates-calendar-periods-and-age-at-an-event">Dates, calendar periods and age at an event<a class="anchor" aria-label="anchor" href="#dates-calendar-periods-and-age-at-an-event"></a>
 </h2>
-<p>Native date helpers separate the date source from its presentation. A recipe <code>date_spec</code> supplies defaults; each variable overrides the fields it declares. These are variables that can be included in a wide output like education above:</p>
+<p>Native date helpers separate the date source from its presentation. A
+recipe <code>date_spec</code> supplies defaults; each variable overrides
+the fields it declares. These are variables that can be included in a
+wide output like education above:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">visit_quarter</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_date_spec.html">omop_date</a></span><span class="op">(</span><span class="st">"first_visit"</span>,</span>
 <span>  <span class="fu"><a href="../reference/omop_date_spec.html">omop_date_spec</a></span><span class="op">(</span>precision <span class="op">=</span> <span class="st">"quarter"</span>,</span>
@@ -189,14 +282,42 @@
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>visit_year <span class="op">=</span> <span class="st">"year"</span>, visit_month <span class="op">=</span> <span class="st">"month"</span>, weekday <span class="op">=</span> <span class="st">"weekday"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">age_at_death</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_date_spec.html">omop_age_at</a></span><span class="op">(</span><span class="st">"death"</span><span class="op">)</span></span>
 <span><span class="va">followup_days</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_date_spec.html">omop_time_between</a></span><span class="op">(</span><span class="st">"index"</span>, <span class="st">"observation_end"</span>, unit <span class="op">=</span> <span class="st">"days"</span><span class="op">)</span></span></code></pre></div>
-<p>Calendar periods default to ordered factors. <code>number</code> provides a trend coordinate; <code>start</code> and <code>end</code> provide inclusive Date bounds. <code>level_range</code> declares additional public levels, including unused middle years; it never filters observed dates. Names use fixed English. ISO week labels use <code>%G-W%V</code>, not <code>%Y-W%V</code>; custom patterns use a closed directive set. Fiscal calendars and explicitly profiled epidemiological weeks are available in <code><a href="../reference/omop_date_spec.html">omop_date_spec()</a></code>.</p>
-<p><code><a href="../reference/omop_date_spec.html">omop_age_at()</a></code> counts completed anniversaries at its own reference date; February 29 birthdays use March 1 in non-leap years. Incomplete birth dates return NA unless an explicit imputation is chosen. <code>unit = "annual_years"</code> requests calendar-year age instead. <code><a href="../reference/omop_age.html">omop_age()</a></code> also returns annual age. Use an explicit <code><a href="../reference/omop_date_spec.html">omop_date_spec()</a></code> on a first/last-date reducer to select Date presentation.</p>
-<p>For a reproducible future-date policy, use <code>omop_date_spec(future = "na", as_of = "2026-01-01")</code>. The policy applies after row selection: a selected later date becomes NA; it does not substitute an earlier event. Invalid dates remain missing. Exact-date assignment needs no <code>dsomop.allow_absolute_dates</code> opt-in. Date-derived columns retain class-2 provenance, final person support and all downstream aggregate controls.</p>
+<p>Calendar periods default to ordered factors. <code>number</code>
+provides a trend coordinate; <code>start</code> and <code>end</code>
+provide inclusive Date bounds. <code>level_range</code> declares
+additional public levels, including unused middle years; it never
+filters observed dates. Names use fixed English. ISO week labels use
+<code>%G-W%V</code>, not <code>%Y-W%V</code>; custom patterns use a
+closed directive set. Fiscal calendars and explicitly profiled
+epidemiological weeks are available in
+<code><a href="../reference/omop_date_spec.html">omop_date_spec()</a></code>.</p>
+<p><code><a href="../reference/omop_date_spec.html">omop_age_at()</a></code> counts completed anniversaries at its own
+reference date; February 29 birthdays use March 1 in non-leap years.
+Incomplete birth dates return NA unless an explicit imputation is
+chosen. <code>unit = "annual_years"</code> requests calendar-year age
+instead. <code><a href="../reference/omop_age.html">omop_age()</a></code> also returns annual age. Use an
+explicit <code><a href="../reference/omop_date_spec.html">omop_date_spec()</a></code> on a first/last-date reducer to
+select Date presentation.</p>
+<p>For a reproducible future-date policy, use
+<code>omop_date_spec(future = "na", as_of = "2026-01-01")</code>. The
+policy applies after row selection: a selected later date becomes NA; it
+does not substitute an earlier event. Invalid dates remain missing.
+Exact-date assignment needs no <code>dsomop.allow_absolute_dates</code>
+opt-in. Date-derived columns retain class-2 provenance, final person
+support and all downstream aggregate controls.</p>
 </div>
 <div class="section level2">
 <h2 id="understand-the-reducer">Understand the reducer<a class="anchor" aria-label="anchor" href="#understand-the-reducer"></a>
 </h2>
-<p>A reducer summarizes an event stream per person or episode. Count and binary return zero for an available empty stream. Value reducers return NA; a sum returns zero. Unavailable sources and undefined required anchors yield NA, including for counts. <code>first_value</code> and <code>last_value</code> select one complete row by date and deterministic source key; <code>missing = "skip"</code> skips missing values before selection, whereas <code>keep</code> retains the selected row’s missing value. Selected value, unit, operator and date must refer to the same row.</p>
+<p>A reducer summarizes an event stream per person or episode. Count and
+binary return zero for an available empty stream. Value reducers return
+NA; a sum returns zero. Unavailable sources and undefined required
+anchors yield NA, including for counts. <code>first_value</code> and
+<code>last_value</code> select one complete row by date and
+deterministic source key; <code>missing = "skip"</code> skips missing
+values before selection, whereas <code>keep</code> retains the selected
+row’s missing value. Selected value, unit, operator and date must refer
+to the same row.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"drug_exposure"</span>, <span class="fl">1503297</span>, descendants <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">era</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_era.html">omop_era</a></span><span class="op">(</span><span class="va">rx</span>, gap <span class="op">=</span> <span class="fl">30</span>, persistence <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
@@ -204,7 +325,18 @@
 <span>  reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"covered_days"</span>, window <span class="op">=</span> <span class="fu"><a href="../reference/omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">365</span><span class="op">)</span>,</span>
 <span>                         observed_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">observed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_age.html">omop_observed_days</a></span><span class="op">(</span><span class="fu"><a href="../reference/omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">365</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Course duration includes grace and persistence; <code>covered_days</code> unions recorded coverage and excludes those gaps. With <code>observed_only = TRUE</code>, the numerator and <code>observed_days</code> denominator use the same observed days. Thus PDC can be computed as covered/observed, with a zero denominator becoming NA. MPR uses <code>supply_days</code>, not <code>duration_sum</code>; overlapping supplies have different meanings in those measures. Stockpiling exposes a separate <code>effective_supply</code> relation that must be selected explicitly. Native comorbidity scores use conditions through their reference date (the episode index by default); a consumer with no unique index needs a fixed date.</p>
+<p>Course duration includes grace and persistence;
+<code>covered_days</code> unions recorded coverage and excludes those
+gaps. With <code>observed_only = TRUE</code>, the numerator and
+<code>observed_days</code> denominator use the same observed days. Thus
+PDC can be computed as covered/observed, with a zero denominator
+becoming NA. MPR uses <code>supply_days</code>, not
+<code>duration_sum</code>; overlapping supplies have different meanings
+in those measures. Stockpiling exposes a separate
+<code>effective_supply</code> relation that must be selected explicitly.
+Native comorbidity scores use conditions through their reference date
+(the episode index by default); a consumer with no unique index needs a
+fixed date.</p>
 </div>
 <div class="section level2">
 <h2 id="choose-an-output-shape">Choose an output shape<a class="anchor" aria-label="anchor" href="#choose-an-output-shape"></a>
@@ -221,15 +353,18 @@
 <tbody>
 <tr class="odd">
 <td><code>wide</code></td>
-<td>One row per declared person or episode; selected variables become columns.</td>
+<td>One row per declared person or episode; selected variables become
+columns.</td>
 </tr>
 <tr class="even">
 <td><code>long</code></td>
-<td>Event rows from <code>sources</code>; a reducer needs <code>broadcast = TRUE</code> to repeat over them.</td>
+<td>Event rows from <code>sources</code>; a reducer needs
+<code>broadcast = TRUE</code> to repeat over them.</td>
 </tr>
 <tr class="odd">
 <td><code>survival</code></td>
-<td>Named TAR components; first event, competing risk, recurrent events, counting process or multi-state as declared.</td>
+<td>Named TAR components; first event, competing risk, recurrent events,
+counting process or multi-state as declared.</td>
 </tr>
 <tr class="even">
 <td><code>intervals</code></td>
@@ -237,7 +372,8 @@
 </tr>
 <tr class="odd">
 <td><code>person_period</code></td>
-<td>Dense or sparse panels with explicit bins and source identities.</td>
+<td>Dense or sparse panels with explicit bins and source
+identities.</td>
 </tr>
 <tr class="even">
 <td>
@@ -249,7 +385,8 @@
 <td>
 <code>membership</code>, <code>dictionary</code>
 </td>
-<td>Patient membership, or plan/vocabulary reference metadata respectively.</td>
+<td>Patient membership, or plan/vocabulary reference metadata
+respectively.</td>
 </tr>
 <tr class="even">
 <td><code>joined</code></td>
@@ -257,8 +394,20 @@
 </tr>
 </tbody>
 </table>
-<p>An indexed population requires episode grain unless a person-grain output explicitly collapses episodes (<code>first_episode</code>, <code>last_episode</code> or <code>any</code>). A dense available-but-event-free source keeps its declared columns and zero/NA rules; an unavailable source is NA. Multi-concept source columns retain concept identity. Carry-forward is per source and concept, evaluated at period start.</p>
-<p>Survival windows and censoring are explicit. The recipe API adds no implicit cohort-end cap; request <code>index_end</code> when intended. A named TAR yields its own inventory entry, such as <code>D_tte.itt</code>. Each independently accessible patient component must pass distinct-person support; a passing roster does not permit a small event component to escape. Reference companions are released only with their passing family.</p>
+<p>An indexed population requires episode grain unless a person-grain
+output explicitly collapses episodes (<code>first_episode</code>,
+<code>last_episode</code> or <code>any</code>). A dense
+available-but-event-free source keeps its declared columns and zero/NA
+rules; an unavailable source is NA. Multi-concept source columns retain
+concept identity. Carry-forward is per source and concept, evaluated at
+period start.</p>
+<p>Survival windows and censoring are explicit. The recipe API adds no
+implicit cohort-end cap; request <code>index_end</code> when intended. A
+named TAR yields its own inventory entry, such as
+<code>D_tte.itt</code>. Each independently accessible patient component
+must pass distinct-person support; a passing roster does not permit a
+small event component to escape. Reference companions are released only
+with their passing family.</p>
 </div>
 <div class="section level2">
 <h2 id="publish-and-analyse">Publish and analyse<a class="anchor" aria-label="anchor" href="#publish-and-analyse"></a>
@@ -275,28 +424,77 @@
 <span>                newobj <span class="op">=</span> <span class="st">"D_profile_derived"</span>, conns <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ds.omop.filter.html">ds.omop.filter</a></span><span class="op">(</span><span class="st">"D_profile_derived"</span>, expr <span class="op">=</span> <span class="fu"><a href="../reference/omop_where.html">omop_where</a></span><span class="op">(</span><span class="va">has_cause</span> <span class="op">==</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>                newobj <span class="op">=</span> <span class="st">"D_deaths"</span>, conns <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<p>Fresh names may differ when destinations already exist. Verbs publish a new patient object and recheck its own support; mutations cannot read or write person, episode or set keys. They use a closed expression language, not arbitrary R. In-place mutation (<code>newobj = x</code>) keeps a rollback copy until federation commit is verified and invalidates DP provenance.</p>
-<p>Staged mode writes private server-local Parquet (CSV fallback) and returns validated descriptors, not download URLs. A server-side consumer resolves a committed component with <code>omopStagedDatasetPath()</code>. Uncommitted or revoked components are unreadable. Keep the returned dynamic inventory rather than predicting component suffixes.</p>
-<p>Exact birth components and exact age may be assigned on request. Assigned age bands accept any increasing integer grid starting at zero, including <code>c(0, 18, 19, 65)</code>, without per-band suppression. Aggregate endpoints retain their existing admission, banding and suppression rules; a permitted assigned column does not grant an unrestricted aggregate release.</p>
+<p>All OHDSI summaries use the server nfilter controls: distinct-person
+support, whole-table small-cell suppression and dsBase distribution
+controls. See <a href="v08_ohdsi_summaries.html">OHDSI summaries</a> and
+the disclosure contract.</p>
+<p>Staged mode writes private server-local Parquet (CSV fallback) and
+returns validated descriptors, not download URLs. A server-side consumer
+resolves a committed component with
+<code>omopStagedDatasetPath()</code>. Uncommitted or revoked components
+are unreadable. Keep the returned dynamic inventory rather than
+predicting component suffixes.</p>
+<p>Exact birth components and exact age may be assigned on request.
+Assigned age bands accept any increasing integer grid starting at zero,
+including <code>c(0, 18, 19, 65)</code>, without per-band suppression.
+Aggregate endpoints retain their existing admission, tabulation and
+suppression rules; a permitted assigned column does not grant an
+unrestricted aggregate release.</p>
 </div>
 <div class="section level2">
 <h2 id="numeric-presentation-and-recorded-day-reduction-in-2-10-5">Numeric presentation and recorded-day reduction in 2.10.5<a class="anchor" aria-label="anchor" href="#numeric-presentation-and-recorded-day-reduction-in-2-10-5"></a>
 </h2>
-<p><code><a href="../reference/omop_number_spec.html">omop_number_spec()</a></code> declares units, transforms, rounding and representation. <code><a href="../reference/omop_number_spec.html">omop_number_expr()</a></code> composes checked private arithmetic; <code><a href="../reference/omop_number_spec.html">omop_number_input()</a></code> chooses canonical or presented inputs explicitly. Signed64 selectors retain exact decimal transport, including the signed minimum and empty results. Arithmetic refuses inexact conversion to binary64. Keep raw/count identity representation when exact conversion is unavailable; do not repair a refusal by coercing IDs.</p>
-<p>Ordinary reducers weight records. To weight recorded concept-days equally, select events first and reduce within each day before applying the outer reducer:</p>
+<p><code><a href="../reference/omop_number_spec.html">omop_number_spec()</a></code> declares units, transforms, rounding
+and representation. <code><a href="../reference/omop_number_spec.html">omop_number_expr()</a></code> composes checked
+private arithmetic; <code><a href="../reference/omop_number_spec.html">omop_number_input()</a></code> chooses canonical
+or presented inputs explicitly. Signed64 selectors retain exact decimal
+transport, including the signed minimum and empty results. Arithmetic
+refuses inexact conversion to binary64. Keep raw/count identity
+representation when exact conversion is unavailable; do not repair a
+refusal by coercing IDs.</p>
+<p>Ordinary reducers weight records. To weight recorded concept-days
+equally, select events first and reduce within each day before applying
+the outer reducer:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">measurement_rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_number_spec.html">omop_number_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, concepts <span class="op">=</span> <span class="fl">3004410</span><span class="op">)</span>, value <span class="op">=</span> <span class="st">"value_as_number"</span><span class="op">)</span></span>
 <span><span class="va">daily_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_number_daily.html">omop_number_daily</a></span><span class="op">(</span><span class="va">measurement_rows</span>,</span>
 <span>  reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"mean"</span><span class="op">)</span>, within_day <span class="op">=</span> <span class="st">"mean"</span>, missing <span class="op">=</span> <span class="st">"skip"</span><span class="op">)</span></span></code></pre></div>
-<p>Choose concept IDs and normalize source units for the study. Within-day choices are <code>mean</code>, <code>max</code> and canonical-event <code>first</code>; missingness is <code>skip</code> or <code>propagate</code>, separately from the outer reducer. No absent days are filled, and multiple concepts remain separate concept-day observations. A server must advertise <code>number.daily</code> before this declaration can execute.</p>
-<p>The versioned <code><a href="../reference/omop_formula_bmi.html">omop_formula_bmi()</a></code>, <code><a href="../reference/omop_formula_bmi.html">omop_formula_map()</a></code>, <code><a href="../reference/omop_formula_bmi.html">omop_formula_ratio()</a></code> and <code><a href="../reference/omop_formula_bmi.html">omop_formula_egfr_ckdepi2021()</a></code> constructors expand into typed private operations. Declare coordinates and conversions explicitly. For eGFR, provide an explicit sex mapping and completed calendar age at the selected creatinine event; put source-unit normalization on the shared event used by both inputs. Invalid values produce typed NA; structural unit, anchor and version errors refuse. Independently selected measurements do not imply contemporaneity.</p>
+<p>Choose concept IDs and normalize source units for the study.
+Within-day choices are <code>mean</code>, <code>max</code> and
+canonical-event <code>first</code>; missingness is <code>skip</code> or
+<code>propagate</code>, separately from the outer reducer. No absent
+days are filled, and multiple concepts remain separate concept-day
+observations. A server must advertise <code>number.daily</code> before
+this declaration can execute.</p>
+<p>The versioned <code><a href="../reference/omop_formula_bmi.html">omop_formula_bmi()</a></code>,
+<code><a href="../reference/omop_formula_bmi.html">omop_formula_map()</a></code>, <code><a href="../reference/omop_formula_bmi.html">omop_formula_ratio()</a></code> and
+<code><a href="../reference/omop_formula_bmi.html">omop_formula_egfr_ckdepi2021()</a></code> constructors expand into
+typed private operations. Declare coordinates and conversions
+explicitly. For eGFR, provide an explicit sex mapping and completed
+calendar age at the selected creatinine event; put source-unit
+normalization on the shared event used by both inputs. Invalid values
+produce typed NA; structural unit, anchor and version errors refuse.
+Independently selected measurements do not imply contemporaneity.</p>
 </div>
 <div class="section level2">
 <h2 id="typed-categories-and-codebooks-in-2-10-5">Typed categories and codebooks in 2.10.5<a class="anchor" aria-label="anchor" href="#typed-categories-and-codebooks-in-2-10-5"></a>
 </h2>
-<p><code><a href="../reference/omop_category_rows.html">omop_category_rows()</a></code> and <code><a href="../reference/omop_category_column.html">omop_category_column()</a></code> select typed categorical sources; <code><a href="../reference/omop_category_spec.html">omop_category_spec()</a></code> declares public presentation. <code><a href="../reference/omop_category_rows.html">omop_category_indicators()</a></code> uses stable category keys, and <code><a href="../reference/omop_category_reduce.html">omop_category_reduce()</a></code> supplies typed input context for indicator <code>any</code>/<code>all</code> reductions. Ordinary <code>omop_reduce("any")</code> or <code>omop_reduce("all")</code> still needs an explicit predicate.</p>
-<p>Inspect <code>recipe_codebook(recipe)</code> before execution and <code>recipe_codebook(result)</code> afterward. The shared presentation contract preserves column order, numeric/date/ category copies, membership provenance and lossless character row keys. Execution resolves source availability and concrete storage types, so those fields need not equal unresolved prospective metadata. Keep the published codebook with the study and treat row keys as opaque strings.</p>
+<p><code><a href="../reference/omop_category_rows.html">omop_category_rows()</a></code> and
+<code><a href="../reference/omop_category_column.html">omop_category_column()</a></code> select typed categorical sources;
+<code><a href="../reference/omop_category_spec.html">omop_category_spec()</a></code> declares public presentation.
+<code><a href="../reference/omop_category_rows.html">omop_category_indicators()</a></code> uses stable category keys, and
+<code><a href="../reference/omop_category_reduce.html">omop_category_reduce()</a></code> supplies typed input context for
+indicator <code>any</code>/<code>all</code> reductions. Ordinary
+<code>omop_reduce("any")</code> or <code>omop_reduce("all")</code> still
+needs an explicit predicate.</p>
+<p>Inspect <code>recipe_codebook(recipe)</code> before execution and
+<code>recipe_codebook(result)</code> afterward. The shared presentation
+contract preserves column order, numeric/date/ category copies,
+membership provenance and lossless character row keys. Execution
+resolves source availability and concrete storage types, so those fields
+need not equal unresolved prospective metadata. Keep the published
+codebook with the study and treat row keys as opaque strings.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -305,7 +503,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

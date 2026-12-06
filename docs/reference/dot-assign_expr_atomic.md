@@ -1,8 +1,18 @@
+<div id="main" class="col-md-9" role="main">
+
 # Assign one server-side symbol atomically across a federation
+
+<div class="ref-description section level2">
 
 Assign one server-side symbol atomically across a federation
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 .assign_expr_atomic(
@@ -15,32 +25,46 @@ Assign one server-side symbol atomically across a federation
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - conns:
-    
+-   conns:
+
     Named DataSHIELD connections.
 
-  - newobj:
-    
+-   newobj:
+
     Destination symbol, which must not already exist.
 
-  - expr:
-    
+-   expr:
+
     Unevaluated assign expression.
 
-  - context:
-    
+-   context:
+
     Human-readable operation label.
 
-  - session\_symbol:
-    
+-   session_symbol:
+
     Optional local OMOP session name to update after commit.
 
-  - required\_symbols:
-    
+-   required_symbols:
+
     Source symbols that must exist on every server.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 \`newobj\`, invisibly.
+
+</div>
+
+</div>

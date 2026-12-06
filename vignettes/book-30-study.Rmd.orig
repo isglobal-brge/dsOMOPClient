@@ -109,7 +109,7 @@ print(routes, detail = "full")
 
 Read the condition and reason, including any scope or fallback restriction.
 As in chapter 25, the optional-domain warning concerns other catalogue entries.
-The runtime answer's protection label remains authoritative. A route description
+The runtime answer's disclosure rule remains authoritative. A route description
 does not authorize an unavailable field or lower a minimum-person threshold.
 
 ## Put related definitions in a bundle

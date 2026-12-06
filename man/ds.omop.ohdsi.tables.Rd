@@ -34,7 +34,8 @@ A \code{dsomop_result}. \code{$pooled} stacks the servers'
 }
 \description{
 Returns a catalog of all OHDSI result tables found across connected servers,
-including tool identification and row counts.
+including tool identification and reviewed schema metadata. Physical row
+counts and closed tables are not released.
 }
 \examples{
 \dontrun{

@@ -1,4 +1,8 @@
+<div id="main" class="col-md-9" role="main">
+
 # Private numeric presentation and expressions
+
+<div class="ref-description section level2">
 
 Declare numeric computations without evaluating analyst code. Unit
 conversion precedes source predicates/reduction; scalar transforms,
@@ -7,7 +11,13 @@ Missing/invalid inputs stay missing; unavailable sources stay
 unavailable even for presence/counts. Native language 2 and numeric
 capabilities are required at every site.
 
+</div>
+
+<div class="section level2">
+
 ## Usage
+
+<div class="sourceCode">
 
 ``` r
 omop_number_spec(
@@ -119,168 +129,182 @@ omop_number_derive(
 )
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Arguments
 
-  - unit:
-    
+-   unit:
+
     A source map, fixed unit conversion, source, or expression
     coordinate.
 
-  - transform:
-    
+-   transform:
+
     One transform or an ordered nonempty transform list.
 
-  - rounding:
-    
+-   rounding:
+
     A numeric rounding declaration.
 
-  - representation:
-    
+-   representation:
+
     number, bins, category, flag, present or missing.
 
-  - breaks:
-    
+-   breaks:
+
     Strictly increasing public boundaries; optional infinite tails.
 
-  - grid:
-    
-    count\_1\_2\_5, proportion\_quarters or signed\_decades.
+-   grid:
 
-  - closed:
-    
+    count_1\_2_5, proportion_quarters or signed_decades.
+
+-   closed:
+
     left or right interval closure.
 
-  - labels:
-    
+-   labels:
+
     Complete unique public labels, in numeric order.
 
-  - range:
-    
+-   range:
+
     reference, thresholds or bins.
 
-  - thresholds:
-    
+-   thresholds:
+
     Public thresholds in the incoming numeric coordinate.
 
-  - op:
-    
+-   op:
+
     lt, le, gt, ge, eq, ne, inside or outside.
 
-  - category\_map:
-    
+-   category_map:
+
     Complete nondecreasing bin-to-category mapping.
 
-  - levels:
-    
+-   levels:
+
     Complete ordered public category domain.
 
-  - pipeline:
-    
+-   pipeline:
+
     Ordered typed steps, atomic for inheritance.
 
-  - ...:
-    
+-   ...:
+
     Typed pipeline steps.
 
-  - from, to:
-    
+-   from, to:
+
     Canonical fixed-unit tokens.
 
-  - factor, offset:
-    
+-   factor, offset:
+
     Public affine parameters.
 
-  - method:
-    
+-   method:
+
     Transform, rounding or longitudinal method.
 
-  - center, scale:
-    
+-   center, scale:
+
     Public standardisation constants; scale must be positive.
 
-  - lower, upper:
-    
+-   lower, upper:
+
     Finite clipping bounds.
 
-  - digits:
-    
+-   digits:
+
     Decimal places (-308..308) or significant digits (1..17).
 
-  - exprs:
-    
+-   exprs:
+
     Closed mutate-v1 request, never executable R/SQL.
 
-  - result:
-    
+-   result:
+
     Assignment selected as result; defaults to the last assignment.
 
-  - variable:
-    
+-   variable:
+
     A numeric variable declaration.
 
-  - stage:
-    
+-   stage:
+
     canonical or presented numeric input.
 
-  - number\_spec:
-    
+-   number_spec:
+
     Numeric presentation declaration.
 
-  - broadcast:
-    
+-   broadcast:
+
     Explicit scalar broadcast to event rows (default false).
 
-  - event:
-    
+-   event:
+
     Typed event or registered source name.
 
-  - value:
-    
+-   value:
+
     Registered numeric value role/column.
 
-  - column:
-    
+-   column:
+
     Stable pre-rename logical numeric output column key.
 
-  - component:
-    
+-   component:
+
     Declared patient row-frame component name.
 
-  - window:
-    
+-   window:
+
     Explicit eligible-event window; NULL is unbounded.
 
-  - kind:
-    
+-   kind:
+
     nonmissing or missing numeric row count.
 
-  - missing:
-    
+-   missing:
+
     skip or keep endpoint missingness; slopes/thresholds require skip.
 
-  - reference:
-    
+-   reference:
+
     First observation, anchor, index or fixed ISO origin.
 
-  - time\_unit:
-    
+-   time_unit:
+
     days or weeks for slopes/attainment times.
 
-  - threshold:
-    
+-   threshold:
+
     Public observed-attainment threshold.
 
-  - inputs:
-    
+-   inputs:
+
     Named numeric declarations or explicit input bindings.
 
-  - reducer:
-    
+-   reducer:
+
     Optional numeric reducer, applied after same-event expressions.
+
+</div>
+
+<div class="section level2">
 
 ## Value
 
 A typed numeric specification, step, input or variable declaration.
+
+</div>
+
+<div class="section level2">
 
 ## Details
 
@@ -297,7 +321,13 @@ create no population. Threshold times mean first observed attainment,
 without interpolation. No observed range, unit inventory or failure
 count is released.
 
+</div>
+
+<div class="section level2">
+
 ## Examples
+
+<div class="sourceCode">
 
 ``` r
 lab <- omop_event("measurement", 3000963L, unit = omop_unit(8713L))
@@ -313,4 +343,16 @@ transformed <- omop_number_derive(list(x = mean_lab), doubled,
 study <- omop_recipe(variables = list(raw = omop_number(mean_lab),
   rounded = rounded, band = band, doubled = transformed))
 recipe_to_plan(study, version = 2)
+#> omop_plan (language 2.0)
+#>   events: lab_3000963
+#>   populations: base
+#>   variables: raw, rounded, band, doubled
+#>   outputs: output
+#>   publish: output
 ```
+
+</div>
+
+</div>
+
+</div>

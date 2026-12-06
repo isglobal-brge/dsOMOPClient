@@ -1,24 +1,36 @@
-# 7\. Populations and index events
+<div id="main" class="col-md-9" role="main">
+
+# 7. Populations and index events
+
+<div class="learn-box">
 
 **What you will learn**
 
 Choose who enters a study, define episodes and observation coverage,
 reuse a cohort, identify new users and sample controls at case time.
 
+</div>
+
 **You need:** the client packages and the Opal login from [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md).
 This chapter uses `omop.questionnaire`, the synthetic questionnaire
 study described there.
 
+<div class="section level2">
+
 ## Start this chapter
 
 Log in first:
+
+<div id="cb1" class="sourceCode">
 
 ``` r
 library(dsOMOPClient)
 conns <- ds.omop.login("https://localhost:8443", user = "administrator",
   password = "password", resource = "omop.questionnaire", server = "site")$conns
 ```
+
+</div>
 
 The connection is ready; `conns` identifies the server used by the
 analysis calls.
@@ -27,16 +39,20 @@ The 48 questionnaire participants form four groups. This short
 description lets you predict membership before running a recipe.
 
 | People | Visits per person          | Recorded death        | Education answers      |
-| -----: | -------------------------- | --------------------- | ---------------------- |
+|-------:|----------------------------|-----------------------|------------------------|
 |     12 | Outpatient, then inpatient | Myocardial infarction | Secondary → University |
 |     12 | Outpatient, then inpatient | Pneumonia             | University → Secondary |
 |     12 | One outpatient             | Myocardial infarction | None                   |
 |     12 | None                       | None                  | None                   |
 
 Observation runs from 2019 through 2025. Half of each death group died
-in 2023, the other half in 2024.
-[Chapter 4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.md)
+in 2023, the other half in 2024. [Chapter
+4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.md)
 identifies Inpatient Visit as **9201** and Outpatient Visit as **9202**.
+
+</div>
+
+<div class="section level2">
 
 ## Start with an index event
 
@@ -44,16 +60,26 @@ A *population* specifies who contributes rows. An *index* selects an
 event date for each study episode. Here a person’s first visit starts
 one episode.
 
+<div id="cb2" class="sourceCode">
+
 ``` r
 visits <- omop_event("visit_occurrence")
 visitors <- omop_population("visitors", index = omop_index(visits, select = "first"))
 ```
 
+</div>
+
 People without visits are absent. The default episode end is the end of
 the covering observation period. `select = "all"` would keep recurrent
 visit episodes.
 
+</div>
+
+<div class="section level2">
+
 ## Release membership as a private table
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 visit_members <- omop_recipe(populations = list(visitors),
@@ -61,26 +87,32 @@ visit_members <- omop_recipe(populations = list(visitors),
 recipe_execute(visit_members, out = c(members = "D_members"), datasources = conns)
 ```
 
+</div>
+
 Membership keeps private keys and episode dates. Count its rows:
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 dsBaseClient::ds.dim("D_members", datasources = conns)
 ```
 
-    #> $`dimensions of D_members in site`
-    #> [1] 36  6
-    #>
-    #> $`dimensions of D_members in combined studies`
-    #> [1] 36  6
+</div>
 
 There are 36 rows: one first-visit episode for each visitor. The 12
 people without visits do not enter. Later, selecting every visit will
 make a row count different from a person count.
 
+</div>
+
+<div class="section level2">
+
 ## Require an eligible visit
 
 A *criterion* is an inclusion test. These criteria require an inpatient
 record on the index day and at least 365 days of observation before it.
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 inpatient <- omop_event("visit_occurrence", concepts = 9201L)
@@ -90,12 +122,16 @@ eligible <- omop_population("eligible",
     omop_has(inpatient, window = omop_window(0, 0))))
 ```
 
+</div>
+
 `first_eligible` tests the complete criterion tree at each candidate,
 then selects the earliest passing visit. `first` selects a person’s
 first visit before testing; it would not advance to a later visit when
 that first one fails. Combine alternatives with `omop_any()` and joint
 requirements with `omop_all()`. Only TRUE survives; an unknown criterion
 is not evidence of eligibility.
+
+<div id="cb6" class="sourceCode">
 
 ``` r
 eligible_recipe <- omop_recipe(populations = list(eligible),
@@ -104,31 +140,28 @@ eligible_recipe <- omop_recipe(populations = list(eligible),
 recipe_execute(eligible_recipe, out = c(people = "D_eligible"), datasources = conns)
 ```
 
+</div>
+
 The count includes visits through the chosen index day.
+
+<div id="cb7" class="sourceCode">
 
 ``` r
 dsBaseClient::ds.dim("D_eligible", datasources = conns)
-```
-
-    #> $`dimensions of D_eligible in site`
-    #> [1] 24  4
-    #>
-    #> $`dimensions of D_eligible in combined studies`
-    #> [1] 24  4
-
-``` r
 dsBaseClient::ds.table("D_eligible$visits",
   useNA = "no", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_eligible$visits
-    #>  2
-    #> 24
+</div>
 
 There are 24 eligible people, each with two visits through entry. Their
 first visit was outpatient; their second visit is the first eligible
 inpatient visit. All have sufficient prior observation. The other 12
 visitors never have an inpatient visit, so they do not qualify.
+
+</div>
+
+<div class="section level2">
 
 ## Make coverage explicit
 
@@ -144,12 +177,18 @@ in `omop_population()`. A zero gap allows no unobserved days.
 Observation coverage does not establish that someone attended a visit or
 took a medicine.
 
+</div>
+
+<div class="section level2">
+
 ## Reuse an existing cohort
 
 A *results cohort* is a named definition with private membership and
 start/end dates already available to the resource. Saved cohort 1
 contains the 24 people in the two groups with myocardial infarction
 deaths. Its ID is a definition ID, not a patient ID.
+
+<div id="cb8" class="sourceCode">
 
 ``` r
 cohort_population <- omop_population("saved", index = omop_index(
@@ -160,17 +199,17 @@ recipe_execute(cohort_recipe, out = c(members = "D_cohort"), datasources = conns
 dsBaseClient::ds.dim("D_cohort", datasources = conns)
 ```
 
-    #> $`dimensions of D_cohort in site`
-    #> [1] 24  6
-    #>
-    #> $`dimensions of D_cohort in combined studies`
-    #> [1] 24  6
+</div>
 
 The 24 rows are the saved cohort episodes. This reads existing
 membership without writing a cohort to the database. Use
 `omop_in_cohort(1L)` as a criterion when you want membership alone while
 retaining a different index. Do not invent a cohort ID on a real
 resource.
+
+</div>
+
+<div class="section level2">
 
 ## Identify new users
 
@@ -182,17 +221,19 @@ checks both observation and absence of prior exposure.
 The medicine here is **950001**, Questionnaire study medicine. Look it
 up before selecting it:
 
+<div id="cb9" class="sourceCode">
+
 ``` r
 medicine <- ds.omop.concept.lookup(950001L, datasources = conns)
 medicine$pooled[c("concept_id", "concept_name")]
 ```
 
-| concept\_id | concept\_name                |
-| ----------: | :--------------------------- |
-|      950001 | Questionnaire study medicine |
+</div>
 
 This is a teaching medicine concept. We will group its records by
 concept ID.
+
+<div id="cb10" class="sourceCode">
 
 ``` r
 new_users <- omop_new_users(950001L, washout_days = 365, by = "concept")
@@ -202,30 +243,38 @@ new_user_recipe <- omop_study(new_users, outputs = "baseline",
 recipe_execute(new_user_recipe, out = c(baseline = "D_new_users"), datasources = conns)
 ```
 
+</div>
+
 The synthetic medicine uses concept grouping explicitly; ingredient
 grouping is the normal default when the vocabulary supplies ingredient
 relationships. The era uses a 30-day gap and ends at the treatment
 interval end. “New user” means no recorded use during this washout, not
 no lifetime use.
 
+<div id="cb11" class="sourceCode">
+
 ``` r
 dsBaseClient::ds.table("D_new_users$prior_fills",
   useNA = "no", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_new_users$prior_fills
-    #>  0
-    #> 36
+</div>
 
 All 36 new users have zero prior fills in days −365 to −1. That is an
 eligibility requirement, not a result to discover after admitting
 people.
+
+</div>
+
+<div class="section level2">
 
 ## Define cases and the control pool
 
 *Risk-set sampling* selects controls who are still eligible at each
 case’s event time. A person who becomes a case later may serve as a
 control earlier. For a compact teaching example the outcome is death.
+
+<div id="cb12" class="sourceCode">
 
 ``` r
 outcome <- omop_event("death")
@@ -235,11 +284,19 @@ controls <- omop_population("controls",
   filters = list(omop_observed(before = 365)))
 ```
 
-The control criteria are evaluated at the case’s date. The sampler also
-checks that a control is alive and has not had the outcome on or before
-that date.
+</div>
+
+The control criteria are evaluated at the case’s date. The matching
+routine also checks that a control is alive and has not had the outcome
+on or before that date.
+
+</div>
+
+<div class="section level2">
 
 ## Match at case time
+
+<div id="cb13" class="sourceCode">
 
 ``` r
 matched <- omop_population("matched", match = omop_match(
@@ -249,6 +306,8 @@ matched <- omop_population("matched", match = omop_match(
   replacement = "between_sets", insufficient = "keep_available"))
 ```
 
+</div>
+
 The seed fixes the sampling order. Controls may be reused between sets
 here; `replacement = "none"` forbids that reuse. If too few controls are
 available, this policy keeps those available; `drop_case` would discard
@@ -256,6 +315,8 @@ that case’s set. Here controls must share the case’s sex. Risk-set
 sampling already places each control at the case date, so matching
 calendar year would add nothing. Other designs may add age bands or
 prior-event strata.
+
+<div id="cb14" class="sourceCode">
 
 ``` r
 matched_recipe <- omop_recipe(populations = list(cases, controls, matched),
@@ -265,25 +326,30 @@ matched_recipe <- omop_recipe(populations = list(cases, controls, matched),
 recipe_execute(matched_recipe, out = c(sample = "D_matched"), datasources = conns)
 ```
 
+</div>
+
 The `set` column is a protected match-set key. Keep it for analyses that
 account for matching, such as conditional logistic regression; it is not
 a covariate to copy or summarise.
+
+<div id="cb15" class="sourceCode">
 
 ``` r
 dsBaseClient::ds.table("D_matched$is_case", "D_matched$sex",
   useNA = "no", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-|   |  F |  M |
-| :- | -: | -: |
-| 0 | 14 | 22 |
-| 1 | 14 | 22 |
+</div>
 
 Rows 1 and 0 represent cases and controls. Each has 14 females and 22
 males: 36 case rows and 36 control rows in total. Controls can recur
 between sets, so these are sampled rows, not 72 different people. They
 are not disease prevalence or counts of unique people. Matching defines
 a design; it does not by itself remove all confounding.
+
+</div>
+
+<div class="section level2">
 
 ## Exercise 1: count every visit episode
 
@@ -293,6 +359,8 @@ durations as person-time?
 
 Solution
 
+<div id="cb16" class="sourceCode">
+
 ``` r
 all_visitors <- omop_population("visitors", index = omop_index(visits, select = "all"))
 all_recipe <- omop_recipe(populations = list(all_visitors),
@@ -301,17 +369,18 @@ recipe_execute(all_recipe, out = c(members = "D_all_visitors"), datasources = co
 dsBaseClient::ds.dim("D_all_visitors", datasources = conns)
 ```
 
-    #> $`dimensions of D_all_visitors in site`
-    #> [1] 60  6
-    #>
-    #> $`dimensions of D_all_visitors in combined studies`
-    #> [1] 60  6
+</div>
 
 There are 60 episodes from 36 visitors: 24 people have two visits and 12
 have one. With the default end at observation end, episodes for the same
 person overlap; summing their durations would count time repeatedly.
-Choose an appropriate `omop_end("event_end")` or `omop_end("fixed",
-...)` and resolve overlaps before using episodes to measure person-time.
+Choose an appropriate `omop_end("event_end")` or
+`omop_end("fixed", ...)` and resolve overlaps before using episodes to
+measure person-time.
+
+</div>
+
+<div class="section level2">
 
 ## Exercise 2: first versus first eligible
 
@@ -319,6 +388,8 @@ Use `select = "first"` with the same inpatient and prior-observation
 criteria. Would it advance past an outpatient first visit?
 
 Solution
+
+<div id="cb17" class="sourceCode">
 
 ``` r
 first_only <- omop_population("first_only",
@@ -330,14 +401,17 @@ first_recipe <- omop_recipe(populations = list(first_only),
 recipe_execute(first_recipe, out = c(members = "D_first_only"), datasources = conns)
 ```
 
-    #> Error:
-    #> ! Plan publication refused: site:members [insufficient_support]. Execution-owned artifacts were revoked and removed.
+</div>
 
 Every first visit in the teaching data is outpatient, so nobody meets
 the inpatient criterion at that visit. The empty result is refused; the
 message itself does not disclose a count. `first_eligible` searches
 later visits and admits the 24 people shown earlier. This is a different
 study definition, not a way to weaken the release rule.
+
+</div>
+
+<div class="section level2">
 
 ## Recap
 
@@ -347,3 +421,7 @@ definitions in the same language.
 
 **Next:** [8. Choosing an output
 format](https://isglobal-brge.github.io/dsOMOPClient/articles/book-08-outputs.md).
+
+</div>
+
+</div>

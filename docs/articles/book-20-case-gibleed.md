@@ -1,10 +1,16 @@
-# 20\. Case study: celecoxib versus diclofenac
+<div id="main" class="col-md-9" role="main">
+
+# 20. Case study: celecoxib versus diclofenac
+
+<div class="learn-box">
 
 **What you will learn**
 
 Find the study concepts, define mutually exclusive new-user entry,
 account for censoring, and fit a pooled adjusted constant-hazard
 survival model.
+
+</div>
 
 **You need:** the Opal login from [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md),
@@ -14,12 +20,16 @@ and the preceding tutorial chapters. This chapter uses the two GiBleed
 sites. All observations are public synthetic teaching data; the
 numerical results are not clinical evidence.
 
+<div class="section level2">
+
 ## Research question
 
 Among people beginning celecoxib or diclofenac after a year without
 either drug, how does first GI bleeding during the following year
 differ? We adjust for age. This is a methods exercise; age adjustment
 alone does not identify a causal drug effect.
+
+<div id="cb1" class="sourceCode">
 
 ``` r
 library(dsOMOPClient)
@@ -29,31 +39,30 @@ two_conns <- ds.omop.login(rep("https://localhost:8443", 2), user = "administrat
   resource = c(north = "omop.gibleed_north", south = "omop.gibleed_south"))$conns
 ```
 
+</div>
+
 The two GiBleed resources hold disjoint halves of the public GiBleed
 people, so no person is counted twice when the sites are pooled.
 
+</div>
+
+<div class="section level2">
+
 ## Find the drugs and outcome
+
+<div id="cb2" class="sourceCode">
 
 ``` r
 ce <- ds.omop.concept.search("celecoxib", domain = "Drug", datasources = two_conns)$pooled
 di <- ds.omop.concept.search("diclofenac", domain = "Drug", datasources = two_conns)$pooled
 gi <- ds.omop.concept.search("Gastrointestinal hemorrhage", domain = "Condition", datasources = two_conns)$pooled
 rbind(ce, di, gi)[c("concept_id", "concept_name", "standard_concept", "concept_class_id")]
-```
-
-| concept\_id | concept\_name                                       | standard\_concept | concept\_class\_id |
-| ----------: | :-------------------------------------------------- | :---------------- | :----------------- |
-|     1118088 | celecoxib 200 MG Oral Capsule \[Celebrex\]          | S                 | Branded Drug       |
-|     1118084 | celecoxib                                           | S                 | Ingredient         |
-|    40162359 | Diclofenac Sodium 75 MG Delayed Release Oral Tablet | S                 | Clinical Drug      |
-|     1124300 | Diclofenac                                          | S                 | Ingredient         |
-|      192671 | Gastrointestinal hemorrhage                         | S                 | Clinical Finding   |
-
-``` r
 ceid <- ce$concept_id[trimws(ce$concept_name) == "celecoxib"]
 diid <- di$concept_id[trimws(di$concept_name) == "Diclofenac"]
 giid <- gi$concept_id[trimws(gi$concept_name) == "Gastrointestinal hemorrhage"]
 ```
+
+</div>
 
 Select **1118084** (celecoxib), **1124300** (Diclofenac) and **192671**
 (Gastrointestinal hemorrhage), then inspect descendants. These GiBleed
@@ -66,38 +75,27 @@ vocabulary lacks the ingredient-to-product ancestor edge from
 does not establish a descendant relationship, which is why only the seed
 appears below.
 
+<div id="cb3" class="sourceCode">
+
 ``` r
 ce_children <- ds.omop.concept.descendants(ceid, datasources = two_conns)$pooled
 ce_children[c("concept_id", "concept_name")]
-```
-
-| concept\_id | concept\_name |
-| ----------: | :------------ |
-|     1118084 | celecoxib     |
-
-``` r
 ds.omop.concept.locate(c(ceid, diid, giid), type = "both",
   datasources = two_conns)$pooled
-```
-
-| concept\_id | table\_name           | concept\_column        | n\_records | n\_persons |
-| ----------: | :-------------------- | :--------------------- | ---------: | ---------: |
-|      192671 | condition\_era        | condition\_concept\_id |        475 |        475 |
-|      192671 | condition\_occurrence | condition\_concept\_id |        475 |        475 |
-|     1118084 | drug\_exposure        | drug\_concept\_id      |       1840 |       1840 |
-|     1118084 | drug\_era             | drug\_concept\_id      |       1840 |       1840 |
-|     1124300 | drug\_exposure        | drug\_concept\_id      |        850 |        850 |
-|     1124300 | drug\_era             | drug\_concept\_id      |        850 |        850 |
-
-``` r
 study_sets <- list(celecoxib = omop_concept_set(ceid, descendants = TRUE),
   diclofenac = omop_concept_set(diid, descendants = TRUE),
   bleeding = omop_concept_set(giid, descendants = TRUE))
 ```
 
+</div>
+
 The locator shows recorded use of both ingredient IDs and the bleeding
-concept. Counts are bands of five; the analysis below supplies its own
-exact denominators.
+concept. Counts are exact after disclosure checks; the analysis below
+defines its own study population and denominators.
+
+</div>
+
+<div class="section level2">
 
 ## Define entry and washout
 
@@ -108,6 +106,8 @@ unambiguous. Later switching does not change baseline treatment: this is
 an initial-treatment follow-up definition. Exclude any bleeding before
 or at entry so the outcome is first recorded bleeding after entry,
 rather than recurrence of a known prior outcome.
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 ce_event <- omop_event("drug_exposure", study_sets$celecoxib, name = "celecoxib")
@@ -122,11 +122,19 @@ users <- omop_population("users", index = omop_index(omop_any_of(ce_event, di_ev
     omop_has(di_event, window = omop_window(0, 0))))))
 ```
 
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Join baseline variables to censored follow-up
 
 One row represents one person’s first eligible episode. Only the joined
 analysis frame is published; its dependencies remain private
 intermediates.
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 comparison <- omop_recipe(populations = list(users),
@@ -147,6 +155,8 @@ comparison <- omop_recipe(populations = list(users),
 recipe_execute(comparison, out = c(analysis = "D_comparison"), datasources = two_conns)
 ```
 
+</div>
+
 The censor list and 365-day window define the estimand. Event = 0 means
 censored within that follow-up, not “never bleeds”. Person rows remain
 private at each site.
@@ -160,6 +170,10 @@ accept. Use `omop_age_at("index")` where the source schema supports it;
 here the integral component values permit the completed-age calculation
 below.
 
+</div>
+
+<div class="section level2">
+
 ## Describe the arms before modelling
 
 Follow-up starts on day 1 and ends at bleeding, death, observation end
@@ -167,6 +181,8 @@ or day 365, whichever comes first. The survival output measures elapsed
 days as exit minus entry. A day-1 outcome would therefore have zero
 time; check this before taking a logarithm rather than silently adding
 time or dropping those events.
+
+<div id="cb6" class="sourceCode">
 
 ``` r
 ds.omop.mutate("D_comparison", years = follow_up_days / 365.25,
@@ -177,28 +193,19 @@ ds.omop.mutate("D_comparison", years = follow_up_days / 365.25,
   newobj = "D_comparison_model", datasources = two_conns)
 dsBaseClient::ds.table("D_comparison_model$zero_time",
   datasources = two_conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-    #> D_comparison_model$zero_time
-    #>    0   NA
-    #> 2630    0
-
-``` r
 dsBaseClient::ds.table("D_comparison$celecoxib",
   "D_comparison$event", datasources = two_conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-|    |    0 |   1 | NA |
-| :- | ---: | --: | -: |
-| 0  |  706 | 124 |  0 |
-| 1  | 1445 | 355 |  0 |
-| NA |    0 |   0 |  0 |
+</div>
 
 All 2,630 episodes have positive time. Treatment 0 is diclofenac and 1
 is celecoxib; event 1 is bleeding and 0 is censoring. The event counts
 are 124 and 355 respectively. No prior bleeding is present in these
 synthetic data, so the exclusion leaves these counts unchanged while
 making the study definition explicit.
+
+<div id="cb7" class="sourceCode">
 
 ``` r
 arm_summary <- do.call(rbind, lapply(0:1, function(arm) {
@@ -217,16 +224,17 @@ arm_summary <- do.call(rbind, lapply(0:1, function(arm) {
 arm_summary
 ```
 
-| Arm        | People | Events | Person\_years | Rate\_per\_1000 | Mean\_followup\_days | Mean\_age |
-| :--------- | -----: | -----: | ------------: | --------------: | -------------------: | --------: |
-| Diclofenac |    830 |    124 |        710.05 |          174.64 |               312.46 |     38.10 |
-| Celecoxib  |   1800 |    355 |       1470.74 |          241.37 |               298.44 |     38.17 |
+</div>
 
 Celecoxib contributes 1,800 people, 355 events and 1,470.74
 person-years; diclofenac contributes 830 people, 124 events and 710.05
 person-years. The crude rates are about 241 and 175 per 1,000
 person-years. Read the age and follow-up columns too: unequal follow-up
 is why a comparison of raw event counts would mislead.
+
+</div>
+
+<div class="section level2">
 
 ## Fit an adjusted survival model with dsBase
 
@@ -235,6 +243,8 @@ follow-up. Fit a Poisson model of the event indicator with
 log(person-years) as an offset. The treatment coefficient is a log
 hazard ratio against diclofenac, conditional on completed age at entry.
 This is not a Cox model.
+
+<div id="cb8" class="sourceCode">
 
 ``` r
 dsBaseClient::ds.log("D_comparison_model$years", newobj = "log_years", datasources = two_conns)
@@ -246,15 +256,17 @@ data.frame(Hazard_ratio = exp(beta),
   Lower_95 = exp(beta - 1.96 * se), Upper_95 = exp(beta + 1.96 * se))
 ```
 
-| Hazard\_ratio | Lower\_95 | Upper\_95 |
-| ------------: | --------: | --------: |
-|          1.38 |     1.124 |     1.692 |
+</div>
 
 After age adjustment, celecoxib starters have about 1.38 times the
 bleeding hazard of diclofenac starters (95% CI about 1.12–1.69), under
 the constant-hazard assumption. Age adjustment alone cannot remove
 confounding by indication, selection or outcome misclassification; this
 synthetic association is not a causal drug effect.
+
+</div>
+
+<div class="section level2">
 
 ## Exercises
 
@@ -264,14 +276,14 @@ adequate adjustment?
 
 Solution 1
 
+<div id="cb9" class="sourceCode">
+
 ``` r
 data.frame(Crude_rate_ratio = arm_summary$Rate_per_1000[2] /
   arm_summary$Rate_per_1000[1], Adjusted_hazard_ratio = exp(beta))
 ```
 
-| Crude\_rate\_ratio | Adjusted\_hazard\_ratio |
-| -----------------: | ----------------------: |
-|              1.382 |                    1.38 |
+</div>
 
 Both ratios are about 1.38. Similar estimates only show that this age
 adjustment changes little here; they do not rule out other confounding.
@@ -281,6 +293,8 @@ bleeding?
 
 Solution 2
 
+<div id="cb10" class="sourceCode">
+
 ``` r
 ds.omop.mutate("D_comparison", early_censor = ifelse(event == 0 & follow_up_days < 364, 1L, 0L),
   newobj = "D_censor", datasources = two_conns)
@@ -288,14 +302,16 @@ dsBaseClient::ds.table("D_censor$early_censor",
   datasources = two_conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_censor$early_censor
-    #>    0    1   NA
-    #> 2578   52    0
+</div>
 
 The 52 early censored episodes end at observation end; GiBleed has no
 recorded deaths. Event-free follow-up through day 365 has elapsed
 duration 364 from day 1. Censoring means the outcome is unknown after
 follow-up ends, not that it never occurs.
+
+</div>
+
+<div class="section level2">
 
 ## Recap
 
@@ -306,3 +322,7 @@ diagnostics remain part of interpretation.
 
 **Next:** [21. Case study: glucose
 trajectories](https://isglobal-brge.github.io/dsOMOPClient/articles/book-21-case-glucose.md).
+
+</div>
+
+</div>

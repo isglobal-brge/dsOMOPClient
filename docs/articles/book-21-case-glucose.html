@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dsOMOPClient</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.10.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     <li><a class="dropdown-item" href="../articles/book-32-studio.html">32. Working in OMOP Studio</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/v01_workflows.html">Workflow contracts and result views</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_ohdsi_summaries.html">OHDSI summaries and pooling</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/inst/doc/administration.md">Server administration</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md">Disclosure-control contract</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/isglobal-brge/dsOMOPClient/releases">GitHub releases</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
@@ -87,28 +97,36 @@
 
 
 
-<script src="book-21-case-glucose_files/accessible-code-block-0.0.1/empty-anchor.js"></script><div class="row">
+
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>21. Case study: glucose trajectories</h1>
-                        <h4 data-toc-skip class="author">David Sarrat González</h4>
-            
-      
-      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/main/vignettes/book-21-case-glucose.Rmd" class="external-link"><code>vignettes/book-21-case-glucose.Rmd</code></a></small>
+                        <h4 data-toc-skip class="author">David Sarrat
+González</h4>
+
+
+      <small class="dont-index">Source: <a href="https://github.com/isglobal-brge/dsOMOPClient/blob/HEAD/vignettes/book-21-case-glucose.Rmd" class="external-link"><code>vignettes/book-21-case-glucose.Rmd</code></a></small>
       <div class="d-none name"><code>book-21-case-glucose.Rmd</code></div>
     </div>
 
-    
-    
+
+
 <div class="learn-box">
 <p><strong>What you will learn</strong></p>
-<p>Describe first and later glucose readings, distinguish change from slope, handle unobserved threshold attainment, and interpret a model with only ten people.</p>
+<p>Describe first and later glucose readings, distinguish change from
+slope, handle unobserved threshold attainment, and interpret a model
+with only ten people.</p>
 </div>
-<p><strong>You need:</strong> the Opal login from <a href="book-00-start.html">Getting started</a> and <a href="book-14-labs.html">the lab lesson</a>. This chapter uses <code>omop.synthea</code>.</p>
+<p><strong>You need:</strong> the Opal login from <a href="book-00-start.html">Getting started</a> and <a href="book-14-labs.html">the lab lesson</a>. This chapter uses
+<code>omop.synthea</code>.</p>
 <div class="section level2">
 <h2 id="research-question">Research question<a class="anchor" aria-label="anchor" href="#research-question"></a>
 </h2>
-<p>Among people with blood-glucose measurements, how do values change over recorded follow-up? This is a lab-defined population, not a diagnosis-confirmed diabetes cohort. The Synthea data are synthetic; the cutoffs below are teaching rules.</p>
+<p>Among people with blood-glucose measurements, how do values change
+over recorded follow-up? This is a lab-defined population, not a
+diagnosis-confirmed diabetes cohort. The Synthea data are synthetic; the
+cutoffs below are teaching rules.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://isglobal-brge.github.io/dsOMOPClient/">dsOMOPClient</a></span><span class="op">)</span></span>
 <span><span class="va">conns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.login.html">ds.omop.login</a></span><span class="op">(</span><span class="st">"https://localhost:8443"</span>, user <span class="op">=</span> <span class="st">"administrator"</span>,</span>
@@ -119,80 +137,28 @@
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ds.omop.concept.search.html">ds.omop.concept.search</a></span><span class="op">(</span><span class="st">"Glucose"</span>, domain <span class="op">=</span> <span class="st">"Measurement"</span>, vocabulary <span class="op">=</span> <span class="st">"LOINC"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
-<span><span class="va">hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">concept_name</th>
-<th align="left">standard_concept</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">3000483</td>
-<td align="left">Glucose [Mass/volume] in Blood</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">3004501</td>
-<td align="left">Glucose [Mass/volume] in Serum or Plasma</td>
-<td align="left">S</td>
-</tr>
-<tr class="odd">
-<td align="right">3009261</td>
-<td align="left">Glucose [Presence] in Urine by Test strip</td>
-<td align="left">S</td>
-</tr>
-<tr class="even">
-<td align="right">3024629</td>
-<td align="left">Glucose [Mass/volume] in Urine by Test strip</td>
-<td align="left">S</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">glucose_id</span> <span class="op">&lt;-</span> <span class="va">hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Glucose [Mass/volume] in Blood"</span><span class="op">]</span></span>
-<span><span class="fu"><a href="../reference/ds.omop.concept.locate.html">ds.omop.concept.locate</a></span><span class="op">(</span><span class="va">glucose_id</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">concept_id</th>
-<th align="left">table_name</th>
-<th align="left">concept_column</th>
-<th align="right">n_records</th>
-<th align="right">n_persons</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">3000483</td>
-<td align="left">measurement</td>
-<td align="left">measurement_concept_id</td>
-<td align="right">225</td>
-<td align="right">10</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.value.counts.html">ds.omop.value.counts</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="st">"unit_concept_id"</span>, concept_id <span class="op">=</span> <span class="va">glucose_id</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"value"</span>, <span class="st">"concept_name"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">value</th>
-<th align="left">concept_name</th>
-<th align="right">n</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="left">8840</td>
-<td align="left">milligram per deciliter</td>
-<td align="right">225</td>
-</tr></tbody>
-</table>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">glucose_set</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">glucose_id</span><span class="op">)</span></span>
+<span><span class="va">hits</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"concept_id"</span>, <span class="st">"concept_name"</span>, <span class="st">"standard_concept"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">glucose_id</span> <span class="op">&lt;-</span> <span class="va">hits</span><span class="op">$</span><span class="va">concept_id</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">hits</span><span class="op">$</span><span class="va">concept_name</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Glucose [Mass/volume] in Blood"</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/ds.omop.concept.locate.html">ds.omop.concept.locate</a></span><span class="op">(</span><span class="va">glucose_id</span>, type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span></span>
+<span><span class="fu"><a href="../reference/ds.omop.value.counts.html">ds.omop.value.counts</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="st">"unit_concept_id"</span>, concept_id <span class="op">=</span> <span class="va">glucose_id</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"both"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">pooled</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"value"</span>, <span class="st">"concept_name"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">glucose_set</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_concept_set.html">omop_concept_set</a></span><span class="op">(</span><span class="va">glucose_id</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">glucose_set</span>, <span class="st">"glucose-concept.rds"</span><span class="op">)</span></span></code></pre></div>
-<p>Blood glucose is <strong>3000483</strong>, recorded in <strong>8840</strong>, milligram per deciliter (mg/dL). The locator shows a band of 225–229 rows and 10–14 people. The separate Serum or Plasma concept has records from only one person in the public synthetic source; its occurrence cannot support a released analysis. Do not combine specimens merely to increase the sample.</p>
+<p>Blood glucose is <strong>3000483</strong>, recorded in
+<strong>8840</strong>, milligram per deciliter (mg/dL). The locator
+reports exact counts when its complete table passes the checks. The
+separate Serum or Plasma concept has records from only one person in
+this public source, so a table including it is withheld. Do not combine
+specimens merely to increase the sample.</p>
 </div>
 <div class="section level2">
 <h2 id="select-a-baseline-and-a-genuine-later-value">Select a baseline and a genuine later value<a class="anchor" aria-label="anchor" href="#select-a-baseline-and-a-genuine-later-value"></a>
 </h2>
-<p>Index on first glucose. The last-value window starts the following day, so a person with only a baseline reading cannot supply a follow-up outcome. A slope uses all readings and their actual spacing; last minus first ignores how long the change took.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>Index on first glucose. The last-value window starts the following
+day, so a person with only a baseline reading cannot supply a follow-up
+outcome. A slope uses all readings and their actual spacing; last minus
+first ignores how long the change took.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glucose</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_event.html">omop_event</a></span><span class="op">(</span><span class="st">"measurement"</span>, <span class="va">glucose_set</span>, unit <span class="op">=</span> <span class="fu"><a href="../reference/omop_unit.html">omop_unit</a></span><span class="op">(</span><span class="fl">8840L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">first</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="va">glucose</span>, reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"first_value"</span>, window <span class="op">=</span> <span class="fu"><a href="../reference/omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">last</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omop_variable.html">omop_variable</a></span><span class="op">(</span>event <span class="op">=</span> <span class="va">glucose</span>, reducer <span class="op">=</span> <span class="fu"><a href="../reference/omop_reduce.html">omop_reduce</a></span><span class="op">(</span><span class="st">"last_value"</span>, window <span class="op">=</span> <span class="fu"><a href="../reference/omop_window.html">omop_window</a></span><span class="op">(</span><span class="fl">1</span>, <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -209,191 +175,101 @@
 <span><span class="fu"><a href="../reference/recipe_execute.html">recipe_execute</a></span><span class="op">(</span><span class="va">trajectory</span>, out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>people <span class="op">=</span> <span class="st">"D_glucose"</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first"</span>, <span class="st">"last"</span>, <span class="st">"change"</span>, <span class="st">"per_year"</span>, <span class="st">"followup_days"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">column</span><span class="op">)</span></span>
 <span>  <span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.quantileMean</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"D_glucose$"</span>, <span class="va">column</span><span class="op">)</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left"></th>
-<th align="right">first</th>
-<th align="right">last</th>
-<th align="right">change</th>
-<th align="right">per_year</th>
-<th align="right">followup_days</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">5%</td>
-<td align="right">68.320</td>
-<td align="right">67.575</td>
-<td align="right">-25.715</td>
-<td align="right">-0.882</td>
-<td align="right">3357.55</td>
-</tr>
-<tr class="even">
-<td align="left">10%</td>
-<td align="right">69.940</td>
-<td align="right">69.150</td>
-<td align="right">-23.330</td>
-<td align="right">-0.722</td>
-<td align="right">4860.10</td>
-</tr>
-<tr class="odd">
-<td align="left">25%</td>
-<td align="right">78.275</td>
-<td align="right">73.350</td>
-<td align="right">-15.275</td>
-<td align="right">-0.014</td>
-<td align="right">5423.25</td>
-</tr>
-<tr class="even">
-<td align="left">50%</td>
-<td align="right">84.550</td>
-<td align="right">92.200</td>
-<td align="right">9.050</td>
-<td align="right">0.221</td>
-<td align="right">6562.50</td>
-</tr>
-<tr class="odd">
-<td align="left">75%</td>
-<td align="right">90.050</td>
-<td align="right">95.225</td>
-<td align="right">18.900</td>
-<td align="right">0.575</td>
-<td align="right">6872.50</td>
-</tr>
-<tr class="even">
-<td align="left">90%</td>
-<td align="right">92.980</td>
-<td align="right">98.660</td>
-<td align="right">23.130</td>
-<td align="right">1.996</td>
-<td align="right">7008.50</td>
-</tr>
-<tr class="odd">
-<td align="left">95%</td>
-<td align="right">96.040</td>
-<td align="right">99.380</td>
-<td align="right">25.965</td>
-<td align="right">2.077</td>
-<td align="right">7028.75</td>
-</tr>
-<tr class="even">
-<td align="left">Mean</td>
-<td align="right">83.400</td>
-<td align="right">85.980</td>
-<td align="right">2.580</td>
-<td align="right">0.397</td>
-<td align="right">5915.20</td>
-</tr>
-</tbody>
-</table>
-<p>All ten people have later values, with median follow-up about 18 years. First and last means are 83.40 and 85.98 mg/dL; mean change is 2.58 mg/dL. Mean slope is 0.397 mg/dL per year (median 0.221). A change over many years is not a short-term treatment response, and a straight-line slope can miss fluctuations between readings.</p>
+<p>All ten people have later values, with median follow-up about 18
+years. First and last means are 83.40 and 85.98 mg/dL; mean change is
+2.58 mg/dL. Mean slope is 0.397 mg/dL per year (median 0.221). A change
+over many years is not a short-term treatment response, and a
+straight-line slope can miss fluctuations between readings.</p>
 </div>
 <div class="section level2">
 <h2 id="classify-values-and-distinguish-unobserved-attainment">Classify values and distinguish unobserved attainment<a class="anchor" aria-label="anchor" href="#classify-values-and-distinguish-unobserved-attainment"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.table</span><span class="op">(</span><span class="st">"D_glucose$control"</span>,</span>
 <span>  datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span><span class="op">$</span><span class="va">output.list</span><span class="op">$</span><span class="va">TABLES.COMBINED_all.sources_counts</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; D_glucose$control</span></span>
-<span><span class="co">#&gt;    below_90 90_or_above          NA </span></span>
-<span><span class="co">#&gt;           4           6           0</span></span></code></pre>
-<p>Four people are below 90 and six are at least 90 mg/dL. It is a presentation rule, not a diagnosis or treatment goal. More detailed categories may be withheld in a population this small.</p>
-<p>For a separate timing question, use the first <strong>observed</strong> glucose ≥95 mg/dL. In this tiny synthetic dataset, a 100 mg/dL rule would leave too few people for a released summary, so the lesson uses 95 mg/dL as a teaching threshold. In a real study the threshold comes from the protocol, and a withheld result is reported as withheld, not avoided by changing the cutoff.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_glucose$target_days"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "integer"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 10</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;     5%    10%    25%    50%    75%    90%    95%   Mean </span></span>
-<span><span class="co">#&gt;  259.7  519.4  986.5 1169.0 2693.5 4769.8 5555.9 2101.5</span></span></code></pre>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_glucose$target_days"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] 2</span></span></code></pre>
-<p>Eight people have an observed attainment and two are missing. The median among attainments is 1,169 days; the mean is 2,101.5 days. One of the eight attains at day zero, which is not shown directly by these interpolated quantiles. A zero means the threshold was met at baseline; a positive time means a later recorded crossing. Missing means no crossing was observed during available measurements. The missing people must remain under observation until censoring in a time-to-event analysis; a mean among observed crossings alone is conditional on crossing and does not estimate everyone’s time to threshold.</p>
+<p>Four people are below 90 and six are at least 90 mg/dL. It is a
+presentation rule, not a diagnosis or treatment goal. More detailed
+categories may be withheld in a population this small.</p>
+<p>For a separate timing question, use the first
+<strong>observed</strong> glucose ≥95 mg/dL. In this tiny synthetic
+dataset, a 100 mg/dL rule would leave too few people for a released
+summary, so the lesson uses 95 mg/dL as a teaching threshold. In a real
+study the threshold comes from the protocol, and a withheld result is
+reported as withheld, not avoided by changing the cutoff.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_glucose$target_days"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_glucose$target_days"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<p>Eight people have an observed attainment and two are missing. The
+median among attainments is 1,169 days; the mean is 2,101.5 days. One of
+the eight attains at day zero, which is not shown directly by these
+interpolated quantiles. A zero means the threshold was met at baseline;
+a positive time means a later recorded crossing. Missing means no
+crossing was observed during available measurements. The missing people
+must remain under observation until censoring in a time-to-event
+analysis; a mean among observed crossings alone is conditional on
+crossing and does not estimate everyone’s time to threshold.</p>
 </div>
 <div class="section level2">
 <h2 id="model-last-against-first-with-appropriate-uncertainty">Model last against first with appropriate uncertainty<a class="anchor" aria-label="anchor" href="#model-last-against-first-with-appropriate-uncertainty"></a>
 </h2>
-<p>A Gaussian regression describes the association between first and last readings. With ten complete people and two coefficients, use a t interval with eight residual degrees of freedom rather than the large-sample z interval.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<p>A Gaussian regression describes the association between first and
+last readings. With ten complete people and two coefficients, use a t
+interval with eight residual degrees of freedom rather than the
+large-sample z interval.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.glm</span><span class="op">(</span><span class="st">"last ~ first"</span>, data <span class="op">=</span> <span class="st">"D_glucose"</span>, family <span class="op">=</span> <span class="st">"gaussian"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="st">"first"</span>, <span class="st">"Estimate"</span><span class="op">]</span></span>
 <span><span class="va">se</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="st">"first"</span>, <span class="st">"Std. Error"</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>N <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">Nvalid</span>, df <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">df</span>, Estimate <span class="op">=</span> <span class="va">b</span>, Lower_95 <span class="op">=</span> <span class="va">b</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">qt</a></span><span class="op">(</span><span class="fl">.975</span>, <span class="va">fit</span><span class="op">$</span><span class="va">df</span><span class="op">)</span> <span class="op">*</span> <span class="va">se</span>,</span>
 <span>  Upper_95 <span class="op">=</span> <span class="va">b</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">qt</a></span><span class="op">(</span><span class="fl">.975</span>, <span class="va">fit</span><span class="op">$</span><span class="va">df</span><span class="op">)</span> <span class="op">*</span> <span class="va">se</span>, P_t <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">pt</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">b</span> <span class="op">/</span> <span class="va">se</span><span class="op">)</span>, df <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">df</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">N</th>
-<th align="right">df</th>
-<th align="right">Estimate</th>
-<th align="right">Lower_95</th>
-<th align="right">Upper_95</th>
-<th align="right">P_t</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td align="right">10</td>
-<td align="right">8</td>
-<td align="right">-0.748</td>
-<td align="right">-1.616</td>
-<td align="right">0.119</td>
-<td align="right">0.082</td>
-</tr></tbody>
-</table>
-<p>The coefficient is about −0.75: a 1 mg/dL higher first value is associated with about 0.75 mg/dL lower last value. The t-based interval includes zero: the 95% interval is −1.616 to 0.119 and the t-based p-value is 0.082. Regression to the mean, unequal follow-up and the sample of only ten people make this association fragile; it is not evidence that high baseline glucose causes improvement.</p>
+<p>The coefficient is about −0.75: a 1 mg/dL higher first value is
+associated with about 0.75 mg/dL lower last value. The t-based interval
+includes zero: the 95% interval is −1.616 to 0.119 and the t-based
+p-value is 0.082. Regression to the mean, unequal follow-up and the
+sample of only ten people make this association fragile; it is not
+evidence that high baseline glucose causes improvement.</p>
 </div>
 <div class="section level2">
 <h2 id="exercises">Exercises<a class="anchor" aria-label="anchor" href="#exercises"></a>
 </h2>
-<p><strong>1. Change the time unit.</strong> Express the observed threshold times in years and retain the number with missing attainment.</p>
-<details><p><summary>Solution 1</summary></p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p><strong>1. Change the time unit.</strong> Express the observed
+threshold times in years and retain the number with missing
+attainment.</p>
+<details><summary>
+Solution 1
+</summary><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.mutate.html">ds.omop.mutate</a></span><span class="op">(</span><span class="st">"D_glucose"</span>, target_years <span class="op">=</span> <span class="va">target_days</span> <span class="op">/</span> <span class="fl">365.25</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_glucose_years"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
-<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_glucose_years$target_years"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 10</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;         5%        10%        25%        50%        75%        90%        95%       Mean </span></span>
-<span><span class="co">#&gt;  0.7110198  1.4220397  2.7008898  3.2005476  7.3744011 13.0590007 15.2112252  5.7535934</span></span></code></pre>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_glucose_years$target_years"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; [1] 2</span></span></code></pre>
-<p>The median becomes 3.20 years and the mean 5.75 years. Divide the day summary by 365.25 to check the values. The valid and missing counts do not change: rescaling cannot supply unobserved crossings.</p>
-</details><p><strong>2. Separate endpoints from a trajectory.</strong> Calculate last minus first on the server and compare with the native change summary. Does agreement prove a steady increase?</p>
-<details><p><summary>Solution 2</summary></p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_glucose_years$target_years"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
+<span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.numNA</span><span class="op">(</span><span class="st">"D_glucose_years$target_years"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
+<p>The median becomes 3.20 years and the mean 5.75 years. Divide the day
+summary by 365.25 to check the values. The valid and missing counts do
+not change: rescaling cannot supply unobserved crossings.</p>
+</details><p><strong>2. Separate endpoints from a trajectory.</strong> Calculate
+last minus first on the server and compare with the native change
+summary. Does agreement prove a steady increase?</p>
+<details><summary>
+Solution 2
+</summary><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ds.omop.mutate.html">ds.omop.mutate</a></span><span class="op">(</span><span class="st">"D_glucose"</span>, difference <span class="op">=</span> <span class="va">last</span> <span class="op">-</span> <span class="va">first</span>,</span>
 <span>  newobj <span class="op">=</span> <span class="st">"D_difference"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span>
 <span><span class="fu">dsBaseClient</span><span class="fu">::</span><span class="fu">ds.summary</span><span class="op">(</span><span class="st">"D_difference$difference"</span>, datasources <span class="op">=</span> <span class="va">conns</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">#&gt; $site</span></span>
-<span><span class="co">#&gt; $site$class</span></span>
-<span><span class="co">#&gt; [1] "numeric"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$length</span></span>
-<span><span class="co">#&gt; [1] 10</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $site$`quantiles &amp; mean`</span></span>
-<span><span class="co">#&gt;      5%     10%     25%     50%     75%     90%     95%    Mean </span></span>
-<span><span class="co">#&gt; -25.715 -23.330 -15.275   9.050  18.900  23.130  25.965   2.580</span></span></code></pre>
-<p>The difference agrees with native change because both calculate last minus first. All ten people have later readings, so the complete-case populations also coincide. It describes only two endpoints; intermediate values can rise and fall. The slope uses those intermediate observations but still assumes a straight line.</p>
+<p>The difference agrees with native change because both calculate last
+minus first. All ten people have later readings, so the complete-case
+populations also coincide. It describes only two endpoints; intermediate
+values can rise and fall. The slope uses those intermediate observations
+but still assumes a straight line.</p>
 </details>
 </div>
 <div class="section level2">
 <h2 id="recap">Recap<a class="anchor" aria-label="anchor" href="#recap"></a>
 </h2>
-<p>Retain real follow-up, state the time scale, and distinguish observed crossings from censoring. Small datasets can support a useful descriptive analysis without supporting a precise or clinically predictive model.</p>
-<p><strong>Next:</strong> <a href="book-22-case-drug.html">22. Case study: drug utilisation</a>.</p>
+<p>Retain real follow-up, state the time scale, and distinguish observed
+crossings from censoring. Small datasets can support a useful
+descriptive analysis without supporting a precise or clinically
+predictive model.</p>
+<p><strong>Next:</strong> <a href="book-22-case-drug.html">22. Case
+study: drug utilisation</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
@@ -402,7 +278,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Book by <a href="https://github.com/davidsarratgonzalez" class="external-link">David Sarrat González</a>.</p>
+  <p>dsOMOPClient documentation.</p>
 </div>
 
 <div class="pkgdown-footer-right">

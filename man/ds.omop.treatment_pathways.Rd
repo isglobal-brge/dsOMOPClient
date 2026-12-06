@@ -35,7 +35,7 @@ date intervals follow \code{\link{ds.omop.polypharmacy}}. Overlapping eras
 form sorted combinations (\code{11+12}); uncovered internal intervals become
 \code{gap}; consecutive identical states collapse. The complete sequence is
 counted once per distinct person. People without mapped exposure contribute
-no path. Counts pass the existing minimum-person and count-banding gate.
+no path. Counts pass the existing minimum-person and count-small-cell suppression gate.
 Rare complete sequences pool into \code{other}, which must also pass the gate.
 No individual sequence or rare sequence label is released or assigned.
 }

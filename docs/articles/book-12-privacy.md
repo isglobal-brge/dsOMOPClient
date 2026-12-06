@@ -1,4 +1,8 @@
-# 12\. What stays private
+<div id="main" class="col-md-9" role="main">
+
+# 12. What stays private
+
+<div class="learn-box">
 
 **What you will learn**
 
@@ -6,14 +10,20 @@ Distinguish a private assignment from an aggregate release, understand
 distinct-person support, and recognise refused identifiers and free
 text.
 
+</div>
+
 **You need:** the client packages and the Opal login from [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md).
 This chapter uses `omop.questionnaire`, the synthetic questionnaire
 study described there.
 
+<div class="section level2">
+
 ## Start this chapter
 
 Log in first:
+
+<div id="cb1" class="sourceCode">
 
 ``` r
 library(dsOMOPClient)
@@ -21,13 +31,19 @@ conns <- ds.omop.login("https://localhost:8443", user = "administrator",
   password = "password", resource = "omop.questionnaire", server = "site")$conns
 ```
 
+</div>
+
 The connection is ready; `conns` identifies the server used by the
 analysis calls.
+
+</div>
+
+<div class="section level2">
 
 ## Know which side holds each object
 
 | On your computer                                | On each server                                  |
-| ----------------------------------------------- | ----------------------------------------------- |
+|-------------------------------------------------|-------------------------------------------------|
 | Recipe definitions, concept sets and parameters | Database records and credentials                |
 | Public table/column/vocabulary metadata         | Pseudonymous person and episode rows            |
 | Output symbol names                             | Exact permitted dates, ages and derived columns |
@@ -38,49 +54,61 @@ you its contents. Pseudonymisation replaces person IDs for protected
 processing; it does not make a patient-level table suitable for
 download.
 
+<div id="cb2" class="sourceCode">
+
 ``` r
 private <- omop_recipe(variables = list(age = omop_age_at("2024-06-01"), sex = omop_sex()),
   outputs = omop_output("people", format = "wide", grain = "person"))
 recipe_execute(private, out = c(people = "D_private"), datasources = conns)
 ```
 
+</div>
+
 The reply names `D_private`, the server table holding age and sex. Exact
 completed age stays beside the source data; the table is available for
 approved analysis calls in your DataSHIELD session.
 
+<div class="book-flow" role="img"
+aria-label="Your recipe goes to the server; private rows stay there; checked summaries return to you.">
+
+<div>
+
 **You**Choose events, variables and outputs.
 
+</div>
+
 →
+
+<div>
 
 **Server**Compute with private records and apply release checks.
 
+</div>
+
 →
+
+<div>
 
 **You see**Symbol names, schemas and checked summaries.
 
+</div>
+
+</div>
+
+</div>
+
+<div class="section level2">
+
 ## Request an aggregate
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 dsBaseClient::ds.summary("D_private$age", datasources = conns)
-```
-
-    #> $site
-    #> $site$class
-    #> [1] "integer"
-    #>
-    #> $site$length
-    #> [1] 48
-    #>
-    #> $site$`quantiles & mean`
-    #>   5%  10%  25%  50%  75%  90%  95% Mean
-    #>   34   34   34   43   49   49   49   42
-
-``` r
 dsBaseClient::ds.numNA("D_private$age", datasources = conns)
 ```
 
-    #> $site
-    #> [1] 12
+</div>
 
 The mean completed age on 2024-06-01 is 42 years across 36 valid values;
 12 people with year-only births have missing completed age. The roster
@@ -89,10 +117,18 @@ survival to that date. An approved aggregate method checks its own
 disclosure rules. A successfully assigned table does not guarantee every
 later summary or model will be releasable.
 
+<div class="book-note">
+
 **Note**
 
 A private assignment is not a row download. Every later aggregate uses
 the disclosure rules of its own method.
+
+</div>
+
+</div>
+
+<div class="section level2">
 
 ## The final release rule
 
@@ -103,7 +139,7 @@ stricter than the dsBase default of 3. Each data owner chooses the
 server policy.
 
 | Rule             | What it checks                                    | Value on this server |
-| ---------------- | ------------------------------------------------- | -------------------: |
+|------------------|---------------------------------------------------|---------------------:|
 | `nfilter.subset` | Distinct people in a final assigned patient table |                    5 |
 | `nfilter.tab`    | Nonzero cells in a dsBase frequency table         |                    3 |
 
@@ -116,18 +152,23 @@ need separate published symbols. A standalone filter produces a final
 object and is gated. Here we intentionally request a subset with no
 qualifying rows:
 
+<div id="cb4" class="sourceCode">
+
 ``` r
 ds.omop.filter("D_private", expr = omop_where(age > 200L),
   newobj = "D_too_small", datasources = conns)
 ```
 
-    #> Error:
-    #> ! OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
+</div>
 
 The refusal reports the policy boundary without providing the small
 private count. The previous `D_private` object remains available. Empty
 and undersized results share this protection; do not interpret the
 diagnostic as a patient count.
+
+</div>
+
+<div class="section level2">
 
 ## Why identifiers and source text are refused
 
@@ -137,8 +178,10 @@ safe. Both output values and predicates are checked, so a count cannot
 be used to probe a forbidden text column. The following intentionally
 invalid definition demonstrates that check:
 
-Fever question is **900002**, found in
-[chapter 4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.md).
+Fever question is **900002**, found in [chapter
+4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.md).
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 blocked <- omop_recipe(variables = list(answer = omop_variable(
@@ -148,14 +191,17 @@ blocked <- omop_recipe(variables = list(answer = omop_variable(
 recipe_to_plan(blocked)
 ```
 
-    #> Error:
-    #> ! Disclosive: the plan requests blocked (class-1) column(s) that the server can never release or filter on: value_as_string (event 'obs_900002' value).
+</div>
 
 This definition is refused before execution. Use the reviewed coded
 answer `value_as_concept_id` and translated categories when it answers
-the question, as in
-[chapter 10](https://isglobal-brge.github.io/dsOMOPClient/articles/book-10-harmonise.md).
+the question, as in [chapter
+10](https://isglobal-brge.github.io/dsOMOPClient/articles/book-10-harmonise.md).
 Free text is not needed for that analysis.
+
+</div>
+
+<div class="section level2">
 
 ## Why dates and ages can remain private columns
 
@@ -164,6 +210,8 @@ someone when combined with other facts. Exact dates, birth components
 and ages are permitted in private server tables. Their aggregates and
 any category labels still face the applicable release controls.
 
+<div id="cb6" class="sourceCode">
+
 ``` r
 date_recipe <- omop_recipe(variables = list(visit_date = omop_date("first_visit")),
   outputs = omop_output("people", format = "wide", grain = "person"))
@@ -171,8 +219,7 @@ recipe_execute(date_recipe, out = c(people = "D_private_date"), datasources = co
 dsBaseClient::ds.colnames("D_private_date", datasources = conns)
 ```
 
-    #> $site
-    #> [1] "person_id"  "visit_date"
+</div>
 
 The schema shows `person_id` and `visit_date`; it does not reveal the
 dates. Turning an exact date into a factor publishes category labels as
@@ -182,19 +229,28 @@ Coarsen to the scientifically appropriate month/quarter/year and request
 an approved aggregate; do not encode a disallowed field into another
 name or type.
 
+</div>
+
+<div class="section level2">
+
 ## Protected keys cannot become analyst variables
+
+<div id="cb7" class="sourceCode">
 
 ``` r
 ds.omop.mutate("D_private", copied = person_id,
   newobj = "D_key_copy", datasources = conns)
 ```
 
-    #> Error:
-    #> ! OMOP mutate failed and was rolled back: site: validation_error: omopMutateDS: column 'person_id' is a protected identifier and cannot be used in an expression; There are some DataSHIELD errors, list them with datashield.errors().
+</div>
 
 The server needs keys to align rows and joins; an analyst mutation
 cannot copy, rewrite or filter them. Use the declared population and
 join operations instead.
+
+</div>
+
+<div class="section level2">
 
 ## What the disclosure checks mean
 
@@ -202,16 +258,18 @@ join operations instead.
 numeric measurements, rather than identifiers. It does not mean “safe to
 download”: these values still remain private and their aggregates face
 release checks. The recipe and dsBase examples in this chapter use
-release gates and small-cell controls. Other analysis routes can band
-counts, return intervals or add deterministic noise. Repeating an
-equivalent protected request does not provide fresh independent draws.
-The returned protection metadata identifies the route actually used; a
-catalogue disclosure flag is not a promise of one universal privacy
-mechanism.
-[Chapter 25](https://isglobal-brge.github.io/dsOMOPClient/articles/book-25-analyses.md)
-shows how to inspect a definition and its released answer, and
-[chapter 30](https://isglobal-brge.github.io/dsOMOPClient/articles/book-30-study.md)
+release gates and small-cell controls. dsOMOP uses those same controls:
+admitted counts are exact, quantiles follow ds.quantileMean, and
+histograms use dsBase methods. Closed items cannot be re-enabled by a
+server setting. [Chapter
+25](https://isglobal-brge.github.io/dsOMOPClient/articles/book-25-analyses.md)
+shows how to inspect a definition and its released answer, and [chapter
+30](https://isglobal-brge.github.io/dsOMOPClient/articles/book-30-study.md)
 introduces route guidance.
+
+</div>
+
+<div class="section level2">
 
 ## Exercise 1: a nonempty subset can also be too small
 
@@ -221,19 +279,24 @@ Predict whether the server can assign that final subset.
 
 Solution
 
+<div id="cb8" class="sourceCode">
+
 ``` r
 ds.omop.filter("D_private", expr = omop_where(age == 43 & sex == "F"),
   newobj = "D_small_group", datasources = conns)
 ```
 
-    #> Error:
-    #> ! OMOP filter failed and was rolled back: site: Disclosive: operation blocked - insufficient individuals to meet disclosure threshold. No further details available.; There are some DataSHIELD errors, list them with datashield.errors().
+</div>
 
 The four-person group is below `nfilter.subset = 5`, so it is refused
 just as the empty group was. The message does not disclose the small
 count; here the count was known from the public teaching data. In a real
 study, retain a scientifically justified larger population or report
 that the intended analysis cannot be released.
+
+</div>
+
+<div class="section level2">
 
 ## Exercise 2: did a refused copy create a table?
 
@@ -242,25 +305,32 @@ After the protected-key refusal, list the server objects. Is
 
 Solution
 
+<div id="cb9" class="sourceCode">
+
 ``` r
 DSI::datashield.symbols(conns)
 ```
 
-    #> $site
-    #> [1] "D_private"      "D_private_date" "omop"
+</div>
 
 `D_private` and `D_private_date` still exist, but `D_key_copy`,
 `D_too_small` and `D_small_group` are absent. A refused request did not
 create a usable table. A schema or object name is metadata, not access
 to its patient rows.
 
+</div>
+
+<div class="section level2">
+
 ## Tables when some categories have very few people
 
 A table is released only when every category it shows at a site holds at
 least `nfilter.tab = 3` people there. Otherwise `ds.table()` refuses the
-whole table and `ds.summary()` answers “INVALID object\!”. The two
+whole table and `ds.summary()` answers “INVALID object!”. The two
 GiBleed sites hold a few rare conditions; log in to them as a second
 analysis:
+
+<div id="cb10" class="sourceCode">
 
 ``` r
 rare_conns <- ds.omop.login(rep("https://localhost:8443", 2), user = "administrator",
@@ -269,8 +339,12 @@ rare_conns <- ds.omop.login(rep("https://localhost:8443", 2), user = "administra
   symbol = "rare")$conns
 ```
 
+</div>
+
 Publish each person’s first rare condition and their sex, and tabulate
 it:
+
+<div id="cb11" class="sourceCode">
 
 ``` r
 rare <- omop_concept_set(c(4066995, 44782520, 317009, 198199, 80809, 4043241))
@@ -284,84 +358,24 @@ recipe_execute(omop_recipe(variables = list(condition = first_rare, sex = sex),
 ds.omop.table("D_rare", "condition", datasources = rare_conns)
 ```
 
-    #> All studies failed for reasons identified below
-    #> north: Failed: at least one cell has a non-zero count less than nfilter.tab i.e. 3
-    #> south: Failed: at least one cell has a non-zero count less than nfilter.tab i.e. 3
+</div>
 
 Some condition is held by one or two people at a site, so no count of
 that table is released there. For a descriptive table, make a copy in
 which, at each site, the categories held by fewer than three people are
 missing. dsBase’s own table and summary then work on it:
 
+<div id="cb12" class="sourceCode">
+
 ``` r
 ds.omop.drop_small_categories("D_rare", newobj = "D_rare_tables", symbol = "rare",
   datasources = rare_conns)
 copy <- dsBaseClient::ds.table("D_rare_tables$condition", datasources = rare_conns)
 copy$output.list$TABLE_rvar.by.study_counts
-```
-
-|                                                   | north | south |
-| :------------------------------------------------ | ----: | ----: |
-| Rheumatoid\_arthritis                             |     6 |    12 |
-| Pyelonephritis                                    |     5 |     0 |
-| Familial\_Alzheimer\_s\_disease\_of\_early\_onset |    11 |     7 |
-| Asthma                                            |     0 |     4 |
-| NA                                                |  1325 |  1324 |
-
-``` r
 dsBaseClient::ds.summary("D_rare_tables$condition", datasources = rare_conns)
 ```
 
-    #> $north
-    #> $north$class
-    #> [1] "dsomop_concept_factor" "factor"
-    #>
-    #> $north$length
-    #> [1] 1347
-    #>
-    #> $north$categories
-    #> [1] "Rheumatoid_arthritis"
-    #> [2] "Pyelonephritis"
-    #> [3] "Asthma"
-    #> [4] "Familial_Alzheimer_s_disease_of_early_onset"
-    #>
-    #> $north$`count of 'Rheumatoid_arthritis'`
-    #> [1] 6
-    #>
-    #> $north$`count of 'Pyelonephritis'`
-    #> [1] 5
-    #>
-    #> $north$`count of 'Asthma'`
-    #> [1] 0
-    #>
-    #> $north$`count of 'Familial_Alzheimer_s_disease_of_early_onset'`
-    #> [1] 11
-    #>
-    #>
-    #> $south
-    #> $south$class
-    #> [1] "dsomop_concept_factor" "factor"
-    #>
-    #> $south$length
-    #> [1] 1347
-    #>
-    #> $south$categories
-    #> [1] "Rheumatoid_arthritis"
-    #> [2] "Pyelonephritis"
-    #> [3] "Asthma"
-    #> [4] "Familial_Alzheimer_s_disease_of_early_onset"
-    #>
-    #> $south$`count of 'Rheumatoid_arthritis'`
-    #> [1] 12
-    #>
-    #> $south$`count of 'Pyelonephritis'`
-    #> [1] 0
-    #>
-    #> $south$`count of 'Asthma'`
-    #> [1] 4
-    #>
-    #> $south$`count of 'Familial_Alzheimer_s_disease_of_early_onset'`
-    #> [1] 7
+</div>
 
 A zero now means “fewer than three people” at that site. When the people
 made missing at a site would be only one or two, the next smallest
@@ -369,47 +383,19 @@ category is made missing too, so that subtracting the table from a total
 never reveals a small count. The copy is for descriptive tables: those
 people’s conditions are missing in it. For models, group rare categories
 instead (`omop_category_recode()`, `omop_category_rollup()`). To publish
-a recipe’s outputs this way from the start, pass `small_categories =
-"missing"` to `recipe_execute()`.
+a recipe’s outputs this way from the start, pass
+`small_categories = "missing"` to `recipe_execute()`.
 
 For a two-way table, `ds.omop.table()` can make the small cells missing
 in its temporary copy; the published table is unchanged:
+
+<div id="cb13" class="sourceCode">
 
 ``` r
 ds.omop.table("D_rare", "condition", by = "sex", small = "missing", datasources = rare_conns)
 ```
 
-    #> Combined (all valid sites): condition by sex
-    #>                                                       D_rare$sex
-    #> D_rare$condition                                       MALE FEMALE
-    #>   Rheumatoid_arthritis                                   10      6
-    #>   Pyelonephritis                                          0      9
-    #>   Asthma                                                  0      0
-    #>   Familial_Alzheimer_s_disease_of_early_onset             8     10
-    #>   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0
-    #>   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0
-    #>
-    #> By site:
-    #> TABLE_STUDY.north_counts
-    #>                                                       D_rare$sex
-    #> D_rare$condition                                       MALE FEMALE
-    #>   Rheumatoid_arthritis                                    4      0
-    #>   Pyelonephritis                                          0      5
-    #>   Asthma                                                  0      0
-    #>   Familial_Alzheimer_s_disease_of_early_onset             4      7
-    #>   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0
-    #>   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0
-    #> TABLE_STUDY.south_counts
-    #>                                                       D_rare$sex
-    #> D_rare$condition                                       MALE FEMALE
-    #>   Rheumatoid_arthritis                                    6      6
-    #>   Pyelonephritis                                          0      4
-    #>   Asthma                                                  0      0
-    #>   Familial_Alzheimer_s_disease_of_early_onset             4      3
-    #>   Fracture_of_vertebral_column_with_spinal_cord_injury    0      0
-    #>   Chronic_paralysis_due_to_lesion_of_spinal_cord          0      0
-    #>
-    #> Categories held by fewer than nfilter.tab people at a site are missing at that site.
+</div>
 
 The labels, such as `Chronic_paralysis_due_to_lesion_of_spinal_cord`,
 keep only letters, digits, `.`, `_`, `-` and `+`: Opal’s DataSHIELD
@@ -417,6 +403,10 @@ parser refuses spaces, accents and most punctuation inside the requests
 that dsBase’s functions send, so published labels are written that way,
 identically at every site. `recipe_codebook()` keeps the exact
 vocabulary names.
+
+</div>
+
+<div class="section level2">
 
 ## Recap
 
@@ -428,3 +418,7 @@ refused there; a copy without them serves descriptive tables.
 
 **Next:** [13. Visit dates, one idea at a
 time](https://isglobal-brge.github.io/dsOMOPClient/articles/book-13-visits.md).
+
+</div>
+
+</div>

@@ -78,10 +78,9 @@ Selecting the observation and choosing its value field are separate decisions.
 ds.omop.table.stats("observation", datasources = conns)
 ```
 
-The bands begin at 1,475 rows and 670 people: one person can contribute several
-observations. These represent 1,475–1,479 rows and 670–674 people.
-GiBleed's observations describe allergies and histories, not education answers.
-The questionnaire chapters use a separate dataset for those answers.
+One person can contribute several observations, so the record count exceeds
+the person count. GiBleed's observations describe allergies and histories,
+not education answers. The questionnaire chapters use a separate dataset.
 
 ## Find the visit date and setting
 
@@ -100,8 +99,8 @@ where the record came from; use the setting field to select inpatient visits.
 ds.omop.table.stats("visit_occurrence", datasources = conns)
 ```
 
-The bands are 1,035–1,039 visits and 890–894 people. Repeated visits explain why
-rows exceed people; a visit count is not a study sample size.
+Repeated visits explain why the record count exceeds the person count;
+a visit count is not a study sample size.
 
 ## Exercise 1: a coded cause does not guarantee a death record
 
@@ -163,17 +162,16 @@ that lab values can be analysed? Check the column itself.
 ds.omop.table.stats("measurement", datasources = conns)
 ```
 
-The row band begins at 44,050. The public GiBleed data have exactly 44,053
-measurement rows; this analyst call rounds down to its band.
+The public GiBleed data have 44,053 measurement rows. The released record
+count is exact after the table and distinct-person checks pass.
 
 ```{r numeric-missing}
 ds.omop.column.stats("measurement", "value_as_number", datasources = conns)
 ```
 
-`n_missing` equals `n_persons`, both 2,685 (the band 2,685–2,689). The same
-response reports `n_distinct = 0`: no distinct numeric values are available.
-The public GiBleed data contain no numeric lab values. Use Synthea27Nj for the lab lessons, and check the chosen lab and unit
-there before fitting a model.
+`n_missing` equals `n_persons`: the public GiBleed data contain no numeric
+lab values. `n_distinct = 0` confirms that no distinct numeric values are
+available. Use Synthea27Nj for the lab lessons and check the chosen lab and unit.
 
 </details>
 
@@ -193,7 +191,7 @@ as.data.frame(counts)
 ```
 
 The combined frame keeps both record and person counts. This resource has one
-row per person, so those two bands agree.
+row per person, so those two counts agree.
 
 ## Recap
 

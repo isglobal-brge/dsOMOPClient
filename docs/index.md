@@ -5,36 +5,36 @@
 <div class="section level1">
 
 `dsOMOPClient` is the analyst interface to [OMOP Common Data
-Model](https://www.ohdsi.org/data-standardization/) databases in
-[DataSHIELD](https://www.datashield.org/). It builds typed plans and
-recipes for exploration, cohorts, study tables and reviewed analyses,
-and sends them to [dsOMOP](https://github.com/isglobal-brge/dsOMOP) on
-each server. Individual records stay on the servers; the client receives
+Model](https://ohdsi.github.io/CommonDataModel/) databases in
+[DataSHIELD](https://datashield.org/). It builds typed plans and recipes
+for exploration, cohorts, study tables and reviewed analyses, and sends
+them to [dsOMOP](https://github.com/isglobal-brge/dsOMOP) on each
+server. Individual records stay on the servers; the client receives
 protected summaries and metadata about assigned objects.
 
 <div class="section level2">
 
 ## Installation and matching versions
 
-| Role                     | Install                              | Release pair             |
-|--------------------------|--------------------------------------|--------------------------|
-| Analyst                  | dsOMOPClient on your computer        | dsOMOPClient **2.10.14** |
-| DataSHIELD administrator | dsOMOP in the server’s R environment | dsOMOP **2.10.14**       |
+| Role                     | Install                              | Release pair            |
+|--------------------------|--------------------------------------|-------------------------|
+| Analyst                  | dsOMOPClient on your computer        | dsOMOPClient **2.11.0** |
+| DataSHIELD administrator | dsOMOP in the server’s R environment | dsOMOP **2.11.0**       |
 
-Use R 4.3 or later (the current DSI and DSOpal require it) and matching client/server versions at every site.
-Install the released client by tag; DSOpal supplies the driver for the
-Opal quick start.
+Use R 4.3 or later (the current DSI and DSOpal require it) and matching
+client/server versions at every site. Install the released client by
+tag; DSOpal supplies the driver for the Opal quick start.
 
 <div id="cb1" class="sourceCode">
 
 ``` r
 install.packages(c("remotes", "DSOpal"))
-remotes::install_github("isglobal-brge/dsOMOPClient", ref = "2.10.14")
+remotes::install_github("isglobal-brge/dsOMOPClient", ref = "2.11.0")
 ```
 
 </div>
 
-Administrators install the **server** package from tag `2.10.14` through
+Administrators install the **server** package from tag `2.11.0` through
 Opal’s DataSHIELD package UI or
 `opalr::dsadmin.install_github_package()`, then publish its methods and
 options into the selected profile after installation or upgrade. See the
@@ -112,28 +112,16 @@ servers. Closing Studio leaves the DataSHIELD connections open.
 
 ## Documentation and privacy
 
--   [Tutorials and package
-    site](https://isglobal-brge.github.io/dsOMOPClient/), [worked
-    examples](https://isglobal-brge.github.io/dsOMOPClient/articles/book-showcase.html)
-    and [function
-    reference](https://isglobal-brge.github.io/dsOMOPClient/reference/index.html)
--   [Workflow contracts and result
-    views](https://isglobal-brge.github.io/dsOMOPClient/articles/v01_workflows.html),
-    [extraction](https://isglobal-brge.github.io/dsOMOPClient/articles/v04_extraction.html)
-    and
-    [security](https://isglobal-brge.github.io/dsOMOPClient/articles/v06_security.html)
--   [Protected releases and
-    pooling](https://isglobal-brge.github.io/dsOMOPClient/articles/v08_protected_releases.html)
-    and the server’s
-    [DISCLOSURE_CONTROL](https://github.com/isglobal-brge/dsOMOP/blob/main/DISCLOSURE_CONTROL.md)
--   [NEWS](https://github.com/isglobal-brge/dsOMOPClient/blob/main/NEWS.md)
-    and [GitHub
-    releases](https://github.com/isglobal-brge/dsOMOPClient/releases)
+All OHDSI summaries use the server nfilter controls: distinct-person
+support, whole-table small-cell suppression and dsBase distribution
+controls. See [OHDSI
+summaries](https://isglobal-brge.github.io/dsOMOPClient/v08_ohdsi_summaries.md)
+and the disclosure contract.
 
 The server’s method allowlist, options and database permissions
 determine what can be released. Downstream analysis methods need their
-own disclosure controls; protected-release guarantees apply to their
-declared routes, not the whole history of analyses. Consult the privacy
+own disclosure controls; Endpoint disclosure controls apply to their
+declared results within the history of analyses. Consult the privacy
 guides when interpreting suppressed, per-site or pooled results.
 
 </div>

@@ -1,10 +1,16 @@
-# 16\. Longitudinal data: from events to analysis
+<div id="main" class="col-md-9" role="main">
+
+# 16. Longitudinal data: from events to analysis
+
+<div class="learn-box">
 
 **What you will learn**
 
 Choose wide, long or person-period data; handle irregular measurements
 and missing periods; reshape privately; and fit a discrete-time hazard
 model and repeated-measure mixed models across two connections.
+
+</div>
 
 **You need:** the Opal login from [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md),
@@ -17,6 +23,8 @@ Run every section in order, including solutions. This chapter uses
 Synthea are public **synthetic** resources. Their results teach analysis
 mechanics, not clinical conclusions.
 
+<div class="section level2">
+
 ## The same people, two shapes
 
 *Longitudinal* means following the same people over time. A small
@@ -24,7 +32,7 @@ invented example: three people measured on two days. Days are relative
 to each person’s entry.
 
 | Person | Value on day 0 | Value on day 30 |
-| ------ | -------------: | --------------: |
+|--------|---------------:|----------------:|
 | A      |             14 |              15 |
 | B      |             13 |              NA |
 | C      |             15 |              14 |
@@ -32,7 +40,7 @@ to each person’s entry.
 Turning the two measurement columns into rows gives this long picture:
 
 | Person | Day | Value |
-| ------ | --: | ----: |
+|--------|----:|------:|
 | A      |   0 |    14 |
 | A      |  30 |    15 |
 | B      |   0 |    13 |
@@ -55,15 +63,19 @@ person key and time for repeated-measure models. Account for dependence
 between the same person’s rows. Taking an ordinary mean over long rows
 weights frequent attenders more.
 
+</div>
+
+<div class="section level2">
+
 ## Choose the shape before requesting it
 
-| Question                                         | Shape          | What a row means                                |
-| ------------------------------------------------ | -------------- | ----------------------------------------------- |
-| Baseline lab or cross-sectional comparison       | wide           | One person or entry episode                     |
-| How do repeated readings vary with time?         | long           | One observed measurement, with time since index |
-| Did an outcome occur during this at-risk period? | person\_period | One person-episode and time bin                 |
-| How long until the first outcome or censoring?   | survival       | One follow-up record                            |
-| When was an exposure active?                     | intervals      | One exposure start and end                      |
+| Question                                         | Shape         | What a row means                                |
+|--------------------------------------------------|---------------|-------------------------------------------------|
+| Baseline lab or cross-sectional comparison       | wide          | One person or entry episode                     |
+| How do repeated readings vary with time?         | long          | One observed measurement, with time since index |
+| Did an outcome occur during this at-risk period? | person_period | One person-episode and time bin                 |
+| How long until the first outcome or censoring?   | survival      | One follow-up record                            |
+| When was an exposure active?                     | intervals     | One exposure start and end                      |
 
 Time-varying covariates belong to periods: use information available by
 that period’s start. A future lab mean would leak future information
@@ -73,11 +85,17 @@ nonoverlapping. Chapter 8 executes all five shapes.
 
 Start with GiBleed and request visit rows directly from a recipe.
 
+<div id="cb1" class="sourceCode">
+
 ``` r
 library(dsOMOPClient)
 conns <- ds.omop.login("https://localhost:8443", user = "administrator",
   password = "password", resource = "omop.gibleed", server = "site")$conns
 ```
+
+</div>
+
+<div id="cb2" class="sourceCode">
 
 ``` r
 visits <- omop_event("visit_occurrence", concepts = 9201L, name = "admission")
@@ -88,22 +106,25 @@ visit_recipe <- omop_recipe(events = list(visits), populations = list(visitors),
 recipe_execute(visit_recipe, out = c(visits = "D_visit_long"), datasources = conns)
 ```
 
+</div>
+
 The long table remains private. Release the setting counts to describe
 its rows.
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 visit_counts <- dsBaseClient::ds.table("D_visit_long$concept_id", datasources = conns)
 visit_counts$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_visit_long$concept_id
-    #> Inpatient_Visit              NA
-    #>            1037               0
+</div>
 
-The table counts exactly 1,037 admission rows; chapter 4’s locator count
-was floored to the five-row band starting at 1,035. To count people
+The table counts exactly 1,037 admission rows. To count people
 separately, reduce each visitor’s records to a count and distinguish
 single from repeat visitors.
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 visits_per_person <- omop_study(visits, outputs = "baseline", baseline = list(
@@ -115,9 +136,7 @@ dsBaseClient::ds.table("D_visit_patterns$pattern",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_visit_patterns$pattern
-    #>       One admission Repeated admissions                  NA
-    #>                 756                 134                   0
+</div>
 
 There are 890 visitors: 756 with one admission and 134 with repeated
 admissions. A long table does not guarantee repeated visits for every
@@ -127,14 +146,14 @@ Summarise time since entry without fetching event rows.
 
 Worked answer
 
+<div id="cb5" class="sourceCode">
+
 ``` r
 visit_time <- dsBaseClient::ds.mean("D_visit_long$days_from_index", type = "combine", datasources = conns)
 visit_time$Global.Mean
 ```
 
-|                 | EstimatedMean | Nmissing | Nvalid | Ntotal |
-| :-------------- | ------------: | -------: | -----: | -----: |
-| studiesCombined |       1272.55 |        0 |   1037 |   1037 |
+</div>
 
 The mean is about 1273 days: the first admission contributes zero, and
 subsequent admissions contribute positive offsets. Some people still
@@ -142,12 +161,22 @@ have only one admission. This is an event-weighted mean, not the mean
 gap between admissions. Switch to Synthea for repeated numeric
 measurements.
 
+</div>
+
+<div class="section level2">
+
 ## Irregular measurements: define windows first
+
+<div id="cb6" class="sourceCode">
 
 ``` r
 ds.omop.disconnect(datasources = conns)
 ds.omop.connect(resource = "omop.synthea", datasources = conns)
 ```
+
+</div>
+
+<div id="cb7" class="sourceCode">
 
 ``` r
 lab <- omop_event("measurement", concepts = 3000963L, value = "value_as_number",
@@ -155,12 +184,16 @@ lab <- omop_event("measurement", concepts = 3000963L, value = "value_as_number",
 entry <- omop_population("entry", index = omop_index(lab))
 ```
 
+</div>
+
 Haemoglobin **3000963** and g/dL **8713** are the measurement and unit
 used in chapter 14. Index is each person’s first haemoglobin. These
 synthetic records are irregularly spaced over years. Use three
 **1000-day windows**, not calendar years. Window 1 includes days 0–999,
 window 2 days 1000–1999, and window 3 days 2000–2999. First and last
 refer to actual dates within each window, not scheduled visits.
+
+<div id="cb8" class="sourceCode">
 
 ``` r
 window_value <- function(which, start, end) {
@@ -178,10 +211,14 @@ windows <- omop_recipe(events = list(lab), populations = list(entry), variables 
 recipe_execute(windows, out = c(wide = "D_windows"), datasources = conns)
 ```
 
+</div>
+
 No eligible nonmissing value gives `NA`. It never gives zero hemoglobin.
 Before analysing a period, count its missing values and summarise its
 first and last readings. The following loop repeats the same three
 explicit aggregate calls.
+
+<div id="cb9" class="sourceCode">
 
 ``` r
 window_results <- lapply(1:3, function(period) {
@@ -196,11 +233,7 @@ window_results <- lapply(1:3, function(period) {
 do.call(rbind, window_results)
 ```
 
-| Period |  First |   Last | Observed | Missing |
-| -----: | -----: | -----: | -------: | ------: |
-|      1 | 13.986 | 14.286 |       28 |       0 |
-|      2 | 15.300 | 15.300 |       10 |      18 |
-|      3 | 14.567 | 14.567 |       15 |      13 |
+</div>
 
 In periods 2 and 3, first equals last (15.30 and 14.57 g/dL): each
 observed person has only one reading in those windows. In period 1, some
@@ -214,6 +247,8 @@ its counts.
 
 Worked answer
 
+<div id="cb10" class="sourceCode">
+
 ``` r
 ds.omop.mutate("D_windows",
   missing1 = ifelse(is.na(first1), "missing", "observed"),
@@ -222,33 +257,21 @@ ds.omop.mutate("D_windows",
   newobj = "D_missing", datasources = conns)
 dsBaseClient::ds.table("D_missing$missing1",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-    #> D_missing$missing1
-    #> observed       NA
-    #>       28        0
-
-``` r
 dsBaseClient::ds.table("D_missing$missing2",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
-```
-
-    #> D_missing$missing2
-    #>  missing observed       NA
-    #>       18       10        0
-
-``` r
 dsBaseClient::ds.table("D_missing$missing3",
   datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_missing$missing3
-    #>  missing observed       NA
-    #>       13       15        0
+</div>
 
 The tables show 28, 10 and 15 observed people: therefore 0, 18 and 13
 missing values. Do not carry a measurement forward without declaring how
 long it remains valid and what that assumption means.
+
+</div>
+
+<div class="section level2">
 
 ## Wide columns at prespecified time points
 
@@ -256,6 +279,8 @@ A wide table can hold several scheduled values for each person. A named
 grid makes the target times, tolerances and selection rule explicit.
 Each value comes from an eligible observed event; no measurement is
 interpolated.
+
+<div id="cb11" class="sourceCode">
 
 ``` r
 points <- omop_timepoints(list(
@@ -271,9 +296,7 @@ repeated_result <- recipe_execute(repeated_recipe, out = "D_timepoints", datasou
 dsBaseClient::ds.colnames("D_timepoints", datasources = conns)
 ```
 
-    #> $site
-    #> [1] "row_id"                   "cohort_row_id"            "person_id"
-    #> [4] "measurements_hb_baseline" "measurements_hb_year5"
+</div>
 
 The generated names retain the measurement and time-point names.
 `closest` is the default selection; `first` or `last` would choose
@@ -287,28 +310,15 @@ count.
 
 Solution: a scheduled column
 
+<div id="cb12" class="sourceCode">
+
 ``` r
 dsBaseClient::ds.summary(
   "D_timepoints$measurements_hb_year5", datasources = conns)
-```
-
-    #> $site
-    #> $site$class
-    #> [1] "numeric"
-    #>
-    #> $site$length
-    #> [1] 28
-    #>
-    #> $site$`quantiles & mean`
-    #>       5%      10%      25%      50%      75%      90%      95%     Mean
-    #> 12.59000 12.88000 13.25000 16.00000 16.75000 17.20000 17.29000 15.15333
-
-``` r
 dsBaseClient::ds.numNA("D_timepoints$measurements_hb_year5", datasources = conns)
 ```
 
-    #> $site
-    #> [1] 13
+</div>
 
 The five-year point has 15 observed and 13 missing values, with a mean
 of 15.15 g/dL among those observed. The tolerance is ±365 days; this
@@ -319,21 +329,21 @@ modelling?
 
 Solution: the published table codebook
 
+<div id="cb13" class="sourceCode">
+
 ``` r
 recipe_codebook(repeated_result)[[1]]$columns[c("name", "r_type")]
 ```
 
-| name                       | r\_type   |
-| :------------------------- | :-------- |
-| row\_id                    | character |
-| cohort\_row\_id            | character |
-| person\_id                 | character |
-| measurements\_hb\_baseline | double    |
-| measurements\_hb\_year5    | double    |
+</div>
 
 Use the numeric columns in a model only after choosing how to handle
 missing scheduled readings. A codebook does not expose their missingness
 frequency.
+
+</div>
+
+<div class="section level2">
 
 ## Ask the recipe, or reshape on the server
 
@@ -343,6 +353,8 @@ aliases with the `first.1`, `first.2`, `first.3` names expected by this
 dsBase reshape method. This operation assigns privately; it never
 returns individual rows.
 
+<div id="cb14" class="sourceCode">
+
 ``` r
 for (period in 1:3) {
   dsBaseClient::ds.asNumeric(x.name = paste0("D_windows$first", period),
@@ -350,32 +362,13 @@ for (period in 1:3) {
 }
 dsBaseClient::ds.dataFrame(c("D_windows$person_id", "first.1", "first.2", "first.3"),
   newobj = "D_for_reshape", datasources = conns)
-```
-
-    #> $is.object.created
-    #> [1] "A data object <D_for_reshape> has been created in all specified data sources"
-    #>
-    #> $validity.check
-    #> [1] "<D_for_reshape> appears valid in all sources"
-
-``` r
 dsBaseClient::ds.reShape("D_for_reshape", varying = c("first.1", "first.2", "first.3"),
   timevar.name = "period", idvar.name = "person_id", direction = "long",
   newobj = "D_reshaped", datasources = conns)
-```
-
-    #> $is.object.created
-    #> [1] "A data object <D_reshaped> has been created in all specified data sources"
-    #>
-    #> $validity.check
-    #> [1] "<D_reshaped> appears valid in all sources"
-
-``` r
 dsBaseClient::ds.colnames("D_reshaped", datasources = conns)
 ```
 
-    #> $site
-    #> [1] "person_id" "period"    "first"
+</div>
 
 This gives each person three period rows, including missing first
 values. Only the person key and three first values enter this reshape;
@@ -389,6 +382,8 @@ directly. The native panel supports `last` and `mean`, but not a `first`
 analysis. The wide window reducers above provide first values explicitly
 without inventing a panel option.
 
+<div id="cb15" class="sourceCode">
+
 ``` r
 panel <- omop_recipe(events = list(lab), populations = list(entry),
   outputs = omop_output("panel", rows = "entry", format = "person_period",
@@ -398,9 +393,7 @@ recipe_execute(panel, out = c(panel = "D_panel"), datasources = conns)
 dsBaseClient::ds.colnames("D_panel", datasources = conns)
 ```
 
-    #> $site
-    #> [1] "row_id"            "cohort_row_id"     "person_id"         "period_start_days"
-    #> [5] "period_end_days"   "days"              "hb_count"          "hb_last"
+</div>
 
 The panel respects observation coverage and retains empty observed bins:
 a zero count and a missing last value describe different things. It can
@@ -413,18 +406,22 @@ without reading rows.
 
 Worked answer
 
+<div id="cb16" class="sourceCode">
+
 ``` r
 period_counts <- dsBaseClient::ds.table("D_reshaped$period", datasources = conns)
 period_counts$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_reshaped$period
-    #>  1  2  3 NA
-    #> 28 28 28  0
+</div>
 
 There are 28 rows in each period, including rows with missing
 measurements. That is 84 rows, still 28 people. A row-count increase is
 not a sample-size increase.
+
+</div>
+
+<div class="section level2">
 
 ## Build a risk set for a discrete-time hazard
 
@@ -441,6 +438,8 @@ study must establish nonoverlapping populations separately. As there,
 the second connection uses the handle `pair`, and the earlier `conns`
 connection stays available for the later single-site exercises.
 
+<div id="cb17" class="sourceCode">
+
 ``` r
 two_conns <- ds.omop.login(rep("https://localhost:8443", 2), user = "administrator",
   password = "password",
@@ -449,10 +448,14 @@ two_conns <- ds.omop.login(rep("https://localhost:8443", 2), user = "administrat
   symbol = "pair")$conns
 ```
 
+</div>
+
 The panel already stops at observation coverage. Attach one
 first-outcome day and one death day per episode, using a checked
 many-to-one join. These dates are index-relative numbers and stay
 private.
+
+<div id="cb18" class="sourceCode">
 
 ``` r
 death <- omop_event("death", name = "death")
@@ -471,10 +474,14 @@ hazard <- omop_recipe(events = list(lab, death), populations = list(entry), vari
 recipe_execute(hazard, out = c(risk = "D_days"), datasources = two_conns, symbol = "pair")
 ```
 
+</div>
+
 Remove days after the first repeat or death. A missing next-day value
 means “no subsequent lab found”, so retain observed days until another
 censor applies. We count an event on the death day if both dates
 coincide; state this tie rule.
+
+<div id="cb19" class="sourceCode">
 
 ``` r
 ds.omop.mutate("D_days", to_next = next_day - period_start_days,
@@ -491,15 +498,15 @@ hazard_counts <- dsBaseClient::ds.table("D_hazard$event", datasources = two_conn
 hazard_counts$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_hazard$event
-    #>     0     1    NA
-    #> 48535    25     0
+</div>
 
 Each row is one observed day at risk. More than one lab on that day is
 still one outcome. Time in years is a predictor; the outcome probability
 remains **per day**. The binomial GLM models log odds with a linear time
 trend. A study would assess that time specification and the assumption
 of noninformative censoring.
+
+<div id="cb20" class="sourceCode">
 
 ``` r
 hazard_fit <- dsBaseClient::ds.glm("event ~ years", data = "D_hazard",
@@ -509,10 +516,7 @@ hazard_table[["p-value"]] <- format.pval(hazard_table[["p-value"]], digits = 3, 
 hazard_table
 ```
 
-|             |  Estimate | Std. Error |   z-value | p-value  |
-| :---------- | --------: | ---------: | --------: | :------- |
-| (Intercept) | \-12.9553 |     1.2056 | \-10.7463 | \< 1e-16 |
-| years       |    1.2945 |     0.2344 |    5.5221 | 3.35e-08 |
+</div>
 
 The event table has 25 first repeats among 28 people. The positive time
 coefficient means a repeat becomes more likely on a given day among
@@ -527,6 +531,8 @@ entry. Does it mean a yearly probability of getting a lab?
 
 Worked answer
 
+<div id="cb21" class="sourceCode">
+
 ``` r
 b <- hazard_fit$coefficients["years", 1]
 se <- hazard_fit$coefficients["years", 2]
@@ -534,15 +540,17 @@ data.frame(Daily_odds_ratio = exp(b), Lower_95 = exp(b - 1.96 * se),
   Upper_95 = exp(b + 1.96 * se))
 ```
 
-| Daily\_odds\_ratio | Lower\_95 | Upper\_95 |
-| -----------------: | --------: | --------: |
-|              3.649 |     2.305 |     5.777 |
+</div>
 
 The daily odds ratio is 3.65 (95% CI 2.31–5.78) per additional year
 since entry. It compares the odds of a repeat **on the current day**,
 conditional on having remained at risk, for a one-year difference in
 time since entry. It is not a causal effect or an annual risk. The event
 is recorded care, not disease onset.
+
+</div>
+
+<div class="section level2">
 
 ## Repeated measures and mixed models
 
@@ -557,6 +565,8 @@ different baseline levels and accounts for correlation between their
 repeated readings. This is a different question from time to the first
 repeat lab.
 
+<div id="cb22" class="sourceCode">
+
 ``` r
 bmi <- omop_event("measurement", concepts = 3038553L, value = "value_as_number",
   unit = omop_unit(9531L), name = "bmi")
@@ -568,21 +578,7 @@ recipe_execute(repeated, out = c(long = "D_long"), datasources = two_conns, symb
 dsBaseClient::ds.colnames("D_long", datasources = two_conns)
 ```
 
-    #> $north
-    #>  [1] "row_id"                      "cohort_row_id"
-    #>  [3] "person_id"                   "concept_id"
-    #>  [5] "start_date"                  "end_date"
-    #>  [7] "measurement_type_concept_id" "value_as_concept_id"
-    #>  [9] "meas_event_field_concept_id" "days_since_previous"
-    #> [11] "value"                       "unit_concept_id"
-    #>
-    #> $south
-    #>  [1] "row_id"                      "cohort_row_id"
-    #>  [3] "person_id"                   "concept_id"
-    #>  [5] "start_date"                  "end_date"
-    #>  [7] "measurement_type_concept_id" "value_as_concept_id"
-    #>  [9] "meas_event_field_concept_id" "days_since_previous"
-    #> [11] "value"                       "unit_concept_id"
+</div>
 
 `start_date` is days since first BMI under the default relative-date
 policy. The person key, all readings and their dates stay on the
@@ -592,6 +588,8 @@ episode here, so `cohort_row_id` is the person-level grouping key for
 these models. With multiple episodes per person, use `person_id` to
 group repeated observations of the same person; `cohort_row_id`
 identifies an episode.
+
+<div id="cb23" class="sourceCode">
 
 ``` r
 ds.omop.mutate("D_long", years = start_date / 365.25,
@@ -604,10 +602,7 @@ data.frame(Band = c("below 25", "25 or above"),
   Mean_BMI = as.numeric(repeat_groups$Mean_gp))
 ```
 
-| Band        | Readings | Mean\_BMI |
-| :---------- | -------: | --------: |
-| below 25    |      123 |    19.130 |
-| 25 or above |      315 |    28.362 |
+</div>
 
 The 438 readings split into 123 below and 315 at or above 25. Each
 mean’s denominator is the number of readings in that band, not the
@@ -628,6 +623,8 @@ interval remain uncertain.
 Optimizer convergence alone does not establish that the data support a
 model; the binary example below illustrates this.
 
+<div id="cb24" class="sourceCode">
+
 ``` r
 linear_mixed <- dsBaseClient::ds.lmerSLMA("value ~ years + (1|cohort_row_id)",
   dataName = "D_repeat", datasources = two_conns)
@@ -635,22 +632,11 @@ site_slopes <- data.frame(Site = names(two_conns),
   Estimate = as.numeric(linear_mixed$betamatrix.all["years", ]),
   SE = as.numeric(linear_mixed$sematrix.all["years", ]))
 site_slopes
-```
-
-| Site  | Estimate |     SE |
-| :---- | -------: | -----: |
-| north |   0.2008 | 0.0211 |
-| south |   0.0938 | 0.0224 |
-
-``` r
 pooled <- linear_mixed$SLMA.pooled.ests.matrix
 pooled[, c("pooled.FE", "se.FE", "pooled.REML", "se.REML"), drop = FALSE]
 ```
 
-|             | pooled.FE |  se.FE | pooled.REML | se.REML |
-| :---------- | --------: | -----: | ----------: | ------: |
-| (Intercept) |   23.3505 | 0.9636 |     23.3462 |  1.3860 |
-| years       |    0.1507 | 0.0154 |      0.1476 |  0.0535 |
+</div>
 
 The site slopes are about 0.201 and 0.094 BMI units per year. They
 differ strongly (I² about 92%); a common-effect standard error
@@ -660,6 +646,8 @@ interval, while remembering that two sites provide little information
 about the distribution of site effects. Growth may also be nonlinear, so
 this straight-line model is only a demonstration.
 
+<div id="cb25" class="sourceCode">
+
 ``` r
 b <- pooled["years", "pooled.REML"]
 se <- pooled["years", "se.REML"]
@@ -667,14 +655,16 @@ data.frame(BMI_units_per_year = b, Lower_95 = b - 1.96 * se,
   Upper_95 = b + 1.96 * se)
 ```
 
-| BMI\_units\_per\_year | Lower\_95 | Upper\_95 |
-| --------------------: | --------: | --------: |
-|                 0.148 |     0.043 |     0.252 |
+</div>
 
 The average slope is 0.148 BMI units per year (95% normal interval
-0.043–0.252). The interval expresses uncertainty about the average
-site slope under the random-effects model. It is not the range of
-individual people’s slopes.
+0.043–0.252). The interval expresses uncertainty about the average site
+slope under the random-effects model. It is not the range of individual
+people’s slopes.
+
+</div>
+
+<div class="section level2">
 
 ## A binary model the data do not support well
 
@@ -683,6 +673,8 @@ information. In the public synthetic records, 19 of 27 measured people
 stay on one side of this cutoff throughout follow-up. The cutoff is a
 teaching choice, not a clinical classification for this population,
 which includes children.
+
+<div id="cb26" class="sourceCode">
 
 ``` r
 binary_mixed <- dsBaseClient::ds.glmerSLMA("above_cutoff ~ years + (1|cohort_row_id)",
@@ -695,10 +687,7 @@ binary_sites <- data.frame(Site = names(two_conns),
 binary_sites
 ```
 
-| Site  | Intercept | Time\_coefficient | Random\_intercept\_SD |
-| :---- | --------: | ----------------: | --------------------: |
-| north |    \-9.38 |              1.28 |                 17.32 |
-| south |      9.25 |              0.00 |                 12.43 |
+</div>
 
 Site intercepts near −9.4 and +9.2 and random-intercept standard
 deviations near 17 and 12 logits indicate extreme separation between
@@ -716,6 +705,10 @@ within-person outcome variation and site variance components; use the
 continuous response if it answers the question, or reconsider the study
 design. A different pooling method cannot create missing information.
 
+</div>
+
+<div class="section level2">
+
 ## Recap
 
 Choose the row meaning first. Keep actual time for irregular readings;
@@ -729,3 +722,7 @@ SLMA pooling.
 
 **Next:** [17. Checking and recording a
 study](https://isglobal-brge.github.io/dsOMOPClient/articles/book-17-reproduce.md).
+
+</div>
+
+</div>

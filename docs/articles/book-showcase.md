@@ -1,14 +1,22 @@
+<div id="main" class="col-md-9" role="main">
+
 # What you can do with dsOMOP
+
+<div class="learn-box">
 
 **What you will learn**
 
 See six useful results, then choose a workflow for your study.
+
+</div>
 
 Read the cards as a tour, or run them in order after the Opal login in
 [Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md).
 The first four cards use the 48-person synthetic questionnaire study on
 two sites; the last two use Synthea27Nj labs.
+
+<div id="cb1" class="sourceCode">
 
 ``` r
 library(dsOMOPClient)
@@ -18,6 +26,10 @@ conns <- ds.omop.login(rep("https://localhost:8443", 2), user = "administrator",
   resource = c(site = "omop.questionnaire", site2 = "omop.questionnaire_site2"))$conns
 ```
 
+</div>
+
+<div class="section level2 capability-card">
+
 ## Named concepts across sites
 
 The education question is **900001**, found in [chapter 4’s
@@ -25,6 +37,8 @@ catalogue](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabul
 The recipe takes each person’s latest answer. By default, the same
 concept ID gets the same name across sites, using the newest available
 vocabulary wording.
+
+<div id="cb2" class="sourceCode">
 
 ``` r
 education <- omop_variable(event = omop_event("observation", 900001L),
@@ -36,11 +50,7 @@ education_counts <- dsBaseClient::ds.table("D_tour_named$education",
 education_counts$output.list$TABLE_rvar.by.study_counts
 ```
 
-|                           | site | site2 |
-| :------------------------ | ---: | ----: |
-| Secondary\_education      |   12 |     0 |
-| University\_qualification |   12 |    24 |
-| NA                        |   24 |    24 |
+</div>
 
 Site 1 has 12 Secondary and 12 University answers; site 2 has 0 and 24.
 Both use “University qualification”, the newer name for concept
@@ -50,7 +60,11 @@ comparison, not independent study samples. [Learn concepts and
 harmonisation
 →](https://isglobal-brge.github.io/dsOMOPClient/articles/book-10-harmonise.md)
 
+</div>
+
 The next three cards use one questionnaire site:
+
+<div id="cb3" class="sourceCode">
 
 ``` r
 ds.omop.disconnect(datasources = conns)
@@ -59,10 +73,16 @@ conns <- ds.omop.login("https://localhost:8443", user = "administrator",
   password = "password", resource = "omop.questionnaire", server = "site")$conns
 ```
 
+</div>
+
+<div class="section level2 capability-card">
+
 ## Dates and completed ages
 
 Completed age at death counts birthdays reached, using the available
 birth and death dates. Incomplete dates stay missing by default.
+
+<div id="cb4" class="sourceCode">
 
 ``` r
 dates <- omop_recipe(variables = list(age = omop_age_at("death")))
@@ -70,8 +90,7 @@ recipe_execute(dates, out = c(output = "D_tour_dates"), datasources = conns)
 dsBaseClient::ds.quantileMean("D_tour_dates$age", datasources = conns)
 ```
 
-    #>    5%   10%   25%   50%   75%   90%   95%  Mean
-    #> 32.00 32.00 32.75 37.50 42.25 43.00 43.00 37.50
+</div>
 
 The 24 complete ages are 32, 33, 42 and 43, with mean and median 37.5
 years. The median is the midpoint of the middle two ages, 33 and 42; it
@@ -80,13 +99,19 @@ or a death record. Missing age at death is not an age of zero. Dates can
 also be grouped by month, quarter or year. [Learn dates and ages
 →](https://isglobal-brge.github.io/dsOMOPClient/articles/book-09-dates.md)
 
+</div>
+
+<div class="section level2 capability-card">
+
 ## Choose the output shape
 
 A wide table has one row per participant; long retains visits; a panel
 repeats time bins; survival records follow-up until an outcome or
 censoring. Visit settings **9201** (inpatient) and **9202** (outpatient)
-come from
-[chapter 4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.html#find-inpatient-and-outpatient-visits).
+come from [chapter
+4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.html#find-inpatient-and-outpatient-visits).
+
+<div id="cb5" class="sourceCode">
 
 ``` r
 visits <- omop_event("visit_occurrence", c(9201L, 9202L), name = "visits")
@@ -112,12 +137,7 @@ shape_sizes <- do.call(rbind, lapply(names(targets), function(shape)
 shape_sizes
 ```
 
-| Shape    | Rows |
-| :------- | ---: |
-| wide     |   36 |
-| long     |   60 |
-| panel    |  108 |
-| survival |   36 |
+</div>
 
 All four use the same 36 visitors. Long has 60 visits; the panel has 108
 rows (36 people × three 30-day bins). Wide and survival each have 36
@@ -125,12 +145,18 @@ rows. Repeated rows are not independent participants. [Learn output
 formats
 →](https://isglobal-brge.github.io/dsOMOPClient/articles/book-08-outputs.md)
 
+</div>
+
+<div class="section level2 capability-card">
+
 ## A cause-of-death wide table
 
 Give every person one row with their coded cause of death, then count
 the causes. The capstone adds age, education, fever and visit periods to
-the same table; the cause concepts come from
-[chapter 4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.html#find-the-questionnaire-questions-answers-and-causes).
+the same table; the cause concepts come from [chapter
+4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.html#find-the-questionnaire-questions-answers-and-causes).
+
+<div id="cb6" class="sourceCode">
 
 ``` r
 cause <- omop_variable(event = omop_event("death"),
@@ -142,28 +168,36 @@ dsBaseClient::ds.table("D_tour_causes$cause",
   useNA = "always", datasources = conns)$output.list$TABLES.COMBINED_all.sources_counts
 ```
 
-    #> D_tour_causes$cause
-    #> Myocardial_infarction             Pneumonia                    NA
-    #>                    24                    12                    12
+</div>
 
 There are 24 myocardial infarction deaths, 12 pneumonia deaths and 12
 people without a death record. The person key and individual answers
 stay private. [Build and analyse this table
 →](https://isglobal-brge.github.io/dsOMOPClient/articles/book-18-capstone.md)
 
+</div>
+
 Switch to Synthea27Nj for numeric values:
+
+<div id="cb7" class="sourceCode">
 
 ``` r
 ds.omop.disconnect(datasources = conns)
 ds.omop.connect(resource = "omop.synthea", datasources = conns)
 ```
 
+</div>
+
+<div class="section level2 capability-card">
+
 ## Numbers and their groupings
 
 Take each person’s mean haemoglobin, then compare means within three
 teaching bands. Measurement **3000963** and g/dL unit **8713** are
-identified in
-[chapter 4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.html#find-haemoglobin-glucose-and-their-units-in-synthea).
+identified in [chapter
+4](https://isglobal-brge.github.io/dsOMOPClient/articles/book-04-vocabulary.html#find-haemoglobin-glucose-and-their-units-in-synthea).
+
+<div id="cb8" class="sourceCode">
 
 ``` r
 hb <- omop_variable(event = omop_event("measurement", 3000963L,
@@ -179,11 +213,7 @@ data.frame(`Band (g/dL)` = band_names,
   check.names = FALSE)
 ```
 
-| Band (g/dL)    | People | Mean (g/dL) |
-| :------------- | -----: | ----------: |
-| below 14       |      9 |       13.34 |
-| 14 to below 15 |      9 |       14.32 |
-| 15 or above    |     10 |       15.61 |
+</div>
 
 The groups contain 9, 9 and 10 people, with means 13.34, 14.32 and 15.61
 g/dL respectively. These are actual within-band means of person-level
@@ -191,29 +221,32 @@ means. The breaks are teaching choices, not clinical reference ranges.
 [Learn lab values, units and groupings
 →](https://isglobal-brge.github.io/dsOMOPClient/articles/book-14-labs.md)
 
+</div>
+
+<div class="section level2 capability-card">
+
 ## Derive and filter without downloading rows
 
 Convert the person means to g/L, then keep people at or above the
 teaching cutoff of 14 g/dL. Find the target unit by its exact name:
+
+<div id="cb9" class="sourceCode">
 
 ``` r
 target_units <- ds.omop.concept.search("gram per liter", domain = "Unit",
   standard_only = FALSE, datasources = conns)$pooled
 target_unit <- target_units[target_units$concept_name == "gram per liter", ]
 target_unit[c("concept_id", "concept_name")]
-```
-
-| concept\_id | concept\_name  |
-| ----------: | :------------- |
-|        8636 | gram per liter |
-
-``` r
 gl_id <- target_unit$concept_id
 ```
+
+</div>
 
 The selected unit is **8636**, gram per liter. One g/dL is ten g/L; the
 conversion changes the scale, while the filter below changes which
 people are included.
+
+<div id="cb10" class="sourceCode">
 
 ``` r
 converted <- omop_recipe(variables = list(hb = hb,
@@ -227,15 +260,17 @@ ds.omop.filter("D_tour_flagged", expr = omop_where(above_cutoff == 1L),
 dsBaseClient::ds.mean("D_tour_selected$hb_gl", datasources = conns)$Mean.by.Study
 ```
 
-| EstimatedMean | Nmissing | Nvalid | Ntotal |
-| ------------: | -------: | -----: | -----: |
-|           150 |        0 |     19 |     19 |
+</div>
 
 The selected group has 19 people with no missing haemoglobin means. Its
 mean is 150.00 g/L (15.00 g/dL), higher than the all-person mean of
 144.67 g/L because the nine people below 14 g/dL were excluded. This is
 a teaching rule, not a diagnosis. [Learn derived columns and filters
 →](https://isglobal-brge.github.io/dsOMOPClient/articles/book-11-parameters.md)
+
+</div>
+
+<div class="section level2">
 
 ## Recap
 
@@ -246,10 +281,14 @@ these decisions.
 **Next:** [0. Getting
 started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md).
 
+</div>
+
+<div class="section level2">
+
 ## Continue from a result to a study
 
 | Your next task                                           | Chapter                                                                                                         |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+|----------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
 | Start from an editable study template                    | [24. Recipe library](https://isglobal-brge.github.io/dsOMOPClient/articles/book-24-library.md)                  |
 | Find a registered analysis and its protection            | [25. Analysis catalogues](https://isglobal-brge.github.io/dsOMOPClient/articles/book-25-analyses.md)            |
 | Read OHDSI results, check quality or exchange cohorts    | [26. OHDSI tools](https://isglobal-brge.github.io/dsOMOPClient/articles/book-26-ohdsi.md)                       |
@@ -259,3 +298,7 @@ started](https://isglobal-brge.github.io/dsOMOPClient/articles/book-00-start.md)
 | Compare baseline with follow-up and save the definitions | [30. Study tools](https://isglobal-brge.github.io/dsOMOPClient/articles/book-30-study.md)                       |
 | Retain covariate IDs, risk conventions and result keys   | [31. Interoperability](https://isglobal-brge.github.io/dsOMOPClient/articles/book-31-interoperability.md)       |
 | Use the graphical interface on the same connections      | [32. OMOP Studio](https://isglobal-brge.github.io/dsOMOPClient/articles/book-32-studio.md)                      |
+
+</div>
+
+</div>
