@@ -56,17 +56,17 @@
 )
 
 # The minimum server release with the reviewed aggregate disclosure fixes.
-.DSOMOP_PATCHED_SERVER_VERSION <- "2.11.2"
+.DSOMOP_PATCHED_SERVER_VERSION <- "2.11.3"
 
-#' Plain warnings for servers older than dsOMOP 2.11.2
+#' Plain warnings for servers older than dsOMOP 2.11.3
 #'
-#' Such a server lacks the complete dsOMOP 2.11.2 count, model and calendar
+#' Such a server lacks the complete dsOMOP 2.11.3 count, model and calendar
 #' disclosure fixes (catalogue, core methods and physical result readers); a
 #' newer client cannot repair a server, and never claims to.
 #'
 #' @param versions Named character vector of server dsOMOP versions (NA when
 #'   unknown).
-#' @return Character vector of warnings, one per server older than 2.11.2.
+#' @return Character vector of warnings, one per server older than 2.11.3.
 #' @keywords internal
 .dsomop_unpatched_server_warnings <- function(versions) {
   old <- names(versions)[vapply(versions, function(v) {
