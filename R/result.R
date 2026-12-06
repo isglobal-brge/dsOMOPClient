@@ -32,7 +32,6 @@
 # One boundary for all pooled readers. Preserve the released schema, filling
 # unavailable/unimplemented statistics with typed NA, never an inferred sum.
 # A NULL root still means pooling was refused or not requested. Wire envelopes
-# (DP) can supply an empty schema when their display is a different contract.
 .complete_pooled_shape <- function(pooled, per_site = list()) {
   missing <- character(0)
   complete <- function(value, templates, path) {
@@ -262,7 +261,7 @@
 #'   (typically a data frame) combining all servers.
 #' @param schema Per-site prototypes for the pooled output, defaulting to
 #'   \code{per_site}. Use an empty list for a derived display whose schema
-#'   differs from the server wire payload (for example a DP release).
+#'   differs from the server wire payload (for example a statistical release).
 #' @param meta Named list of metadata. Recognised elements:
 #'   \code{call_code} (character; reproducible R code),
 #'   \code{scope} (character; \code{"per_site"} or \code{"pooled"}),
@@ -373,7 +372,7 @@ print.dsomop_result <- function(x, ...) {
   }
   cat("\n")
 
-  # A per-site object with its own print method (e.g. DP status) prints itself.
+  # A per-site object with its own print method (e.g. operation status) prints itself.
   ps_class <- setdiff(oldClass(ps), "list")
   if (length(ps_class) > 0L && length(ps) > 0L) {
     print(ps, ...)
@@ -392,8 +391,6 @@ print.dsomop_result <- function(x, ...) {
     print(pooled, ...)
     cat("\n")
   }
-  .print_protection(meta$protection, control_ids = if (length(meta$controls))
-    vapply(meta$controls, function(control) as.character(control$outcome_id), character(1)))
   if (length(warns) > 0) {
     cat("Warnings:\n")
     for (w in warns) cat("  - ", w, "\n", sep = "")
@@ -401,75 +398,6 @@ print.dsomop_result <- function(x, ...) {
   invisible(x)
 }
 
-# Print how each server protected its result (dsOMOP >= 2.9.0 servers).
-.print_protection <- function(protection, control_ids = NULL, label = "Protection") {
-  if (!is.list(protection) || length(protection) == 0L) return(invisible())
-  is_record <- function(p) is.list(p) && is.character(p$protection) &&
-    length(p$protection) == 1L && !is.na(p$protection)
-  # Negative-control results retain outcome -> server metadata. Older results
-  # may have unnamed outcomes, but those groups must never become server names.
-  nested <- !is.null(control_ids) || any(vapply(protection, function(p)
-    is.list(p) && !is_record(p) && any(vapply(p, is_record, logical(1))), logical(1)))
-  if (nested) {
-    ids <- control_ids %||% names(protection)
-    for (i in seq_along(protection)) {
-      group <- if (length(ids) >= i && !is.na(ids[i]) && nzchar(ids[i]))
-        paste("outcome", ids[i]) else paste("control", i)
-      .print_protection(protection[[i]], label = paste("Protection for", group))
-    }
-    return(invisible())
-  }
-  describe <- function(p) {
-    if (!is_record(p)) return("not reported")
-    kind <- switch(p$protection,
-      dp = paste0("differential privacy (epsilon ", format(p$epsilon),
-                  ", sensitivity ", format(p$sensitivity), " person)"),
-      # Only a fixed synopsis declares a delta (0, before the exact support
-      # gates); heuristic releases are never described with one.
-      fixed_synopsis = paste0(
-        "fixed-synopsis protection (declared vector epsilon ",
-        format(p$mechanism_epsilon),
-        if (identical(suppressWarnings(as.numeric(p$delta)), 0)) {
-          ", delta 0"
-        } else "",
-        "; reference calibration ", format(p$noise_reference_epsilon), ")"),
-      realised_sticky = paste0(
-        "heuristic realised-contribution protection (reference calibration ",
-        format(p$noise_reference_epsilon), "; no joint DP guarantee)"),
-      mixed = if (is.list(p$blocks) && length(p$blocks) > 0L) {
-        paste0("mixed: ", paste(names(p$blocks), unlist(p$blocks),
-                                sep = " ", collapse = ", "))
-      } else "mixed: standard binary rows with protected distribution rows",
-      standard_fallback = "standard controls (DP unavailable on the server)",
-      standard = "standard DataSHIELD controls",
-      p$protection
-    )
-    if (length(p$masked_fields)) {
-      kind <- paste0(kind, "; unavailable: ",
-                     paste(p$masked_fields, collapse = ", "),
-                     " (", p$masked_reason %||% "protected_output_required",
-                     ")")
-    }
-    kind
-  }
-  cat(label, ":\n", sep = "")
-  kinds <- vapply(protection, describe, character(1))
-  if (length(unique(kinds)) == 1L) {
-    cat("  all servers: ", kinds[[1L]], "\n", sep = "")
-  } else {
-    for (nm in names(kinds)) cat("  ", nm, ": ", kinds[[nm]], "\n", sep = "")
-  }
-  estimands <- unique(unlist(lapply(protection, `[[`, "estimand")))
-  for (e in estimands) cat("  Estimand: ", e, "\n", sep = "")
-  notes <- unique(unlist(lapply(protection, `[[`, "note")))
-  for (n in notes) cat("  ", n, "\n", sep = "")
-  if (length(unique(vapply(protection, function(p)
-      if (is_record(p)) p$protection else "not reported", character(1)))) > 1L) {
-    cat("  Servers differ in protection; pooled values mix them.\n")
-  }
-  cat("\n")
-  invisible()
-}
 
 #' Access dsomop_result elements with backward compatibility
 #'
@@ -608,7 +536,7 @@ ds.omop.copy_code <- function(x) {
 
 # Readers that returned their per-server list before 2.10.9
 # (ds.omop.tables(), ds.omop.columns(), ds.omop.cohort.list(),
-# ds.omop.disclosure.settings(), ds.omop.dp.status() and the plan and recipe
+# ds.omop.disclosure.settings(), ds.omop.disclosure.settings() and the plan and recipe
 # previews and validations) keep that shape: the object is the per-server
 # list, so names(), length(), [[i]], res$<server>, loops and lapply() work as
 # before. The view rides along: $per_site, $pooled and $meta answer as on a

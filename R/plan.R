@@ -1665,7 +1665,7 @@ omop.date_handling <- function(mode = "remove", reference = "index",
 #'   preview payload, whose \code{$validation} sub-list reports
 #'   \code{valid} (logical), \code{errors}, \code{warnings}, and
 #'   \code{available_tables}. No raw rows or SQL are returned; the shared
-#'   preview payload can include only the optional disclosure-banded person
+#'   preview payload can include only the optional disclosure-released person
 #'   count described in \code{\link{ds.omop.plan.preview}}.
 #' @examples
 #' \dontrun{
@@ -1706,27 +1706,7 @@ ds.omop.plan.validate <- function(plan, symbol = "omop",
   ), "ds.omop.plan.validate", result_type, reason, symbol)
 }
 
-#' Preview a plan (server-side dry run)
-#'
-#' Sends the plan to each connected server for a dry-run preview that, per
-#' output, reports its expected/resolvable columns and any requested-but-missing
-#' source columns without creating output data. A disclosure-banded
-#' distinct-person count is included only when it can be computed honestly from
-#' an unscoped, unfiltered, unreduced source. Cohort-, population-, filter-,
-#' temporal- or feature-scoped outputs instead return \code{n_persons = NA},
-#' \code{n_persons_available = FALSE}, and a reason; they are never labelled
-#' with the whole source table's population. Available counts are banded down to
-#' a multiple of the server's \code{band_width} and suppressed below the
-#' disclosure floor. Raw row counts, min/max and SQL are never returned.
-#' Multi-server preview first establishes or revalidates the same strict
-#' schema/semantic harmonization contract used by execution.
-#'
-#' Note: \code{ds.omop.plan.preview} and \code{\link{ds.omop.plan.validate}}
-#' call the same server endpoint (\code{omopPlanPreviewDS}) and return the
-#' same structure; the distinction is only intent. Read \code{$outputs} here
-#' for per-output detail, and \code{$validation} under
-#' \code{\link{ds.omop.plan.validate}} for the pass/fail check.
-#'
+#' Release counts under the DataSHIELD small-cell rule
 #' @param plan An \code{omop_plan} object.
 #' @param symbol Character; name of the OMOP session symbol on the
 #'   server (default \code{"omop"}).
@@ -1744,17 +1724,16 @@ ds.omop.plan.validate <- function(plan, symbol = "omop",
 #'   (one element per server) returned by earlier versions;
 #'   \code{res$<server>} still reaches one server's payload. Each server's result holds
 #'   \code{$validation} (see \code{\link{ds.omop.plan.validate}}),
-#'   \code{$band_width} (the count-banding granularity), and \code{$outputs},
 #'   a per-output list with \code{columns}, \code{missing_columns},
-#'   \code{n_persons} (banded when available),
+#'   \code{n_persons} (released when available),
 #'   \code{n_persons_available}, \code{n_persons_unavailable_reason},
-#'   \code{n_persons_banded}, \code{disclosive}, and \code{representation}.
+#'   \code{n_persons_released}, \code{disclosive}, and \code{representation}.
 #' @examples
 #' \dontrun{
 #' preview <- ds.omop.plan.preview(my_plan)
 #' # Resolvable columns for the "baseline" output on one server
 #' preview$server1$outputs$baseline$columns
-#' # Disclosure-banded count, or NA plus a reason for scoped outputs
+#' # Disclosure-released count, or NA plus a reason for scoped outputs
 #' preview$server1$outputs$baseline$n_persons
 #' preview$server1$outputs$baseline$n_persons_available
 #' preview$server1$outputs$baseline$n_persons_unavailable_reason
@@ -1891,7 +1870,6 @@ ds.omop.plan.preview <- function(plan, symbol = "omop",
 #'   \code{ds.table()} and \code{ds.summary()} accept those columns. Levels,
 #'   labels and the codebook stay as published. In-memory outputs only; every
 #'   server needs dsOMOP 2.10.9.
-#' @details Loading tables never depends on differential privacy. After a
 #'   memory execution, concept columns are converted to factors harmonized
 #'   across servers (see \code{ds.omop.plan.options}).
 #' @return Invisibly, the resolved \code{out} symbol mapping for a complete
@@ -2012,8 +1990,7 @@ ds.omop.plan.execute <- function(plan, out = NULL,
 }
 
 # Shared plan executor. Loading tables uses the core method
-# omopPlanExecuteDS; ds.omop.dp.prepare() uses the community-tool method
-# omopDpPlanExecuteDS, which seals the outputs for DP releases. Translated
+# omopPlanExecuteDS; ds.omop.plan.execute() uses the community-tool method
 # outputs use the authenticated, seal-preserving A-27 reconciliation route.
 .plan_execute_impl <- function(plan, out = NULL, symbol = "omop", conns = NULL,
                                output_mode = "memory",
@@ -4696,19 +4673,3 @@ plot.omop_plan <- function(x, engine = c("dot", "base"), ...) {
 # Category presentation is independent of opting out of concept labels.
 # Sex has a fixed F/M domain; the remaining domains use the controlled date
 # metadata route so different local observations cannot change factor coding.
-.categoryNeedsPresentation <- function(plan) {
-  if(length(.categoryCapabilities(plan)))return(TRUE)
-  if (.dateNeedsPresentation(plan)) return(TRUE)
-  if (any(vapply(plan$variables, function(v) {
-    d <- v$derived
-    identical(d$kind, "birth_year_band") || (identical(d$kind, "age") && isTRUE(d$bands))
-  }, logical(1)))) return(TRUE)
-  any(vapply(plan$outputs, function(o) {
-    opts <- o$options %||% list()
-    dh <- opts$date_handling %||% o$date_handling
-    partition <- opts$partition %||% list()
-    "age_at_index" %in% unlist(o$derived) || identical(dh$mode, "binned") ||
-      !is.null(partition$age_bands) || any(partition$calendar %in% c("month", "year")) ||
-      identical(opts$bins$calendar, "year")
-  }, logical(1)))
-}

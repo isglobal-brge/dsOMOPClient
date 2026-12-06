@@ -136,55 +136,6 @@
   attr(out,"omop_category_contract") <- resolved
   out
 }
-.categoryValidateResolution <- function(shared,records) {
-  if(!identical(shared$kind,"category") || length(records) &&
-     !identical(.jcsCanonical(shared$category),.jcsCanonical(records[[1L]]$category)))
-    .categoryReject("Changed shared category contract.","category_domain_incompatible")
-  # Local records cannot attest foreign vocabulary labels; they can attest all
-  # semantic declarations and their own identity coverage.
-  ids <- as.character(unlist(shared$ids,use.names=FALSE))
-  keys <- as.character(unlist(shared$keys,use.names=FALSE))
-  labels <- unname(.categoryNullableStrings(shared$labels))
-  levels <- as.character(unlist(shared$levels,use.names=FALSE))
-  aliases <- .categoryNullableStrings(shared$aliases)
-  .categoryKeys(ids);.categoryKeys(keys)
-  if(anyDuplicated(ids) || !all(names(records) %in% ids) ||
-     length(ids)!=length(labels) || anyDuplicated(levels) || length(keys)!=length(levels) ||
-     (length(ids)>0L&&!identical(names(aliases),ids)) || !all(aliases[!is.na(aliases)] %in% keys) ||
-     !identical(unname(levels[match(aliases,keys)]),labels))
-    .categoryReject("Incomplete shared category coverage.","category_domain_incompatible")
-  local <- .categoryResolveRecords(unname(records),complete=FALSE,identity=shared$category)
-  expected_alias <- .categoryNullableStrings(local$aliases)
-  if(!identical(unname(aliases[names(expected_alias)]),unname(expected_alias)) ||
-     !identical(isTRUE(shared$ordered),isTRUE(local$ordered)))
-    .categoryReject("Changed shared category identities or ordinal semantics.","category_domain_incompatible")
-  for(r in records)if(r$origin %in% c("variable","recipe","recode")) {
-    at<-match(r$id,ids);local_at<-match(r$id,local$ids)
-    if(!identical(labels[at],unname(local$labels[local_at]))) .categoryReject("Shared labels conflict with the declared recode.","category_domain_incompatible")
-  }
-  s <- shared$category$spec
-  order <- if(!is.null(s[["order"]])) .categoryOrderCheck(s[["order"]]) else NULL
-  if(is.null(order)||identical(order,"producer")) {
-    producer <- unlist(shared$category$producer_order,use.names=FALSE)
-    if(length(s$recode$map))producer<-unlist(s$recode$levels,use.names=FALSE)
-    expected <- union(intersect(producer,keys),keys[.categoryKeyOrder(keys)])
-  } else if(identical(order,"identity"))expected<-keys[.categoryKeyOrder(keys)]
-  else {
-    expected<-order
-    hit<-expected %in% names(aliases);expected[hit]<-aliases[expected[hit]]
-    expected<-unique(expected[!is.na(expected)])
-  }
-  if(!identical(keys,expected)) .categoryReject("Changed shared category order.","category_domain_incompatible")
-  reference<-s$reference
-  if(!is.null(reference)&&reference %in% names(aliases))reference<-aliases[[reference]]
-  if(is.null(reference))reference<-keys[!grepl("^special:",keys)][1L]
-  actual_reference<-unname(.categoryNullableStrings(shared$reference))
-  if(!length(actual_reference))actual_reference<-NA_character_
-  if(!identical(actual_reference,unname(reference)) ||
-     !identical(shared$contrasts$kind,if(isTRUE(shared$ordered))"polynomial" else "treatment"))
-    .categoryReject("Changed shared category reference/contrasts.","category_domain_incompatible")
-  invisible(TRUE)
-}
 
 # Only real equivalences belong in the producer declaration. Unmerged admitted
 # identities remain in records so an open local domain can be federated.

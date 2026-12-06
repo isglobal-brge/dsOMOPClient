@@ -15,7 +15,7 @@
     status <- shiny::reactiveVal(NULL)
     disclosure <- shiny::reactiveVal(NULL)
     output$site_selector <- shiny::renderUI({
-      if (is.null(state$conns)) return(.studio_blank("Using the OMOP session’s connections. Launch Studio with named connections to select individual sites."))
+      if (is.null(state$conns)) return(.studio_blank("Using the OMOP session\u2019s connections. Launch Studio with named connections to select individual sites."))
       shiny::checkboxGroupInput(session$ns("sites"), "Connected sites", names(state$conns),
                                 selected = shiny::isolate(state$sites))
     })

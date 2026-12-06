@@ -104,7 +104,7 @@
     values <- lapply(sites, `[[`, id)
     title <- Filter(Negate(is.null), lapply(values, `[[`, "tool_name"))[[1L]]
     available <- any(vapply(values, function(x) isTRUE(x$available), logical(1)))
-    paste0(title, if (!available) " — no result tables" else "")
+    paste0(title, if (!available) " \u2014 no result tables" else "")
   }, "")
   stats::setNames(ids, labels)
 }

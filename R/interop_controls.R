@@ -54,22 +54,21 @@ omop_negative_control <- function(outcome_id, concepts = NULL, cohort_id = NULL,
   controls
 }
 
-#' Compute protected negative-control estimates at each site
+#' Compute negative-control estimates at each site
 #'
-#' Uses the existing CohortMethod effect-estimate protection route separately
-#' for each declared outcome. The result retains one log estimate and standard
-#' error per site and outcome, including NA when protection prevents estimation.
-#' It does not pool sites or fit a calibration distribution. Pass finite rows
-#' from one site's analysis to EmpiricalCalibration on the client. Protection
-#' changes the estimand/uncertainty; calibration does not undo that change.
+#' Applies the native CohortMethod analysis and its dsBase disclosure controls
+#' separately to each declared outcome. Each centre retains its log estimate
+#' and standard error, or NA when its support checks withhold the result.
+#' Use compatible released estimates from one centre and analysis as inputs
+#' to EmpiricalCalibration on the client.
 #' @param controls One or more omop_negative_control definitions.
 #' @param target_id,comparator_id Existing exposure cohort IDs.
 #' @param analysis_id Analyst-declared analysis identifier.
 #' @param params CohortMethod native parameters, including model and TAR settings.
 #' @param symbol Resource symbol.
 #' @param datasources DataSHIELD connections.
-#' @return dsomop_result with per-site calibration input frames; protection
-#'   labels and outcome definitions are retained in meta.
+#' @return dsomop_result with per-site calibration input frames and outcome
+#'   definitions in meta.
 #' @export
 ds.omop.negative_controls <- function(controls, target_id, comparator_id,
     analysis_id = 1L, params = list(), symbol = "omop", datasources = NULL) {
@@ -107,13 +106,15 @@ ds.omop.negative_controls <- function(controls, target_id, comparator_id,
     }))
   })
   dsomop_result(per_site = frames, meta = list(controls = controls,
-    protection = stats::setNames(lapply(runs, function(x) x$meta$protection),
-      vapply(controls, function(x) as.character(x$outcome_id), character(1))),
-    estimand = "Protected native CohortMethod estimates; calibrate separately by site and analysis."))
+    estimand = "Native CohortMethod estimates; calibrate separately by site and analysis."))
 }
 
-#' Select calibration inputs from released physical CohortMethod results
-#' @param result A dsomop_result returned by ds.omop.ohdsi.results("cm_result").
+#' Select calibration inputs from existing effect estimates
+#'
+#' This is client-side post-processing of supplied data. Stored model tables
+#' remain closed on the server.
+#' @param result A dsomop_result containing previously released or analyst-supplied
+#'   effect estimates with complete study identities.
 #' @param controls Declared negative controls.
 #' @return Named per-site data frames preserving database and study identities,
 #'   with true_log_rr = 0. Unavailable estimates stay NA.

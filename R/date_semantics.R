@@ -127,21 +127,6 @@
   d <- .dateMake(pmax(1L,pmin(9999L,y)),1L,1L)
   d + ifelse(y==0L,-366L,ifelse(y==10000L,365L,0L))
 }
-.dateComponents <- function(y,m,d,s) {
-  n <- max(length(y),length(m),length(d)); y<-rep_len(y,n);m<-rep_len(m,n);d<-rep_len(d,n)
-  lo <- .dateMake(y,ifelse(is.na(m),1,m),ifelse(is.na(d),1,d))
-  hi <- lo; unknown <- is.na(d)
-  hi[unknown] <- .dateMonthEnd(y[unknown],ifelse(is.na(m[unknown]),12,m[unknown]))
-  # Date 9999-12-31 does not need constructing the out-of-domain next year.
-  hi[unknown & y==9999 & (is.na(m)|m==12)] <- as.Date("9999-12-31")
-  bad <- is.na(y)|(!is.na(d)&is.na(m))|(!is.na(y)&y!=trunc(y))|(!is.na(m)&m!=trunc(m))|(!is.na(d)&d!=trunc(d))|is.na(lo)|is.na(hi)
-  lo[bad]<-NA;hi[bad]<-NA
-  if(s$partial!="none") {
-    lo <- switch(s$partial,start=lo,end=hi,mid=lo+floor(as.numeric(hi-lo)/2)); hi<-lo
-  }
-  if(s$future=="na") { bad<-!is.na(hi)&hi>as.Date(s$as_of);lo[bad]<-NA;hi[bad]<-NA }
-  list(lo=lo,hi=hi)
-}
 .dateWeek <- function(d,start=1L,min_days=4L) {
   first <- function(y) { jan <- .dateYearStart(y); jan-((.dateW(jan)-start)%%7)+ifelse(7-(.dateW(jan)-start)%%7<min_days,7,0) }
   y <- .dateY(d); f<-first(y); prev<-!is.na(d)&d<f; y[prev]<-y[prev]-1L
@@ -271,24 +256,6 @@
   }
   .dateFactor(keys,levels,s,if(p=="custom")ranks else NULL,unique(c(public,names(unlist(s$labels)))))
 }
-.dateElapsed <- function(from,to,unit="days",absolute=FALSE,rounding="none") {
-  delta<-as.numeric(to-from);lo<-pmin(from,to);hi<-pmax(from,to);sgn<-sign(delta)
-  anniversary<-function(y) {
-    m<-.dateM(lo);d<-.dateD(lo);leap<-y%%4==0&(y%%100!=0|y%%400==0)
-    feb<-m==2&d==29&!leap;m[feb]<-3L;d[feb]<-1L;.dateMake(y,m,d)
-  }
-  out<-switch(unit,days=delta,weeks=delta/7,months={
-    n<-(.dateY(hi)-.dateY(lo))*12+.dateM(hi)-.dateM(lo)
-    ann<-.dateMake(.dateY(hi),.dateM(hi),pmin(.dateD(lo),.dateD(.dateMonthEnd(.dateY(hi),.dateM(hi)))))
-    (n-as.integer(hi<ann))*sgn
-  }, years=,decimal_years={
-    n<-.dateY(hi)-.dateY(lo);ann<-anniversary(.dateY(lo)+n);n<-n-as.integer(hi<ann)
-    if(unit=="years") n*sgn else {last<-anniversary(.dateY(lo)+n);last[n==0&!is.na(n)]<-lo[n==0&!is.na(n)];nexta<-anniversary(.dateY(lo)+n+1);(n+as.numeric(hi-last)/as.numeric(nexta-last))*sgn}
-  })
-  if(absolute) out<-abs(out)
-  out<-switch(rounding,none=out,floor=floor(out),ceiling=ceiling(out),trunc=trunc(out),nearest=round(out))
-  if(unit %in% c("days","months","years")) as.integer(out) else as.numeric(out)
-}
 .datePlanNormalize <- function(x) {
   .dateSourceCheck(x$variables)
   recipe<-x$options$date_spec
@@ -343,17 +310,6 @@
   if(anyDuplicated(labels)) .dateReject("Date labels cannot merge periods.")
   list(ids=keys,labels=unname(labels),levels=unname(labels),vocabulary=unname(labels),kind="date",calendar=specs[[1L]],decisions=list())
 }
-.dateValidateResolution <- function(shared,records) {
-  if(!identical(shared$kind,"date") || is.null(shared$calendar)) .dateReject("Missing shared calendar identity.")
-  if(any(!vapply(records,function(r)identical(.jcsCanonical(r$calendar),.jcsCanonical(shared$calendar)),logical(1)))) .dateReject("Changed shared calendar identity.")
-  ids<-unlist(shared$ids);labels<-unlist(shared$labels);levels<-unlist(shared$levels)
-  if(length(ids)!=length(labels)||anyNA(ids)||anyNA(labels)||anyDuplicated(ids)||anyDuplicated(labels)||!identical(unname(labels),unname(levels))) .dateReject("Invalid shared calendar levels.")
-  for(r in records) {
-    i<-match(r$id,ids)
-    if(is.na(i)||labels[i]!=r$label) .dateReject("Incomplete or changed calendar identities.")
-  }
-  invisible(TRUE)
-}
 
 .dateKeyYears <- function(keys,pattern,tokens=.datePatternTokens(pattern)) {
   re<-"^";has<-FALSE
@@ -381,9 +337,6 @@
   invisible(TRUE)
 }
 
-.dateNeedsPresentation <- function(plan) {
-  !is.null(plan$options$date_spec) || any(vapply(plan$variables,function(v)!is.null(v$date_spec)||(v$derived$kind %||% "") %in% .DATE_KINDS,logical(1)))
-}
 
 # Native endpoint expansion is ordered independently of source column order.
 # Execution and local codebooks consume the same public schema declaration.

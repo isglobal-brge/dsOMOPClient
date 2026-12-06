@@ -258,10 +258,10 @@ recipe_circe_check <- function(x, direction = "import") {
     }
     for (j in seq_along(ex$DemographicCriteriaList)) {
       demo <- ex$DemographicCriteriaList[[j]]
-      dp <- paste0(at, ".DemographicCriteriaList[", j, "]")
-      if (!fields(demo, c("Age", "Gender"), dp)) next
+      demographic_path <- paste0(at, ".DemographicCriteriaList[", j, "]")
+      if (!fields(demo, c("Age", "Gender"), demographic_path)) next
       for (field in intersect(c("Age", "Gender"), names(demo))) {
-        probe(.circe_demographics_to_filters(list(demo[field])), paste0(dp, ".", field),
+        probe(.circe_demographics_to_filters(list(demo[field])), paste0(demographic_path, ".", field),
           "Demographics", "An unsupported Age operator or gender requires documented integer age bounds and one standard Female/Male concept.")
       }
     }

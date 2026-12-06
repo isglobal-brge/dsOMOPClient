@@ -1778,7 +1778,7 @@ omop_population_column <- function(name = c("index_source", "set_id", "is_case",
 
 #' Matched and nested case-control sampling
 #'
-#' A bounded, private, server-side risk-set sampler: for every case episode
+#' A bounded, private, server-side risk-set selection: for every case episode
 #' (case time = the case's index date) eligible controls are the persons
 #' satisfying the \code{controls} criteria population evaluated \emph{at the
 #' case time}, alive, at risk (no outcome on or before the case time under

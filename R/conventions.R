@@ -42,7 +42,7 @@
 #'
 #' Every pooled result records how it was pooled in \code{meta$pooling}
 #' (\code{method} and \code{estimand}). Pooled counts are sums of the servers'
-#' banded counts: a person present in several databases counts once per
+#' released counts: a person present in several databases counts once per
 #' database.
 #' A present pooled result keeps released fields with typed \code{NA} when
 #' no complete statistic or pooling rule is available. Such fields are never
@@ -167,7 +167,7 @@ NULL
 # How each pooled result is formed (meta$pooling).
 .pooling_methods <- list(
   table_stats = c(
-    method = "sum of banded counts",
+    method = "sum of released counts",
     estimand = paste0("rows and persons summed over the servers; date_range ",
                       "spans the servers' supported months")),
   column_stats = c(
@@ -177,42 +177,42 @@ NULL
                       "counts summed; distinct cardinality is NA with ",
                       "max/sum bounds from the released site cardinalities")),
   domain_coverage = c(
-    method = "sum of banded counts",
+    method = "sum of released counts",
     estimand = "persons (and records) per table summed over the servers"),
   missingness = c(
-    method = "ratio of summed banded counts",
+    method = "ratio of summed released counts",
     estimand = "missing rate = sum of n_missing / sum of n_total per column"),
   value_counts = c(
-    method = "sum of banded counts",
+    method = "sum of released counts",
     estimand = "every count column summed per value"),
   concept_prevalence = c(
-    method = "sum of banded counts",
+    method = "sum of released counts",
     estimand = paste0("n_persons and n_records summed per concept, ranked by ",
                       "the requested metric and cut at top_n")),
   histogram = c(
-    method = "sum of banded counts",
+    method = "sum of released counts",
     estimand = paste0("counts summed per bin on the shared edges, bins ",
                       "matched by bin_start and bin_end")),
   date_counts = c(
-    method = "sum of banded counts",
+    method = "sum of released counts",
     estimand = "records and persons summed per calendar period"),
   concept_drilldown = c(
-    method = "sum of banded counts",
+    method = "sum of released counts",
     estimand = paste0("summary counts, histogram bins, categorical values and ",
                       "yearly counts summed; date range spanned; quantiles ",
                       "and non-additive parts not pooled")),
   concept_locate = c(
-    method = "sum of banded counts",
+    method = "sum of released counts",
     estimand = "records and persons summed per concept, table and column"),
   achilles_results = c(
-    method = "sum of banded counts",
+    method = "sum of released counts",
     estimand = "count_value summed per analysis and strata"),
   achilles_distribution = c(
     method = "weighted mean and pooled SD",
     estimand = paste0("count-weighted average and pooled SD; percentiles ",
                       "not poolable")),
   crosstab = c(
-    method = "sum of banded counts",
+    method = "sum of released counts",
     estimand = "cell-wise sums; a cell suppressed or absent anywhere stays NA"),
   metadata_union = c(
     method = "union of rows",
@@ -244,12 +244,7 @@ NULL
   contract_kaplan_meier = c(
     method = "pooled risk sets",
     estimand = paste0("Kaplan-Meier survival recomputed from summed numbers ",
-                      "at risk and events per time bin")),
-  protected_components = c(
-    method = "sum of DP components",
-    estimand = paste0("signed protected components summed before display ",
-                      "projection; effects meta-analysed from the per-site ",
-                      "protected estimates"))
+                      "at risk and events per time bin"))
 )
 
 .pooling_meta <- function(kind) {
@@ -262,9 +257,6 @@ NULL
 # The pooling descriptor of a server-owned analysis contract.
 .pooling_meta_for_contract <- function(contract) {
   strategy <- if (is.list(contract)) contract$strategy else NULL
-  if (identical(strategy, "protected_components")) {
-    return(.pooling_meta("protected_components"))
-  }
   switch(strategy %||% "",
     tabular = .pooling_meta("contract_tabular"),
     effect_estimate = .pooling_meta("contract_effect_estimate"),

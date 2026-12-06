@@ -21,7 +21,7 @@
 #'
 #' @param conns DSI connections of the execution.
 #' @param server_method The assign method the execution calls
-#'   (\code{omopPlanExecuteDS} or \code{omopDpPlanExecuteDS}).
+#'   (\code{omopPlanExecuteDS}).
 #' @param harmonizes Whether the execution harmonises concept factors
 #'   afterwards (\code{omopFactorLevelsDS}, \code{omopAsFactorColumnsDS}).
 #' @return \code{list(protocol, old, missing)}: \code{protocol} is TRUE when

@@ -1,7 +1,7 @@
 Package: dsOMOPClient
 Type: Package
 Title: DataSHIELD Client for OMOP CDM Databases
-Version: 2.10.14
+Version: 2.11.0
 Authors@R: c(
     person("David", "Sarrat González", role = c("aut", "cre"), email = "david.sarrat@isglobal.org"),
     person("Xavier", "Escribà-Montagut", role = "aut"),
@@ -27,6 +27,15 @@ Imports:
     yaml,
     openssl
 Suggests:
+    dsOMOP (>= 2.11.0),
+    DBI,
+    RSQLite,
+    RPostgres,
+    RMariaDB,
+    arrow,
+    dsBase,
+    resourcer,
+    pkgload,
     shiny (>= 1.8.0),
     bslib (>= 0.7.0),
     bit64,

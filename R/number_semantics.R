@@ -243,7 +243,6 @@
   if(is.numeric(x)&&length(x)==1L&&!is.finite(x))return(if(x<0)"-Inf" else "Inf")
   x
 }
-.numberDependencyName <- function(name,alias) paste0("num",substr(as.character(openssl::sha256(charToRaw(paste(name,alias,sep="/")))),1L,24L))
 .numberPlanNormalize <- function(plan) {
   if(!.numberHas(plan))return(plan)
   recipe<-plan$options$number_spec
@@ -351,11 +350,6 @@
   ids<-vapply(records,function(r)r$id,"");labels<-vapply(records,function(r)r$label,"")
   list(kind="number",number=identity,ids=ids,labels=labels,levels=labels,decisions=list())
 }
-.numberValidateResolution <- function(shared,records) {
-  expected<-.numberResolveRecords(unname(records))
-  for(k in c("kind","number","ids","labels","levels")) if(!identical(.jcsCanonical(.pnv2Plain(as.list(shared[[k]]))),.jcsCanonical(.pnv2Plain(as.list(expected[[k]]))))) .numberReject("Incomplete or incompatible shared numeric domain.","number_representation_conflict")
-  invisible(TRUE)
-}
 .numberValidateShared <- function(local,shared) {
   if(!identical(.jcsCanonical(local %||% list()),.jcsCanonical(shared %||% list()))) .numberReject("Numeric column semantics differ across retained sites.","number_representation_conflict")
   invisible(TRUE)
@@ -421,15 +415,6 @@
   out
 }
 
-.numberColumnDependencies <- function(x) {
-  found<-character()
-  walk<-function(v) {
-    if(!is.list(v))return(NULL)
-    if(identical(v$kind,"number_column"))found<<-c(found,v$column)
-    lapply(v,walk);NULL
-  }
-  walk(x);unique(found)
-}
 .numberVariables <- function(x) {
   result<-list()
   walk<-function(v) {

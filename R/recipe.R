@@ -2324,7 +2324,7 @@ print.omop_variable_block <- function(x, ...) {
 #' @param sources (2.10.3) Event/era sources of a \code{long} output.
 #' @param collapse (2.10.3) \code{"first_episode"}, \code{"last_episode"} or
 #'   \code{"any"}: person grain over an indexed population.
-#' @details The \code{baseline} preset reports age as the banded legacy
+#' @details The \code{baseline} preset reports age as the released legacy
 #'   \code{age_group} (the server's default grid), while a \code{wide} output
 #'   with \code{omop_age()} reports exact annual age; \code{omop_age(bands =
 #'   TRUE/FALSE, age_breaks =)} chooses explicitly in every format, and
@@ -5250,16 +5250,6 @@ recipe_set_options <- function(recipe,
   specs
 }
 
-#' Collect all population-level filters from a recipe, flattening groups
-#'
-#' @param recipe An \code{omop_recipe} object.
-#' @return List of \code{omop_filter} objects at the \code{"population"} level.
-#' @keywords internal
-.collect_pop_filters <- function(recipe) {
-  filters <- .flatten_filters(recipe$filters, level = "population")
-  base_filters <- recipe$populations$base$filters %||% list()
-  c(filters, .flatten_filters(base_filters, level = "population"))
-}
 
 #' Collect population-level filter items while preserving groups
 #'
@@ -5273,14 +5263,6 @@ recipe_set_options <- function(recipe,
   c(filters, .extract_filters_by_level(base_filters, "population"))
 }
 
-#' Collect all row-level filters from a recipe, flattening groups
-#'
-#' @param recipe An \code{omop_recipe} object.
-#' @return List of \code{omop_filter} objects at the \code{"row"} level.
-#' @keywords internal
-.collect_row_filters <- function(recipe) {
-  .flatten_filters(recipe$filters, level = "row")
-}
 
 #' Recursively flatten filter groups into individual filters at a given level
 #'
@@ -5387,21 +5369,6 @@ recipe_set_options <- function(recipe,
   .compile_filter_tree(row_filters, level = "row", table = table)
 }
 
-#' Derive an index-relative temporal spec from variables' time windows
-#'
-#' Variable \code{time_window}s are index-relative day offsets
-#' (\code{list(start=, end=)}). One output stream may carry one common window;
-#' differing scopes must be split by the caller/compiler and are rejected here
-#' rather than unioned (which would broaden at least one variable).
-#'
-#' @param vars List of \code{omop_variable} objects.
-#' @return A temporal spec list with \code{index_window}, or \code{NULL}.
-#' @keywords internal
-.variables_time_window <- function(vars) {
-  window <- .common_recipe_time_window(vars, "variables")
-  if (is.null(window)) return(NULL)
-  list(index_window = window)
-}
 
 #' Compile population filters into the server filter-tree DSL
 #'
@@ -7807,19 +7774,6 @@ recipe_load <- function(file) {
   paste0("[", start %||% "-Inf", ",", end %||% "Inf", "] d rel ", rel)
 }
 
-#' Resolve the output column names a variable expands to
-#' @keywords internal
-.schema_expand_names <- function(v) {
-  sn <- v[[".suffix_names"]] %||% v[["suffix_names"]]
-  if (!is.null(sn) && length(sn) > 0) return(as.character(sn))
-  n  <- v$n_values %||% v$n_cols
-  if (!is.null(n) && is.numeric(n) && n > 1) {
-    return(.suffix_names(v$name, as.integer(n),
-                         mode = v$suffix_mode %||% "index",
-                         labels = v$concept_names))
-  }
-  v$name
-}
 
 # --- Preview schema ---
 
@@ -8598,7 +8552,7 @@ recipe_lint <- function(recipe) {
 #'   \code{"combine"}, as in \code{\link{ds.omop.table.stats}}.
 #' @return A \code{dsomop_result}. Each \code{$per_site} entry is one
 #'   server's data frame with one row per table referenced by the recipe
-#'   (\code{table}, banded \code{rows} and \code{persons}; \code{NA} where
+#'   (\code{table}, released \code{rows} and \code{persons}; \code{NA} where
 #'   the server suppressed or did not return a count). \code{$pooled} has the
 #'   same columns with the counts summed over the servers. The per-table
 #'   \code{ds.omop.table.stats()} results of earlier versions are kept in

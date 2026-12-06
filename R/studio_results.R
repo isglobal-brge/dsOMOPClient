@@ -183,10 +183,10 @@
       if (grepl("(^|_)concept_id$", x$row_col)) rownames(x$counts)[grepl("^[0-9]+$", rownames(x$counts))],
       if (grepl("(^|_)concept_id$", x$col_col)) colnames(x$counts)[grepl("^[0-9]+$", colnames(x$counts))]))
     return(shiny::tagList(
-      .studio_blank(paste("Rows:", x$row_col, "· Columns:", x$col_col, "· Count:", x$count_mode)),
+      .studio_blank(paste("Rows:", x$row_col, "\u00b7 Columns:", x$col_col, "\u00b7 Count:", x$count_mode)),
       .studio_value_ui(x$counts, uncertain_zero, empty),
       if (length(missing_labels)) .studio_blank(paste("Vocabulary labels were not returned for concept IDs",
-        paste(missing_labels, collapse = ", "), "— the IDs are shown.")),
+        paste(missing_labels, collapse = ", "), "\u2014 the IDs are shown.")),
       shiny::tags$details(shiny::tags$summary("Cross-tab details"), .studio_value_ui(details, uncertain_zero, empty))))
   }
   if (is.list(x)) {

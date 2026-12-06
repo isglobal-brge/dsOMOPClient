@@ -189,14 +189,7 @@
   invisible(methods)
 }
 
-#' Build the common disclosure/harmonisation contract for a federation
-#'
-#' The contract is deliberately a coarsening contract, not a "first server
-#' wins" rule. Age boundaries are intersected across every node, minimum age
-#' and date windows take the largest (most restrictive) value, and count bands
-#' must be identical because sums of differently rounded site counts do not
-#' have one documented release granularity.
-#'
+#' Release counts under the DataSHIELD small-cell rule
 #' @param settings Named list of per-server disclosure settings.
 #' @param expected_servers Character vector of servers that must be represented.
 #' @param fail Logical; stop when no common semantic/age contract exists.
@@ -254,9 +247,6 @@
   age_grids_identical <- length(age_grids) > 0L &&
     all(vapply(age_grids[-1L], identical, logical(1), age_grids[[1L]]))
 
-  band_widths <- scalar_nums("nfilter_band")
-  count_bands_compatible <- length(band_widths) > 0L &&
-    !anyNA(band_widths) && length(unique(band_widths)) == 1L
   age_min <- scalar_nums("nfilter_age_range")
   date_min <- scalar_nums("nfilter_date_range")
   cap_names <- c(
@@ -295,10 +285,6 @@
       max(age_min) else NA_real_,
     min_date_range_days = if (length(date_min) > 0L && !anyNA(date_min))
       max(date_min) else NA_real_,
-    count_band_width = if (count_bands_compatible)
-      unname(band_widths[[1L]]) else NA_real_,
-    count_band_widths = band_widths,
-    count_bands_compatible = count_bands_compatible,
     max_feature_specs = unname(negotiated_caps[["max_feature_specs"]]),
     max_pivot_concepts = unname(negotiated_caps[["max_pivot_concepts"]]),
     max_output_columns = unname(negotiated_caps[["max_output_columns"]]),
@@ -319,7 +305,7 @@
     compatible = length(missing_servers) == 0L && semantic_ok && age_grid_ok &&
       resource_caps_compatible,
     poolable_counts = length(missing_servers) == 0L && semantic_ok &&
-      resource_caps_compatible && count_bands_compatible
+      resource_caps_compatible
   )
 
   if (isTRUE(fail) && !isTRUE(contract$compatible)) {
@@ -356,13 +342,8 @@
     .capability_disclosure_settings(caps), expected_servers = servers,
     fail = TRUE)
   if (isTRUE(require_count_pooling) && !isTRUE(contract$poolable_counts)) {
-    widths <- contract$count_band_widths
-    detail <- if (length(widths) > 0L) {
-      paste(names(widths), widths, sep = "=", collapse = ", ")
-    } else "metadata unavailable"
-    stop("Federated count pooling blocked: server count-band widths are not ",
-         "identical (", detail, "). Exact common coarsening is not available; ",
-         "align dsomop.nfilter.band across servers.", call. = FALSE)
+    stop("Cannot pool counts: federation metadata are incomplete or incompatible.",
+         call. = FALSE)
   }
   contract
 }
@@ -378,7 +359,6 @@
   if (length(candidates) != 1L) {
     return(list(
       poolable_counts = FALSE,
-      count_band_widths = numeric(0),
       compatible = FALSE,
       reason = "ambiguous active OMOP session"
     ))

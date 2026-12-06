@@ -59,7 +59,7 @@
 .studio_parameter_table <- function(params) {
   data.frame(Parameter = vapply(params, `[[`, "", "name"),
     Type = vapply(params, function(p) gsub("_", " ", p$type), ""),
-    Status = vapply(params, function(p) if (is.null(p$default)) "Unbound — required" else
+    Status = vapply(params, function(p) if (is.null(p$default)) "Unbound \u2014 required" else
       paste0("Default: ", if (is.atomic(p$default)) paste(p$default, collapse = ", ") else
         "declared in recipe"), ""),
     Description = vapply(params, function(p) p$description %||% "", ""),
@@ -77,7 +77,7 @@
     if (length(refs)) shiny::div(class = "studio-controls", lapply(refs, function(p) {
       choices <- .studio_parameter_choices(recipe, p$type)
       shiny::div(shiny::selectInput(ns(paste0("binding_", p$name)),
-        paste0(p$name, " — declared ", gsub("_", " ", p$type)),
+        paste0(p$name, " \u2014 declared ", gsub("_", " ", p$type)),
         choices = c("Choose a definition" = "", stats::setNames(choices, choices))),
         if (!length(choices)) .studio_blank(paste0("No ", gsub("_", " ", p$type),
           " is declared yet. Add one in Compose, then return here.")))

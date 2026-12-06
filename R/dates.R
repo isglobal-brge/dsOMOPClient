@@ -154,7 +154,7 @@ omop_time_between <- function(from,to,unit="days",absolute=FALSE,rounding="none"
 omop_age_at <- function(reference="index",unit="years",bands=FALSE,age_breaks=NULL,date_spec=NULL,broadcast=FALSE) {
   unit<-.v2_choice(unit,c("years","decimal_years","months","weeks","days","annual_years"),"age_at unit")
   bands<-.v2_flag(bands,"age_at bands")
-  if(bands&&!unit %in% c("years","annual_years")||!bands&&!is.null(age_breaks)) .dateReject("Age bands need years/annual_years and bands=TRUE.")
+  if(bands&&!unit %in% c("years","annual_years")||!bands&&!is.null(age_breaks)) .dateReject("Age bands need years/annual_years and releases=TRUE.")
   if(bands) age_breaks<-.v2_age_breaks(age_breaks %||% seq(0L,100L,5L),"age_at age_breaks")
   .dateVariable(list(kind="age_at",reference=.dateSourceArg(reference),unit=unit,bands=bands,age_breaks=age_breaks),date_spec,broadcast)
 }

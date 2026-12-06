@@ -279,40 +279,7 @@
   lines
 }
 
-.conceptValidateResolution <- function(shared, records) {
-  if (identical(shared$kind,"category")) return(.categoryValidateResolution(shared,records))
-  if (identical(shared$kind,"number") || length(records) && identical(records[[1L]]$kind,"number")) return(.numberValidateResolution(shared,records))
-  if (identical(shared$kind, "date") || length(records) && identical(records[[1L]]$kind, "date")) return(.dateValidateResolution(shared, records))
-  ids <- as.character(unlist(shared$ids, use.names = FALSE))
-  labels <- as.character(unlist(shared$labels, use.names = FALSE))
-  levels <- as.character(unlist(shared$levels, use.names = FALSE))
-  if (length(ids) != length(labels) || !identical(ids, ids[.conceptIdOrder(ids)])) stop("Invalid ordered concept identity contract.", call. = FALSE)
-  .conceptMap(setNames(labels, ids), "shared concept labels")
-  if (!identical(levels, unique(labels))) stop("Invalid ordered concept level union.", call. = FALSE)
-  for (r in records) if (r$origin %in% c("variable", "recipe")) {
-    if (!r$id %in% ids || !identical(labels[[match(r$id, ids)]], r$label)) stop("Shared labels conflict with the declared user recode.", call. = FALSE)
-  }
-  duplicate <- duplicated(labels) | duplicated(labels, fromLast = TRUE)
-  for (i in which(duplicate)) {
-    r <- records[[ids[[i]]]]
-    if (is.null(r) || !r$origin %in% c("variable", "recipe") || !identical(r$label, labels[[i]])) {
-      stop("Only explicitly equal user recodes may merge concept identities.", call. = FALSE)
-    }
-  }
-  invisible(TRUE)
-}
 
-.conceptValidateNames <- function(mapping, keys, generated) {
-  if (!setequal(names(mapping), keys) || anyNA(mapping) || anyDuplicated(mapping)) stop("Invalid complete generated-column contract.", call. = FALSE)
-  ordinary <- setdiff(keys, names(generated))
-  if (!identical(unname(mapping[ordinary]), ordinary)) stop("Presentation cannot rename structural or explicit variable columns.", call. = FALSE)
-  for (key in names(generated)) {
-    .conceptMap(setNames(mapping[[key]], key), "column_names", TRUE)
-    target <- generated[[key]]$explicit
-    if (length(target) && !identical(mapping[[key]], target)) stop("Shared name conflicts with explicit column_names.", call. = FALSE)
-  }
-  invisible(TRUE)
-}
 
 # Translation selects labels only. Identity and the factor release contract do
 # not depend on whether a vocabulary name is requested.

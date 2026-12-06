@@ -8,8 +8,7 @@
     crosstabs = "crosstab",
     metadata = c("metadata_union", "metadata_consensus", "common_tables", "common_columns",
                  "federation_contract", "table_union"),
-    ohdsi = c("contract_tabular", "contract_effect_estimate", "contract_kaplan_meier",
-              "protected_components")
+    ohdsi = c("contract_tabular", "contract_effect_estimate", "contract_kaplan_meier")
   )
   apis <- c(
     table_stats = "ds.omop.table.stats", domain_coverage = "ds.omop.domain.coverage",
@@ -32,28 +31,26 @@
     route <- switch(question, metadata = "metadata", ohdsi = "catalogue_contract",
                     "small_cell_suppression")
     why <- switch(question,
-      counts = "The release checks distinct-person support, suppresses small cells and bands released counts.",
+      counts = "The release checks distinct-person support, withholds a whole table containing a small cell and otherwise releases exact counts.",
       distributions = paste0("The summary checks support and distribution rules; small groups and unsafe ",
         "statistics are unavailable. A pooling rule does not remove a release check."),
-      crosstabs = paste0("Primary and complementary suppression protect cells; exact margins are withheld. ",
+      crosstabs = paste0("A nonzero small cell withholds the whole table and its margins. ",
         "A cell missing or suppressed at any site stays unavailable in the pool."),
       metadata = "Only public or already admitted metadata is combined; pooling grants no access to private rows.",
-      ohdsi = paste0("The server's current catalogue contract decides protection. Supply analysis = ",
-        "an entry id for its conditional routes; the pooling strategy alone is not a privacy guarantee."))
+      ohdsi = paste0("The server's immutable catalogue decides admission. Supply analysis = ",
+        "an entry id for its conditional routes; pooling uses only results that each centre released."))
     api <- if (id %in% names(apis)) apis[[id]] else if (question == "ohdsi") {
       "ds.omop.analysis.run"
     } else ""
-    if (id %in% c("achilles_results", "achilles_distribution")) why <- paste0(why,
-      " This standard community-tool reader is refused when the server selects DP-only mode.")
     .omop_route_row(id, question, api, route, "When permitted by the server's current policy", why,
                     pooling = .pooling_methods[[id]][["method"]])
   })
   private <- list(
     models = c("recipe_execute; dsBaseClient::ds.glm",
-      "Assign the analytic table privately, then use an approved modelling method. dsOMOP's final table gate is followed by that method's own disclosure checks; model coefficients are not automatically DP."),
+      "Assign the analytic table privately, then use an approved modelling method. dsOMOP's final table gate is followed by that method's own disclosure checks; model coefficients keep that method's controls."),
     survival = c("recipe_execute; ds.omop.analysis.run",
       "Survival and counting-process rows stay server-side after the final distinct-person gate. Catalogue survival summaries use their registered contract; downstream model methods own their release checks."),
-    longitudinal = c("omop_repeated; recipe_execute; ds.omop.dp.release",
+    longitudinal = c("omop_repeated; recipe_execute; ds.omop.table.summary",
       "Repeated rows and person-period panels remain private. The final gate counts persons, not visits; later summaries use their own checks. Bounded releases reduce or cap each person's repeated contributions."),
     derived = c("omop_number_derive; recipe_execute; ds.omop.analysis.run",
       "Formulas, scores and derived variables are computed privately. Only final assigned components are gated; aggregate derivation entries use their catalogue contract.")
@@ -63,16 +60,11 @@
     rows[[length(rows) + 1L]] <- .omop_route_row(paste0("private_", question),
       question, x[[1L]], "release_gate", "Final private table publication", x[[2L]])
   }
-  for (statistic in .DP_STATISTICS) {
-    question <- if (statistic %in% c("count", "bounded_record_count", "bounded_distinct", "binary_rate")) {
-      "counts"
-    } else "distributions"
-    rows[[length(rows) + 1L]] <- .omop_route_row(paste0("bounded_", statistic), question,
-      paste0("ds.omop.dp.release + omop_privacy(\"", statistic, "\")"),
-      "conditional_protection", "A supported bounded statistic on a private server table",
-      paste0("The server chooses deterministic fixed-synopsis DP on its registered public basis, ",
-        "or heuristic realised-sticky noise on realised contributions. DP-only mode refuses the ",
-        "latter. Bounds, domains and per-person contribution limits must match the server contract."))
+  for (statistic in .SUMMARY_STATISTICS) {
+    rows[[length(rows) + 1L]] <- .omop_route_row(paste0("summary_", statistic),
+      "distributions", paste0("ds.omop.table.summary + omop_summary(\"", statistic, "\")"),
+      "small_cell_suppression", "Private OMOP table",
+      "Distinct-person support, small-cell suppression and distribution floors apply.")
   }
   rows[[length(rows) + 1L]] <- .omop_route_row("blocked_values", "derived",
     "recipe_execute", "refusal", "Direct identifiers, protected keys or disallowed free text",
@@ -88,88 +80,29 @@
 
 .omop_route_labels <- c(
   release_gate = "final release gate", small_cell_suppression = "small-cell suppression",
-  deterministic_dp = "deterministic DP (bounded vector only)",
-  deterministic_noise = "deterministic noise (heuristic)",
-  mixed_protection = "standard checks plus protected fields",
-  conditional_protection = "DP or heuristic noise, according to the contract",
   catalogue_contract = "server catalogue contract", metadata = "admitted metadata",
   refusal = "refusal")
 
 .omop_route_analysis <- function(meta, scoped, site) {
-  id <- if (is.list(meta) && is.character(meta$name) && length(meta$name) == 1L) meta$name else "analysis"
-  add <- function(route, when, why) .omop_route_row(id, "ohdsi", "ds.omop.analysis.run",
-    route, when, why, server = site)
-  unknown <- function() add("refusal", "Route metadata unavailable or unsupported",
-    "This server does not declare a recognised route contract. Guidance cannot establish protection; align package versions or inspect the method's own documentation.")
-  d <- if (is.list(meta)) meta$route_guidance else NULL
-  scalar_choice <- function(x, choices) is.character(x) && length(x) == 1L &&
-    !is.na(x) && x %in% choices
-  if (!is.list(d) || !is.numeric(d$version) || !identical(as.numeric(d$version), 1) ||
-      !scalar_choice(d$mode, c("standard", "auto", "dp")) ||
-      !scalar_choice(d$entry_mode, c("assign", "aggregate"))) return(unknown())
-  scalar_flag <- function(x) is.logical(x) && length(x) == 1L && !is.na(x)
-  flags <- c("accepts_cohort", "accepts_tables", "requires_cohort")
-  if (!all(vapply(d[flags], scalar_flag, logical(1)))) return(unknown())
-  if (scoped && !d$accepts_cohort && !d$accepts_tables) {
-    return(add("refusal", "A scope was requested", "This catalogue entry accepts neither cohort nor workspace-table scoping."))
-  }
-  if (!scoped && d$requires_cohort) {
-    return(add("refusal", "No scope was supplied", "This catalogue entry requires a cohort scope."))
-  }
-  if (d$entry_mode == "assign") {
-    return(add("release_gate", "Final private assignment", "Rows stay server-side. The final assigned component must pass the distinct-person gate; later aggregates apply their own checks."))
-  }
-  c <- d$contract
-  if (!is.null(c)) {
-    flags <- c("has_mechanism", "fixed_basis", "mixed", "protected_always", "standard_compat")
-    if (!is.list(c) || !all(vapply(c[flags], scalar_flag, logical(1))) ||
-        !is.character(c$masked_always) || !is.character(c$masked_scoped)) return(unknown())
-  }
-  masked <- if (is.null(c)) character(0) else unique(c(c$masked_always, if (scoped) c$masked_scoped))
-  standard <- paste0("The standard route checks support, suppresses small cells and bands counts.",
-    if (length(masked)) paste0(" These contracted fields remain unavailable: ", paste(masked, collapse = ", "), "."))
-  if (is.null(c) || !c$has_mechanism) {
-    return(if (d$mode == "dp") add("refusal", "Current mode is DP-only",
-      "This entry has no registered protected mechanism; DP-only mode refuses standard statistics.") else
-        add("small_cell_suppression", paste0("Current mode is ", d$mode), standard))
-  }
-  if (d$mode == "standard" && !c$protected_always) {
-    if (c$standard_compat) {
-      return(rbind(add("mixed_protection", "Standard mode; service ready and protected block releasable",
-        paste0("The registered compatibility route fills masked fields from heuristic realised-sticky ",
-          "components; other fields retain standard controls. This is not formal DP. ",
-          "The actual release identifies which fields were filled.")),
-        add("small_cell_suppression", "Standard mode; service or protected block unavailable", standard)))
-    }
-    return(add("small_cell_suppression", "Current mode is standard", standard))
-  }
-  fixed <- !scoped && c$fixed_basis
-  if (d$mode == "dp" && (!fixed || c$mixed)) {
-    return(add("refusal", "Current mode is DP-only",
-      "DP-only mode accepts only unscoped fixed-synopsis protection. This request would use realised-contribution noise or include standard statistics."))
-  }
-  why <- if (fixed) paste0(
-    "A registered public basis uses one deterministically noised bounded vector. Its mechanism ",
-    "guarantee excludes exact admission gates and the whole API transcript. A failed membership-generation read refuses the request.") else paste0(
-    "The scoped or non-fixed population uses deterministic realised-contribution noise. This is ",
-    "heuristic protection with no formal mechanism epsilon or delta, and no whole-transcript DP guarantee.")
-  if (c$mixed) why <- paste0(why, " Standard fields keep their disclosure checks; only contracted fields use protected components.")
-  protected <- add(if (c$mixed) "mixed_protection" else if (fixed) "deterministic_dp" else "deterministic_noise",
-                   paste0("Current mode is ", d$mode, "; protection service ready"), why)
-  fallback <- if (d$mode == "dp" || c$protected_always) {
-    add("refusal", "Protection service unavailable",
-        "This request has no standard fallback; it is refused or returns a stable unavailable status.")
-  } else add("small_cell_suppression", "Protection service unavailable", standard)
-  rbind(protected, fallback)
+  id <- meta$name %||% "analysis"
+  d <- meta$route_guidance
+  if (!is.list(d) || !identical(as.integer(d$version), 2L))
+    return(.omop_route_row(id, "ohdsi", "ds.omop.analysis.run", "refusal",
+      "Matching server required", "Use dsOMOP 2.11.0 or later.", server = site))
+  if (isTRUE(d$requires_cohort) && !scoped)
+    return(.omop_route_row(id, "ohdsi", "ds.omop.analysis.run", "refusal",
+      "Scope required", "Supply a cohort or private table population.", server = site))
+  .omop_route_row(id, "ohdsi", "ds.omop.analysis.run",
+    if (identical(d$entry_mode, "assign")) "release_gate" else "small_cell_suppression",
+    "Server nfilter settings", d$disclosure$rationale %||% "The catalogue checks distinct-person support and suppresses small cells.", server = site)
 }
 
-#' Find the protection route for an analysis question
+#' Find the disclosure controls for an analysis question
 #'
 #' Gives a short guide from this client's route and pooling registries. With an
 #' \code{analysis} id, reads the existing server catalogue metadata and derives
 #' conditional routes from each server's registered release contract and mode.
-#' No analysis is run and no support, patient values, noise keys or private
-#' membership generations are requested. Runtime availability is not tested.
+#' No analysis or patient data are read. Runtime availability is not tested.
 #'
 #' @param question A question family: \code{"counts"}, \code{"distributions"},
 #'   \code{"crosstabs"}, \code{"models"}, \code{"survival"},
@@ -187,12 +120,9 @@
 #'   and server. Printing is short by default; \code{print(x, detail = "full")}
 #'   shows every row. Unknown server route declarations produce refusal of
 #'   guidance, never an inferred privacy claim.
-#' @details This is prospective guidance. Execution and the protection label
-#'   on the actual release remain authoritative. Fixed-synopsis DP concerns its
-#'   bounded vector only; exact support gates and the complete API transcript
-#'   are outside that guarantee. Realised-sticky noise is heuristic and is
-#'   never labelled formal DP. Assigning a table does not guarantee that a
-#'   subsequent model or aggregate will be releasable.
+#' @details This is prospective guidance. Execution applies the server's
+#'   nfilter settings. An assigned table still requires a reviewed aggregate
+#'   or model method before results can leave the server.
 #' @examples
 #' ds.omop.routes("counts")
 #' print(ds.omop.routes("models"), detail = "full")
@@ -202,7 +132,7 @@
 #'                datasources = conns)
 #' }
 #' @seealso \code{\link{dsomop_route_guide}}, \code{\link{recipe_explain}},
-#'   \code{\link{ds.omop.analysis.get}}, \code{\link{ds.omop.dp.status}}
+#'   \code{\link{ds.omop.analysis.get}}, \code{\link{ds.omop.disclosure.settings}}
 #' @export
 ds.omop.routes <- function(question = NULL, analysis = NULL, scoped = FALSE,
                            symbol = "omop", datasources = NULL) {
@@ -246,7 +176,7 @@ ds.omop.routes <- function(question = NULL, analysis = NULL, scoped = FALSE,
 #' @export
 print.omop_routes <- function(x, detail = c("short", "full"), ...) {
   detail <- match.arg(detail)
-  cat("Analysis routes — ", attr(x, "route_source"), "\n", sep = "")
+  cat("Analysis routes \u2014 ", attr(x, "route_source"), "\n", sep = "")
   if (detail == "full") {
     print.data.frame(x, row.names = FALSE, ...)
   } else {
@@ -267,12 +197,12 @@ print.omop_routes <- function(x, detail = c("short", "full"), ...) {
 #' Choose an analysis route
 #'
 #' Start with \code{ds.omop.routes()} or select a question family. The returned
-#' table names the API, the protection route, its condition and its reason.
+#' table names the API, the disclosure controls, their condition and its reason.
 #' Printing the table with \code{detail = "full"} expands the short guide.
 #'
 #' Counts, distributions and crosstabs use their registered aggregate readers;
-#' ordinary readers apply support checks, suppression and count banding.
-#' Bounded statistics also have a dedicated protected route. Models,
+#' readers apply the dsBase support and small-cell rules. Typed summaries
+#' expose the reviewed statistics of private tables. Models,
 #' longitudinal panels, survival rows and derived variables start with private
 #' server tables and a final distinct-person release gate. The downstream
 #' modelling package applies its own disclosure rules.
@@ -280,12 +210,10 @@ print.omop_routes <- function(x, detail = c("short", "full"), ...) {
 #' For a catalogue or OHDSI analysis, pass its id in \code{analysis}. Each
 #' server's current declaration determines the guide. \code{scoped = TRUE}
 #' describes a proposed cohort/table scope without sending any cohort data.
-#' Fixed-synopsis DP and heuristic realised-sticky noise are separate routes;
-#' DP-only mode refuses requests requiring the latter or standard statistics.
 #' Unsupported metadata is reported as unavailable guidance. The actual
-#' release's protection label and execution checks always take precedence.
+#' release's disclosure rule and execution checks always take precedence.
 #'
 #' @name dsomop_route_guide
 #' @seealso \code{\link{ds.omop.routes}}, \code{\link{ds.omop.analysis.list}},
-#'   \code{\link{recipe_explain}}, \code{\link{omop_privacy}}
+#'   \code{\link{recipe_explain}}, \code{\link{omop_summary}}
 NULL

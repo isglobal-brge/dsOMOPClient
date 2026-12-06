@@ -221,7 +221,7 @@
       why <- if (grepl("Source|Reason|String|LotNumber|UniqueDeviceId", k)) "Source values, source-concept selectors and identifiers are blocked by the protected recipe contract." else
         if (grepl("Provider|PlaceOfService", k)) "Provider and location linkage has no protected recipe predicate." else
         if (k == "CorrelatedCriteria") "Nested event-level correlation has no native event predicate; population criteria groups remain supported." else
-        "This attribute has no protected native event equivalent."
+        "This attribute has no native event equivalent."
       add(paste0(at, ".", k), k, why)
     }
     # Reject fields borrowed from another event type, even if a native column
