@@ -23,6 +23,15 @@
   are unavailable or identify the contributing and suppressed centres.
   Quantile pooling uses the dsBase weighted approximation. DQD adds a network
   view with pass/fail/suppressed/not-served centres and labelled partial shares.
+- A share of persons is released only when both cells of its two-cell table are
+  supported: incidence (persons at risk with and without the outcome), site-produced
+  CohortIncidence results and every derived percentage of persons withhold the whole
+  result when the complement is a small nonzero count.
+- Models fitted in the server session (CohortMethod effects, subgroup effects, SCCS)
+  apply dsBase's `nfilter.glm` saturation rule to their final design before any
+  estimate is released; the counts beside them keep their own controls.
+- Date and UTC datetime histogram breaks must start calendar months: cells are a
+  month or longer, and exact days or instants stay closed under any settings.
 - Standard CDM_SOURCE fields remain institutional metadata; free text is
   capped by `nfilter.string`. Extra fields are excluded.
 - dsOMOP is pure R. Package load removes the obsolete secret file if present,
@@ -33,7 +42,8 @@
   `ds.omop.table.summary()`. QueryLibrary summaries use
   `omop_querylibrary_summary()` and `ds.omop.querylibrary.summary()`.
   Recompute Achilles distributions from the CDM to obtain dsBase statistics.
-- Options removed in this release no longer exist.
+- Options removed in this release no longer exist, including the inert
+  `dsomop.allow_absolute_dates`.
 
 # dsOMOPClient 2.10.14
 

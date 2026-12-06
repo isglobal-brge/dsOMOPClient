@@ -35,7 +35,6 @@ Suggests:
     arrow,
     dsBase,
     resourcer,
-    pkgload,
     shiny (>= 1.8.0),
     bslib (>= 0.7.0),
     bit64,

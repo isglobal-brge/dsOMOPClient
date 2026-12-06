@@ -199,8 +199,8 @@ presentation.
 For a reproducible future-date policy, use
 `omop_date_spec(future = "na", as_of = "2026-01-01")`. The policy applies after
 row selection: a selected later date becomes NA; it does not substitute an
-earlier event. Invalid dates remain missing. Exact-date assignment needs no
-`dsomop.allow_absolute_dates` opt-in. Date-derived columns retain class-2
+earlier event. Invalid dates remain missing. Exact dates stay in the server-side
+assigned table and are never released. Date-derived columns retain class-2
 provenance, final person support and all downstream aggregate controls.
 
 ## Understand the reducer
