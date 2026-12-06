@@ -28,8 +28,8 @@ test_that("B4 custom public ranges order all years independently of observed dat
   expect_identical(tail(unique(format(days, "%G-W%V")), 1), "2010-W52")
 })
 
-test_that("B4 custom ranges retain shared unused levels through final publication", {
-  # This synthetic test declares hundreds of public month/week categories.
+test_that("B4 calendar ranges retain shared unused levels through final publication", {
+  # This synthetic test declares hundreds of public calendar categories.
   # Give its servers enough capacity without changing the default-cap fixtures.
   f <- dates_va_fixture(two_sites=TRUE,levels_max=1000L); conns <- f$conns
   on.exit({ds.omop.disconnect(conns=conns);DSI::datashield.logout(conns);unlink(f$path)},add=TRUE)
@@ -42,6 +42,17 @@ test_that("B4 custom ranges retain shared unused levels through final publicatio
   for (name in names(patterns)) for (source in names(sources)) {
     vars[[paste(name,source,sep="_")]] <- omop_date(sources[[source]],
       omop_date_spec(precision="custom",pattern=patterns[[name]],level_range=range))
+  }
+  vars$builtin <- omop_date("2000-01-01",omop_date_spec(precision="year",level_range=range))
+  r <- omop_recipe(variables=vars,outputs=omop_output("o",format="wide",grain="person"))
+  # Disclosure regression: custom and weekly labels cannot enter a level report.
+  for (mode in c("memory","staged")) expect_error(
+    recipe_execute(r,out=c(o="D_custom_range"),conns=conns,output_mode=mode), "calendar month")
+  patterns <- c(year="%Y",month="%Y-%m")
+  vars <- list()
+  for (name in names(patterns)) for (source in names(sources)) {
+    vars[[paste(name,source,sep="_")]] <- omop_date(sources[[source]],
+      omop_date_spec(precision=name,level_range=range))
   }
   vars$builtin <- omop_date("2000-01-01",omop_date_spec(precision="year",level_range=range))
   r <- omop_recipe(variables=vars,outputs=omop_output("o",format="wide",grain="person"))

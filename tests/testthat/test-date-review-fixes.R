@@ -34,27 +34,36 @@ test_that("B2 reference calendar order survives federation, contrasts and stagin
   vars <- lapply(patterns,function(pattern) omop_date("2020-01-01",
     omop_date_spec(precision="custom",pattern=pattern,level_range=c("2020-01-01","2020-01-07"))))
   r <- omop_recipe(variables=vars,outputs=omop_output("o",format="wide",grain="person"))
-  recipe_execute(r,out=c(o="D_weekday"),conns=conns)
-  memory <- DSLite::getDSLiteData(conns,"D_weekday")
-  recipe_execute(r,out=c(o="D_weekday_stage"),conns=rev(conns),output_mode="staged")
-  staged <- DSLite::getDSLiteData(conns,"D_weekday_stage")
+  expect_error(recipe_execute(r,out=c(o="D_weekday"),conns=conns),"calendar month")
+  expect_error(recipe_execute(r,out=c(o="D_weekday_stage"),conns=rev(conns),
+    output_mode="staged"),"calendar month")
+  coarse <- list(month=sprintf("%d-%02d",rep(2019:2020,each=12),rep(1:12,2)),
+    year=as.character(2019:2020))
+  vars <- setNames(lapply(names(coarse),function(precision) omop_date("2020-01-01",
+    omop_date_spec(precision=precision,level_range=c("2019-01-01","2020-12-31")))),names(coarse))
+  r <- omop_recipe(variables=vars,outputs=omop_output("o",format="wide",grain="person"))
+  recipe_execute(r,out=c(o="D_calendar"),conns=conns)
+  memory <- DSLite::getDSLiteData(conns,"D_calendar")
+  recipe_execute(r,out=c(o="D_calendar_stage"),conns=rev(conns),output_mode="staged")
+  staged <- DSLite::getDSLiteData(conns,"D_calendar_stage")
   for (site in names(memory)) {
     chunks <- list()
     dsOMOP:::.publishReadChunks(staged[[site]],function(c) chunks[[length(chunks)+1L]]<<-c)
     restored <- do.call(rbind,chunks)
-    for (col in names(expected)) {
+    for (col in names(coarse)) {
       expect_true(is.ordered(memory[[site]][[col]]))
-      expect_identical(levels(memory[[site]][[col]]),expected[[col]])
-      expect_identical(contrasts(memory[[site]][[col]]),contrasts(ordered(expected[[col]],levels=expected[[col]])))
+      expect_identical(levels(memory[[site]][[col]]),coarse[[col]])
+      expect_identical(contrasts(memory[[site]][[col]]),contrasts(ordered(coarse[[col]],levels=coarse[[col]])))
       expect_equal(restored[[col]],memory[[site]][[col]])
     }
-    expect_identical(as.character(memory[[site]]$abbr),rep("Wed",24))
+    expect_identical(as.character(memory[[site]]$month),rep("2020-01",24))
   }
   # Exercise the client's shared calendar implementation independently as well.
   for (col in names(patterns)) {
     spec <- .dateEffective(list(precision="custom",pattern=patterns[[col]],level_range=c("2020-01-01","2020-01-07")))
     value <- .datePresent(list(lo=as.Date("2020-01-01"),hi=as.Date("2020-01-01")),spec)
     expect_identical(levels(value),expected[[col]])
+    expect_identical(contrasts(value),contrasts(ordered(expected[[col]],levels=expected[[col]])))
   }
 })
 
@@ -65,11 +74,12 @@ test_that("B3 client patterns distinguish escaped and active adjacent directives
   on.exit({ds.omop.disconnect(conns=conns);DSI::datashield.logout(conns);unlink(f$path)},add=TRUE)
   vars <- setNames(lapply(patterns,function(pattern) omop_date("2020-01-01",
     omop_date_spec(precision="custom",pattern=pattern))),paste0("d",seq_along(patterns)))
-  recipe_execute(omop_recipe(variables=vars,outputs=omop_output("o",format="wide",grain="person")),
-                 out=c(o="D_escaped"),conns=conns)
-  d <- DSLite::getDSLiteData(conns,"D_escaped")$site
+  expect_error(recipe_execute(omop_recipe(variables=vars,outputs=omop_output("o",format="wide",grain="person")),
+                 out=c(o="D_escaped"),conns=conns),"calendar month")
   for (i in seq_along(patterns)) {
-    expect_identical(as.character(d[[paste0("d",i)]]),rep(expected[i],24))
+    spec <- .dateEffective(omop_date_spec(precision="custom",pattern=patterns[i]))
+    dates <- rep(as.Date("2020-01-01"),24)
+    expect_identical(as.character(.datePresent(list(lo=dates,hi=dates),spec)),rep(expected[i],24))
     spec <- .dateEffective(omop_date_spec(precision="custom",pattern=patterns[i],labels=setNames("Public",expected[i])))
     value <- .datePresent(list(lo=as.Date("2020-01-01"),hi=as.Date("2020-01-01")),spec)
     expect_identical(as.character(value),"Public")

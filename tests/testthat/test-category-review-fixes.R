@@ -157,6 +157,11 @@ test_that("R2 date result typing uses execution semantics before numeric default
   expect_identical(books$prospective$r_type[-1],c("integer","double"))
   r <- omop_recipe(variables=list(days=omop_time_between("2020-01-01","2020-01-02")),
     number_spec=omop_number_spec(representation="bins",breaks=c(0,2,10)))
+  expect_error(.category_review_books(r,ctx,"FixedDateNumericBins"),"calendar month")
+  # A duration between private anchors retains ordinary numeric bin semantics.
+  e <- omop_event("observation",45000120L)
+  r <- omop_recipe(variables=list(days=omop_time_between(omop_anchor(e),omop_anchor(e))),
+    number_spec=omop_number_spec(representation="bins",breaks=c(0,2,10)))
   books <- .category_review_books(r,ctx,"DateNumericBins")
   expect_identical(books$prospective$r_type,books$published$r_type)
   expect_identical(books$prospective$r_type[-1],"ordered_factor")
