@@ -88,7 +88,7 @@
   d <- meta$route_guidance
   if (!is.list(d) || !identical(as.integer(d$version), 2L))
     return(.omop_route_row(id, "ohdsi", "ds.omop.analysis.run", "refusal",
-      "Matching server required", "Use dsOMOP 2.11.1 or later.", server = site))
+      "Matching server required", "Use dsOMOP 2.11.2 or later.", server = site))
   if (isTRUE(d$requires_cohort) && !scoped)
     return(.omop_route_row(id, "ohdsi", "ds.omop.analysis.run", "refusal",
       "Scope required", "Supply a cohort or private table population.", server = site))

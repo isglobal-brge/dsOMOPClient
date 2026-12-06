@@ -224,10 +224,10 @@ test_that("the current server profile is ready without closed retrieval methods"
 })
 
 
-test_that("disclosure regression: pre-2.11.1 servers receive the security upgrade notice", {
-  expect_length(.dsomop_unpatched_server_warnings(c(current="2.11.1",newer="2.12.0",unknown=NA_character_)),0L)
-  warnings <- .dsomop_unpatched_server_warnings(c(previous="2.11.0",legacy="2.10.3"))
-  expect_length(warnings,2L)
-  expect_true(all(grepl("upgrade the server to dsOMOP 2.11.1",warnings,fixed=TRUE)))
-  expect_match(.omop_route_analysis(list(),TRUE,"site")$why,"2.11.1",fixed=TRUE)
+test_that("disclosure regression: pre-2.11.2 servers receive the security upgrade notice", {
+  expect_length(.dsomop_unpatched_server_warnings(c(current="2.11.2",newer="2.12.0",unknown=NA_character_)),0L)
+  warnings <- .dsomop_unpatched_server_warnings(c(partial="2.11.1",previous="2.11.0",legacy="2.10.3"))
+  expect_length(warnings,3L)
+  expect_true(all(grepl("upgrade the server to dsOMOP 2.11.2",warnings,fixed=TRUE)))
+  expect_match(.omop_route_analysis(list(),TRUE,"site")$why,"2.11.2",fixed=TRUE)
 })

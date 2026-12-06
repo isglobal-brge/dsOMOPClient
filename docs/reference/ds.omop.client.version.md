@@ -38,7 +38,7 @@ Character; the installed dsOMOPClient version.
 
 ``` r
 ds.omop.client.version()
-#> [1] "2.11.1"
+#> [1] "2.11.2"
 ```
 
 </div>
